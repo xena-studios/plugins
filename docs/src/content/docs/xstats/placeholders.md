@@ -23,6 +23,6 @@ Leaderboard placeholders reach as far as `leaderboards.size` (100 places); past 
 
 **ajLeaderboards** works with the `_raw` placeholders, but xStats' own `top` placeholders and boards already give you leaderboards per day, week and month without it.
 
-## On Fabric
+## On Fabric, NeoForge and Forge
 
 With [Text Placeholder API](https://modrinth.com/mod/placeholder-api) installed, the same placeholders are `%xstats:stat <params>%`, where `<params>` is what follows `xstats_` above: `%xstats:stat kills_monthly%`, `%xstats:stat top_kills_1_name%`, `%xstats:stat rank_playtime%`. Kills per death is `%xstats:kd%`.

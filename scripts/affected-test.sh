@@ -290,11 +290,11 @@ check "xLimbo's Paper adapter" xlimbo/bukkit/src/main/kotlin/co/xenastudios/xlim
 check "xLimbo's budgets seed" xlimbo/bukkit/budgets-seed/plugins/xLimbo/config.yml \
   $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build\nchecks=\nboot=bukkit'
 check "xStats' common code" xstats/common/src/commonMain/kotlin/co/xenastudios/xstats/XStatsPlugin.kt \
-  $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xStats' API" xstats/api/src/commonMain/kotlin/co/xenastudios/xstats/api/XStatsApi.kt \
-  $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xStats' website, copied into every jar" xstats/web/index.html \
-  $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xStats' Bukkit adapter" xstats/bukkit/src/main/kotlin/co/xenastudios/xstats/bukkit/BukkitStatsServer.kt \
   $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit'
 check "xStats' family checks" xstats/bukkit/xmoney-checks.txt \

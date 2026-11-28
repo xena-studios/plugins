@@ -56,7 +56,8 @@ xenaReference {
     platform("spigot", "Spigot", "1.13", java = 8, since = "2.0.0")
     platform("fabric", "Fabric", "1.20.1", java = 17, since = "2.0.0")
     platform("velocity", "Velocity", "3.4", java = 21, since = "2.0.0")
-    platform("neoforge", "NeoForge", "1.20.1", java = 17, status = "planned")
+    platform("neoforge", "NeoForge", "1.21.1", java = 21, since = "2.0.0")
+    platform("forge", "Forge", "1.20.1", "1.20.1", java = 17, since = "2.0.0")
     // Sponge from API 8, SpongeVanilla 1.16.5: one jar for every API line.
     platform("sponge", "Sponge", "1.16.5", java = 8, since = "2.0.0")
     platform("pumpkin", "Pumpkin", "latest", status = "planned")

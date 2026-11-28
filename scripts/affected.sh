@@ -114,8 +114,8 @@ declare -A rewriteOnly=(
   [scripts/decisions.ts]=""
 )
 rewriteOnlyDirs=(scripts/budgets/ scripts/boot-seeds/)
-# The real client joins Bukkit, Fabric and NeoForge (boot-fabric.sh's and boot-neoforge.sh's
-# client: step) and the proxies' pair tests; its operator seed, Bukkit, Fabric and NeoForge.
+# The real client joins Bukkit, Fabric, NeoForge and Sponge (boot-fabric.sh's, boot-neoforge.sh's and boot-sponge.sh's
+# client: step) and the proxies' pair tests; its operator seed, Bukkit, Fabric, NeoForge and Sponge.
 clientDir=scripts/budgets/bots/
 clientSeed=scripts/boot-seeds/client/
 
@@ -180,8 +180,8 @@ if [[ $all == false ]]; then
       only=" ${rewriteOnly[$file]} "
     else
       for dir in "${rewriteOnlyDirs[@]}"; do [[ $file == "$dir"* ]] && only=" bukkit "; done
-      [[ $file != "$clientDir"* ]] || only=" bukkit fabric neoforge proxy "
-      [[ $file != "$clientSeed"* ]] || only=" bukkit fabric neoforge "
+      [[ $file != "$clientDir"* ]] || only=" bukkit fabric neoforge proxy sponge "
+      [[ $file != "$clientSeed"* ]] || only=" bukkit fabric neoforge sponge "
     fi
     if [[ -n $only ]]; then
       [[ $only != *" rewrite "* ]] || rewriteChanged=true

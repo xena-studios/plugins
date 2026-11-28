@@ -1,0 +1,5 @@
+# A real client on Sponge (scripts/boot-sponge.sh --checks, with --seed scripts/boot-seeds/client
+# so the client is an operator), after boot-checks.txt: scripts/budgets/bots/client.js joins in
+# German, runs /fly and /heal, completes /gamemode, then switches to English. xUtilities doesn't
+# listen to Sponge's move event, so /back is checked after a death, as on Fabric.
+client: --plugin xutilities

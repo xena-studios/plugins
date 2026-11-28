@@ -1,0 +1,5 @@
+# Two real clients on Sponge with xMoney beside xTeleport (scripts/boot-sponge.sh with xMoney's
+# jar, --seed xteleport/fabric/xmoney-seed, so /spawn costs 5, and --seed scripts/boot-seeds/client),
+# after boot-checks.txt: a home set and gone back to, Friend's /tpa accepted and Friend arriving
+# after the warmup, an /rtp, and Friend paying for /spawn through xMoney.
+client: --plugin xteleport --xmoney

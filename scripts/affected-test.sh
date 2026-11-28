@@ -139,8 +139,8 @@ check "The loader's shims" core/core-loader/src/velocity/java/co/xenastudios/cor
 check "NeoSkript (its own build and workflow)" neoskript/neoskript-runtime/src/main/java/co/xenastudios/neoskript/runtime/Variables.java "$nothing"
 check "NeoSkript's workflow" .github/workflows/neoskript.yml "$nothing"
 check "Proxy boot script" scripts/boot-proxy.sh $'tasks=\nchecks=\nboot=proxy'
-check "The real client" scripts/budgets/bots/client.js $'tasks=\nchecks=\nboot=bukkit fabric neoforge proxy'
-check "The real client's operator seed" scripts/boot-seeds/client/ops.json $'tasks=\nchecks=\nboot=bukkit fabric neoforge'
+check "The real client" scripts/budgets/bots/client.js $'tasks=\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
+check "The real client's operator seed" scripts/boot-seeds/client/ops.json $'tasks=\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "Fabric boot script" scripts/boot-fabric.sh $'tasks=\nchecks=\nboot=fabric'
 check "NeoForge boot script" scripts/boot-neoforge.sh $'tasks=\nchecks=\nboot=neoforge'
 check "Sponge boot script" scripts/boot-sponge.sh $'tasks=\nchecks=\nboot=sponge'

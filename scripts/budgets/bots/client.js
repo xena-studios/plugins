@@ -8,7 +8,7 @@
 // each check, then CLIENT PASS and exits 0, or CLIENT FAIL and exits 1.
 //
 //   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xplots|xstats|xstats-family|xstats-network] [--zchat] [--xmoney]
-//     [--version 1.21.11] [--forge xena:xsample] [--vote-port 8192] [--vote-token <token>] [--fabric] [--fixed-language]
+//     [--version 1.21.11] [--forge xena:xsample] [--vote-port 8192] [--vote-token <token>] [--fabric] [--sponge] [--fixed-language]
 //
 // --plugin picks whose commands it checks: xSample's (the default), xUtilities' (/fly,
 // /heal and /back, a teleport and its way back, and /gamemode's completion), or zChat's (a
@@ -61,6 +61,10 @@
 // language (Fabric on 1.20.1, which boot-fabric.sh passes it for): Joiner reads English there, so
 // each reply expected in German is expected in English, and changes of language aren't checked.
 //
+// And on Sponge (scripts/boot-sponge.sh's "client:" step, which adds --sponge): Sponge's checks
+// take Fabric's side where Sponge has the same design (no teleport event for xUtilities' /back,
+// languages compared every 5 seconds), and their own where it differs, as each says.
+//
 // The Minecraft version is the server's own (mineflayer asks it first), so one script runs
 // from Spigot 1.8.8 to the newest version mineflayer speaks; --version sets it instead, for a
 // proxy, which speaks every version and answers a ping with the newest. --forge sends a plugin
@@ -81,10 +85,13 @@ const votePort = Number(option('--vote-port', 8192))
 const voteToken = option('--vote-token', '')
 // The server is Fabric (scripts/boot-fabric.sh passes it): a few checks differ there by design.
 const onFabric = process.argv.includes('--fabric')
+// The server is Sponge (scripts/boot-sponge.sh passes it).
+const onSponge = process.argv.includes('--sponge')
 // How long a client's change of language takes to reach the server's messages. Fabric API has no
 // event for it, so the core compares the players' languages every FabricFamily.LANGUAGE_CHECK
-// (5 seconds): a change shows within one of those, plus a margin for a slow tick.
-const languageChange = onFabric ? 7000 : 2000
+// (5 seconds): a change shows within one of those, plus a margin for a slow tick. Sponge's player
+// cache compares them every 5 seconds too (the client-settings event changed shape between API lines).
+const languageChange = onFabric || onSponge ? 7000 : 2000
 // The server reads no client language (Fabric on 1.20.1): Joiner reads the default, English.
 const fixedLanguage = process.argv.includes('--fixed-language')
 // What Joiner, whose client is in German, should read: the German, or with --fixed-language the
@@ -148,8 +155,8 @@ async function xutilities () {
   await command('/heal', de('geheilt', 'healed'), '/heal answers the player in German')
   const modes = await completions('/gamemode ')
   check('tab completion of /gamemode', ['survival', 'creative'].every((m) => modes.includes(m)), `/gamemode  completed to ${JSON.stringify(modes)}`)
-  if (onFabric) {
-    // Fabric has no teleport event, so /back remembers deaths there, not vanilla's /tp (the
+  if (onFabric || onSponge) {
+    // Fabric has no teleport event (and on Sponge, xUtilities doesn't listen to its move event), so /back remembers deaths there, not vanilla's /tp (the
     // docs' platform table): away with /tp, die there, respawn, and /back returns to the spot.
     // 100 blocks: a respawn lands anywhere within the spawn radius (10 by default) of the world's
     // spawn, so the death spot has to be well beyond that for "respawned away" to mean something.
@@ -206,10 +213,13 @@ async function zchat () {
     }
     return false
   }
-  // Chat in zChat's default format, drawn once: both players see the same line.
+  // Chat in zChat's default format, drawn once: both players see the same line. Sponge's own
+  // permission service gives an operator every node, zChat's admin format's among them, so Joiner
+  // chats in that one there (decisions/2026-11-28-zchat-on-sponge.md).
   let from = friendHeard.length
-  await command('hello from the client', `${username}: hello from the client`, "chat in zChat's format, to the sender")
-  check('chat in zChat\'s format, to another player', await friendHears(`${username}: hello from the client`, from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
+  const line = onSponge ? `[Admin] ${username} » hello from the client` : `${username}: hello from the client`
+  await command('hello from the client', line, "chat in zChat's format, to the sender")
+  check('chat in zChat\'s format, to another player', await friendHears(line, from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
   // The filter, on a player without its bypass.
   let mine = heard.length
   friend.chat('you badword1 there')
@@ -684,8 +694,9 @@ async function run () {
   const sub = await completions('/xsample ')
   check('tab completion of subcommands', ['give', 'reload', 'debug'].every((s) => sub.includes(s)), `/xsample  completed to ${JSON.stringify(sub)}`)
   // A core message, drawn in the client's language: German. xSample's Fabric sandbox ships no
-  // lang/ files (core/platform-fabric/sandbox's XSampleMod), so there it's English.
-  await command('/xsample debug', onFabric || fixedLanguage ? 'Checking xSample' : 'Prüfe', "a reply in the client's language (German)")
+  // lang/ files (core/platform-fabric/sandbox's XSampleMod), nor does its Sponge plugin
+  // (XSampleSponge), so there it's English.
+  await command('/xsample debug', onFabric || onSponge || fixedLanguage ? 'Checking xSample' : 'Prüfe', "a reply in the client's language (German)")
   // The client switches to English: the next reply follows.
   if (!fixedLanguage) {
     bot.setSettings({ locale: 'en_us' })

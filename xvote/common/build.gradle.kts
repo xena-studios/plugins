@@ -53,6 +53,7 @@ xenaReference {
     platform("velocity", "Velocity", "3.4", java = 21, since = "2.0.0")
     platform("bungeecord", "BungeeCord", "1.21", java = 17, since = "2.0.0")
     platform("neoforge", "NeoForge", "1.20.1", java = 17, status = "planned")
-    platform("sponge", "Sponge", "latest", status = "planned")
+    // Sponge from API 8, SpongeVanilla 1.16.5: one jar for every API line.
+    platform("sponge", "Sponge", "1.16.5", java = 8, since = "2.0.0")
     platform("pumpkin", "Pumpkin", "latest", status = "planned")
 }

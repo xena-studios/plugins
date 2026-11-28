@@ -68,7 +68,10 @@ ids=()
 for jar in "${jars[@]}"; do
   descriptor=$(unzip -p "$jar" META-INF/sponge_plugins.json 2>/dev/null || true)
   [[ -n $descriptor ]] || { echo "$(basename "$jar") isn't a Sponge plugin: it has no META-INF/sponge_plugins.json" >&2; exit 2; }
-  ids+=("$(sed -n 's/.*"id": *"\([^"]*\)".*/\1/p' <<<"$descriptor" | grep -v '^spongeapi$' | head -1)")
+  # Each "id" in the file, whatever its layout: the first that isn't a dependency's (spongeapi).
+  id=$(grep -oE '"id"[[:space:]]*:[[:space:]]*"[^"]+"' <<<"$descriptor" | sed -E 's/.*"([^"]+)"$/\1/' | grep -vx spongeapi | head -1 || true)
+  [[ -n $id ]] || { echo "$(basename "$jar")'s META-INF/sponge_plugins.json names no plugin id" >&2; exit 2; }
+  ids+=("$id")
 done
 ours=$(IFS='|'; echo "${ids[*]}")
 

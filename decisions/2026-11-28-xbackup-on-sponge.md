@@ -1,0 +1,10 @@
+# xBackup on Sponge: the pause through Minecraft's own save commands (2026-11-28)
+
+xBackup's Sponge adapter (`xbackup/sponge`, M16, #134), on platform-sponge ([2026-11-28-platform-sponge.md](2026-11-28-platform-sponge.md)). In 2.0.0, the unreleased version ([2026-11-28-neoforge-and-forge.md](2026-11-28-neoforge-and-forge.md)).
+
+- **The pause is `/save-off`, `/save-all flush`, `/save-on`,** run through Sponge's command manager on the server thread: the same on every API line, where SpongeAPI's own world-saving calls changed shape (a world's serialization behaviour became a data key in API 17, as its border did, and reading such keys from a world's properties throws there). `/save-all flush` writes every changed chunk, the players and `level.dat`, and waits for the region writers, as Fabric's `saveAllChunks(flush)` does; the boot checks a changed chunk is in the backup after it.
+- **One switch, not one a world:** Minecraft's commands turn the whole server's autosave off and on, and a backup takes it as on when it starts. So an owner's own `/save-off` (an arena that resets) is turned back on after a backup, where on Bukkit and Fabric such worlds are left alone.
+- **World folders** are each loaded world's directory, those inside another's left to it (SpongeVanilla keeps every dimension under the main world's). The server's other files are backed up from the game folder, `mods/` among them; Sponge can't turn a plugin off while it runs, so every plugin's data is taken as in use.
+- **A staged restore** is put in place as Sponge constructs the plugin, before any world loads (`RestoreOnStart`), as on Fabric. SQLite for the databases no Xena plugin has open is fetched the first time a backup needs it (Sponge ships no driver).
+- **The jar is 1,100 KiB** (budget 1,210), over the 500 KiB target for the stdlib and the YAML parser inside.
+- Booted with its console checks (a backup with the pause and flush, a changed chunk read after the flush, a full verify, a staged restore and its cancel, a reload, debug) on SpongeVanilla 1.16.5 (API 8, Java 17) and 26.3 (API 21, Java 25).

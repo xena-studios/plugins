@@ -240,6 +240,7 @@ jobs:
             core/core-testing/sample/sponge/build/r8/XSample-Sponge.jar
             xutilities/sponge/build/r8/xUtilities-Sponge.jar
             zchat/sponge/build/r8/zChat-Sponge.jar
+            xmoney/sponge/build/r8/xMoney-Sponge.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the

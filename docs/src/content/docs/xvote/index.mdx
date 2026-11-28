@@ -1,6 +1,6 @@
 ---
 title: xVote
-description: "xVote: free, open-source vote rewards with a built-in Votifier for Paper, Folia, Spigot, Fabric, Velocity and BungeeCord: rewards per site, streaks, a vote party and leaderboards, each vote paid once, on whichever server the player is on."
+description: "xVote: free, open-source vote rewards with a built-in Votifier for Paper, Folia, Spigot, Fabric, Sponge, Velocity and BungeeCord: rewards per site, streaks, a vote party and leaderboards, each vote paid once, on whichever server the player is on."
 sidebar:
   label: Overview
   order: 0
@@ -30,7 +30,7 @@ Replace the jar and restart: your votes, totals, keys and tokens are read as the
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, a jar per Minecraft line on Fabric (server-side only: players install nothing), and a jar each for Velocity and BungeeCord.
+One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, a jar per Minecraft line on Fabric (server-side only: players install nothing), one jar for Sponge from API 8 (1.16.5) to the newest, and a jar each for Velocity and BungeeCord.
 
 <Reference plugin="xvote" show="platforms" />
 
@@ -38,7 +38,7 @@ One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included,
 | --- | --- |
 | **Paper and Folia** | Rewards are given on each player's own thread. Reward items take `/give`'s item text, components included, and what doesn't fit waits for `/vote claim`. |
 | **Spigot and CraftBukkit** | The same, with items by name (`diamond`, `wool:14` on old versions) before 1.20.5, whose servers read components. |
-| **Fabric** | Items go through Minecraft's own `/give` (what doesn't fit drops at the player's feet, as `/give` does) and sounds through `/playsound`. Money through xMoney. |
+| **Fabric and Sponge** | Items go through Minecraft's own `/give` (what doesn't fit drops at the player's feet, as `/give` does) and sounds through `/playsound`. Money through xMoney. |
 | **Velocity and BungeeCord** | The network's receiver: it stores and counts each vote in the database the servers share, and the player's server pays it. See [Networks](/xvote/networks/). |
 
 ## How it works

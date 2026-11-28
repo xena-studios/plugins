@@ -51,6 +51,7 @@ bukkit/          the Paper, Folia, Spigot and CraftBukkit jar, 1.8.8 on: the joi
                  where it exists, modern/), the Bukkit events, and the release of every jar
 velocity/, bungee/   the proxies' jars: logins refused before a server, scoped bans at the server switch
 fabric/          the Fabric mod, a branch of core/platform-fabric's own build
+sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin)
 *-checks.txt, boot.sh, network.sh   what the boot, client and network tests run and expect
 CHANGELOG.md     one section per release; the release workflow publishes it
 modrinth.md      the Modrinth and Hangar project page, published when it changes on main

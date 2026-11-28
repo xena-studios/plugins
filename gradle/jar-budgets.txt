@@ -239,6 +239,11 @@
 :core:platform-fabric:xrewind:1.20.1 755
 :core:platform-fabric:xrewind:1.21.11 757
 :core:platform-fabric:xrewind:26.3 770
+# On NeoForge, 697 KiB a line with the world hooks' mixins, shrunk, its core relocated
+# (xena.neoforge-mod), as on Fabric; lines size + about 8%. Not on Forge 1.20.1 (no world hooks).
+:core:platform-neoforge:xrewind:1.21.1 755
+:core:platform-neoforge:xrewind:1.21.11 755
+:core:platform-neoforge:xrewind:26.3 755
 # xLimits 1.0 (M14), shrunk: 632 KiB on Bukkit, over the 500 KiB target with the reason recorded
 # in decisions/2026-11-27-xlimits.md: about 400 KiB the shared core (commands, config, messages,
 # the family, importers) and its world hooks (block, entity and container changes, from 1.13),

@@ -1,6 +1,6 @@
 ---
 title: Install
-description: "Install xRewind on your server: the steps for Paper, Folia, Spigot and Fabric."
+description: "Install xRewind on your server: the steps for Paper, Folia, Spigot, Fabric and NeoForge."
 sidebar:
   order: 1
 ---
@@ -11,7 +11,7 @@ Pick your platform.
 
 <InstallTabs plugin="xrewind" />
 
-On the first start xRewind writes `config.yml`, one file per language in `lang/`, and its SQLite database `history.db`, in `plugins/xRewind/` (Bukkit) or `config/xrewind/` (Fabric). Fabric servers have no database driver of their own, so SQLite's (or MySQL's) is downloaded once into the family's `libraries/` folder. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric).
+On the first start xRewind writes `config.yml`, one file per language in `lang/`, and its SQLite database `history.db`, in `plugins/xRewind/` (Bukkit) or `config/xrewind/` (Fabric and NeoForge). Fabric servers have no database driver of their own, so SQLite's (or MySQL's) is downloaded once into the family's `libraries/` folder. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric and NeoForge).
 
 Logging starts at once: changes wait in memory for the database for the moment it takes to open.
 

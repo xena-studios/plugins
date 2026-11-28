@@ -1503,6 +1503,20 @@ jobs:
           scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
             --checks xbans/neoforge/boot-checks.txt "${args[@]}" \
             "$libs"/xbans-"$LOADER"-*+"$VERSION".jar
+      - name: boot xVanish
+        # xVanish's mixins are NeoForge's alone: Forge 1.20.1 has no xVanish.
+        if: matrix.cell.loader == 'neoforge'
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          libs=core/platform-neoforge/build/libs
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xvanish/neoforge/client-checks.txt
+            "$libs"/zchat-"$LOADER"-*+"$VERSION".jar "$libs"/xteleport-"$LOADER"-*+"$VERSION".jar)
+          scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
+            --checks xvanish/neoforge/boot-checks.txt "${args[@]}" \
+            "$libs"/xvanish-"$LOADER"-*+"$VERSION".jar
       - name: family test
         if: matrix.cell.family
         env:

@@ -193,6 +193,11 @@
 :core:platform-fabric:xvanish:1.20.1 556
 :core:platform-fabric:xvanish:1.21.11 558
 :core:platform-fabric:xvanish:26.3 551
+# On NeoForge, 530 KiB a line with its two mixins, shrunk, its core relocated
+# (xena.neoforge-mod), as on Fabric; lines size + about 8%. Not on Forge 1.20.1 (SRG names).
+:core:platform-neoforge:xvanish:1.21.1 575
+:core:platform-neoforge:xvanish:1.21.11 575
+:core:platform-neoforge:xvanish:26.3 575
 
 # xMarket 1.0 (M9), shrunk: 778 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-27-xmarket.md: about 400 KiB the shared core (its database layer, commands,

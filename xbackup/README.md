@@ -48,6 +48,7 @@ common/          everything xBackup does, in Kotlin Multiplatform. commonMain: t
 bukkit/          the Paper, Folia, Spigot and CraftBukkit jar, 1.8.8 on: the world pause for each, the Bukkit events,
                  `java -jar xBackup.jar` (XBackupCli), and the release of every jar
 fabric/          the Fabric mod, a branch of core/platform-fabric's own build
+sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin)
 *-checks.txt, boot.sh   what the boot tests run and expect
 CHANGELOG.md     one section per release; the release workflow publishes it
 modrinth.md      the Modrinth and Hangar project page, published when it changes on main

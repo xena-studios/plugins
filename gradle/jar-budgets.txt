@@ -240,6 +240,9 @@
 :core:platform-fabric:xbackup:1.20.1 805
 :core:platform-fabric:xbackup:1.21.11 805
 :core:platform-fabric:xbackup:26.3 820
+# On Sponge, 1100 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
+# loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
+:xbackup:sponge 1210
 
 # xRewind 2.0 (M12), shrunk: 815 KiB on Bukkit, over the 500 KiB target (and 1.x's 327) with the
 # reason recorded in decisions/2026-11-27-xrewind-2.md: about 420 KiB the shared core (its

@@ -1,6 +1,6 @@
 ---
 title: Install
-description: "Install xBackup on your server: the steps for Paper, Folia, Spigot, Fabric and Sponge."
+description: "Install xBackup on your server: the steps for Paper, Folia, Spigot, Fabric, NeoForge, Forge and Sponge."
 sidebar:
   order: 1.2
 ---
@@ -11,7 +11,7 @@ Pick your platform.
 
 <InstallTabs plugin="xbackup" />
 
-On the first start xBackup writes `config.yml` and one file per language in `lang/`, in `plugins/xBackup/` (Bukkit) or `config/xbackup/` (Fabric and Sponge). The first backup runs a minute after the start, then once an hour. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric and Sponge).
+On the first start xBackup writes `config.yml` and one file per language in `lang/`, in `plugins/xBackup/` (Bukkit) or `config/xbackup/` (Fabric, NeoForge, Forge and Sponge). The first backup runs a minute after the start, then once an hour. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric, NeoForge, Forge and Sponge).
 
 - Move the repository to a second disk if you have one: a backup on the server's own disk doesn't survive that disk. See [Configuration](/xbackup/configuration/#repository).
 - Add a [remote](/xbackup/remotes/) for a copy off the machine.

@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+[[mods]]
+modId = "xbackup"
+version = "${version}"
+displayName = "xBackup"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xbackup/"
+description = "Backups that never stall the server: deduplicated, checked, copied off-site, restored safely. Server-side: players install nothing."
+
+[[dependencies.xbackup]]
+modId = "forge"
+mandatory = true
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xbackup]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xbackup]]
+modId = "kotlinforforge"
+mandatory = true
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

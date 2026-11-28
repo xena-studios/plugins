@@ -14,7 +14,7 @@ The only work on the server's own threads is the pause: autosave off, players sa
 | Paper | `World#setAutoSave(false)` | `World#save(true)`, which writes each changed chunk before it returns. |
 | Folia | the same | `World#save(true)` once per region, on that region's thread, all in parallel: it only saves its own region. |
 | Spigot, CraftBukkit, Paper before `save(true)` | the same | `World#save()`, which hands chunks to the server's writer thread; xBackup then waits, off the server's threads, until the region files stop changing. |
-| Fabric | each level's `noSave`, as `/save-off` does | `saveAllChunks` with flush and force, as `/save-all flush` does, which waits for the region writers. |
+| Fabric, NeoForge and Forge | each level's `noSave`, as `/save-off` does | `saveAllChunks` with flush and force, as `/save-all flush` does, which waits for the region writers. |
 
 In the boot tests the server's thread spent 10 to 80 ms per backup on Paper 1.21.11, Folia 26.3, Spigot 1.8.8 and Fabric 1.20.1 to 26.3. It grows with how many chunks changed since the last autosave, not with the size of the world. `/backup status` shows the real numbers for each backup.
 

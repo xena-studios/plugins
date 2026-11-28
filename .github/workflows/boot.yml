@@ -248,6 +248,7 @@ jobs:
             xteleport/sponge/build/r8/xTeleport-Sponge.jar
             xbans/sponge/build/r8/xBans-Sponge.jar
             xvote/sponge/build/r8/xVote-Sponge.jar
+            xbackup/sponge/build/r8/xBackup-Sponge.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the

@@ -213,9 +213,9 @@ check "xBackup's family checks" xbackup/bukkit/family-checks.txt \
 check "xBackup's Fabric mod (platform-fabric's build)" xbackup/fabric/src/main/kotlin/co/xenastudios/xbackup/fabric/FabricPause.kt \
   $'checks=\nboot=fabric'
 check "xVanish's common code" xvanish/common/src/commonMain/kotlin/co/xenastudios/xvanish/XVanishPlugin.kt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build\nchecks=\nboot=bukkit fabric proxy'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build\nchecks=\nboot=bukkit fabric neoforge proxy'
 check "xVanish's API" xvanish/api/src/commonMain/kotlin/co/xenastudios/xvanish/api/XVanishApi.kt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build\nchecks=\nboot=bukkit fabric proxy'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build\nchecks=\nboot=bukkit fabric neoforge proxy'
 check "xVanish's Bukkit adapter" xvanish/bukkit/src/main/kotlin/co/xenastudios/xvanish/bukkit/Listeners.kt \
   $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build\nchecks=\nboot=bukkit proxy'
 check "xVanish's real-client checks" xvanish/bukkit/client-checks.txt \

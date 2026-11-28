@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-xBackup's API is the same on Paper, Folia, Spigot, Fabric and Sponge. Get it with `XBackup.api()` once xBackup is enabled (add it to your plugin's `depend`, or `softdepend` and check `XBackup.isEnabled()` first). On Bukkit it's also in the services manager, as `XBackupApi`.
+xBackup's API is the same on Paper, Folia, Spigot, Fabric, NeoForge, Forge and Sponge. Get it with `XBackup.api()` once xBackup is enabled (add it to your plugin's `depend`, or `softdepend` and check `XBackup.isEnabled()` first). On Bukkit it's also in the services manager, as `XBackupApi`.
 
 Every method says how it runs. Reads answer from memory at once, on any thread. Anything that does work returns a `CompletableFuture` that completes off the game threads. Nothing blocks the caller.
 

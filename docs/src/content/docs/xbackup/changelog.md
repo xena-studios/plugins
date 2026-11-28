@@ -11,7 +11,7 @@ sidebar:
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, remotes and repository as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3** **Fabric 1.20.1, 1.21.11 and 26.3**, and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), with xBackup's messages in eight languages. The repository format is 1.x's byte for byte: 2.0 reads every backup 1.0.1 made, and 1.0.1 reads 2.0's. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, remotes and repository as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1**, and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), with xBackup's messages in eight languages. The repository format is 1.x's byte for byte: 2.0 reads every backup 1.0.1 made, and 1.0.1 reads 2.0's. Keep the 1.0.1 jar to go back to.
 
 ### New
 
@@ -19,9 +19,10 @@ The rewrite: the same commands, permissions, settings, remotes and repository as
 - **The Xena plugins' databases are copied by the plugins themselves.** xMoney, xBans and the rest copy their SQLite database for each backup, from their own database writer, between two of their writes: nothing is ever half in a backup, and nothing waits on xBackup. A database on MySQL or MariaDB is named in each backup and in `/backup status` as not in the backups, so nobody mistakes a backup for a copy of it. See [Databases](https://plugins.xenastudios.co/xbackup/databases/).
 - **Spigot, CraftBukkit and older Paper**, from 1.8.8: the worlds are saved with `World#save()` and xBackup waits, off the server's thread, until the region files stop changing.
 - **Fabric**, server-side, in `config/xbackup/`: saving off and the worlds flushed as `/save-off` and `/save-all flush` do.
+- **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1**, server-side, in `config/xbackup/`, the same way.
 - **Messages in `lang/`**, in English, German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese, each player in their own.
 - **`/xbackup debug`** writes a report to share when asking for help.
-- **The command-line restore runs on Java 8** and newer, and restores a Fabric server's backups too.
+- **The command-line restore runs on Java 8** and newer, and restores a Fabric, NeoForge or Forge server's backups too.
 - **A backup during a download or a save leaves the unfinished file out.** A library a plugin is still downloading (`*.part`) or a file being saved (`.<name>.<random>.tmp`) is never backed up, and a file that goes away or keeps changing while it's read is left out of that backup with a note in the console, keeping its copy from the last backup if there is one; the next backup reads it again. Before, it could be copied mid-write with a warning.
 
 ### Upgrading from 1.x

@@ -11,11 +11,11 @@ A database copied as raw bytes while it's being written can come back corrupt, w
 
 xMoney, xBans and every other Xena plugin on the same server tell xBackup where their SQLite databases are. Each backup then asks each plugin for a copy, and the plugin's own database writer makes it between two of its writes, on its own thread, so no payment or ban is ever half in a backup and nothing waits on xBackup. It uses SQLite's `VACUUM INTO`, or the online backup API, or, on an SQLite too old for either, a copy taken with the database locked for writing, its log folded in. `/backup status` lists the plugins whose databases it copied this way.
 
-This works on Bukkit and on Fabric, with the plugins started in any order. A plugin's database shared by several Xena plugins, such as `plugins/Xena/xena.db`, is copied once. Nothing needs setting up.
+This works on Bukkit, Fabric, NeoForge and Forge, with the plugins started in any order. A plugin's database shared by several Xena plugins, such as `plugins/Xena/xena.db`, is copied once. Nothing needs setting up.
 
 ## Any other SQLite database
 
-A plugin outside the family's database (`.db`, `.sqlite`, `.sqlite3`) is copied by SQLite itself, through the server's own SQLite driver (Paper and Spigot ship one). On Fabric, which has none, the driver is downloaded the first time a backup needs it. Its `-wal`, `-shm` and `-journal` files aren't needed and aren't copied. A database that can't be copied that way is left out of that backup, with a warning in the console and in `/backup list`, rather than stored broken.
+A plugin outside the family's database (`.db`, `.sqlite`, `.sqlite3`) is copied by SQLite itself, through the server's own SQLite driver (Paper and Spigot ship one). On Fabric, NeoForge and Forge, which have none, the driver is downloaded the first time a backup needs it. Its `-wal`, `-shm` and `-journal` files aren't needed and aren't copied. A database that can't be copied that way is left out of that backup, with a warning in the console and in `/backup list`, rather than stored broken.
 
 ## MySQL and MariaDB
 

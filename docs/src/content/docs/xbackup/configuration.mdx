@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-The config is `plugins/xBackup/config.yml` (`config/xbackup/config.yml` on Fabric), written on first start. Apply changes with `/xbackup reload`: every setting applies on reload, remotes included. A bad value falls back to its default with a warning in the console. xBackup's messages are in `lang/`: see [Messages](/xbackup/messages/).
+The config is `plugins/xBackup/config.yml` (`config/xbackup/config.yml` on Fabric, NeoForge and Forge), written on first start. Apply changes with `/xbackup reload`: every setting applies on reload, remotes included. A bad value falls back to its default with a warning in the console. xBackup's messages are in `lang/`: see [Messages](/xbackup/messages/).
 
 | Section | What it covers |
 | --- | --- |
@@ -34,8 +34,8 @@ A folder, relative to the server folder or absolute. Left at its default, it's `
 
 ## Sources
 
-- `worlds`: every loaded world's save folder. On 1.21.11 and older Bukkit that's `world`, `world_nether` and `world_the_end`; on 26.x and on Fabric, one `world` folder holds every dimension. Worlds are read during the autosave pause.
-- `plugins`: the plugins folder (the mods folder on Fabric), jars and data. xBackup's own repository and restore folders are never included, nor are `secrets.yml`, SFTP key files and the other files holding [passwords](/xbackup/remotes/#passwords).
+- `worlds`: every loaded world's save folder. On 1.21.11 and older Bukkit that's `world`, `world_nether` and `world_the_end`; on 26.x and on Fabric, NeoForge and Forge, one `world` folder holds every dimension. Worlds are read during the autosave pause.
+- `plugins`: the plugins folder (the mods folder on Fabric, NeoForge and Forge), jars and data. xBackup's own repository and restore folders are never included, nor are `secrets.yml`, SFTP key files and the other files holding [passwords](/xbackup/remotes/#passwords).
 - `server-files`: `server.properties` and the `.yml`, `.json`, `.toml` and `.txt` files beside it (ops, whitelist, bans, `bukkit.yml`), and the `config` folder.
 - `extra`: anything else, by path, such as a world no plugin has loaded.
 

@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-A restore always shows what it will change first, checks every file against the hash it was saved with, and never writes over a running world. What it replaces is kept, in `plugins/xBackup/restore/replaced/<time>/` (`config/xbackup/restore/` on Fabric), until you delete it.
+A restore always shows what it will change first, checks every file against the hash it was saved with, and never writes over a running world. What it replaces is kept, in `plugins/xBackup/restore/replaced/<time>/` (`config/xbackup/restore/` on Fabric, NeoForge and Forge), until you delete it.
 
 ## In game
 
@@ -46,7 +46,7 @@ A restore only ever writes inside its folder. A link in the backup that points o
 
 It needs only Java 8 or newer, not the server, and reads where the repository and remotes are from `plugins/xBackup/restore-settings.properties`, which the plugin keeps up to date, and the remotes' passwords from `secrets.yml`. `--repo <folder>` points it at a repository anywhere else, such as a copy on another machine.
 
-On Fabric, the same jar runs from the server folder and finds `config/xbackup/` itself; download the Bukkit jar for it, from the same release.
+On Fabric, NeoForge and Forge, the same jar runs from the server folder and finds `config/xbackup/` itself; download the Bukkit jar for it, from the same release.
 
 ## How a restore is guarded
 

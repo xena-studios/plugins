@@ -203,9 +203,9 @@ check "xBans' Velocity door" xbans/velocity/src/main/kotlin/co/xenastudios/xbans
 check "xBans' network test" xbans/bungee/network-checks.txt \
   $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=proxy'
 check "xBackup's engine" xbackup/common/src/jvmMain/kotlin/co/xenastudios/xbackup/JvmEngine.kt \
-  $'tasks=:build :xbackup:api:build :xbackup:bukkit:build :xbackup:common:build :xbackup:sponge:build\nchecks=\nboot=bukkit fabric sponge'
+  $'tasks=:build :xbackup:api:build :xbackup:bukkit:build :xbackup:common:build :xbackup:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xBackup's API" xbackup/api/src/commonMain/kotlin/co/xenastudios/xbackup/api/XBackupApi.kt \
-  $'tasks=:build :xbackup:api:build :xbackup:bukkit:build :xbackup:common:build :xbackup:sponge:build\nchecks=\nboot=bukkit fabric sponge'
+  $'tasks=:build :xbackup:api:build :xbackup:bukkit:build :xbackup:common:build :xbackup:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xBackup's Bukkit pause" xbackup/bukkit/src/main/kotlin/co/xenastudios/xbackup/bukkit/BukkitPause.kt \
   $'tasks=:build :xbackup:api:build :xbackup:bukkit:build :xbackup:common:build :xbackup:sponge:build\nchecks=\nboot=bukkit'
 check "xBackup's family checks" xbackup/bukkit/family-checks.txt \

@@ -213,11 +213,9 @@ async function zchat () {
     }
     return false
   }
-  // Chat in zChat's default format, drawn once: both players see the same line. Sponge's own
-  // permission service gives an operator every node, zChat's admin format's among them, so Joiner
-  // chats in that one there (decisions/2026-11-28-zchat-on-sponge.md).
+  // Chat in zChat's default format, drawn once: both players see the same line.
   let from = friendHeard.length
-  const line = onSponge ? `[Admin] ${username} » hello from the client` : `${username}: hello from the client`
+  const line = `${username}: hello from the client`
   await command('hello from the client', line, "chat in zChat's format, to the sender")
   check('chat in zChat\'s format, to another player', await friendHears(line, from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
   // The filter, on a player without its bypass.

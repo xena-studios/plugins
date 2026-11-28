@@ -1,8 +1,0 @@
-# zChat beside xMoney in xMoney's Sponge boot tests (xmoney/sponge/zchat-client-checks.txt): its
-# chat format shows the sender's balance, through the <balance> tag xMoney gives zChat. Sponge's own
-# permission service gives an operator every node, the groups' too, so there are no groups: the
-# operator chats in the default format, as on Bukkit and Fabric. The rest is zChat's defaults.
-config-version: 3
-formatting:
-  default-format: "<gray>[<balance>] <player>:</gray> <white><message></white>"
-  groups: {}

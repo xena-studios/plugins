@@ -1,0 +1,9 @@
+# Sponge: a subject given every node gets the plugin's declared defaults (2026-11-28)
+
+platform-sponge's permissions (`SpongePermissions`, M16, #134; [2026-11-28-platform-sponge.md](2026-11-28-platform-sponge.md)) ask Sponge's permission service first. Sponge's own service, the one a server without a permissions plugin has, gives an operator every node there is, so it answered yes to nodes a plugin declares for no one by default: an operator was kept off xStats' leaderboards (`xstats.leaderboard.exclude`), would have had every xMarket discount, and chatted in zChat's admin format, where a Bukkit or Fabric operator has none of those. So:
+
+- **A subject that has `xena.internal.granted-everything`,** a node no one gives, is taken as given everything (an operator under Sponge's own service, or a `*` under a permissions plugin), and **the service isn't asked about the plugin's nodes for them:** the declared defaults decide, by whether they're an operator, as on Bukkit. An operator gets what's for operators (`/xstats board`, `/eco`) and not what's for no one.
+- **Everyone else** is answered by the service as before: LuckPerms' grants and denials, then declared parents, then the defaults.
+- What it costs: a `*` under LuckPerms no longer grants a plugin's no-one-by-default nodes (`xstats.leaderboard.exclude`, a discount); give those nodes by name. That's what they're for.
+- xMarket's discounts already asked for nodes "given outright" ([2026-11-28-xmarket-on-sponge.md](2026-11-28-xmarket-on-sponge.md)); this does the same for every check.
+- The real clients' zChat scenario on Sponge expects the default format for the operator again, and xMoney's Sponge client test uses its Fabric zChat seed ([2026-11-28-real-clients-on-sponge.md](2026-11-28-real-clients-on-sponge.md) described the workaround this replaces).

@@ -170,6 +170,17 @@ public class SpongePlatform(
     @Volatile
     private var ticks: ScheduledTask? = null
 
+    @Volatile
+    private var madeMenus: SpongeMenus? = null
+
+    /**
+     * The plugin's chest menus ([co.xenastudios.core.common.menu.Menus]), made the first time
+     * they're asked for: a plugin that never opens one never loads them. Every one still open is
+     * closed as the server stops, a deposit's items handed to its handler first.
+     */
+    public val menus: SpongeMenus
+        get() = madeMenus ?: synchronized(this) { madeMenus ?: SpongeMenus(this, log).also { madeMenus = it } }
+
     init {
         listen(object : TypeToken<RegisterCommandEvent<Command.Raw>>() {}) { event -> commands.register(event) }
         listen(object : TypeToken<StartingEngineEvent<Server>>() {}) { event ->
@@ -179,7 +190,11 @@ public class SpongePlatform(
             ticks = engine.scheduler().submit(Task.builder().plugin(container).interval(Ticks.of(1)).execute(Runnable { scheduler.tick() }).build())
         }
         listen(object : TypeToken<StartedEngineEvent<Server>>() {}) { _ -> fire(ServerStartedEvent.TYPE) { ServerStartedEvent() } }
-        listen(object : TypeToken<StoppingEngineEvent<Server>>() {}) { _ -> fire(ServerStoppingEvent.TYPE) { ServerStoppingEvent() } }
+        listen(object : TypeToken<StoppingEngineEvent<Server>>() {}) { _ ->
+            // Deposits give their items back while their players are still there to have them.
+            madeMenus?.closeAll()
+            fire(ServerStoppingEvent.TYPE) { ServerStoppingEvent() }
+        }
         // After every plugin's own stopping listeners, so a plugin's last saves still run.
         listen(object : TypeToken<StoppingEngineEvent<Server>>() {}, Order.POST) { _ ->
             updates?.let { (checker, subscription) -> subscription.cancel(); checker.close() }

@@ -30,8 +30,8 @@ import net.kyori.adventure.text.Component as AdventureComponent
  * greedy argument per raw command, so players see our suggestions but not Brigadier's argument
  * hints, as on Bukkit.
  *
- * Sponge takes commands in its `RegisterCommandEvent`, as the server starts, and can't take one
- * away: so each label stays registered for the life of the server, and the newest dispatcher
+ * Sponge takes commands in its `RegisterCommandEvent`, as the server starts (and again on a
+ * datapack `/reload`), and can't take one away: so each label stays registered for the life of the server, and the newest dispatcher
  * decides what it does. A root a reload turned off answers as an unknown command would, and is
  * hidden from players' command trees ([Command.Raw.canExecute]); a root a reload turned on that
  * wasn't registered at startup is registered then, through the command manager's registrar, and
@@ -91,9 +91,14 @@ public class SpongeCommands internal constructor(
         dispatcher = null
     }
 
-    /** Registers every label of the current dispatcher's roots: from Sponge's `RegisterCommandEvent`. */
+    /**
+     * Registers every label of the current dispatcher's roots: from Sponge's `RegisterCommandEvent`,
+     * as the server starts and again on a datapack `/reload` (API 8 builds its command tree anew
+     * then, so what was registered before is gone and vanilla's `/msg` would be back).
+     */
     internal fun register(event: org.spongepowered.api.event.lifecycle.RegisterCommandEvent<Command.Raw>) = synchronized(this) {
         started = true
+        registered.clear()
         val roots = dispatcher?.tree?.roots ?: return@synchronized
         for (root in roots) {
             for (label in labels(root)) {

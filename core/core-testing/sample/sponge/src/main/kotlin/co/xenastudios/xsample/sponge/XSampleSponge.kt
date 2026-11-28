@@ -34,6 +34,8 @@ public class XSampleSponge @Inject constructor(container: PluginContainer) : Spo
             registrar = platform.commands,
             about = platform::about,
             adminText = AdminText.of(translations, platform::locale),
+            // The chat format, through Sponge's chat event.
+            chat = { platform.chat() },
         )
         platform.permissions.sync(SamplePermissions.permissions + sample.admin.permissions.permissions)
         sample.enable()

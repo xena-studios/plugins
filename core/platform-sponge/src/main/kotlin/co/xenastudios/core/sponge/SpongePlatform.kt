@@ -3,10 +3,13 @@ package co.xenastudios.core.sponge
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.event.Event
 import co.xenastudios.core.api.event.EventBus
+import co.xenastudios.core.api.event.EventPriority
+import co.xenastudios.core.common.chat.ChatBridge
 import co.xenastudios.core.api.event.EventType
 import co.xenastudios.core.api.event.Subscription
 import co.xenastudios.core.common.command.CommandSource
 import co.xenastudios.core.common.event.SimpleEventBus
+import co.xenastudios.core.common.i18n.LanguageTag
 import co.xenastudios.core.common.i18n.MessageKey
 import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.common.permission.Permission
@@ -24,6 +27,7 @@ import co.xenastudios.core.common.update.UpdateNotices
 import co.xenastudios.core.common.update.UpdateSettings
 import co.xenastudios.core.jvm.db.DriverFetcher
 import co.xenastudios.core.jvm.db.OnDemandDriverFetcher
+import co.xenastudios.core.jvm.i18n.LangFolder
 import co.xenastudios.core.jvm.platform.FolderStorage
 import co.xenastudios.core.jvm.scheduler.TickScheduler
 import co.xenastudios.core.jvm.text.AdventureRenderer
@@ -45,6 +49,7 @@ import org.spongepowered.api.event.network.ServerSideConnectionEvent
 import org.spongepowered.api.scheduler.ScheduledTask
 import org.spongepowered.api.scheduler.Task
 import org.spongepowered.api.util.Ticks
+import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.seconds
@@ -153,6 +158,13 @@ public class SpongePlatform(
      */
     public val family: SpongeFamily by lazy { SpongeFamily(this) }
 
+    /**
+     * Starts hearing chat for the plugin at [priority] among other plugins ([SpongeChat]); nothing
+     * listens until this is called. [ChatBridge.close] stops it.
+     */
+    @JvmOverloads
+    public fun chat(priority: EventPriority = EventPriority.NORMAL): ChatBridge = SpongeChat(this, priority, log)
+
     @Volatile
     private var ticks: ScheduledTask? = null
 
@@ -224,6 +236,20 @@ public class SpongePlatform(
         val base = own.removeSuffix(classFile)
         val url = loader.getResources(path).toList().firstOrNull { it.toString() == base + path } ?: return null
         return url.openStream().use { it.readBytes() }
+    }
+
+    /**
+     * The translations this plugin's jar ships, for [tags]: `lang/<tag>.yml` each, or the shrunk
+     * jar's one bundle of them ([LangFolder.BUNDLE]), read from the plugin's own jar ([resource]).
+     */
+    public fun shipped(tags: List<LanguageTag>): Map<LanguageTag, String> {
+        val out = LinkedHashMap<LanguageTag, String>()
+        val bundle by lazy { resource(LangFolder.BUNDLE)?.let { LangFolder.bundle(String(it, StandardCharsets.UTF_8)) }.orEmpty() }
+        for (tag in tags) {
+            val file = resource("lang/$tag.yml")
+            if (file != null) out[tag] = String(file, StandardCharsets.UTF_8) else bundle[tag.toString()]?.let { out[tag] = it }
+        }
+        return out
     }
 
     /**

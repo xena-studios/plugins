@@ -226,11 +226,11 @@ check "xVanish's network test" xvanish/bukkit/network-checks.txt \
 check "xVanish's Fabric mod (platform-fabric's build)" xvanish/fabric/src/main/kotlin/co/xenastudios/xvanish/fabric/FabricVanishServer.kt \
   $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build\nchecks=\nboot=fabric'
 check "xMarket's common code" xmarket/common/src/commonMain/kotlin/co/xenastudios/xmarket/Trades.kt \
-  $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=bukkit fabric'
+  $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xMarket's API" xmarket/api/src/commonMain/kotlin/co/xenastudios/xmarket/api/XMarketApi.kt \
-  $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=bukkit fabric'
+  $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xMarket's price list sources" xmarket/prices/base.txt \
-  $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=bukkit fabric'
+  $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xMarket's Bukkit adapter" xmarket/bukkit/src/main/kotlin/co/xenastudios/xmarket/bukkit/BukkitMarketServer.kt \
   $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=bukkit'
 check "xMarket's real-client checks" xmarket/bukkit/xmoney-client-checks.txt \

@@ -33,6 +33,7 @@ import co.xenastudios.core.jvm.scheduler.TickScheduler
 import co.xenastudios.core.jvm.text.AdventureRenderer
 import co.xenastudios.core.jvm.update.JvmHttp
 import co.xenastudios.core.loader.LibraryCache
+import co.xenastudios.core.loader.Manifest
 import co.xenastudios.core.loader.OnDemandLibraries
 import io.leangen.geantyref.TypeToken
 import org.spongepowered.api.Server
@@ -49,6 +50,7 @@ import org.spongepowered.api.event.network.ServerSideConnectionEvent
 import org.spongepowered.api.scheduler.ScheduledTask
 import org.spongepowered.api.scheduler.Task
 import org.spongepowered.api.util.Ticks
+import java.io.ByteArrayInputStream
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import kotlin.concurrent.Volatile
@@ -272,7 +274,7 @@ public class SpongePlatform(
 
     /**
      * Fetches a JDBC driver the server doesn't have, for [co.xenastudios.core.jvm.db.Drivers]:
-     * the drivers this plugin's build pinned (`META-INF/xena/on-demand-libraries.txt`), downloaded
+     * the drivers this plugin's build pinned (`META-INF/xena/on-demand-libraries.txt` in its own jar), downloaded
      * into `config/xena/libraries/` and checked against the pin each time, as on Fabric. `null`
      * when the jar pins none.
      */
@@ -283,8 +285,10 @@ public class SpongePlatform(
             mirror?.split(',')?.map { it.trim() } ?: LibraryCache.DEFAULT_MIRRORS,
             "Set a Maven mirror with -Dxena.libraries.mirror=<url>, or put the jar in config/xena/libraries/ by hand.",
         )
+        // From this plugin's own jar ([resource]): through the class loader every Sponge plugin
+        // shares, the list found by name could be another Xena plugin's (zChat's, which pins none).
         val libraries = try {
-            OnDemandLibraries.read(bootstrap.javaClass.classLoader, cache)
+            OnDemandLibraries(resource(OnDemandLibraries.RESOURCE)?.let { Manifest.parse(ByteArrayInputStream(it)) }.orEmpty(), cache)
         } catch (e: java.io.IOException) {
             log.warn("Couldn't read ${OnDemandLibraries.RESOURCE} from the plugin's jar, so no database driver can be downloaded", e)
             return null

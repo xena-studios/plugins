@@ -74,7 +74,10 @@ public class SpongeOnlinePlayers internal constructor() : OnlinePlayers {
 /** Each player's language, from the settings their client sends, as Minecraft writes it: `pt_br`. */
 public object SpongeLanguages {
     /** [player]'s client locale. */
-    public fun clientLocale(player: ServerPlayer): String = player.locale().toString().lowercase(Locale.ROOT)
+    public fun clientLocale(player: ServerPlayer): String = locale(player.locale())
+
+    /** [locale] as Minecraft writes it: `pt_br`. */
+    public fun locale(locale: Locale): String = locale.toString().lowercase(Locale.ROOT)
 }
 
 /**

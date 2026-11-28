@@ -11,4 +11,11 @@ class SpongeCommandsTest {
         // An alias is the label the dispatcher sees, as on every platform.
         assertEquals("xs reload", SpongeCommands.line("xs", "reload"))
     }
+
+    @Test
+    fun `completions are of what follows the label, even when nothing does yet`() {
+        // `/pay ` with nothing after it: the dispatcher completes the first argument, not the label.
+        assertEquals("pay ", SpongeCommands.completionLine("pay", ""))
+        assertEquals("xsample gi", SpongeCommands.completionLine("xsample", "gi"))
+    }
 }

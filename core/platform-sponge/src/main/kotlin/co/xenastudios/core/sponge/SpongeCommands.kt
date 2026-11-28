@@ -140,7 +140,7 @@ public class SpongeCommands internal constructor(
 
         override fun complete(cause: CommandCause, arguments: ArgumentReader.Mutable): List<CommandCompletion> {
             val now = current(rootName, label) ?: return emptyList()
-            return now.suggest(source(cause), line(label, arguments.remaining())).map { CommandCompletion.of(it) }
+            return now.suggest(source(cause), completionLine(label, arguments.remaining())).map { CommandCompletion.of(it) }
         }
 
         override fun canExecute(cause: CommandCause): Boolean {
@@ -160,6 +160,13 @@ public class SpongeCommands internal constructor(
     internal companion object {
         /** The whole line the dispatcher reads: the label, then what was typed after it. */
         fun line(label: String, remaining: String): String = if (remaining.isEmpty()) label else "$label $remaining"
+
+        /**
+         * The line the dispatcher completes. Sponge asks a raw command for completions only once
+         * the label and a space are typed, and hands it what follows (nothing, for `/pay `), so
+         * the line always has the space: without it, the dispatcher would complete the label.
+         */
+        fun completionLine(label: String, remaining: String): String = "$label $remaining"
     }
 }
 

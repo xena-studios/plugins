@@ -30,6 +30,7 @@ From the repo root (setup, tests and pull requests are in [CONTRIBUTING.md](../C
 ```sh
 ./gradlew :zchat:common:build :zchat:bukkit:build     # tests on the JVM and wasmWasi, the R8 jar and its budget
 ./gradlew :zchat:bukkit:runServer                     # a Paper server with the jar, in zchat/bukkit/run/
+./gradlew :zchat:sponge:build                     # the Sponge jar (build/r8/), its budget and API checks
 ./gradlew -p core/platform-fabric :zchat:26.3:collect # the Fabric jar for one Minecraft line, in core/platform-fabric/build/libs/
 zchat/bukkit/boot.sh paper 26.3 --java <JDK 25 home>  # the boot checks on a real server
 ./gradlew :zchat:api:updateKotlinAbi                  # after a deliberate API change
@@ -44,6 +45,7 @@ common/     everything zChat does, in Kotlin Multiplatform: the config and its m
 bukkit/     the Paper, Folia, Spigot and CraftBukkit jar: what it does to players, from 1.8.8 on, PlaceholderAPI
             and the Bukkit events
 fabric/     the Fabric mod, a branch of core/platform-fabric's own build, one jar per Minecraft line
+sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin)
 CHANGELOG.md   one section per release; the release workflow publishes it
 modrinth.md    the Modrinth and Hangar project page, published when it changes on main
 ```

@@ -1,0 +1,11 @@
+# xTeleport on Sponge: chunks on the server thread, blocks by id, and three calls found by shape (2026-11-28)
+
+xTeleport's Sponge adapter (`xteleport/sponge`, M16, #134), on platform-sponge ([2026-11-28-platform-sponge.md](2026-11-28-platform-sponge.md)). In 2.0.0, the unreleased version ([2026-11-28-neoforge-and-forge.md](2026-11-28-neoforge-and-forge.md)).
+
+- **Homes, warps, the spawn, `/tpa` and `/rtp`, with costs through xMoney** (its API by reflection, as on Fabric: Sponge plugins share one class loader). Worlds are dimensions, with Bukkit's `world`, `world_nether` and `world_the_end` for the vanilla three, as on Fabric.
+- **`/rtp` loads one candidate chunk a tick, on the server thread:** SpongeAPI loads and generates a chunk only there (`World.loadChunk`), as Spigot does. `/xteleport debug` says so.
+- **Blocks are told apart by their ids** (`minecraft:lava`, `_leaves`, `_bed`) and SpongeAPI's solid, full-block and waterlogged keys, worked out once per block type: SpongeAPI's block constants moved between lines (`grass_path` is `dirt_path` from 1.17), and a constant a line hasn't fails as it's read.
+- **Three things changed shape after API 8:** `DamageEntityEvent` became the parent of `Pre` and `Post` in API 17 (the adapter listens to `Pre` where it exists, found by name); `RegistryTypes.BIOME`'s declared type became a `DefaultedRegistryType` (read by reflection); and a world's properties no longer hold its border on API 17 (reading it throws, which a real player's `/rtp` found and the boot didn't), so the border is the world's own (`Region.border()`, on every line).
+- **Beds and anchors** are the player's `RESPAWN_LOCATIONS`, read without loading their chunk; a death with neither respawns at xTeleport's spawn a tick after Sponge recreates the player. A first join is one whose `FIRST_DATE_JOINED` is this moment's.
+- **The jar is 1,010 KiB** (budget 1,140), over the 500 KiB target for the stdlib and the YAML parser inside.
+- Booted with its console checks (`/xteleport rtpcheck` in the overworld, the Nether and the End) on SpongeVanilla 1.16.5 (API 8, Java 17) and 26.3 (API 21, Java 25) in CI; by hand, a mineflayer operator ran `/sethome`, `/rtp`, `/home`, `/setwarp`, `/warp`, `/setspawn` and `/spawn` on 1.16.5 and 1.21.10, each landing where it said.

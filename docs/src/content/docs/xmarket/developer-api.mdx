@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-xMarket's API is the same on Paper, Folia, Spigot and Fabric: players are `PlayerRef`s (by UUID), items are `ItemKey`s (an id such as `minecraft:diamond`, an amount, a potion type, stored enchantments), and money is `Money`, an exact amount in 1/10,000ths, never a double. Get it with `XMarket.api()` once xMarket is enabled (add it to your plugin's `depend`, or `softdepend` and check `XMarket.isEnabled()` first). On Bukkit it's also in the services manager, as `XMarketApi`.
+xMarket's API is the same on Paper, Folia, Spigot, Fabric, NeoForge and Forge: players are `PlayerRef`s (by UUID), items are `ItemKey`s (an id such as `minecraft:diamond`, an amount, a potion type, stored enchantments), and money is `Money`, an exact amount in 1/10,000ths, never a double. Get it with `XMarket.api()` once xMarket is enabled (add it to your plugin's `depend`, or `softdepend` and check `XMarket.isEnabled()` first). On Bukkit it's also in the services manager, as `XMarketApi`.
 
 :::caution[Not on Maven Central yet]
 The API isn't published until 1.0 is released. Its coordinates will be `co.xenastudios.xmarket:xmarket-api:1.0.0`; until then, compile against the plugin's jar.

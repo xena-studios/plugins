@@ -212,6 +212,12 @@
 :core:platform-fabric:xmarket:1.20.1 755
 :core:platform-fabric:xmarket:1.21.11 760
 :core:platform-fabric:xmarket:26.3 750
+# On NeoForge and Forge 1.20.1, 680 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
+# Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
+:core:platform-neoforge:xmarket:1.20.1-forge 735
+:core:platform-neoforge:xmarket:1.21.1 735
+:core:platform-neoforge:xmarket:1.21.11 735
+:core:platform-neoforge:xmarket:26.3 735
 # xVote 2.0 (M8), shrunk: 787 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-27-xvote-2.md: about 420 KiB the shared core xVote reaches (as xBans': its
 # database layer and change feed, the proxy layer's server end, commands, config, messages, the
@@ -232,6 +238,7 @@
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xvote:sponge 1180
 # On NeoForge and Forge 1.20.1, 690 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
+# On NeoForge and Forge 1.20.1, 680 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
 # Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
 :core:platform-neoforge:xvote:1.20.1-forge 745
 :core:platform-neoforge:xvote:1.21.1 745

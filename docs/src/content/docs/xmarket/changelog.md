@@ -10,7 +10,7 @@ sidebar:
 
 Not released yet: 1.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release).
 
-The first release: a server shop on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, and **Fabric 1.20.1, 1.21.11 and 26.3** (server-side: players install nothing), in eight languages.
+The first release: a server shop on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1** (server-side: players install nothing), in eight languages.
 
 ### Added
 
@@ -21,8 +21,8 @@ The first release: a server shop on **Paper, Folia, Spigot and CraftBukkit from 
 - **Editing in game:** `/shop edit add` adds the item in your hand, with all its data (a named sword, another plugin's item), and `price`, `move` and `remove` the rest; the category files stay readable, one per category.
 - **Command entries:** an entry can run commands (a rank, a kit, a key) with its own icon and name.
 - **Rules per item or category:** a permission to see and use it, buy-only or sell-only, limits per player or for the whole server per day, week or ever, and requirements through PlaceholderAPI (`"%player_level% >= 10"`).
-- **Discounts and sell boosts** by permission: `xmarket.discount.<n>` and `xmarket.sellboost.<n>`.
-- **Currencies:** money through xMoney, any economy on Vault, or the Common Economy API on Fabric; an item currency (`item:diamond`) that needs no economy at all; or experience levels. A category can use its own.
+- **Discounts and sell boosts** by permission: `xmarket.discount.<n>` and `xmarket.sellboost.<n>`. Not on NeoForge or Forge yet: their permission API answers only nodes it knows as the server starts.
+- **Currencies:** money through xMoney, any economy on Vault, or the Common Economy API on Fabric (xMoney on NeoForge and Forge, which have no shared one); an item currency (`item:diamond`) that needs no economy at all; or experience levels. A category can use its own.
 - **History and stats:** `/shop history [player]`, and `/shop stats [days]`: what the shop paid out and took in, so what it added to or took out of the economy, and what sold most.
 - **Imports:** `/xmarket import economyshopgui`, `shopguiplus` and `essentials` (worth.yml), with `--dry-run` first.
 - **`/xmarket reload`, `debug`, `import` and `forget <player>`.**

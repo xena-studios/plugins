@@ -111,6 +111,9 @@
 # zChat's relay on the proxies, shrunk: 390 KiB on Velocity, 386 KiB on BungeeCord; lines size + 10%.
 :zchat:velocity 425
 :zchat:bungee 420
+# On Sponge, 869 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
+# loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
+:zchat:sponge 960
 
 # xMoney 2.0 (M4), shrunk: 762 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-26-xmoney-2.md: 416 KiB the shared core (its database layer and change feed among

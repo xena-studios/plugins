@@ -1781,7 +1781,7 @@ jobs:
           CLIENT: ${{ matrix.cell.client }}
         run: |
           args=()
-          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xmoney/sponge/zchat-seed --checks xmoney/sponge/zchat-client-checks.txt zchat/sponge/build/r8/zChat-Sponge.jar)
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xmoney/fabric/zchat-seed --checks xmoney/sponge/zchat-client-checks.txt zchat/sponge/build/r8/zChat-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
             --checks xmoney/sponge/boot-checks.txt "${args[@]}" xmoney/sponge/build/r8/xMoney-Sponge.jar
       - name: boot xTeleport

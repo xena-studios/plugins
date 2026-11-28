@@ -227,9 +227,10 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what API 8 or the
       # newest API lacks unchecked.
       - run: >-
-          ./gradlew :core:core-testing:sample:sponge:assemble :xutilities:sponge:assemble :zchat:sponge:assemble
+          ./gradlew :core:core-testing:sample:sponge:assemble :xutilities:sponge:assemble :xmoney:sponge:assemble :zchat:sponge:assemble
           :core:core-testing:sample:sponge:checkJarBudget :core:core-testing:sample:sponge:checkApiFloor :core:core-testing:sample:sponge:checkApiNewest
           :xutilities:sponge:checkJarBudget :xutilities:sponge:checkApiFloor :xutilities:sponge:checkApiNewest
+          :xmoney:sponge:checkJarBudget :xmoney:sponge:checkApiFloor :xmoney:sponge:checkApiNewest
           :zchat:sponge:checkJarBudget :zchat:sponge:checkApiFloor :zchat:sponge:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
@@ -239,6 +240,7 @@ jobs:
             core/core-testing/sample/sponge/build/r8/XSample-Sponge.jar
             xutilities/sponge/build/r8/xUtilities-Sponge.jar
             zchat/sponge/build/r8/zChat-Sponge.jar
+            xmoney/sponge/build/r8/xMoney-Sponge.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -1662,6 +1664,12 @@ jobs:
         run: |
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
             --checks zchat/sponge/boot-checks.txt zchat/sponge/build/r8/zChat-Sponge.jar
+      - name: boot xMoney
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
+            --checks xmoney/sponge/boot-checks.txt xmoney/sponge/build/r8/xMoney-Sponge.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

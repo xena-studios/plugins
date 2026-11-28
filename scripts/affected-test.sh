@@ -171,13 +171,13 @@ check "zChat's Velocity relay" zchat/velocity/src/main/kotlin/co/xenastudios/zch
 check "zChat's real-client checks" zchat/bukkit/client-checks.txt \
   $'tasks=:build :zchat:api:build :zchat:bukkit:build :zchat:bungee:build :zchat:common:build :zchat:sponge:build :zchat:velocity:build\nchecks=\nboot=bukkit'
 check "xMoney's common code" xmoney/common/src/commonMain/kotlin/co/xenastudios/xmoney/ledger/Ledger.kt \
-  $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit fabric neoforge'
+  $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:sponge:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xMoney's Bukkit adapter" xmoney/bukkit/src/main/kotlin/co/xenastudios/xmoney/bukkit/vault/LegacyEconomy.kt \
-  $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:sponge:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit'
 check "xMoney's Fabric mod (platform-fabric's build)" xmoney/fabric/src/main/kotlin/co/xenastudios/xmoney/fabric/CommonEconomyProvider.kt \
   $'checks=\nboot=fabric'
 check "xMoney's Vault test plugin" xmoney/vault-consumer/src/main/java/co/xenastudios/xmoney/vaultconsumer/VaultConsumer.java \
-  $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit fabric neoforge'
+  $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:sponge:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xTeleport's common code" xteleport/common/src/commonMain/kotlin/co/xenastudios/xteleport/rtp/Search.kt \
   $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build\nchecks=\nboot=bukkit fabric'
 check "xTeleport's API" xteleport/api/src/commonMain/kotlin/co/xenastudios/xteleport/api/XTeleportApi.kt \

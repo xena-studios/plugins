@@ -9,7 +9,7 @@ import Reference from "../../../components/reference/Reference.astro";
 
 xMoney's API is the same on Paper, Folia, Spigot, Fabric, NeoForge and Forge: players are by UUID, amounts are exact, and everything says how it runs: from memory at once on any thread, or a `CompletableFuture`. Get it with `XMoney.api()` once xMoney is enabled (add it to your plugin's `depend`, or `softdepend` and check `XMoney.isEnabled()` first). On Bukkit it's also in the services manager, as `XMoneyApi`.
 
-Vault, VaultUnlocked and (on Fabric, NeoForge and Forge) the Common Economy API stay the universal way in, and xMoney answers them all. Use this API for what they can't say: why money moved (`/eco history` shows "xVote: vote reward" rather than an unnamed change), a result that says why a payment was refused, the top list, and a say over every payment.
+Vault, VaultUnlocked and (on Fabric, NeoForge, Forge and Sponge) the Common Economy API stay the universal way in, and xMoney answers them all. Use this API for what they can't say: why money moved (`/eco history` shows "xVote: vote reward" rather than an unnamed change), a result that says why a payment was refused, the top list, and a say over every payment.
 
 :::caution[Not on Maven Central yet]
 2.0's API isn't published until 2.0 is released. Its coordinates will be `co.xenastudios.xmoney:xmoney-api:2.0.0`; until then, compile against the plugin's jar. The [1.x API](/xmoney/v1/developer-api/) is on Maven Central as `1.0.1`.

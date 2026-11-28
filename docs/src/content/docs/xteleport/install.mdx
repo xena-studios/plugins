@@ -1,6 +1,6 @@
 ---
 title: Install
-description: "Install xTeleport on your server: the steps for Paper, Folia, Spigot, Fabric and Sponge."
+description: "Install xTeleport on your server: the steps for Paper, Folia, Spigot, Fabric, NeoForge, Forge and Sponge."
 sidebar:
   order: 1
 ---
@@ -11,7 +11,7 @@ Pick your platform.
 
 <InstallTabs plugin="xteleport" />
 
-On the first start xTeleport writes `config.yml`, one file per language in `lang/`, and its SQLite database `xteleport.db`, in `plugins/xTeleport/` (Bukkit) or `config/xteleport/` (Fabric and Sponge). Fabric servers have no database driver of their own, so SQLite's is downloaded once into `config/xena/libraries/`. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric and Sponge).
+On the first start xTeleport writes `config.yml`, one file per language in `lang/`, and its SQLite database `xteleport.db`, in `plugins/xTeleport/` (Bukkit) or `config/xteleport/` (Fabric, NeoForge, Forge and Sponge). Fabric, NeoForge and Forge servers have no database driver of their own, so SQLite's is downloaded once into `config/xena/libraries/`. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric, NeoForge, Forge and Sponge).
 
 - For teleport costs, install [xMoney](/xmoney/), or on Bukkit Vault and any economy plugin.
 - [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) is optional, for `%xteleport_homes%` and the rest.

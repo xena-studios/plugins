@@ -218,6 +218,9 @@
 :core:platform-neoforge:xmarket:1.21.1 735
 :core:platform-neoforge:xmarket:1.21.11 735
 :core:platform-neoforge:xmarket:26.3 735
+# On Sponge, 1054 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
+# loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
+:xmarket:sponge 1160
 # xVote 2.0 (M8), shrunk: 787 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-27-xvote-2.md: about 420 KiB the shared core xVote reaches (as xBans': its
 # database layer and change feed, the proxy layer's server end, commands, config, messages, the

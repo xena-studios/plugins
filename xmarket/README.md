@@ -22,6 +22,7 @@ From the repo root (setup, tests and pull requests are in [CONTRIBUTING.md](../C
 ./gradlew :xmarket:common:build :xmarket:bukkit:build      # tests on the JVM and wasmWasi (the loop test among them), the R8 jar and its budget
 ./gradlew :xmarket:common:jvmTest -PupdateGolden          # after changing xmarket/prices/: the shipped shops/*.yml and recipes.txt
 ./gradlew -p core/platform-fabric :xmarket:26.3:collect    # the Fabric jar for one Minecraft line, in core/platform-fabric/build/libs/
+./gradlew :xmarket:sponge:assemble                         # the Sponge jar, API 8 on, in xmarket/sponge/build/r8/
 xmarket/bukkit/boot.sh paper 26.3 --java <JDK 25 home>     # the boot checks on a real server (--xmoney and the client checks for the family test)
 ./gradlew :xmarket:api:updateKotlinAbi                     # after a deliberate API change
 ./gradlew :xmarket:common:updateXenaManifest               # after changing a command, setting or message: the docs' reference

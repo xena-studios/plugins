@@ -229,7 +229,7 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what API 8 or the
       # newest API lacks unchecked.
       - run: >-
-          ./gradlew :core:core-testing:sample:sponge:assemble :xutilities:sponge:assemble :xbackup:sponge:assemble :xvote:sponge:assemble :xbans:sponge:assemble :xteleport:sponge:assemble :xmoney:sponge:assemble :zchat:sponge:assemble :xstats:sponge:assemble
+          ./gradlew :core:core-testing:sample:sponge:assemble :xutilities:sponge:assemble :xbackup:sponge:assemble :xvote:sponge:assemble :xbans:sponge:assemble :xteleport:sponge:assemble :xmoney:sponge:assemble :zchat:sponge:assemble :xstats:sponge:assemble :xmarket:sponge:assemble
           :core:core-testing:sample:sponge:checkJarBudget :core:core-testing:sample:sponge:checkApiFloor :core:core-testing:sample:sponge:checkApiNewest
           :xutilities:sponge:checkJarBudget :xutilities:sponge:checkApiFloor :xutilities:sponge:checkApiNewest
           :xbackup:sponge:checkJarBudget :xbackup:sponge:checkApiFloor :xbackup:sponge:checkApiNewest
@@ -239,6 +239,7 @@ jobs:
           :xmoney:sponge:checkJarBudget :xmoney:sponge:checkApiFloor :xmoney:sponge:checkApiNewest
           :zchat:sponge:checkJarBudget :zchat:sponge:checkApiFloor :zchat:sponge:checkApiNewest
           :xstats:sponge:checkJarBudget :xstats:sponge:checkApiFloor :xstats:sponge:checkApiNewest
+          :xmarket:sponge:checkJarBudget :xmarket:sponge:checkApiFloor :xmarket:sponge:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
           name: sponge-jars
@@ -253,6 +254,7 @@ jobs:
             xvote/sponge/build/r8/xVote-Sponge.jar
             xbackup/sponge/build/r8/xBackup-Sponge.jar
             xstats/sponge/build/r8/xStats-Sponge.jar
+            xmarket/sponge/build/r8/xMarket-Sponge.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -1838,6 +1840,17 @@ jobs:
             zchat/sponge/build/r8/zChat-Sponge.jar xteleport/sponge/build/r8/xTeleport-Sponge.jar xbans/sponge/build/r8/xBans-Sponge.jar xvote/sponge/build/r8/xVote-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
             --checks xstats/sponge/boot-checks.txt "${args[@]}" xstats/sponge/build/r8/xStats-Sponge.jar
+      # xMarket with its menus through SpongeAPI's InventoryMenu; on a client cell, xMoney beside it
+      # and a real client clicking through to a purchase (xmarket/sponge/xmoney-client-checks.txt).
+      - name: boot xMarket
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xmarket/sponge/xmoney-client-checks.txt xmoney/sponge/build/r8/xMoney-Sponge.jar)
+          scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
+            --checks xmarket/sponge/boot-checks.txt "${args[@]}" xmarket/sponge/build/r8/xMarket-Sponge.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

@@ -244,6 +244,7 @@ jobs:
             zchat/sponge/build/r8/zChat-Sponge.jar
             xmoney/sponge/build/r8/xMoney-Sponge.jar
             xteleport/sponge/build/r8/xTeleport-Sponge.jar
+            xbans/sponge/build/r8/xBans-Sponge.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the

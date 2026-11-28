@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-The config is `plugins/xVote/config.yml` (`plugins/xvote/` on Velocity, `config/xvote/config.yml` on Fabric), written on first start. Apply changes with `/xvote reload` (`/xvoteproxy reload` on the proxy); only `storage` and `network` need a restart. Keys and tokens aren't in it: they're in `rsa/` and `tokens.yml` ([Keys and tokens](/xvote/setting-up/#keys-and-tokens)). xVote's messages are in `lang/`: see [Messages](/xvote/messages/). A bad value falls back to its default with a warning in the console; xVote never stops over config.
+The config is `plugins/xVote/config.yml` (`plugins/xvote/` on Velocity, `config/xvote/config.yml` on Fabric, NeoForge and Forge), written on first start. Apply changes with `/xvote reload` (`/xvoteproxy reload` on the proxy); only `storage` and `network` need a restart. Keys and tokens aren't in it: they're in `rsa/` and `tokens.yml` ([Keys and tokens](/xvote/setting-up/#keys-and-tokens)). xVote's messages are in `lang/`: see [Messages](/xvote/messages/). A bad value falls back to its default with a warning in the console; xVote never stops over config.
 
 | Section | What it covers |
 | --- | --- |
@@ -42,7 +42,7 @@ rewards:
 
 - `chance` is in percent. Each reward rolls its own.
 - `money` is paid through [xMoney](/xmoney/)'s API, which records it in `/eco history` as xVote's, or on Bukkit through Vault's economy (any economy plugin). Without either, money is skipped and the console says so once.
-- `items` are written like `/give`, then an amount: components (`diamond_sword[enchantments={sharpness:3}]`) on Paper and Spigot 1.20.5 on and on Fabric, a material name (and `:data` before 1.13) below. Items that don't fit wait for `/vote claim`; nothing is dropped. On Fabric they're given with `/give`, which drops what doesn't fit at the player's feet.
+- `items` are written like `/give`, then an amount: components (`diamond_sword[enchantments={sharpness:3}]`) on Paper and Spigot 1.20.5 on and on Fabric, NeoForge and Forge, a material name (and `:data` before 1.13) below. Items that don't fit wait for `/vote claim`; nothing is dropped. On Fabric they're given with `/give`, which drops what doesn't fit at the player's feet.
 - `commands` run from the console, one after another.
 - `custom` lists reward types other plugins add, such as a crate key, as `"<type> <argument>"`.
 - A reward's `message` and `broadcast` stay here, not in `lang/`: they're part of the reward you wrote.

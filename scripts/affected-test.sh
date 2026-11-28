@@ -238,11 +238,11 @@ check "xMarket's real-client checks" xmarket/bukkit/xmoney-client-checks.txt \
 check "xMarket's Fabric mod (platform-fabric's build)" xmarket/fabric/src/main/kotlin/co/xenastudios/xmarket/fabric/FabricMarketServer.kt \
   $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build\nchecks=\nboot=fabric'
 check "xVote's common code" xvote/common/src/commonMain/kotlin/co/xenastudios/xvote/Votes.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xVote's API" xvote/api/src/commonMain/kotlin/co/xenastudios/xvote/api/XVoteApi.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xVote's receiver" xvote/common/src/jvmMain/kotlin/co/xenastudios/xvote/receiver/Receiver.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xVote's Bukkit adapter" xvote/bukkit/src/main/kotlin/co/xenastudios/xvote/bukkit/BukkitVoteServer.kt \
   $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit'
 check "xVote's family checks" xvote/bukkit/xmoney-checks.txt \

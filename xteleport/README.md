@@ -50,6 +50,7 @@ common/          everything xTeleport does, in Kotlin Multiplatform: the config 
 bukkit/          the Paper, Folia, Spigot and CraftBukkit jar, 1.8.8 on: Paper's async chunks and teleports where
                  they exist (modern/), Spigot's chunk queue, Vault costs, PlaceholderAPI and the Bukkit events
 fabric/          the Fabric mod, a branch of core/platform-fabric's own build
+sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin)
 boot-checks.txt, client-checks.txt, xmoney-*   what the boot tests run and expect (bukkit/, fabric/)
 CHANGELOG.md     one section per release; the release workflow publishes it
 modrinth.md      the Modrinth and Hangar project page, published when it changes on main

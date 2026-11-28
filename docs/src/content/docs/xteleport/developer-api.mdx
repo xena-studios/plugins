@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-xTeleport's API is the same on Paper, Folia, Spigot and Fabric: players are `PlayerRef`s (by UUID), places are the core's `Location`s, and everything says how it runs: from memory at once on any thread, or a `CompletableFuture`. Get it with `XTeleport.api()` once xTeleport is enabled (add it to your plugin's `depend`, or `softdepend` and check `XTeleport.isEnabled()` first). On Bukkit it's also in the services manager, as `XTeleportApi`.
+xTeleport's API is the same on Paper, Folia, Spigot, Fabric and Sponge: players are `PlayerRef`s (by UUID), places are the core's `Location`s, and everything says how it runs: from memory at once on any thread, or a `CompletableFuture`. Get it with `XTeleport.api()` once xTeleport is enabled (add it to your plugin's `depend`, or `softdepend` and check `XTeleport.isEnabled()` first). On Bukkit it's also in the services manager, as `XTeleportApi`.
 
 :::caution[Not on Maven Central yet]
 2.0's API isn't published until 2.0 is released. Its coordinates will be `co.xenastudios.xteleport:xteleport-api:2.0.0`; until then, compile against the plugin's jar. The [1.x API](/xteleport/v1/developer-api/) is on Maven Central as `1.0.1`.

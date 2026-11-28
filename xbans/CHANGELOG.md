@@ -8,6 +8,7 @@ The rewrite: the same commands, flags, permissions, settings and punishments as 
 
 ### New
 
+- **Sponge**, API 8 (SpongeVanilla 1.16.5) on, one jar for every API line: bans refused at the login, mutes on chat, `/me` and `/say` and zChat's `/msg`, warnings, IP bans, the vanilla import. A login in the seconds after a start, before the bans are read, is turned away with the starting screen there (Sponge's login is on the server thread).
 - **Bans for the whole network, at the proxy.** With xBans on Velocity or BungeeCord sharing the servers' MySQL database, a banned player is turned away as they log in and never reaches a server; a ban scoped to one server keeps them off that one. A ban or kick made on any server takes the player off the network at once. If the database can't be read, nobody gets in until it can: xBans fails closed, and says so. See [Networks](https://plugins.xenastudios.co/xbans/networks/).
 - **Imports from AdvancedBan**, beside LiteBans, EssentialsX and the server's own lists: `/xbans import advancedban`.
 - **LiteBans and AdvancedBan import from their own files too**, not only from MySQL or MariaDB: LiteBans' H2 database (`litebans.mv.db`, from any LiteBans version) and AdvancedBan's HSQLDB files (`data/storage.*`). xBans downloads the driver the file needs the first time, reads a copy, and leaves the plugin's files as they were. See [Switching](https://plugins.xenastudios.co/xbans/switching/).

@@ -189,19 +189,19 @@ check "xTeleport's real-client checks" xteleport/bukkit/client-checks.txt \
 check "xTeleport's Fabric mod (platform-fabric's build)" xteleport/fabric/src/main/kotlin/co/xenastudios/xteleport/fabric/FabricTeleportServer.kt \
   $'checks=\nboot=fabric'
 check "xBans' common code" xbans/common/src/commonMain/kotlin/co/xenastudios/xbans/Punisher.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric proxy'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
 check "xBans' API" xbans/api/src/commonMain/kotlin/co/xenastudios/xbans/api/XBansApi.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric proxy'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
 check "xBans' Bukkit adapter" xbans/bukkit/src/main/kotlin/co/xenastudios/xbans/bukkit/Guards.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:velocity:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit'
 check "xBans' real-client checks" xbans/bukkit/client-checks.txt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:velocity:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit'
 check "xBans' Fabric mod (platform-fabric's build)" xbans/fabric/src/main/kotlin/co/xenastudios/xbans/fabric/XBansMod.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:velocity:build\nchecks=\nboot=fabric'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=fabric'
 check "xBans' Velocity door" xbans/velocity/src/main/kotlin/co/xenastudios/xbans/velocity/XBansVelocity.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:velocity:build\nchecks=\nboot=proxy'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=proxy'
 check "xBans' network test" xbans/bungee/network-checks.txt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:velocity:build\nchecks=\nboot=proxy'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=proxy'
 check "xBackup's engine" xbackup/common/src/jvmMain/kotlin/co/xenastudios/xbackup/JvmEngine.kt \
   $'tasks=:build :xbackup:api:build :xbackup:bukkit:build :xbackup:common:build\nchecks=\nboot=bukkit fabric'
 check "xBackup's API" xbackup/api/src/commonMain/kotlin/co/xenastudios/xbackup/api/XBackupApi.kt \

@@ -140,6 +140,10 @@ runPaper.folia.registerTask {
 val fabricLibs = rootProject.layout.projectDirectory.dir("core/platform-fabric/build/libs")
 val fabricLines = listOf("1.20.1" to 17, "1.21.11" to 21, "26.3" to 25)
 
+// The Sponge jar, one for API 8 (1.16.5) on, from xbans/sponge's shrinkJar.
+evaluationDependsOn(":xbans:sponge")
+val spongeJar = project(":xbans:sponge").tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }
+
 xenaRelease {
     pluginId = "xbans"
     displayName = "xBans"
@@ -183,6 +187,12 @@ xenaRelease {
             gameVersions = listOf(line)
             this.java = java
         }
+    }
+    jar("sponge") {
+        platform = ReleasePlatform.SPONGE
+        file = spongeJar
+        minecraft("1.16.5")
+        java = 8
     }
 }
 

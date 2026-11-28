@@ -179,9 +179,9 @@ check "xMoney's Fabric mod (platform-fabric's build)" xmoney/fabric/src/main/kot
 check "xMoney's Vault test plugin" xmoney/vault-consumer/src/main/java/co/xenastudios/xmoney/vaultconsumer/VaultConsumer.java \
   $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:sponge:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xTeleport's common code" xteleport/common/src/commonMain/kotlin/co/xenastudios/xteleport/rtp/Search.kt \
-  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric sponge'
+  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xTeleport's API" xteleport/api/src/commonMain/kotlin/co/xenastudios/xteleport/api/XTeleportApi.kt \
-  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric sponge'
+  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xTeleport's Bukkit adapter" xteleport/bukkit/src/main/kotlin/co/xenastudios/xteleport/bukkit/BukkitTeleportServer.kt \
   $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit'
 check "xTeleport's real-client checks" xteleport/bukkit/client-checks.txt \

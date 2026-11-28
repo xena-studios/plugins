@@ -151,6 +151,12 @@
 # On Sponge, 1010 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xteleport:sponge 1140
+# On NeoForge and Forge 1.20.1, 640 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
+# Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
+:core:platform-neoforge:xteleport:1.20.1-forge 695
+:core:platform-neoforge:xteleport:1.21.1 695
+:core:platform-neoforge:xteleport:1.21.11 695
+:core:platform-neoforge:xteleport:26.3 695
 
 # xBans 2.0 (M6), shrunk: 815 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-26-xbans-2.md: about 420 KiB the shared core xBans reaches (its database layer

@@ -63,9 +63,9 @@ Keep EssentialsSpawn out if xTeleport handles spawn, or turn off `spawn.on-first
 
 Importing from HuskHomes and CMI is planned. Until then, players can set their homes again with `/sethome`.
 
-## On Fabric
+## On Fabric, NeoForge and Forge
 
-EssentialsX is a Bukkit plugin, so on Fabric there's nothing to import, and `/xteleport import` isn't there.
+EssentialsX is a Bukkit plugin, so on Fabric, NeoForge and Forge there's nothing to import, and `/xteleport import` isn't there.
 
 ## Commands, side by side
 

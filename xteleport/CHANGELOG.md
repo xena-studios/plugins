@@ -4,7 +4,7 @@
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, homes, warps and spawn as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), with xTeleport's messages in eight languages. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, homes, warps and spawn as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1**, and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), with xTeleport's messages in eight languages. Keep the 1.0.1 jar to go back to.
 
 ### Upgrading from 1.x
 
@@ -26,6 +26,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 ### Added
 
 - **Spigot, CraftBukkit and Fabric**, from 1.8.8 and 1.20.1, beside Paper and Folia. Where the server can't load a chunk in the background (Spigot, CraftBukkit), xTeleport loads them on the server thread, at most one not yet loaded a tick, so a crowd typing `/rtp` can't stall it.
+- **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1**, a jar per line, with Kotlin for Forge: xTeleport works there as on Fabric.
 - **Costs through xMoney**, recorded in its ledger with the teleport as the reason, on every platform; on Bukkit without xMoney, through Vault's economy as before.
 - **Translations:** xTeleport's messages in German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese, each player in their client's language.
 - **`/xteleport debug`** (health checks, the database's among them, and a report to share) and **`/xteleport forget <player>`**, which deletes a player's homes and TPA setting.

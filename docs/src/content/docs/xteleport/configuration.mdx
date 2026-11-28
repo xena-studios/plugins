@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-The config is `plugins/xTeleport/config.yml` (`config/xteleport/config.yml` on Fabric), written on first start. Apply changes with `/xteleport reload`: everything applies, including turning commands on or off and changing aliases and permissions, except `storage`, which is read once at startup. A bad value falls back to its default with a warning in the console; xTeleport never stops over config. xTeleport's messages are in `lang/`: see [Messages](/xteleport/messages/).
+The config is `plugins/xTeleport/config.yml` (`config/xteleport/config.yml` on Fabric, NeoForge and Forge), written on first start. Apply changes with `/xteleport reload`: everything applies, including turning commands on or off and changing aliases and permissions, except `storage`, which is read once at startup. A bad value falls back to its default with a warning in the console; xTeleport never stops over config. xTeleport's messages are in `lang/`: see [Messages](/xteleport/messages/).
 
 | Section | What it's for |
 | --- | --- |
@@ -28,7 +28,7 @@ A command's `cost` is taken once the warmup is over and the spot checked, from w
 
 ## RTP
 
-Each world under `rtp.worlds` is searched in a ring between `min-radius` and `max-radius` blocks from its spawn point (or `center-x` and `center-z`), inside the world border. A world that isn't listed, or has `enabled: false`, can't be picked. On Fabric a world's name is its dimension (`minecraft:the_nether`); `world`, `world_nether` and `world_the_end` mean the vanilla three there too, so the defaults work everywhere. Try a world's settings with `/xteleport rtpcheck <world> 10`.
+Each world under `rtp.worlds` is searched in a ring between `min-radius` and `max-radius` blocks from its spawn point (or `center-x` and `center-z`), inside the world border. A world that isn't listed, or has `enabled: false`, can't be picked. On Fabric, NeoForge and Forge a world's name is its dimension (`minecraft:the_nether`); `world`, `world_nether` and `world_the_end` mean the vanilla three there too, so the defaults work everywhere. Try a world's settings with `/xteleport rtpcheck <world> 10`.
 
 ## Storage
 

@@ -12,6 +12,7 @@ import co.xenastudios.core.jvm.family.JvmFamilyBoard
 import co.xenastudios.core.jvm.platform.FolderStorage
 import org.spongepowered.api.Sponge
 import org.spongepowered.api.entity.living.player.server.ServerPlayer
+import org.spongepowered.api.event.entity.living.player.PlayerChangeClientSettingsEvent
 import org.spongepowered.api.event.network.ServerSideConnectionEvent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -24,9 +25,11 @@ import kotlin.time.Duration.Companion.seconds
  * Sponge's plugin manager: the first Xena plugin to start makes it, the others take it, and each
  * hands it out from then on.
  *
- * **Joins, quits and language changes go into the player cache.** Sponge's event for a client's
- * settings changed shape between API lines, so, as on Fabric, the languages of the players online
- * are compared every [LANGUAGE_CHECK].
+ * **Joins, quits and language changes go into the player cache.** A client sends its settings
+ * after it has joined, so the language it joins with is usually the server's default; Sponge's
+ * `PlayerChangeClientSettingsEvent` (the same on API 8 to 21) gives the real one a moment later,
+ * and the languages of the players online are also compared every [LANGUAGE_CHECK], in case the
+ * event came before the join did.
  *
  * Made by [SpongePlatform.family] as the plugin is constructed, which reads
  * `config/xena/config.yml` there; [reload] reads it again on a reload, from an async task.
@@ -52,6 +55,11 @@ public class SpongeFamily internal constructor(private val platform: SpongePlatf
         platform.listen(ServerSideConnectionEvent.Join::class.java) { event ->
             val player = event.player()
             players.joined(player.ref, player.name(), SpongeLanguages.clientLocale(player))
+        }
+        platform.listen(PlayerChangeClientSettingsEvent::class.java) { event ->
+            val player = event.player()
+            val locale = SpongeLanguages.locale(event.locale())
+            if (players.clientLocale(player.ref) != locale) players.languageChanged(player.ref, locale)
         }
         SpongeQuits.listen(platform) { player -> players.left(player.ref) }
         platform.scheduler.every(Where.Global, LANGUAGE_CHECK) {

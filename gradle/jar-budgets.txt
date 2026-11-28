@@ -259,6 +259,11 @@
 :core:platform-fabric:xlimits:1.20.1 590
 :core:platform-fabric:xlimits:1.21.11 595
 :core:platform-fabric:xlimits:26.3 585
+# On NeoForge, 534 KiB a line with the world hooks' mixins, shrunk, its core relocated
+# (xena.neoforge-mod), as on Fabric; lines size + about 8%. Not on Forge 1.20.1 (no world hooks).
+:core:platform-neoforge:xlimits:1.21.1 580
+:core:platform-neoforge:xlimits:1.21.11 580
+:core:platform-neoforge:xlimits:26.3 580
 
 # xLimbo 3.0 (M15), shrunk: 564 KiB on Paper (its one jar: Paper only, by design), over the 500 KiB
 # target and 2.x's 185, with the reason in decisions/2026-11-28-xlimbo-3.md: about 400 KiB the

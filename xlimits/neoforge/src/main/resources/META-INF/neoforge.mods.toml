@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+# The core's world hooks (xena.neoforge-mod's worldHooks).
+[[mixins]]
+config = "xlimits-world.mixins.json"
+
+[[mods]]
+modId = "xlimits"
+version = "${version}"
+displayName = "xLimits"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xlimits/"
+description = "Farm, entity and block limits: caps per chunk that refuse what's new, slow crammed farms and tell players why. Server-side: players install nothing."
+
+[[dependencies.xlimits]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xlimits]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xlimits]]
+modId = "kotlinforforge"
+type = "required"
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

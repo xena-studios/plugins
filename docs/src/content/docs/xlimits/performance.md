@@ -25,6 +25,6 @@ On Paper 26.3 (Apple M1 Pro with other servers booting beside it, so loose; CI's
 | Heap only its class loader keeps alive (CI) | 0.71 MB | 2.4 MB |
 | Idle, server thread | 0 ms a tick | 0.001 ms |
 | Idle, other threads | 0 ms a second | 0.5 ms |
-| Jar, shrunk | 632 KiB (Bukkit), 539 to 547 KiB (Fabric) | 500 KiB target, over for a recorded reason |
+| Jar, shrunk | 632 KiB (Bukkit), 539 to 547 KiB (Fabric and NeoForge) | 500 KiB target, over for a recorded reason |
 
 Spark profiles of a server at its limits with xLimits on and off come with the alpha on our own servers, before the release.

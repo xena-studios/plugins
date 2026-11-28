@@ -45,6 +45,7 @@ common/     the plugin, for every platform: config, messages, the ledger, reward
             the Votifier receiver, files and imports on the JVM (jvmMain)
 bukkit/     Paper, Folia, Spigot and CraftBukkit 1.8.8+: items, Vault, PlaceholderAPI, the Bukkit events
 fabric/     the Fabric mod, a branch of core/platform-fabric's build
+sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin)
 velocity/   the proxy's receiver on Velocity, and the network test (network.sh)
 bungee/     the same on BungeeCord and Waterfall
 ```

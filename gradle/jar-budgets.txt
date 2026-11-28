@@ -177,6 +177,12 @@
 # On Sponge, 1103 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xbans:sponge 1210
+# On NeoForge and Forge 1.20.1, 732 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
+# Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
+:core:platform-neoforge:xbans:1.20.1-forge 782
+:core:platform-neoforge:xbans:1.21.1 782
+:core:platform-neoforge:xbans:1.21.11 782
+:core:platform-neoforge:xbans:26.3 782
 
 # xVanish 1.0, over the 500 KiB target with the reason in decisions/2026-11-27-xvanish-1.md: about
 # 400 KiB the shared core it reaches (its database layer among it, for network mode), about 100 KiB

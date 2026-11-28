@@ -9,7 +9,7 @@ import Reference from "../../../components/reference/Reference.astro";
 
 The commands and flags are LiteBans', so what your staff know already works. `<angle brackets>` are required, `[square brackets]` optional; aliases are the defaults. Every command can be turned off, renamed or given another permission in the [config](/xbans/configuration/). Every permission is operators' by default except `/warnings` (everyone may see their own) and the [staff limits](#staff-limits).
 
-A player can be named by name or uuid, online or not. A player who has never joined can be banned too, before they arrive: on Bukkit the server looks their name up (with Mojang, or as an offline-mode uuid), as does an offline-mode Fabric server; elsewhere, name them by uuid. `#id` is a punishment's number, shown in `/history` and on the ban screen.
+A player can be named by name or uuid, online or not. A player who has never joined can be banned too, before they arrive: on Bukkit the server looks their name up (with Mojang, or as an offline-mode uuid), as does an offline-mode Fabric, NeoForge or Forge server; elsewhere, name them by uuid. `#id` is a punishment's number, shown in `/history` and on the ban screen.
 
 - **`/xbans import <source> [confirm]`** counts what a source holds, then imports it with `confirm`: see [Switching](/xbans/switching/).
 - **`/xbans forget <player>`** deletes the IPs and the name xBans keeps for a player, for a data-erasure request. Their punishments stay: see [Privacy](/xbans/privacy/#deleting-a-players-data).

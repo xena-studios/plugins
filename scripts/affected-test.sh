@@ -189,9 +189,9 @@ check "xTeleport's real-client checks" xteleport/bukkit/client-checks.txt \
 check "xTeleport's Fabric mod (platform-fabric's build)" xteleport/fabric/src/main/kotlin/co/xenastudios/xteleport/fabric/FabricTeleportServer.kt \
   $'checks=\nboot=fabric'
 check "xBans' common code" xbans/common/src/commonMain/kotlin/co/xenastudios/xbans/Punisher.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xBans' API" xbans/api/src/commonMain/kotlin/co/xenastudios/xbans/api/XBansApi.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric proxy sponge'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
 check "xBans' Bukkit adapter" xbans/bukkit/src/main/kotlin/co/xenastudios/xbans/bukkit/Guards.kt \
   $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit'
 check "xBans' real-client checks" xbans/bukkit/client-checks.txt \

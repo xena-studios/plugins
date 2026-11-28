@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+[[mods]]
+modId = "xbans"
+version = "${version}"
+displayName = "xBans"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xbans/"
+description = "Bans, mutes and warnings. Nothing slips through. Server-side: players install nothing."
+
+[[dependencies.xbans]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xbans]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xbans]]
+modId = "kotlinforforge"
+type = "required"
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

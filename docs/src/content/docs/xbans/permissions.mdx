@@ -11,6 +11,6 @@ Each command's permission is `xbans.<command>` (`xbans.ban`, `xbans.history`), o
 
 `xbans.staff` marks a player as staff for other plugins ([the API's `isStaff`](/xbans/developer-api/#the-staff-layer)), as does any permission to ban, mute, warn or kick.
 
-On Fabric, LuckPerms and other permission mods answer through fabric-permissions-api; without one, operators (level 2) have the operator permissions. Fabric's and Velocity's permission APIs answer one node at a time, so `xbans.weight.<n>` is read there for 1 to 100, and 150 to 1000 in steps of 50. On Velocity and BungeeCord, the proxy's own permissions (LuckPerms on the proxy) answer for `/xbansproxy` and for who's told of a banned player trying to join.
+On Fabric, LuckPerms and other permission mods answer through fabric-permissions-api, and on NeoForge and Forge through their permission API; without one, operators (level 2) have the operator permissions. Fabric's and Velocity's permission APIs answer one node at a time, so `xbans.weight.<n>` is read there for 1 to 100, and 150 to 1000 in steps of 50. On Velocity and BungeeCord, the proxy's own permissions (LuckPerms on the proxy) answer for `/xbansproxy` and for who's told of a banned player trying to join.
 
 <Reference plugin="xbans" show="permissions" />

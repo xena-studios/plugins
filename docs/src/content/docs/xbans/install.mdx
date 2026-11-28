@@ -1,6 +1,6 @@
 ---
 title: Install
-description: "Install xBans on your server or proxy: the steps for Paper, Folia, Spigot, Fabric, Velocity and BungeeCord."
+description: "Install xBans on your server or proxy: the steps for Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge, Velocity and BungeeCord."
 sidebar:
   order: 1
 ---
@@ -11,7 +11,7 @@ Pick your platform.
 
 <InstallTabs plugin="xbans" />
 
-On the first start xBans writes `config.yml`, one file per language in `lang/`, and its SQLite database `punishments.db`, in `plugins/xBans/` (Bukkit and BungeeCord), `plugins/xbans/` (Velocity) or `config/xbans/` (Fabric and Sponge). Fabric servers and the proxies have no database driver of their own, so the one xBans needs (SQLite's, or MySQL's) is downloaded once into the family's `libraries/` folder. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric and Sponge).
+On the first start xBans writes `config.yml`, one file per language in `lang/`, and its SQLite database `punishments.db`, in `plugins/xBans/` (Bukkit and BungeeCord), `plugins/xbans/` (Velocity) or `config/xbans/` (Fabric, NeoForge, Forge and Sponge). Fabric servers and the proxies have no database driver of their own, so the one xBans needs (SQLite's, or MySQL's) is downloaded once into the family's `libraries/` folder. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric, NeoForge, Forge and Sponge).
 
 - On a network, install it on the proxy too, with every server on one MySQL or MariaDB database: see [Networks](/xbans/networks/).
 - [zChat](/zchat/) reads xBans' mutes with nothing to set up.

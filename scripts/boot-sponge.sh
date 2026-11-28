@@ -6,7 +6,7 @@
 #
 #   scripts/boot-sponge.sh --version 1.16.5-8.2.0 [--java <JDK home>] [--checks file]... \
 #     [--run "console command"]... [--expect "log text"]... [--logged "log text"]... \
-#     [--seed folder]... plugin.jar...
+#     [--client "client.js arguments"]... [--seed folder]... plugin.jar...
 #
 # --version is SpongeVanilla's, `<Minecraft>-<API>` as Sponge publishes it (1.16.5-8.2.0,
 # 26.3-21.0.0-RC2827): the jar comes from Sponge's repository, checked against the SHA-1 it
@@ -14,10 +14,20 @@
 # it downloads on its first start. The JDK is the one that Minecraft needs (8 for 1.16.5, 21 for
 # 1.21.x, 25 for 26.x): --java, or `java` on the PATH.
 #
-# Steps work as in boot-fabric.sh: each --expect waits for text logged after the --run before
-# it, --logged for text logged at any point; a checks file holds "run: ", "expect: " and
-# "logged: " lines. --seed copies a folder's contents into the server's folder before it starts,
-# such as config/<plugin>/config.yml.
+# Steps work as in boot-fabric.sh: each --expect waits for text logged after the --run (or
+# client:) before it, --logged for text logged at any point; a checks file holds "run: ",
+# "expect: ", "logged: " and "client: " lines. --seed copies a folder's contents into the server's
+# folder before it starts, such as config/<plugin>/config.yml (the same path as on Fabric, so a
+# Fabric seed serves here too).
+#
+# "client: [args]" (or --client) joins real clients, as boot-fabric.sh's step does: Node.js runs
+# scripts/budgets/bots/client.js (mineflayer, from .cache/budget-bots/) with the server's port,
+# these arguments and --sponge, and the step fails unless it ends with CLIENT PASS. The same
+# scenarios run on Bukkit, Fabric and Sponge; --sponge picks the side of the few that differ by
+# design (client.js says which). --seed scripts/boot-seeds/client makes the client, Joiner, an
+# operator: a vanilla ops.json, which SpongeVanilla reads (Sponge's own permission service grants
+# an operator vanilla's levels). The server is offline-mode. Mineflayer joins up to 26.1, so a
+# client step can't join 26.3: run client steps on 1.16.5 and 1.21.10.
 set -euo pipefail
 
 version=""
@@ -32,6 +42,7 @@ while (($#)); do
     --run) steps+=("run: $2"); shift 2 ;;
     --expect) steps+=("expect: $2"); shift 2 ;;
     --logged) steps+=("logged: $2"); shift 2 ;;
+    --client) steps+=("client: $2"); shift 2 ;;
     --seed) seeds+=("$(cd "$2" && pwd)"); shift 2 ;;
     --checks)
       while IFS= read -r line || [[ -n $line ]]; do
@@ -81,6 +92,34 @@ fail() {
   tail -60 "$log" >&2 || true
   kill "$pid" 2>/dev/null || true
   exit 1
+}
+
+# The bots' packages, installed once, as boot-fabric.sh installs them.
+bots="$root/.cache/budget-bots"
+bots_ready() {
+  local here="$root/scripts/budgets/bots"
+  command -v node >/dev/null || fail "a client: step needs Node.js"
+  mkdir -p "$bots"
+  cp "$here/package.json" "$here/package-lock.json" "$bots/"
+  if ! cmp -s "$here/package-lock.json" "$bots/node_modules/.package-lock.json.installed" 2>/dev/null; then
+    (cd "$bots" && npm ci --no-audit --no-fund --loglevel=error) || fail "npm ci for the client failed"
+    cp "$here/package-lock.json" "$bots/node_modules/.package-lock.json.installed"
+  fi
+  cp "$here/client.js" "$bots/"
+}
+
+# Joins the client with the arguments $1, and fails unless it passes.
+client() {
+  local out="$base/client.log" args="$1 --sponge"
+  [[ $minecraft != 26.* ]] || fail "mineflayer can't join Minecraft $minecraft: run client steps on 1.16.5 and 1.21.10"
+  bots_ready
+  # Word splitting is the point: $args is the step's arguments.
+  # shellcheck disable=SC2086
+  if ! node "$bots/client.js" "$port" $args >"$out" 2>&1; then
+    cat "$out" >&2
+    fail "the client didn't pass"
+  fi
+  cat "$out"
 }
 
 # Waits up to $2 seconds for the fixed string $1 to appear in the log after line $3 (see
@@ -140,7 +179,10 @@ for step in "${steps[@]+"${steps[@]}"}"; do
       echo "${step#run: }" >&3 ;;
     "expect: "*) wait_for "${step#expect: }" 60 "$since" ;;
     "logged: "*) wait_for "${step#logged: }" 60 0 ;;
-    *) fail "a step must start with \"run: \", \"expect: \" or \"logged: \": $step" ;;
+    "client:"*)
+      since=$(wc -l <"$log")
+      client "${step#client:}" ;;
+    *) fail "a step must start with \"run: \", \"expect: \", \"logged: \" or \"client:\": $step" ;;
   esac
 done
 

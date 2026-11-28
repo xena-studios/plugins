@@ -15,7 +15,7 @@ name: Boot
 # for the proxies, Velocity's floor (3.4.0) and newest and BungeeCord, the newest Velocity in
 # front of Paper 1.21.11 and BungeeCord in front of Spigot 1.8.8 with a real client joining
 # through the proxy (scripts/boot-proxy.sh); SpongeVanilla at API 8 (1.16.5) and the newest
-# (scripts/boot-sponge.sh), and SpongeVanilla's newest release nightly. The whole matrix nightly and by hand, Waterfall
+# (scripts/boot-sponge.sh), real clients joining SpongeVanilla 1.16.5 and its newest release, 1.21.10. The whole matrix nightly and by hand, Waterfall
 # among it. Pull requests always run, so `boot-ok` always reports.
 on:
   pull_request:
@@ -137,12 +137,14 @@ jobs:
           # SpongeVanilla, as Sponge publishes it (<Minecraft>-<API>): the floor, API 8 on 1.16.5,
           # on the newest Java it starts on (17: its Mixin can't read Java 21's classes); the newest
           # recommended release; and the newest build, a release candidate for 26.3 on API 21. One
-          # jar for all three (decisions/2026-11-28-platform-sponge.md).
+          # jar for all three (decisions/2026-11-28-platform-sponge.md). Real clients join 1.16.5 and
+          # 1.21.10, so both run on pull requests; mineflayer can't join 26.3
+          # (decisions/2026-11-28-real-clients-on-sponge.md).
           sponge=$(jq -nc '[
-            {id: "sponge-1.16.5", name: "SpongeVanilla 1.16.5 (API 8)", version: "1.16.5-8.2.0", java: 17, pr: true},
-            {id: "sponge-1.21.10", name: "SpongeVanilla 1.21.10 (API 17)", version: "1.21.10-17.0.0", java: 21},
+            {id: "sponge-1.16.5", name: "SpongeVanilla 1.16.5 (API 8)", version: "1.16.5-8.2.0", java: 17, pr: true, client: true},
+            {id: "sponge-1.21.10", name: "SpongeVanilla 1.21.10 (API 17)", version: "1.21.10-17.0.0", java: 21, pr: true, client: true},
             {id: "sponge-26.3", name: "SpongeVanilla 26.3 (API 21)", version: "26.3-21.0.0-RC2827", java: 25, pr: true}
-          ] | map({pr: false, "allow-failure": false} + .)')
+          ] | map({pr: false, client: false, "allow-failure": false} + .)')
           # A pull request runs its platforms' `pr` cells; nightly and by hand, all of them.
           pick() {
             if [[ $FULL == true ]]; then echo "$2"
@@ -1689,12 +1691,12 @@ jobs:
   # The one check to require: passes when every job above passed, was skipped because nothing
   # it covers changed, or failed in a cell allowed to fail; fails when any other failed.
   # Each Sponge cell: xSample, then each rewritten plugin's Sponge jar, alone, with its console checks
-  # and a clean stop (scripts/boot-sponge.sh).
+  # and a clean stop (scripts/boot-sponge.sh); on 1.16.5 and 1.21.10 real clients too.
   sponge:
     needs: [changes, build-sponge]
     if: needs.changes.outputs.sponge != '[]'
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
     continue-on-error: ${{ matrix.cell.allow-failure }}
@@ -1722,55 +1724,93 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.cell.java }}
+      # The real clients' Node.js and mineflayer packages, which boot-sponge.sh installs into .cache.
+      - if: matrix.cell.client
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: matrix.cell.client
+        uses: actions/cache@v6
+        with:
+          path: .cache/budget-bots
+          key: client-bots-${{ hashFiles('scripts/budgets/bots/package-lock.json') }}
+      # Each plugin alone, its console checks and a clean stop; on a `client` cell also real
+      # clients (scripts/budgets/bots/client.js with --sponge), Joiner an operator through the
+      # seeded ops.json, with the plugins each scenario needs beside it.
       - name: boot xSample
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks core/core-testing/sample/sponge/client-checks.txt)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks core/core-testing/sample/sponge/boot-checks.txt \
-            core/core-testing/sample/sponge/build/r8/XSample-Sponge.jar
+            --checks core/core-testing/sample/sponge/boot-checks.txt "${args[@]}" core/core-testing/sample/sponge/build/r8/XSample-Sponge.jar
       - name: boot xUtilities
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xutilities/sponge/client-checks.txt)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks xutilities/sponge/boot-checks.txt xutilities/sponge/build/r8/xUtilities-Sponge.jar
+            --checks xutilities/sponge/boot-checks.txt "${args[@]}" xutilities/sponge/build/r8/xUtilities-Sponge.jar
       - name: boot zChat
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks zchat/sponge/client-checks.txt)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks zchat/sponge/boot-checks.txt zchat/sponge/build/r8/zChat-Sponge.jar
+            --checks zchat/sponge/boot-checks.txt "${args[@]}" zchat/sponge/build/r8/zChat-Sponge.jar
       - name: boot xMoney
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xmoney/sponge/zchat-seed --checks xmoney/sponge/zchat-client-checks.txt zchat/sponge/build/r8/zChat-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks xmoney/sponge/boot-checks.txt xmoney/sponge/build/r8/xMoney-Sponge.jar
+            --checks xmoney/sponge/boot-checks.txt "${args[@]}" xmoney/sponge/build/r8/xMoney-Sponge.jar
       - name: boot xTeleport
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xteleport/fabric/xmoney-seed
+            --checks xteleport/sponge/xmoney-client-checks.txt xmoney/sponge/build/r8/xMoney-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks xteleport/sponge/boot-checks.txt xteleport/sponge/build/r8/xTeleport-Sponge.jar
+            --checks xteleport/sponge/boot-checks.txt "${args[@]}" xteleport/sponge/build/r8/xTeleport-Sponge.jar
       - name: boot xBans
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xbans/sponge/zchat-client-checks.txt zchat/sponge/build/r8/zChat-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks xbans/sponge/boot-checks.txt xbans/sponge/build/r8/xBans-Sponge.jar
+            --checks xbans/sponge/boot-checks.txt "${args[@]}" xbans/sponge/build/r8/xBans-Sponge.jar
       - name: boot xVote
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xvote/fabric/xmoney-seed
+            --checks xvote/sponge/xmoney-client-checks.txt xmoney/sponge/build/r8/xMoney-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks xvote/sponge/boot-checks.txt xvote/sponge/build/r8/xVote-Sponge.jar
+            --checks xvote/sponge/boot-checks.txt "${args[@]}" xvote/sponge/build/r8/xVote-Sponge.jar
       - name: boot xBackup
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xbackup/sponge/client-checks.txt)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
-            --checks xbackup/sponge/boot-checks.txt xbackup/sponge/build/r8/xBackup-Sponge.jar
+            --checks xbackup/sponge/boot-checks.txt "${args[@]}" xbackup/sponge/build/r8/xBackup-Sponge.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

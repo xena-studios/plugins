@@ -11,7 +11,7 @@ sidebar:
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, balances and ledger as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, and **Fabric 1.20.1, 1.21.11 and 26.3** (server-side: players install nothing), with xMoney's messages in eight languages. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, balances and ledger as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1** (server-side: players install nothing), with xMoney's messages in eight languages. Keep the 1.0.1 jar to go back to.
 
 ### Upgrading from 1.x
 
@@ -36,6 +36,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 ### Added
 
 - **Spigot, CraftBukkit and Fabric**, from 1.8.8 and 1.20.1, beside Paper and Folia. On Spigot from 1.15.2 xMoney stands in for Vault as on Paper; below 1.15.2 put Vault.jar beside it. On Fabric, other mods find the economy through the **Common Economy API**.
+- **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1**, a jar per line, with Kotlin for Forge. They have no shared economy API like Fabric's, so other mods reach the economy through xMoney's own API.
 - **Translations:** xMoney's messages in German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese, each player in their client's language.
 - **`/xmoney debug`** (health checks, the database's among them, and a report to share) and **`/xmoney forget <player>`**, which deletes a player's account, balance and ledger rows.
 - **Balances in zChat's chat formats:** with zChat 4.0 installed, its formats can show `<balance>`, `<balance_raw>` and `<balance_short>`.

@@ -124,6 +124,12 @@
 :core:platform-fabric:xmoney:1.20.1 630
 :core:platform-fabric:xmoney:1.21.11 632
 :core:platform-fabric:xmoney:26.3 662
+# On NeoForge and Forge 1.20.1, 613 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
+# Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
+:core:platform-neoforge:xmoney:1.20.1-forge 665
+:core:platform-neoforge:xmoney:1.21.1 665
+:core:platform-neoforge:xmoney:1.21.11 665
+:core:platform-neoforge:xmoney:26.3 665
 
 # xTeleport 2.0 (M5), shrunk: 727 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-26-xteleport-2.md: about 400 KiB the shared core (its database layer among it, as

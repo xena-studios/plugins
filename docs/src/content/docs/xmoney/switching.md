@@ -44,7 +44,7 @@ On a network, run the import on one server. It's set in steps of a hundred balan
 
 Only players who have joined this server are imported from a plain Vault economy, since Vault can't list accounts. An economy on VaultUnlocked's API lists its own.
 
-On Fabric, EssentialsX, CMI and Vault aren't there, so there's nothing to import from.
+On Fabric, NeoForge and Forge, EssentialsX, CMI and Vault aren't there, so there's nothing to import from.
 
 ## Names
 

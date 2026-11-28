@@ -1461,6 +1461,15 @@ jobs:
           scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
             --checks xrewind/neoforge/boot-checks.txt "${args[@]}" \
             "$libs"/xrewind-"$LOADER"-*+"$VERSION".jar
+      - name: boot xLimits
+        # The world hooks are NeoForge's alone: Forge 1.20.1 has no xLimits.
+        if: matrix.cell.loader == 'neoforge'
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
+            --checks xlimits/neoforge/boot-checks.txt \
+            core/platform-neoforge/build/libs/xlimits-"$LOADER"-*+"$VERSION".jar
       - name: family test
         if: matrix.cell.family
         env:

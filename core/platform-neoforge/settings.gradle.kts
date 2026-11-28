@@ -55,12 +55,13 @@ stonecutter {
         branch("zchat")
         branch("xmoney")
         branch("xrewind")
+        branch("xlimits")
     }
 }
 
 // A plugin's NeoForge adapter lives in its own folder; its branch here is pointed at it, and each
 // Minecraft line's node at its versions/ folder there, as Stonecutter puts a branch's nodes.
-for (plugin in listOf("xutilities", "zchat", "xmoney", "xrewind")) {
+for (plugin in listOf("xutilities", "zchat", "xmoney", "xrewind", "xlimits")) {
     val folder = file("../../$plugin/neoforge")
     project(":$plugin").projectDir = folder
     for (node in project(":$plugin").children) node.projectDir = folder.resolve("versions/${node.name}").also { it.mkdirs() }
@@ -104,5 +105,6 @@ includeBuild("../..") {
         substitute(module("co.xenastudios:zchat-common")).using(project(":zchat:common"))
         substitute(module("co.xenastudios:xmoney-common")).using(project(":xmoney:common"))
         substitute(module("co.xenastudios:xrewind-common")).using(project(":xrewind:common"))
+        substitute(module("co.xenastudios:xlimits-common")).using(project(":xlimits:common"))
     }
 }

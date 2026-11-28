@@ -1,6 +1,6 @@
 ---
 title: xLimits
-description: "xLimits: farm, entity and redstone limits on Paper, Folia, Spigot and Fabric. Caps per chunk that refuse what's new and remove nothing, crammed farms slowed instead of wiped, players told why, and no repeating tasks."
+description: "xLimits: farm, entity and redstone limits on Paper, Folia, Spigot, Fabric and NeoForge. Caps per chunk that refuse what's new and remove nothing, crammed farms slowed instead of wiped, players told why, and no repeating tasks."
 sidebar:
   label: Overview
   order: 0
@@ -29,7 +29,7 @@ xLimits caps and slows the things that overload a server instead of deleting the
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.13 to the newest, Folia included, and a jar per Minecraft line on Fabric, server-side only: players install nothing.
+One jar for every Bukkit-family server from 1.13 to the newest, Folia included, and a jar per Minecraft line on Fabric and NeoForge, server-side only: players install nothing.
 
 <Reference plugin="xlimits" show="platforms" />
 
@@ -37,7 +37,7 @@ One jar for every Bukkit-family server from 1.13 to the newest, Folia included, 
 | --- | --- |
 | **Paper and Folia** | Everything. On Folia every check runs on the region that owns the chunk, counts are per chunk and never shared between regions, and each region has its own load profile from its own TPS. Folia has no MSPT, so `mspt-above` profiles say so at startup. `/xlimits top` and `restore` cover the chunks around online players, as Folia has no list of every loaded chunk. |
 | **Spigot and CraftBukkit** | Everything but `tps-below` and `mspt-above` profiles (Spigot doesn't say its TPS); farm slowing's `no-ai` needs 1.15. Below 1.19.4 primed TNT is refused as it spawns and put back as a block. |
-| **Fabric** | Entity and block caps, farm slowing's `no-collisions` (through a scoreboard team), pets, `here`, `top`, `near`, `restore` and the alerts. Fabric has no events for redstone, TNT, falling blocks or portals, and no per-mob switches for `no-ai` and `no-breeding`, so those aren't there; profiles read players online only. |
+| **Fabric and NeoForge** | Entity and block caps, farm slowing's `no-collisions` (through a scoreboard team), pets, `here`, `top`, `near`, `restore` and the alerts. Fabric has no events for redstone, TNT, falling blocks or portals, and no per-mob switches for `no-ai` and `no-breeding`, so those aren't there; profiles read players online only. |
 
 ## How it works
 

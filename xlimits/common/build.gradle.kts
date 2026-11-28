@@ -44,5 +44,5 @@ xenaReference {
     platform("folia", "Folia", "1.20.6", java = 21, since = "1.0.0")
     platform("spigot", "Spigot", "1.13.2", java = 8, since = "1.0.0")
     platform("fabric", "Fabric", "1.20.1", java = 17, since = "1.0.0")
-    platform("neoforge", "NeoForge", "1.20.1", java = 17, status = "planned")
+    platform("neoforge", "NeoForge", "1.21.1", java = 21, since = "1.0.0")
 }

@@ -272,9 +272,9 @@ check "xPlots' Bukkit adapter" xplots/bukkit/src/main/kotlin/co/xenastudios/xplo
 check "xPlots' WorldGuard checks" xplots/bukkit/worldguard-checks.txt \
   $'tasks=:build :xplots:api:build :xplots:bukkit:build :xplots:common:build\nchecks=\nboot=bukkit'
 check "xLimits' common code" xlimits/common/src/commonMain/kotlin/co/xenastudios/xlimits/XLimitsPlugin.kt \
-  $'tasks=:build :xlimits:api:build :xlimits:bukkit:build :xlimits:common:build\nchecks=\nboot=bukkit fabric'
+  $'tasks=:build :xlimits:api:build :xlimits:bukkit:build :xlimits:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xLimits' API" xlimits/api/src/commonMain/kotlin/co/xenastudios/xlimits/api/XLimitsApi.kt \
-  $'tasks=:build :xlimits:api:build :xlimits:bukkit:build :xlimits:common:build\nchecks=\nboot=bukkit fabric'
+  $'tasks=:build :xlimits:api:build :xlimits:bukkit:build :xlimits:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xLimits' Bukkit adapter" xlimits/bukkit/src/main/kotlin/co/xenastudios/xlimits/bukkit/BukkitLimitsServer.kt \
   $'tasks=:build :xlimits:api:build :xlimits:bukkit:build :xlimits:common:build\nchecks=\nboot=bukkit'
 check "xLimits' boot seed" xlimits/bukkit/boot-seed/plugins/xLimits/config.yml \

@@ -127,6 +127,9 @@
 :core:platform-fabric:xmoney:1.20.1 630
 :core:platform-fabric:xmoney:1.21.11 632
 :core:platform-fabric:xmoney:26.3 662
+# On Sponge, 986 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
+# loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
+:xmoney:sponge 1090
 # On NeoForge and Forge 1.20.1, 613 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
 # Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
 :core:platform-neoforge:xmoney:1.20.1-forge 665

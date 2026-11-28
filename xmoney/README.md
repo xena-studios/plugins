@@ -48,6 +48,7 @@ common/          everything xMoney does, in Kotlin Multiplatform: the config and
 bukkit/          the Paper, Folia, Spigot and CraftBukkit jar, 1.8.8 on: Vault 1 and VaultUnlocked 2, the
                  Permission fallback, PlaceholderAPI, zChat's tags and the Bukkit events
 fabric/          the Fabric mod, a branch of core/platform-fabric's own build: the Common Economy API
+sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin)
 vault-consumer/  never released: a plugin.yml plugin calling Vault the ways shops do, from 1.8.8 on
 hook-consumer/   never released: a Paper plugin charging through the core's VaultEconomy
 boot-checks*.txt, client-checks.txt, zchat-*   what the boot tests run and expect (bukkit/)

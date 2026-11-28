@@ -1,6 +1,6 @@
 ---
 title: xMoney
-description: "xMoney: an economy plugin with Vault built in, for Paper, Folia, Spigot, Fabric, NeoForge and Forge, with balances, /pay, /baltop and a ledger of every change, so shop and jobs plugins work without Vault.jar."
+description: "xMoney: an economy plugin with Vault built in, for Paper, Folia, Spigot, Fabric, NeoForge, Forge and Sponge, with balances, /pay, /baltop and a ledger of every change, so shop and jobs plugins work without Vault.jar."
 sidebar:
   label: Overview
   order: 0
@@ -11,7 +11,7 @@ import Reference from "../../../components/reference/Reference.astro";
 
 Current version: **2.0.0**
 
-xMoney is an economy with Vault built in. A shop, jobs or vote plugin that pays money usually needs Vault and an economy plugin behind it; xMoney is both, so plugins written for Vault find it, and the money, without Vault installed. On Fabric, mods find it through the Common Economy API.
+xMoney is an economy with Vault built in. A shop, jobs or vote plugin that pays money usually needs Vault and an economy plugin behind it; xMoney is both, so plugins written for Vault find it, and the money, without Vault installed. On Fabric, mods find it through the Common Economy API, and on Sponge, plugins through Sponge's economy service.
 
 - **Every feature free.** No premium version, no early-access builds, nothing behind a Patreon.
 - **One jar instead of two.** xMoney carries Vault's API and VaultUnlocked's, and answers both. Plugins that `depend` on Vault load and work as they always have.
@@ -32,7 +32,7 @@ Replace the jar and restart: your balances and ledger are read as they are, your
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, and a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1, server-side only: players install nothing.
+One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, and a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1, and one jar for Sponge from API 8 (1.16.5) to the newest, server-side only: players install nothing.
 
 <Reference plugin="xmoney" show="platforms" />
 
@@ -41,8 +41,9 @@ One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included,
 | **Vault** | Paper and Folia, and Spigot from 1.15.2: xMoney stands in for Vault, so don't install Vault or VaultUnlocked beside it (Paper refuses the second jar, and xMoney names it). Below 1.15.2 the server can't let a plugin stand in for another, so put [Vault.jar](https://www.spigotmc.org/resources/vault.34315/) beside xMoney: it loads after xMoney and every plugin finds xMoney's economy. |
 | **Fabric** | Other mods find the economy through Patbox's [Common Economy API](https://github.com/Patbox/common-economy-api), which xMoney carries: one currency and one account per player. |
 | **NeoForge and Forge** | They have no shared economy API, so other mods reach the economy through xMoney's own [API](/xmoney/developer-api/). |
+| **Sponge** | Other plugins find the economy through Sponge's own economy service: one currency, an account per player and one per name (a town's bank). |
 | **Placeholders** | `%xmoney_balance%` and the rest with [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) on Bukkit; `<balance>` in [zChat](/zchat/)'s formats everywhere. |
-| **Each player's own language** | Bukkit from 1.8.8 (Spigot), Fabric from 1.20.2, NeoForge, Forge 1.20.1. On CraftBukkit before 1.12 and Fabric 1.20.1, players read `default-language`. |
+| **Each player's own language** | Bukkit from 1.8.8 (Spigot), Fabric from 1.20.2, NeoForge, Forge 1.20.1, Sponge. On CraftBukkit before 1.12 and Fabric 1.20.1, players read `default-language`. |
 
 Vault also carries two other APIs, for permissions and chat prefixes. They're in xMoney too, so permissions plugins such as LuckPerms hook them as before. On a server with neither a permissions plugin nor Vault.jar, xMoney answers Vault's permission questions from the server's own permissions, as Vault did.
 

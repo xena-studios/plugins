@@ -254,9 +254,9 @@ check "xVote's Velocity side" xvote/velocity/src/main/kotlin/co/xenastudios/xvot
 check "xVote's network test" xvote/velocity/network.sh \
   $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:velocity:build\nchecks=\nboot=proxy'
 check "xRewind's common code" xrewind/common/src/commonMain/kotlin/co/xenastudios/xrewind/log/Writer.kt \
-  $'tasks=:build :xrewind:api:build :xrewind:bukkit:build :xrewind:common:build\nchecks=\nboot=bukkit fabric'
+  $'tasks=:build :xrewind:api:build :xrewind:bukkit:build :xrewind:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xRewind's API" xrewind/api/src/commonMain/kotlin/co/xenastudios/xrewind/api/XRewindApi.kt \
-  $'tasks=:build :xrewind:api:build :xrewind:bukkit:build :xrewind:common:build\nchecks=\nboot=bukkit fabric'
+  $'tasks=:build :xrewind:api:build :xrewind:bukkit:build :xrewind:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xRewind's Bukkit adapter" xrewind/bukkit/src/main/kotlin/co/xenastudios/xrewind/bukkit/BukkitRewindServer.kt \
   $'tasks=:build :xrewind:api:build :xrewind:bukkit:build :xrewind:common:build\nchecks=\nboot=bukkit'
 check "xRewind's real-client checks" xrewind/bukkit/client-checks.txt \

@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-xRewind's API is the same on Paper, Folia, Spigot and Fabric: worlds are `WorldRef`s (by name), players `PlayerRef`s (by UUID), block states text as Minecraft writes them (`minecraft:oak_stairs[facing=east,half=bottom]`), items ids (`minecraft:diamond`). Get it with `XRewind.api()` once xRewind is enabled (add it to your plugin's `depend`, or `softdepend` and check `XRewind.isEnabled()` first). On Bukkit it's also in the services manager, as `XRewindApi`, and `BukkitRewind` takes Bukkit's own `Location`, `BlockData` and `ItemStack`.
+xRewind's API is the same on Paper, Folia, Spigot, Fabric and NeoForge: worlds are `WorldRef`s (by name), players `PlayerRef`s (by UUID), block states text as Minecraft writes them (`minecraft:oak_stairs[facing=east,half=bottom]`), items ids (`minecraft:diamond`). Get it with `XRewind.api()` once xRewind is enabled (add it to your plugin's `depend`, or `softdepend` and check `XRewind.isEnabled()` first). On Bukkit it's also in the services manager, as `XRewindApi`, and `BukkitRewind` takes Bukkit's own `Location`, `BlockData` and `ItemStack`.
 
 Logging may be called from any thread: it queues a small record, as xRewind's own listeners do. Everything that reads the database returns a `CompletableFuture` that completes off the server's threads, so never `join()` it on one. Lookups and rollbacks run like the commands: in the background, a few milliseconds per tick, one rollback at a time.
 

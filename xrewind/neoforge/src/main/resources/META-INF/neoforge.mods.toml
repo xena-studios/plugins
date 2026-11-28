@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+# The core's world hooks (xena.neoforge-mod's worldHooks).
+[[mixins]]
+config = "xrewind-world.mixins.json"
+
+[[mods]]
+modId = "xrewind"
+version = "${version}"
+displayName = "xRewind"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xrewind/"
+description = "Every change, logged. Any of it, undone. Server-side: players install nothing."
+
+[[dependencies.xrewind]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xrewind]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xrewind]]
+modId = "kotlinforforge"
+type = "required"
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

@@ -4,7 +4,7 @@
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.1.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, parameters, permissions, settings and history as 1.1.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.13 to 26.3** and **Fabric 1.20.1, 1.21.11 and 26.3** (server-side: players install nothing), with xRewind's messages in eight languages. Keep the 1.1.1 jar to go back to.
+The rewrite: the same commands, parameters, permissions, settings and history as 1.1.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.13 to 26.3** **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1** (server-side: players install nothing), with xRewind's messages in eight languages. Keep the 1.1.1 jar to go back to.
 
 ### New
 

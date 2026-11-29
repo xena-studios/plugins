@@ -6,7 +6,8 @@
 #
 #   scripts/boot-proxy.sh --proxy velocity|bungeecord|waterfall [--version 4.3.1] [--java <JDK home>] \
 #     [--backend paper|<server.jar>] [--backend-version 1.21.11] [--backend-java <JDK home>] \
-#     [--backend-plugin backend.jar]... [--two-backends] [--backend-seed <folder>] [--proxy-seed <folder>] [--grant Joiner=node,node]... [--jvm -Dflag]... \
+#     [--backend-plugin backend.jar]... [--two-backends] [--game-plugin game.jar]... [--backend-seed <folder>] [--game-seed <folder>] \
+#     [--proxy-seed <folder>] [--grant Joiner=node,node]... [--jvm -Dflag]... \
 #     [--checks file]... [--startup-budget <ms>] [--record-startup <folder>] [plugin.jar...]
 #
 # The proxy comes from scripts/server-jar.sh (its newest release unless --version says), or
@@ -22,7 +23,15 @@
 # moves there with /server game). "game: <text>" waits for text it logged, as "backend:" does.
 # --backend-seed copies a folder's contents into each backend's before it starts (a plugin's
 # config.yml, such as plugins/zChat/config.yml turning network chat on), and --proxy-seed into the
-# proxy's (xBans' network test points the proxy and both backends at one database).
+# proxy's (xBans' network test points the proxy and both backends at one database). --game-plugin
+# and --game-seed are for the second backend alone, after the others: a network whose servers
+# differ, such as xLimbo's, with the limbo on game and nothing of it on lobby.
+#
+# Two more steps, for what a network does when a server goes away: "backend stop" stops lobby
+# (its players are kicked with "Server closed", as a restart does) and waits for it to exit, and
+# "backend start" starts it again on the same port and waits for it to be done. And a client can
+# run beside the steps: "background client: <arguments>" starts one as "client:" would, and
+# "wait client" waits for it to pass, so a step can stop a server under it.
 #
 # With --backend, the proxy forwards players to it as "lobby": Paper behind Velocity through
 # Velocity's modern forwarding (one forwarding secret, written to both, which the Xena plugins'
@@ -55,6 +64,7 @@ backend_version=1.21.11
 backend_java=""
 two_backends=false
 backend_seed=""
+game_seed=""
 proxy_seed=""
 startup_budget=""
 record_startup=""
@@ -63,6 +73,7 @@ grants=()
 steps=()
 jars=()
 backend_jars=()
+game_jars=()
 while (($#)); do
   case "$1" in
     --proxy) proxy=$2; shift 2 ;;
@@ -74,6 +85,8 @@ while (($#)); do
     --backend-java) backend_java=$2; shift 2 ;;
     --two-backends) two_backends=true; shift ;;
     --backend-seed) backend_seed=$(cd "$2" && pwd); shift 2 ;;
+    --game-seed) game_seed=$(cd "$2" && pwd); shift 2 ;;
+    --game-plugin) game_jars+=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); shift 2 ;;
     --proxy-seed) proxy_seed=$(cd "$2" && pwd); shift 2 ;;
     --backend-plugin) backend_jars+=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); shift 2 ;;
     --grant) grants+=("$2"); shift 2 ;;
@@ -99,7 +112,8 @@ case $proxy in
   *) echo "--proxy is velocity, bungeecord or waterfall" >&2; exit 2 ;;
 esac
 # No proxy plugin is fine for a backend plugin's network test (xVanish has no proxy side).
-((${#jars[@]} + ${#backend_jars[@]})) || { echo "no plugin jars given" >&2; exit 2; }
+((${#jars[@]} + ${#backend_jars[@]} + ${#game_jars[@]})) || { echo "no plugin jars given" >&2; exit 2; }
+[[ ${#game_jars[@]} -eq 0 && -z $game_seed ]] || [[ $two_backends == true ]] || { echo "--game-plugin and --game-seed need --two-backends" >&2; exit 2; }
 [[ -z $startup_budget || ${#jars[@]} -gt 0 ]] || { echo "--startup-budget times the proxy's plugins: give one" >&2; exit 2; }
 [[ -z $record_startup || -n $startup_budget ]] || { echo "--record-startup needs --startup-budget, whose boots it records" >&2; exit 2; }
 
@@ -139,7 +153,7 @@ base="$root/build/boot/$version${backend_jar:+-behind-$(basename "$backend_jar" 
 
 # Our plugins' names, to spot their lines: Velocity's by id ([xsample]), BungeeCord's by name.
 names=()
-for jar in ${jars[@]+"${jars[@]}"} ${backend_jars[@]+"${backend_jars[@]}"}; do
+for jar in ${jars[@]+"${jars[@]}"} ${backend_jars[@]+"${backend_jars[@]}"} ${game_jars[@]+"${game_jars[@]}"}; do
   descriptor=$({ unzip -p "$jar" velocity-plugin.json bungee.yml plugin.yml paper-plugin.yml 2>/dev/null || true; })
   [[ -n $descriptor ]] || { echo "$(basename "$jar") isn't a plugin: no velocity-plugin.json, bungee.yml or plugin.yml" >&2; exit 2; }
   while IFS= read -r name; do names+=("$name"); done < <(sed -nE 's/^name: *//p; s/.*"(id|name)": *"([^"]+)".*/\2/p' <<<"$descriptor" | sort -u)
@@ -168,6 +182,7 @@ fail() {
     echo "---- last lines of $file ----" >&2
     tail -60 "$file" >&2 || true
   done
+  [[ -z ${client_pid:-} ]] || kill "$client_pid" 2>/dev/null || true
   [[ -z $proxy_pid ]] || kill "$proxy_pid" 2>/dev/null || true
   [[ -z $backend_pid ]] || kill "$backend_pid" 2>/dev/null || true
   [[ -z $game_pid ]] || kill "$game_pid" 2>/dev/null || true
@@ -206,9 +221,10 @@ port() { echo $((20000 + RANDOM % 12000)); }
 
 secret=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32 || true)
 
-# Writes the backend's folder in $1 for the proxy's forwarding, listening on $2.
+# Writes the backend's folder in $1 for the proxy's forwarding, listening on $2; with $3, game's
+# own plugins and seed after the others.
 backend_files() {
-  local dir=$1 port=$2
+  local dir=$1 port=$2 game=${3:-}
   mkdir -p "$dir/plugins"
   for shared in cache libraries versions; do
     mkdir -p "$cache/$(basename "$backend_jar" .jar)/$shared"
@@ -216,6 +232,10 @@ backend_files() {
   done
   [[ ${#backend_jars[@]} -eq 0 ]] || cp "${backend_jars[@]}" "$dir/plugins/"
   [[ -z $backend_seed ]] || cp -R "$backend_seed/." "$dir/"
+  if [[ -n $game ]]; then
+    [[ ${#game_jars[@]} -eq 0 ]] || cp "${game_jars[@]}" "$dir/plugins/"
+    [[ -z $game_seed ]] || cp -R "$game_seed/." "$dir/"
+  fi
   echo "eula=true" >"$dir/eula.txt"
   cat >"$dir/server.properties" <<EOF
 online-mode=false
@@ -376,6 +396,31 @@ judge() {
   sed '/^$/d' <<<"$lines"
 }
 
+# Starts lobby, the first backend, in its folder (made already), and waits for it to be done: its
+# log goes on after what an earlier start of it logged.
+start_backend() {
+  local from=0
+  [[ ! -f $backend_log ]] || from=$(wc -l <"$backend_log")
+  (cd "$base/backend" && exec "${backend_cmd[@]}" <stdin >>"$backend_log" 2>&1) &
+  backend_pid=$!
+  exec 4>"$base/backend/stdin"
+  wait_in "Done (" 300 "$from" "$backend_log" "$backend_pid"
+  echo "Started the backend, $(basename "$backend_jar" .jar), on port $backend_port"
+}
+
+# Stops lobby and waits for it to exit.
+stop_backend() {
+  echo "stop" >&4
+  for ((i = 0; i < 120; i++)); do
+    kill -0 "$backend_pid" 2>/dev/null || break
+    sleep 0.5
+  done
+  kill -0 "$backend_pid" 2>/dev/null && fail "the backend didn't stop within 60s"
+  wait "$backend_pid" || fail "the backend exited with status $?"
+  exec 4>&-
+  backend_pid=""
+}
+
 # ---- the run ----
 rm -rf "$base"
 mkdir -p "$base"
@@ -390,18 +435,14 @@ if [[ -n $backend_jar ]]; then
   mkfifo "$base/backend/stdin"
   backend_cmd=("${backend_java:+$backend_java/bin/}java" -Xms512M -Xmx1G -DIReallyKnowWhatIAmDoingISwear=true -Dxena.debug.paste=false -jar "$backend_jar")
   if [[ $backend_kind == paper ]]; then backend_cmd+=(--nogui); else backend_cmd+=(nogui); fi
-  (cd "$base/backend" && exec "${backend_cmd[@]}" <stdin >"$backend_log" 2>&1) &
-  backend_pid=$!
-  exec 4>"$base/backend/stdin"
-  wait_in "Done (" 300 0 "$backend_log" "$backend_pid"
-  echo "Started the backend, $(basename "$backend_jar" .jar), on port $backend_port"
+  start_backend
 fi
 game_port=""
 game_allowed=()
 if [[ $two_backends == true ]]; then
   game_port=$(port)
   while [[ $game_port == "$proxy_port" || $game_port == "$backend_port" ]]; do game_port=$(port); done
-  backend_files "$base/game" "$game_port"
+  backend_files "$base/game" "$game_port" game
   game_log="$base/game/console.log"
   mkfifo "$base/game/stdin"
   (cd "$base/game" && exec "${backend_cmd[@]}" <stdin >"$game_log" 2>&1) &
@@ -437,6 +478,30 @@ for step in "${steps[@]+"${steps[@]}"}"; do
       [[ -n $game_port ]] || fail "a game: step needs --two-backends"
       wait_in "${step#game: }" 60 0 "$game_log" "$game_pid" ;;
     "game allow: "*) game_allowed+=("${step#game allow: }") ;;
+    "backend stop")
+      [[ -n $backend_pid ]] || fail "backend stop: the backend isn't running"
+      stop_backend
+      echo "Stopped the backend" ;;
+    "backend start")
+      [[ -n $backend_jar && -z $backend_pid ]] || fail "backend start: the backend is running, or there's none"
+      start_backend ;;
+    "background client: "*)
+      [[ -z ${client_pid:-} ]] || fail "a client is already running in the background"
+      bots_ready
+      client_out="$base/background-client.log"
+      # Word splitting is the point: the step's arguments.
+      # shellcheck disable=SC2086
+      node "$bots/client.js" "$proxy_port" ${step#background client: } >"$client_out" 2>&1 &
+      client_pid=$! ;;
+    "wait client")
+      [[ -n ${client_pid:-} ]] || fail "wait client: no client is running in the background"
+      if ! wait "$client_pid"; then
+        client_pid=""
+        cat "$client_out" >&2
+        fail "the client didn't pass"
+      fi
+      client_pid=""
+      cat "$client_out" ;;
     "client:"*)
       since=$(wc -l <"$proxy_log")
       bots_ready
@@ -448,22 +513,13 @@ for step in "${steps[@]+"${steps[@]}"}"; do
         fail "the client didn't pass"
       fi
       cat "$out" ;;
-    *) fail "a step must start with \"run: \", \"expect: \", \"logged: \", \"allow: \", \"client:\", \"backend: \", \"backend allow: \", \"game: \" or \"game allow: \": $step" ;;
+    *) fail "a step must start with \"run: \", \"expect: \", \"logged: \", \"allow: \", \"client:\", \"background client: \", \"backend: \", \"backend allow: \", \"game: \" or \"game allow: \", or be \"wait client\", \"backend stop\" or \"backend start\": $step" ;;
   esac
 done
+[[ -z ${client_pid:-} ]] || fail "a background client was never waited for (wait client)"
 
 stop_proxy
-if [[ -n $backend_jar ]]; then
-  echo "stop" >&4
-  for ((i = 0; i < 120; i++)); do
-    kill -0 "$backend_pid" 2>/dev/null || break
-    sleep 0.5
-  done
-  kill -0 "$backend_pid" 2>/dev/null && fail "the backend didn't stop within 60s"
-  wait "$backend_pid" || fail "the backend exited with status $?"
-  exec 4>&-
-  backend_pid=""
-fi
+[[ -z $backend_pid ]] || stop_backend
 if [[ -n $game_port ]]; then
   echo "stop" >&5
   for ((i = 0; i < 120; i++)); do

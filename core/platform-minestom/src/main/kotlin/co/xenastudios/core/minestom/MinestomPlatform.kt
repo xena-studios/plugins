@@ -165,8 +165,15 @@ public class MinestomPlatform @JvmOverloads constructor(
         }
         listen(PlayerDisconnectEvent::class.java) { event -> fire(PlayerQuitEvent.TYPE) { PlayerQuitEvent(event.player.ref, event.player.username) } }
         // The scheduler's tick, at the start of every tick from the first: Minestom runs it on its
-        // tick scheduler thread, before instances and players tick.
+        // tick scheduler thread, before instances and players tick. Minestom calls the task once
+        // as it's submitted, on this thread, for its first schedule: that call only asks for the
+        // next tick, so the plugin is set up (and listening) before the server's first tick.
+        var submitted = false
         ticks = MinecraftServer.getSchedulerManager().submitTask(Supplier {
+            if (!submitted) {
+                submitted = true
+                return@Supplier TaskSchedule.nextTick()
+            }
             if (!ticking) {
                 ticking = true
                 fire(ServerStartedEvent.TYPE) { ServerStartedEvent() }

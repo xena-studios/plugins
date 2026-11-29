@@ -1557,8 +1557,6 @@ jobs:
             --checks xbans/neoforge/boot-checks.txt "${args[@]}" \
             "$libs"/xbans-"$LOADER"-*+"$VERSION".jar
       - name: boot xVanish
-        # xVanish's mixins are NeoForge's alone: Forge 1.20.1 has no xVanish.
-        if: matrix.cell.loader == 'neoforge'
         env:
           JAVA: ${{ steps.java.outputs.path }}
           CLIENT: ${{ matrix.cell.client }}

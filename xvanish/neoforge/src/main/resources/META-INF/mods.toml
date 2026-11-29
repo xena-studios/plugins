@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+
+[[mods]]
+modId = "xvanish"
+version = "${version}"
+displayName = "xVanish"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xvanish/"
+description = "Vanish for staff: hidden from players, the tab list and the family's plugins. Server-side: players install nothing."
+
+[[dependencies.xvanish]]
+modId = "forge"
+mandatory = true
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xvanish]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xvanish]]
+modId = "kotlinforforge"
+mandatory = true
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

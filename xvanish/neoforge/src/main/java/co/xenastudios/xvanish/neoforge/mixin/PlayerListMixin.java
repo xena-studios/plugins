@@ -5,6 +5,7 @@ import java.util.function.Function;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+//? if client_information
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,8 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PlayerList.class)
 public abstract class PlayerListMixin {
+    // 1.20.2 added the login's cookie to it (Forge 1.20.1 has none).
     @Inject(method = "placeNewPlayer", at = @At("HEAD"))
+    //? if client_information {
     private void xvanish$placing(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo info) {
+    //?} else
+    //private void xvanish$placing(Connection connection, ServerPlayer player, CallbackInfo info) {
         VanishHooks.placing(player);
     }
 

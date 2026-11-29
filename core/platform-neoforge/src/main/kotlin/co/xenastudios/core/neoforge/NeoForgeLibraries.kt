@@ -8,6 +8,8 @@ import co.xenastudios.core.loader.Manifest
 import net.neoforged.fml.loading.FMLPaths
 import java.net.URL
 import java.net.URLClassLoader
+import java.util.Collections
+import java.util.Enumeration
 import java.util.function.Consumer
 
 /**
@@ -23,7 +25,7 @@ import java.util.function.Consumer
  * line: securejarhandler's below 1.21.9, FML's own after). So the family's libraries go into one
  * loader of ours, put there as the fallback, which asks the game's loader first (the libraries
  * reach the stdlib and every mod through it), then its jars, then the fallback it replaced. A
- * class nobody has still ends where it did.
+ * class or resource nobody has still ends where it did.
  *
  * One such loader serves every Xena mod: mods are made on several threads at once, so the first
  * one makes it under a lock in the system properties (as the family's board is shared,
@@ -111,14 +113,26 @@ internal object NeoForgeLibraries {
      * The game's fallback loader: the downloaded jars, whose classes see the game's (the stdlib,
      * Minecraft, every mod) through [game]. A class the game asks for comes from the jars, then
      * from [previous]; one the jars' own code asks for is the game's first.
+     *
+     * Resources the game asks for come from the jars, then from [previous], as classes do. FML's
+     * loader (1.21.9 on) asks its fallback for every resource no module has, and Mixin reads its
+     * own classes' bytes that way (`CallbackInfo`, when a mixin calls `cancel()`): with only the
+     * jars there, a mixin first applied after the mods were made failed to attach, and the server
+     * didn't start (xVanish alone on NeoForge 1.21.11).
      */
-    private class FallbackLoader(private val game: ClassLoader, private val previous: ClassLoader) :
+    internal class FallbackLoader(private val game: ClassLoader, private val previous: ClassLoader) :
         URLClassLoader("xena-libraries", arrayOf(), getPlatformClassLoader()), Consumer<URL> {
 
         // Set while the game's loader is asking: it has no module for the class, so asking it back would loop.
         private val fromGame = ThreadLocal.withInitial { false }
 
         override fun accept(url: URL) = addURL(url)
+
+        override fun findResource(name: String): URL? = super.findResource(name) ?: previous.getResource(name)
+
+        // The platform loader's are already in (it's the parent of both), so each URL once.
+        override fun findResources(name: String): Enumeration<URL> =
+            Collections.enumeration(LinkedHashSet(super.findResources(name).toList() + previous.getResources(name).toList()))
 
         override fun loadClass(name: String, resolve: Boolean): Class<*> {
             if (fromGame.get()) {

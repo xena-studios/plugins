@@ -164,6 +164,12 @@ export function installData(plugin: string) {
       case "velocity":
       case "bungeecord":
         return { folder: "plugins/ on the proxy", restart: "Restart the proxy." };
+      case "hytale":
+        return {
+          folder: "mods/",
+          needs: "Hytale's server. Experimental, not yet tried in-game: see the Hytale page first. One jar carries the Kotlin it needs, so nothing else is installed.",
+          restart: "Restart the server.",
+        };
       default:
         return { folder: "plugins/", restart: "Restart the server (not /reload, which no plugin supports well)." };
     }

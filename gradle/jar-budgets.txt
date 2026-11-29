@@ -41,6 +41,10 @@
 # Sponge has no library loader (xena.sponge-plugin). 687 KiB shrunk (4,293 KiB before R8), about
 # 160 KiB of it the stdlib's and the parser's. Never released.
 :core:core-testing:sample:sponge 760
+# xSample as a Minestom library (core/core-testing/sample/minestom): the same core as on Sponge,
+# relocated and shrunk, without the stdlib and the YAML parser, which are the library's Maven
+# dependencies (decisions/2026-11-28-platform-minestom.md). Size + about 10%.
+:core:core-testing:sample:minestom 360
 
 # xSample on Fabric (core/platform-fabric/sandbox, its own build), one jar a Minecraft line:
 # the adapter and the core, with fabric-language-kotlin's stdlib and the YAML parser downloaded.

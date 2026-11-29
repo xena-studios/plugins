@@ -1,0 +1,19 @@
+# What scripts/boot-minestom.sh checks in the test server with xSample, after the server starts.
+logged: xsample - Enabled on Minestom
+# A player-only command from the console: our dispatcher's answer, through Minestom's command.
+run: xsample
+expect: Only players can use this command.
+# An argument our parser refuses, with our usage line.
+run: xsample give Nobody 5
+expect: No player called Nobody is online.
+# The admin reload: on the global thread's next tick, so the tick scheduler ran it.
+run: xsample reload
+expect: Reloaded xSample: 2 modules on.
+# The rebuilt commands answer after the reload.
+run: coins
+expect: Only players can use this command.
+run: xsample give Nobody 5
+expect: No player called Nobody is online.
+# The debug report: health checks, then the report written to config/xsample/debug/.
+run: xsample debug
+expect: Debug report saved as

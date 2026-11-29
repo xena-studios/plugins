@@ -15,8 +15,9 @@ name: Boot
 # for the proxies, Velocity's floor (3.4.0) and newest and BungeeCord, the newest Velocity in
 # front of Paper 1.21.11 and BungeeCord in front of Spigot 1.8.8 with a real client joining
 # through the proxy (scripts/boot-proxy.sh); SpongeVanilla at API 8 (1.16.5) and the newest
-# (scripts/boot-sponge.sh), real clients joining SpongeVanilla 1.16.5 and its newest release, 1.21.10. The whole matrix nightly and by hand, Waterfall
-# among it. Pull requests always run, so `boot-ok` always reports.
+# (scripts/boot-sponge.sh), real clients joining SpongeVanilla 1.16.5 and its newest release, 1.21.10;
+# the Minestom test server on Minestom's 1.21.11 build, with a real client, and its newest build
+# (scripts/boot-minestom.sh). The whole matrix nightly and by hand, Waterfall among it. Pull requests always run, so `boot-ok` always reports.
 on:
   pull_request:
   schedule:
@@ -52,6 +53,7 @@ jobs:
       neoforge: ${{ steps.matrix.outputs.neoforge }}
       proxy: ${{ steps.matrix.outputs.proxy }}
       sponge: ${{ steps.matrix.outputs.sponge }}
+      minestom: ${{ steps.matrix.outputs.minestom }}
     steps:
       - uses: actions/checkout@v7
       # As the Plugins workflow: the changed files from the files API, everything if that fails.
@@ -145,6 +147,13 @@ jobs:
             {id: "sponge-1.21.10", name: "SpongeVanilla 1.21.10 (API 17)", version: "1.21.10-17.0.0", java: 21, pr: true, client: true},
             {id: "sponge-26.3", name: "SpongeVanilla 26.3 (API 21)", version: "26.3-21.0.0-RC2827", java: 25, pr: true}
           ] | map({pr: false, client: false, "allow-failure": false} + .)')
+          # Minestom's test server (core/platform-minestom/server), on a Minestom build per Minecraft:
+          # the floor, the last 1.21.11 build, with a real client (the newest Minecraft mineflayer
+          # joins), and the newest build, 26.2 (decisions/2026-11-28-platform-minestom.md). Java 25.
+          minestom=$(jq -nc '[
+            {id: "minestom-1.21.11", name: "Minestom 1.21.11", version: "1.21.11", pr: true, client: true},
+            {id: "minestom-26.2", name: "Minestom 26.2", version: "26.2", pr: true}
+          ] | map({pr: false, client: false, "allow-failure": false} + .)')
           # A pull request runs its platforms' `pr` cells; nightly and by hand, all of them.
           pick() {
             if [[ $FULL == true ]]; then echo "$2"
@@ -157,6 +166,7 @@ jobs:
           echo "neoforge=$(pick neoforge "$neoforge")" | tee -a "$GITHUB_OUTPUT"
           echo "proxy=$(pick proxy "$proxy")" | tee -a "$GITHUB_OUTPUT"
           echo "sponge=$(pick sponge "$sponge")" | tee -a "$GITHUB_OUTPUT"
+          echo "minestom=$(pick minestom "$minestom")" | tee -a "$GITHUB_OUTPUT"
 
   # xSample's, xTwin's, xUtilities', zChat's, xMoney's, xTeleport's and xBans' Bukkit jars (with xMoney's
   # two test plugins), once for every Bukkit cell.
@@ -257,6 +267,42 @@ jobs:
             xstats/sponge/build/r8/xStats-Sponge.jar
             xmarket/sponge/build/r8/xMarket-Sponge.jar
             xvanish/sponge/build/r8/xVanish-Sponge.jar
+          if-no-files-found: error
+
+  # xSample's and the rewritten plugins' Minestom libraries, and the test server on each Minestom
+  # line it boots (build/servers/<Minecraft>/lib/), once for every Minestom cell.
+  build-minestom:
+    needs: changes
+    if: needs.changes.outputs.minestom != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      # assemble shrinks each jar with R8 (build/r8/); checkJarBudget fails one over its line in
+      # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what Minestom's
+      # floor or newest build lacks unchecked.
+      - run: >-
+          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble
+          :core:core-testing:sample:minestom:checkJarBudget :core:core-testing:sample:minestom:checkApiFloor :core:core-testing:sample:minestom:checkApiNewest
+      - uses: actions/upload-artifact@v7
+        with:
+          name: minestom-jars
+          # The R8 jars and the test servers, kept at their paths from the repo's root: upload-artifact
+          # stores them relative to their common folder, so a file at the root (settings.gradle.kts, the same
+          # as the checkout's, and not executable, which an artifact's files never are) keeps it there.
+          path: |
+            settings.gradle.kts
+            core/core-testing/sample/minestom/build/r8/XSample-Minestom.jar
+            core/platform-minestom/server/build/servers/
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -1878,8 +1924,65 @@ jobs:
           path: build/boot/*/console.log
           if-no-files-found: ignore
 
+  # The Minestom test server with each library, on each Minestom line: Java 25, as Minestom needs.
+  minestom:
+    needs: [changes, build-minestom]
+    if: needs.changes.outputs.minestom != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    continue-on-error: ${{ matrix.cell.allow-failure }}
+    strategy:
+      fail-fast: false
+      matrix:
+        cell: ${{ fromJSON(needs.changes.outputs.minestom) }}
+    name: boot (${{ matrix.cell.name }})
+    env:
+      VERSION: ${{ matrix.cell.version }}
+    steps:
+      - uses: actions/checkout@v7
+      # The artifact keeps the jars' and the servers' paths from the repo's root.
+      - uses: actions/download-artifact@v8
+        with:
+          name: minestom-jars
+          path: .
+      - id: java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      # The real clients' Node.js and mineflayer packages, which boot-minestom.sh installs into .cache.
+      - if: matrix.cell.client
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: matrix.cell.client
+        uses: actions/cache@v6
+        with:
+          path: .cache/budget-bots
+          key: client-bots-${{ hashFiles('scripts/budgets/bots/package-lock.json') }}
+      # Each library alone, its console checks and a clean stop; on a `client` cell also real
+      # clients (scripts/budgets/bots/client.js with --minestom), Joiner an operator through the
+      # seeded ops.json, which the test server reads.
+      - name: boot xSample
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks core/core-testing/sample/minestom/client-checks.txt)
+          scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
+            --checks core/core-testing/sample/minestom/boot-checks.txt "${args[@]}" core/core-testing/sample/minestom/build/r8/XSample-Minestom.jar
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: boot-logs-${{ matrix.cell.id }}
+          path: build/boot/*/console.log
+          if-no-files-found: ignore
+
   boot-ok:
-    needs: [changes, build-bukkit, build-fabric, build-neoforge, build-proxy, build-sponge, bukkit, fabric, neoforge, proxy, sponge, budgets, benchmarks]
+    needs: [changes, build-bukkit, build-fabric, build-neoforge, build-proxy, build-sponge, build-minestom, bukkit, fabric, neoforge, proxy, sponge, minestom, budgets, benchmarks]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

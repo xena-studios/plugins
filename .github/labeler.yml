@@ -33,6 +33,15 @@ xstats:
 xbackup:
   - changed-files:
       - any-glob-to-any-file: xbackup/**
+xvanish:
+  - changed-files:
+      - any-glob-to-any-file: xvanish/**
+xmarket:
+  - changed-files:
+      - any-glob-to-any-file: xmarket/**
+xlimits:
+  - changed-files:
+      - any-glob-to-any-file: xlimits/**
 # catalog:end
 core:
   - changed-files:

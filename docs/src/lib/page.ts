@@ -125,9 +125,12 @@ export function getPageInfo(slugs: string[]) {
   const id = routeIdOf(url);
   const route = routeData(url, allPages());
   const plugin = pluginOf(id);
-  const catalogPlugin = plugin ? catalog.plugins.find((p) => p.id === plugin.catalogId) : undefined;
+  // A plugin not out yet is in the catalog's "hidden" list, off every list, but its own pages
+  // (hidden at /<id>/next/) still wear its name, icon and tagline.
+  const owners = [...catalog.plugins, ...catalog.hidden];
+  const catalogPlugin = plugin ? owners.find((p) => p.id === plugin.catalogId) : undefined;
   // The page as Starlight titled it: the catalog plugin's id, or its unreleased major's.
-  const titleOwner = catalog.plugins.find((p) => id === p.id || id.startsWith(`${p.id}/`));
+  const titleOwner = owners.find((p) => id === p.id || id.startsWith(`${p.id}/`));
   const isOverview = !!plugin && !!titleOwner && majorOf(plugin, id).rest === "" && (id === titleOwner.id || (plugin.id === `${titleOwner.id}/next` && id === plugin.id));
   const ids = new Set(source.getPages().map((p) => routeIdOf(urlOf(p.slugs))));
   const accentFile = route.catalogId && path.join(PUBLIC, "accents", `${route.catalogId}.css`);

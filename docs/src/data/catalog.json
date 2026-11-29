@@ -233,6 +233,66 @@
       "accentHigh": "#CFF6FE",
       "icon": "plugins/xbackup/icon.svg",
       "banner": "plugins/xbackup/banner.png"
+    },
+    {
+      "id": "xvanish",
+      "name": "xVanish",
+      "prefix": "x",
+      "category": "Moderation",
+      "tagline": "Hidden from players. No trace left behind.",
+      "headline": [
+        "Hidden from players.",
+        "No trace left behind."
+      ],
+      "blurb": "Hidden from the world, the tab list and the server list, with levels, silent containers and fake join and quit messages.",
+      "summary": "Vanish for staff: hidden from the world, the tab list, the server list and every Xena plugin, with levels, fake join and quit messages and silent chests. For Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge, Minestom and Hytale.",
+      "released": false,
+      "accent": "#FFBBFF",
+      "accentText": "#FFBBFF",
+      "accentLow": "#3A2E3E",
+      "accentHigh": "#FFDDFF",
+      "icon": "plugins/xvanish/icon.svg",
+      "banner": "plugins/xvanish/banner.png"
+    },
+    {
+      "id": "xmarket",
+      "name": "xMarket",
+      "prefix": "x",
+      "category": "Economy",
+      "tagline": "A server shop, priced from day one.",
+      "headline": [
+        "A server shop,",
+        "priced from day one."
+      ],
+      "blurb": "A shop menu, `/sell` and `/worth`, and a price list of every item where nothing can be bought, crafted and sold for a profit.",
+      "summary": "A server shop with /sell, /sellgui and /worth, and a price list of 1,812 items where every crafted item costs what its recipe does, so no loop pays. Works with any Vault economy. For Paper, Folia, Spigot, Fabric, NeoForge, Forge and Sponge.",
+      "released": false,
+      "accent": "#AA8800",
+      "accentText": "#AA8800",
+      "accentLow": "#2C2512",
+      "accentHigh": "#D4C380",
+      "icon": "plugins/xmarket/icon.svg",
+      "banner": "plugins/xmarket/banner.png"
+    },
+    {
+      "id": "xlimits",
+      "name": "xLimits",
+      "prefix": "x",
+      "category": "Server",
+      "tagline": "Cap every farm. Delete nothing.",
+      "headline": [
+        "Cap every farm.",
+        "Delete nothing."
+      ],
+      "blurb": "Caps per chunk that remove nothing, crammed farms slowed instead of wiped, and the busiest chunks shown to staff.",
+      "summary": "Entity, block and redstone limits per chunk that refuse what's new and remove nothing: crammed farms slowed instead of wiped, players told why, staff shown the busiest chunks. For Paper, Folia, Spigot, Fabric, NeoForge and Forge.",
+      "released": false,
+      "accent": "#0099BB",
+      "accentText": "#0099BB",
+      "accentLow": "#0F2832",
+      "accentHigh": "#80CCDD",
+      "icon": "plugins/xlimits/icon.svg",
+      "banner": "plugins/xlimits/banner.png"
     }
   ]
 }

@@ -124,6 +124,13 @@ const plugins = catalog.plugins.map((p) => {
     maven: f.api ? `co.xenastudios.${p.id}:${p.id}-api` : null,
   };
 });
+// The plugins people see in the lists: the README's table, the site's sidebar, header, footer,
+// home page and horizon, and the issue forms. One the brand marks `released: false` (a new
+// plugin before its first release) is left out: nothing is served at /<id>/ until it ships, and
+// its pages are built hidden at /<id>/next/ (src/plugins.ts). It still gets its accent and its
+// changelog, and the site's "hidden" list gives its own pages its name, icon and tagline.
+const listed = plugins.filter((p) => p.released);
+const hidden = plugins.filter((p) => !p.released);
 
 // Every folder that's a plugin is in the catalog, so none is left off the lists.
 for (const dir of fs.readdirSync(ROOT)) {
@@ -155,7 +162,11 @@ write(
   "docs/src/data/plugins.json",
   JSON.stringify(
     // What the site reads; the rest only steers this script.
-    { categories: catalog.categories, plugins: plugins.map(({ buildVersion, rewritten, unreleased, oldMajor, ...p }) => p) },
+    {
+      categories: catalog.categories,
+      plugins: listed.map(({ buildVersion, rewritten, unreleased, oldMajor, ...p }) => p),
+      hidden: hidden.map(({ buildVersion, rewritten, unreleased, oldMajor, ...p }) => p),
+    },
     null,
     2,
   ) + "\n",
@@ -182,7 +193,7 @@ for (const p of plugins) {
 // --- README: the plugins, by category ---
 const rows: string[] = [];
 for (const category of catalog.categories) {
-  const inCategory = plugins.filter((p) => p.category === category);
+  const inCategory = listed.filter((p) => p.category === category);
   if (!inCategory.length) continue;
   rows.push(`**${category}**`, "", "| | Plugin | | |", "|---|---|---|---|");
   for (const p of inCategory) {
@@ -193,11 +204,11 @@ for (const category of catalog.categories) {
   }
   rows.push("");
 }
-const folia = plugins.filter((p) => p.folia).map((p) => p.name);
+const folia = listed.filter((p) => p.folia).map((p) => p.name);
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
-const count = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][plugins.length] ?? String(plugins.length);
-const onModrinth = plugins.filter((p) => p.modrinth).map((p) => p.name);
-const where = onModrinth.length === plugins.length
+const count = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][listed.length] ?? String(listed.length);
+const onModrinth = listed.filter((p) => p.modrinth).map((p) => p.name);
+const where = onModrinth.length === listed.length
   ? `Get them on [Modrinth](${MODRINTH_ORG})`
   : `Download them from [GitHub](${RELEASES})${onModrinth.length ? `, and ${list(onModrinth)} from [Modrinth](${MODRINTH_ORG}) too` : ""}`;
 rows.push(
@@ -212,16 +223,17 @@ between(
 );
 between(
   ".github/workflows/labels.yml",
-  plugins.map((p) => `            ${p.name}) label=${p.id} ;;`).join("\n"),
+  // The bug report's plugin, as its label: the form lists only the plugins that are out.
+  listed.map((p) => `            ${p.name}) label=${p.id} ;;`).join("\n"),
 );
 
 // --- The bug report and feature request forms ---
-between(".github/ISSUE_TEMPLATE/bug_report.yml", plugins.map((p) => `        - ${p.name}`).join("\n"));
-between(".github/ISSUE_TEMPLATE/feature_request.yml", plugins.map((p) => `        - ${p.name}`).join("\n"));
+between(".github/ISSUE_TEMPLATE/bug_report.yml", listed.map((p) => `        - ${p.name}`).join("\n"));
+between(".github/ISSUE_TEMPLATE/feature_request.yml", listed.map((p) => `        - ${p.name}`).join("\n"));
 {
   const file = ".github/ISSUE_TEMPLATE/bug_report.yml";
   const text = outputs.get(file)!;
-  const hint = `From ${list(plugins.map((p) => `\`/${p.id} info\``)).replace(/ and (?=`[^`]+`$)/, " or ")}.`;
+  const hint = `From ${list(listed.map((p) => `\`/${p.id} info\``)).replace(/ and (?=`[^`]+`$)/, " or ")}.`;
   write(file, text.replace(/^(\s*description: )From `\/[a-z]+ info`.*$/m, `$1${hint}`));
 }
 
@@ -278,7 +290,9 @@ function badgeRow(theme: string, style: Style, items: [BadgeName, string | null]
   }).join("\n");
 }
 const runsOn = (p: { folia: boolean }): [BadgeName, null][] => [["paper", null], ["purpur", null], ...(p.folia ? [["folia", null] as [BadgeName, null]] : [])];
-for (const p of plugins) {
+// Not out yet: no badge row. The brand's badges reach jsDelivr only with a brand release, and
+// the plugin's README gets its row (badges:start and badges:end) at its own release.
+for (const p of listed) {
   const theme = `plugins/${p.id}`;
   // GitHub: where to get it (its Modrinth page once it's public, else its download page, which
   // lists its GitHub releases), what it runs on, the docs. Not out yet: no "get it" badge.

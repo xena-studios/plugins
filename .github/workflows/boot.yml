@@ -1512,8 +1512,6 @@ jobs:
             --checks xmoney/neoforge/boot-checks.txt "${args[@]}" \
             "$libs"/xmoney-"$LOADER"-*+"$VERSION".jar
       - name: boot xRewind
-        # The world hooks are NeoForge's alone: Forge 1.20.1 has no xRewind.
-        if: matrix.cell.loader == 'neoforge'
         env:
           JAVA: ${{ steps.java.outputs.path }}
           CLIENT: ${{ matrix.cell.client }}

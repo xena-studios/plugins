@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+
+[[mods]]
+modId = "xrewind"
+version = "${version}"
+displayName = "xRewind"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xrewind/"
+description = "Every change, logged. Any of it, undone. Server-side: players install nothing."
+
+[[dependencies.xrewind]]
+modId = "forge"
+mandatory = true
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xrewind]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xrewind]]
+modId = "kotlinforforge"
+mandatory = true
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

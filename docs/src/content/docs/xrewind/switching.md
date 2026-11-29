@@ -28,7 +28,7 @@ xRewind uses CoreProtect's command syntax, so `/co` habits carry over as `/xr`, 
 | Signs, chat, commands | Text history |
 | Players and `#sources` | The same names, players with their uuids |
 
-Item drops and pickups, and entity spawns, aren't imported. CoreProtect is a Bukkit plugin, so on Fabric and NeoForge there's nothing to import.
+Item drops and pickups, and entity spawns, aren't imported. CoreProtect is a Bukkit plugin, so on Fabric, NeoForge and Forge 1.20.1 there's nothing to import.
 
 Importing twice would duplicate everything, so a second `/xr import coreprotect` refuses, unless you add `#again`. That includes after an import that stopped partway (the server stopped, or CoreProtect's MySQL went away): what came across stays, so `#again` shows it twice. If that matters, `/xr purge` can't pick out imported history, so it's best to let an import finish.
 

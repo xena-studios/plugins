@@ -570,7 +570,7 @@ jobs:
       - if: matrix.cell.client || matrix.cell.id == 'spigot-1.13.2'
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - if: matrix.cell.client || matrix.cell.id == 'spigot-1.13.2'
         uses: actions/cache@v6
         with:
@@ -1103,7 +1103,7 @@ jobs:
       - if: matrix.cell.backend != ''
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - if: matrix.cell.backend != ''
         uses: actions/cache@v6
         with:
@@ -1336,7 +1336,7 @@ jobs:
       - if: matrix.cell.client
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - if: matrix.cell.client
         uses: actions/cache@v6
         with:
@@ -1594,7 +1594,7 @@ jobs:
       - if: matrix.cell.client
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - if: matrix.cell.client
         uses: actions/cache@v6
         with:
@@ -1830,7 +1830,7 @@ jobs:
             25
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       # Paper's jars and libraries, async-profiler and the bots' packages.
       - uses: actions/cache@v6
         with:
@@ -1946,7 +1946,7 @@ jobs:
       - if: matrix.cell.client
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - if: matrix.cell.client
         uses: actions/cache@v6
         with:
@@ -2134,7 +2134,7 @@ jobs:
       - if: matrix.cell.client
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
       - if: matrix.cell.client
         uses: actions/cache@v6
         with:

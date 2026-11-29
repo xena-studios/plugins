@@ -337,3 +337,6 @@
 :core:platform-fabric:xstats:1.20.1 830
 :core:platform-fabric:xstats:1.21.11 830
 :core:platform-fabric:xstats:26.3 840
+# On Sponge, 1155 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
+# loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
+:xstats:sponge 1270

@@ -1,0 +1,4 @@
+# Boards on SpongeVanilla 1.16.5, which has no text displays (they came with Minecraft 1.19.4):
+# /xstats board says so, after boot-checks.txt.
+run: xstats board add kills all overworld 0.5 80 0.5
+expect: Boards in the world are text displays, which this server doesn't have

@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-xStats' API is the same on Paper, Folia, Spigot, Fabric and Velocity: players are `PlayerRef`s (by UUID), and every read answers from memory at once, on any thread. Get it with `XStats.api()` once xStats is enabled (add it to your plugin's `depend`, or `softdepend` and check `XStats.isEnabled()` first). On Bukkit it's also in the services manager, as `XStatsApi`.
+xStats' API is the same on Paper, Folia, Spigot, Fabric, Sponge and Velocity: players are `PlayerRef`s (by UUID), and every read answers from memory at once, on any thread. Get it with `XStats.api()` once xStats is enabled (add it to your plugin's `depend`, or `softdepend` and check `XStats.isEnabled()` first). On Bukkit it's also in the services manager, as `XStatsApi`.
 
 :::caution[Not on Maven Central yet]
 2.0's API isn't published until 2.0 is released. Its coordinates will be `co.xenastudios.xstats:xstats-api:2.0.0`; until then, compile against the plugin's jar. The [1.x API](/xstats/v1/developer-api/) is on Maven Central as `1.0.1`.

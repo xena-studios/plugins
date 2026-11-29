@@ -229,7 +229,7 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what API 8 or the
       # newest API lacks unchecked.
       - run: >-
-          ./gradlew :core:core-testing:sample:sponge:assemble :xutilities:sponge:assemble :xbackup:sponge:assemble :xvote:sponge:assemble :xbans:sponge:assemble :xteleport:sponge:assemble :xmoney:sponge:assemble :zchat:sponge:assemble
+          ./gradlew :core:core-testing:sample:sponge:assemble :xutilities:sponge:assemble :xbackup:sponge:assemble :xvote:sponge:assemble :xbans:sponge:assemble :xteleport:sponge:assemble :xmoney:sponge:assemble :zchat:sponge:assemble :xstats:sponge:assemble
           :core:core-testing:sample:sponge:checkJarBudget :core:core-testing:sample:sponge:checkApiFloor :core:core-testing:sample:sponge:checkApiNewest
           :xutilities:sponge:checkJarBudget :xutilities:sponge:checkApiFloor :xutilities:sponge:checkApiNewest
           :xbackup:sponge:checkJarBudget :xbackup:sponge:checkApiFloor :xbackup:sponge:checkApiNewest
@@ -238,6 +238,7 @@ jobs:
           :xteleport:sponge:checkJarBudget :xteleport:sponge:checkApiFloor :xteleport:sponge:checkApiNewest
           :xmoney:sponge:checkJarBudget :xmoney:sponge:checkApiFloor :xmoney:sponge:checkApiNewest
           :zchat:sponge:checkJarBudget :zchat:sponge:checkApiFloor :zchat:sponge:checkApiNewest
+          :xstats:sponge:checkJarBudget :xstats:sponge:checkApiFloor :xstats:sponge:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
           name: sponge-jars
@@ -251,6 +252,7 @@ jobs:
             xbans/sponge/build/r8/xBans-Sponge.jar
             xvote/sponge/build/r8/xVote-Sponge.jar
             xbackup/sponge/build/r8/xBackup-Sponge.jar
+            xstats/sponge/build/r8/xStats-Sponge.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -1822,6 +1824,20 @@ jobs:
           [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xbackup/sponge/client-checks.txt)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
             --checks xbackup/sponge/boot-checks.txt "${args[@]}" xbackup/sponge/build/r8/xBackup-Sponge.jar
+      # xStats: its console checks, a board in the world where there are text displays (1.19.4 on)
+      # and its refusal on 1.16.5; on a client cell also a real client's jumps on the leaderboard,
+      # and the family's Sponge plugins beside it, each one's stats kept (xstats/sponge/*-checks.txt).
+      - name: boot xStats
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          if [[ $VERSION == 1.16.5-* ]]; then args+=(--checks xstats/sponge/no-board-checks.txt); else args+=(--checks xstats/sponge/board-checks.txt); fi
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xstats/sponge/client-checks.txt --checks xstats/sponge/family-checks.txt
+            zchat/sponge/build/r8/zChat-Sponge.jar xteleport/sponge/build/r8/xTeleport-Sponge.jar xbans/sponge/build/r8/xBans-Sponge.jar xvote/sponge/build/r8/xVote-Sponge.jar)
+          scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
+            --checks xstats/sponge/boot-checks.txt "${args[@]}" xstats/sponge/build/r8/xStats-Sponge.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

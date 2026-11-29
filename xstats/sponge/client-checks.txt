@@ -1,0 +1,4 @@
+# A real client on Sponge (scripts/boot-sponge.sh --checks, with --seed scripts/boot-seeds/client
+# so the client is an operator), after boot-checks.txt: /stats in German, three jumps read from the
+# player's own counters at a save, the jumps leaderboard with the player on it, and /stats private.
+client: --plugin xstats

@@ -1,8 +1,14 @@
 # Server API members this plugin's shrunk jar uses that its floor's API lacks, each called only
 # once the code has checked the server has it. The build's checkApiFloor fails on one not listed
 # here (decisions/2026-11-28-api-floor-check.md); updateApiFloor rewrites it from the jar.
+io/papermc/paper/command/brigadier/CommandSourceStack
+io/papermc/paper/command/brigadier/Commands
 io/papermc/paper/plugin/bootstrap/PluginProviderContext
 io/papermc/paper/plugin/configuration/PluginMeta
+io/papermc/paper/plugin/lifecycle/event/LifecycleEventManager
+io/papermc/paper/plugin/lifecycle/event/handler/LifecycleEventHandler
+io/papermc/paper/plugin/lifecycle/event/registrar/ReloadableRegistrarEvent
+io/papermc/paper/plugin/lifecycle/event/types/LifecycleEvents
 io/papermc/paper/plugin/loader/PluginClasspathBuilder
 io/papermc/paper/plugin/loader/PluginLoader
 io/papermc/paper/plugin/loader/library/impl/JarLibrary
@@ -41,6 +47,7 @@ org/bukkit/entity/Player.openSmithingTable(Lorg/bukkit/Location;Z)Lorg/bukkit/in
 org/bukkit/entity/Player.openStonecutter(Lorg/bukkit/Location;Z)Lorg/bukkit/inventory/InventoryView;
 org/bukkit/entity/Player.setRotation(FF)V
 org/bukkit/entity/Player.teleportAsync(Lorg/bukkit/Location;Lorg/bukkit/event/player/PlayerTeleportEvent$TeleportCause;)Ljava/util/concurrent/CompletableFuture;
+org/bukkit/entity/Player.updateCommands()V
 org/bukkit/event/player/PlayerLocaleChangeEvent
 org/bukkit/inventory/InventoryView.open()V
 org/bukkit/inventory/MenuType
@@ -50,3 +57,4 @@ org/bukkit/inventory/PlayerInventory.setItemInMainHand(Lorg/bukkit/inventory/Ite
 org/bukkit/inventory/PlayerInventory.setItemInOffHand(Lorg/bukkit/inventory/ItemStack;)V
 org/bukkit/inventory/meta/Damageable
 org/bukkit/inventory/view/builder/LocationInventoryViewBuilder
+org/bukkit/plugin/Plugin.getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;

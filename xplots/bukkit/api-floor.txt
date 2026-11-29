@@ -1,8 +1,14 @@
 # Server API members this plugin's shrunk jar uses that its floor's API lacks, each called only
 # once the code has checked the server has it. The build's checkApiFloor fails on one not listed
 # here (decisions/2026-11-28-api-floor-check.md); updateApiFloor rewrites it from the jar.
+io/papermc/paper/command/brigadier/CommandSourceStack
+io/papermc/paper/command/brigadier/Commands
 io/papermc/paper/plugin/bootstrap/PluginProviderContext
 io/papermc/paper/plugin/configuration/PluginMeta
+io/papermc/paper/plugin/lifecycle/event/LifecycleEventManager
+io/papermc/paper/plugin/lifecycle/event/handler/LifecycleEventHandler
+io/papermc/paper/plugin/lifecycle/event/registrar/ReloadableRegistrarEvent
+io/papermc/paper/plugin/lifecycle/event/types/LifecycleEvents
 io/papermc/paper/plugin/loader/PluginClasspathBuilder
 io/papermc/paper/plugin/loader/PluginLoader
 io/papermc/paper/plugin/loader/library/impl/JarLibrary
@@ -49,3 +55,4 @@ org/bukkit/inventory/meta/ItemMeta.hasCustomModelData()Z
 org/bukkit/inventory/meta/ItemMeta.setCustomModelData(Ljava/lang/Integer;)V
 org/bukkit/persistence/PersistentDataContainer
 org/bukkit/persistence/PersistentDataType
+org/bukkit/plugin/Plugin.getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;

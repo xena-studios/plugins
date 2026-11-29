@@ -1,6 +1,7 @@
 package co.xenastudios.core.bukkit
 
 import co.xenastudios.core.api.PlayerRef
+import co.xenastudios.core.bukkit.modern.PaperCommands
 import co.xenastudios.core.common.command.CommandDispatcher
 import co.xenastudios.core.common.command.CommandFeedback
 import co.xenastudios.core.common.command.CommandNode
@@ -34,6 +35,11 @@ import kotlin.concurrent.Volatile
  * the tree they send clients (`syncCommands`); at startup the server does that itself, once
  * every plugin is enabled.
  *
+ * On Paper with its commands lifecycle API (1.20.6 on), the roots go on Paper's Brigadier
+ * instead ([PaperCommands]), so players get each command's whole tree, its argument names and our
+ * suggestions, as on Fabric; on Spigot and older Paper they're Bukkit commands, as above. Which,
+ * is picked once as the plugin starts; `-Dxena.commands.brigadier=false` keeps Paper on Bukkit's.
+ *
  * Results are shown in [feedback]: English, or the plugin's lang files once it sets [CommandFeedback.of].
  */
 public class BukkitCommands internal constructor(
@@ -56,7 +62,15 @@ public class BukkitCommands internal constructor(
     private val displaced = HashMap<String, Command>()
     private var synced = false
 
-    override fun sync(dispatcher: CommandDispatcher): List<String> = synchronized(this) {
+    // Paper's Brigadier, where the server has it (create): then nothing goes on the command map.
+    private var paper: CommandRegistrar? = null
+
+    override fun sync(dispatcher: CommandDispatcher): List<String> {
+        paper?.let { return it.sync(dispatcher) }
+        return syncMap(dispatcher)
+    }
+
+    private fun syncMap(dispatcher: CommandDispatcher): List<String> = synchronized(this) {
         val warnings = ArrayList<String>()
         val wanted = dispatcher.tree.roots.associateBy { it.name }
         var changed = false
@@ -97,6 +111,7 @@ public class BukkitCommands internal constructor(
     }
 
     override fun clear() {
+        paper?.let { return it.clear() }
         synchronized(this) {
             registered.values.forEach(::unregister)
             registered.clear()
@@ -172,7 +187,41 @@ public class BukkitCommands internal constructor(
         /** The registrar on [server]'s command map, or why it can't be reached. */
         fun create(plugin: Plugin, server: Server, text: BukkitText, log: Log, refreshes: Boolean): BukkitCommands {
             val map = commandMap(server)
-            return BukkitCommands(plugin, text, log, map, knownCommands(map), if (refreshes) refresher(server) else null)
+            val known = knownCommands(map)
+            val commands = BukkitCommands(plugin, text, log, map, known, if (refreshes) refresher(server) else null)
+            if (paperBrigadier()) commands.paper = paper(commands, plugin, log, known)
+            return commands
+        }
+
+        // Paper's commands lifecycle event and Brigadier registrar, 1.20.6 on.
+        private fun paperBrigadier(): Boolean {
+            if (System.getProperty("xena.commands.brigadier") == "false") return false
+            return try {
+                Class.forName("io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents").getField("COMMANDS")
+                Class.forName("io.papermc.paper.command.brigadier.Commands")
+                true
+            } catch (e: ReflectiveOperationException) {
+                false
+            } catch (e: LinkageError) {
+                false
+            }
+        }
+
+        // Paper's path, or null (Bukkit's) where the plugin can't ask for Paper's event.
+        private fun paper(commands: BukkitCommands, plugin: Plugin, log: Log, known: MutableMap<String, Command>): CommandRegistrar? {
+            val paper = PaperCommands(
+                plugin, log, { commands.Source(it) }, { commands.feedback }, { known.remove(it) },
+                // As on the command map: a command no plugin owns is the server's (Paper's map shows
+                // Brigadier's commands as Bukkit ones).
+                { label -> known[label].let { it != null && it !is PluginIdentifiableCommand } },
+            )
+            return try {
+                paper.listen()
+                paper
+            } catch (e: Exception) {
+                log.warn("Couldn't register ${plugin.name}'s commands with Paper's Brigadier, so they're Bukkit commands: $e")
+                null
+            }
         }
 
         // Paper has Server.getCommandMap(); Spigot only CraftServer's own, found on its class,

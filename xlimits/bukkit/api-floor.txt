@@ -2,8 +2,14 @@
 # once the code has checked the server has it. The build's checkApiFloor fails on one not listed
 # here (decisions/2026-11-28-api-floor-check.md); updateApiFloor rewrites it from the jar.
 com/destroystokyo/paper/event/block/TNTPrimeEvent
+io/papermc/paper/command/brigadier/CommandSourceStack
+io/papermc/paper/command/brigadier/Commands
 io/papermc/paper/plugin/bootstrap/PluginProviderContext
 io/papermc/paper/plugin/configuration/PluginMeta
+io/papermc/paper/plugin/lifecycle/event/LifecycleEventManager
+io/papermc/paper/plugin/lifecycle/event/handler/LifecycleEventHandler
+io/papermc/paper/plugin/lifecycle/event/registrar/ReloadableRegistrarEvent
+io/papermc/paper/plugin/lifecycle/event/types/LifecycleEvents
 io/papermc/paper/plugin/loader/PluginClasspathBuilder
 io/papermc/paper/plugin/loader/PluginLoader
 io/papermc/paper/plugin/loader/library/impl/JarLibrary
@@ -43,3 +49,4 @@ org/bukkit/entity/Player.teleportAsync(Lorg/bukkit/Location;)Ljava/util/concurre
 org/bukkit/event/block/TNTPrimeEvent
 org/bukkit/event/world/EntitiesLoadEvent
 org/bukkit/event/world/EntitiesUnloadEvent
+org/bukkit/plugin/Plugin.getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;

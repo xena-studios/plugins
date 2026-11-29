@@ -488,8 +488,9 @@ async function xvanish () {
   let friend = friendBot({ version: false })
   check('Friend joins', await friend.until(() => friend.spawned), 'Friend never spawned')
   await sleep(2000)
-  // No mobs to make noise (or kill Friend) while it listens for zChat's ping.
-  bot.chat('/difficulty peaceful')
+  // No mobs to make noise (or kill Friend) while it listens for zChat's ping. Minestom's test
+  // server has no /difficulty, nor mobs.
+  if (!onMinestom) bot.chat('/difficulty peaceful')
   let joinerSounds = 0
   // zChat's ping is the experience orb's sound; others (a hurt mob) don't count.
   const ping = (name) => /orb/.test(String(name?.name ?? name))
@@ -533,6 +534,16 @@ async function xvanish () {
   await command('/vanish', de('wieder sichtbar', 'visible'), '/vanish again shows Joiner')
   check('Friend hears a fake join', await friend.hears(`${username} joined the game`, from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
   check('Joiner is back in Friend\'s tab list and world', await friend.until(() => listed(friend) && inWorld(friend), 5000), `listed ${listed(friend)}, in the world ${inWorld(friend)}`)
+  // Minestom hides per viewer: staff (Joiner, with xvanish.see) still see a vanished player.
+  // Sponge hides from everyone; Bukkit's and Fabric's staff are checked in their own scenarios.
+  if (onMinestom) {
+    const friendName = friend.bot.username
+    const seesFriend = () => Object.keys(bot.players).includes(friendName) && Object.values(bot.entities).some((e) => e.type === 'player' && e.username === friendName)
+    await command(`/vanish on ${friendName}`, de(`${friendName} ist jetzt unsichtbar.`, `${friendName} is vanished now.`), '/vanish on another player answers in German')
+    await sleep(2000)
+    check('staff still see a vanished player in the tab list and the world', seesFriend(), `listed ${Object.keys(bot.players).includes(friendName)}`)
+    await command(`/vanish off ${friendName}`, de(`${friendName} ist wieder sichtbar.`, `${friendName} is visible again.`), '/vanish off another player')
+  }
   try { friend.bot.quit() } catch {}
   finish()
 }

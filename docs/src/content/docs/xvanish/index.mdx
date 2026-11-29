@@ -1,6 +1,6 @@
 ---
 title: xVanish
-description: "xVanish: vanish for staff on Paper, Folia, Spigot, Fabric and NeoForge. Hidden from players, the tab list, the server list and every Xena plugin, with levels, silent containers and no repeating tasks."
+description: "xVanish: vanish for staff on Paper, Folia, Spigot, Fabric, NeoForge and Sponge. Hidden from players, the tab list, the server list and every Xena plugin, with levels, silent containers and no repeating tasks."
 sidebar:
   label: Overview
   order: 0
@@ -27,7 +27,7 @@ xVanish hides staff from players everywhere a player could notice them, keeps th
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, and a jar per Minecraft line on Fabric and NeoForge, server-side only: players install nothing.
+One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, a jar per Minecraft line on Fabric and NeoForge, server-side only (players install nothing), and one jar for Sponge from API 8 (1.16.5) to the newest.
 
 <Reference plugin="xvanish" show="platforms" />
 
@@ -36,6 +36,7 @@ One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included,
 | **Paper and Folia** | Everything. On Folia a player vanishing is hidden from everyone at once on their own thread (`setVisibleByDefault`), then shown to the staff who may see them, each on their own thread, so nobody sees them for a tick. |
 | **Spigot and CraftBukkit** | Everything but advancement messages and mob spawning, which only Paper lets a plugin change. Some switches need a newer Minecraft: collisions and the boss bar 1.9, raids 1.14, sculk 1.17, the locator bar 1.21.6; projectiles pass through from Spigot 1.20.4, and before that only do no harm. |
 | **Fabric and NeoForge** | Hidden from other players' tab list and world, join, quit, death and advancement messages left out, invulnerable, chat held back, flight, night vision, the boss bar and the locator bar. Fabric has no events for the rest (the server list, targeting, pickup, physical blocks, sculk, raids, silent containers, collisions, sleeping and spawning), so those switches do nothing there. Showing a player again re-sends their own chunks once. |
+| **Sponge** | **Hidden from everyone, staff included:** SpongeAPI can only hide a player from every viewer at once (its `VANISH_STATE`), so staff who may see vanished players (`xvanish.see`, the levels) don't see them in the world or the tab list there. `/vanish list`, the staff notices, the fake join and quit messages and the family's plugins work as everywhere; real join, quit, death and advancement messages are left out, a vanished player is invulnerable and their chat is held back, with flight, night vision and the boss bar. Sponge's vanish itself keeps mobs off them and their collisions out. The server list, pickup, physical blocks, sculk, raids, silent containers, sleeping, spawning and the locator bar aren't handled there. |
 | **Placeholders** | `%xvanish_vanished%` and the rest with [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) on Bukkit. |
 
 ## How it works

@@ -198,6 +198,9 @@
 :core:platform-neoforge:xvanish:1.21.1 575
 :core:platform-neoforge:xvanish:1.21.11 575
 :core:platform-neoforge:xvanish:26.3 575
+# On Sponge, 904 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
+# loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
+:xvanish:sponge 1000
 
 # xMarket 1.0 (M9), shrunk: 778 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-27-xmarket.md: about 400 KiB the shared core (its database layer, commands,

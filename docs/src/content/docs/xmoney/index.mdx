@@ -1,6 +1,6 @@
 ---
 title: xMoney
-description: "xMoney: an economy plugin with Vault built in, for Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge and Minestom, with balances, /pay, /baltop and a ledger of every change, so shop and jobs plugins work without Vault.jar."
+description: "xMoney: an economy plugin with Vault built in, for Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge and Minestom, and Hytale (experimental), with balances, /pay, /baltop and a ledger of every change, so shop and jobs plugins work without Vault.jar."
 sidebar:
   label: Overview
   order: 0
@@ -32,7 +32,7 @@ Replace the jar and restart: your balances and ledger are read as they are, your
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, and a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1, and one jar for Sponge from API 8 (1.16.5) to the newest, server-side only: players install nothing. On Minestom it's a [library](/xmoney/minestom/) your server's program starts in one line.
+One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, and a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1, and one jar for Sponge from API 8 (1.16.5) to the newest, server-side only: players install nothing. On Minestom it's a [library](/xmoney/minestom/) your server's program starts in one line. On [Hytale](/xmoney/hytale/) (experimental, not yet tried in-game) it's one jar for Hytale's server.
 
 <Reference plugin="xmoney" show="platforms" />
 
@@ -43,8 +43,9 @@ One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included,
 | **NeoForge and Forge** | They have no shared economy API, so other mods reach the economy through xMoney's own [API](/xmoney/developer-api/). |
 | **Sponge** | Other plugins find the economy through Sponge's own economy service: one currency, an account per player and one per name (a town's bank). |
 | **Minestom** | It has no shared economy service, so your program and other libraries reach the economy through xMoney's own [API](/xmoney/developer-api/). |
+| **Hytale** (experimental) | It has no shared economy service either: other plugins reach the economy through xMoney's own [API](/xmoney/developer-api/), with xMoney as a dependency in their manifest. See [Hytale](/xmoney/hytale/). |
 | **Placeholders** | `%xmoney_balance%` and the rest with [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) on Bukkit; `<balance>` in [zChat](/zchat/)'s formats everywhere. |
-| **Each player's own language** | Bukkit from 1.8.8 (Spigot), Fabric from 1.20.2, NeoForge, Forge 1.20.1, Sponge, Minestom. On CraftBukkit before 1.12 and Fabric 1.20.1, players read `default-language`. |
+| **Each player's own language** | Bukkit from 1.8.8 (Spigot), Fabric from 1.20.2, NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale. On CraftBukkit before 1.12 and Fabric 1.20.1, players read `default-language`. |
 
 Vault also carries two other APIs, for permissions and chat prefixes. They're in xMoney too, so permissions plugins such as LuckPerms hook them as before. On a server with neither a permissions plugin nor Vault.jar, xMoney answers Vault's permission questions from the server's own permissions, as Vault did.
 

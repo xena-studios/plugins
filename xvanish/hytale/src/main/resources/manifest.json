@@ -1,0 +1,11 @@
+{
+  "Group": "XenaStudios",
+  "Name": "xVanish",
+  "Version": "${version}",
+  "Description": "Vanish for staff: hidden from players, out of the player list, silent joins and leaves, for Hytale. Experimental: not yet tried in-game.",
+  "Authors": [{ "Name": "Xena Studios", "Url": "https://plugins.xenastudios.co/" }],
+  "Website": "https://plugins.xenastudios.co/xvanish/",
+  "Main": "co.xenastudios.xvanish.hytale.XVanishHytale",
+  "ServerVersion": "*",
+  "OptionalDependencies": { "XenaStudios:zChat": "*" }
+}

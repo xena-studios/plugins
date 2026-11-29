@@ -1,0 +1,5 @@
+# With zChat beside it (an optional dependency in xVanish's manifest, so Hytale loads zChat first and
+# lets xVanish reach its API): zChat asks xVanish who's hidden before it names a player.
+logged: [xVanish|P] xVanish 1.0.0 on Hytale
+logged: [zChat|P] zChat 4.0.0 on Hytale
+logged: zChat asks xVanish who's hidden before it names a player.

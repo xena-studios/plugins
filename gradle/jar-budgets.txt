@@ -254,6 +254,10 @@
 # the YAML parser its Maven dependencies. 505 KiB shrunk: over the 500 KiB target for the Bukkit jar's
 # reason, network mode's database layer and change feed (decisions/2026-11-27-xvanish-1.md); 405 without it. Size + about 10%.
 :xvanish:minestom 560
+# xVanish on Hytale (experimental, decisions/2026-11-29-xvanish-on-hytale.md): its core, the stdlib
+# and the YAML parser inside, as on Sponge, since Hytale has no library loader. 880 KiB shrunk; over
+# the 500 KiB target for that reason. Size + about 10%.
+:xvanish:hytale 970
 
 # xMarket 1.0 (M9), shrunk: 778 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-27-xmarket.md: about 400 KiB the shared core (its database layer, commands,

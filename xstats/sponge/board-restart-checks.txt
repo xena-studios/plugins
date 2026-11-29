@@ -1,0 +1,24 @@
+# A board found again after a restart (SpongeBoards), on the lines with text displays: run after a
+# boot with board-place-checks.txt, seeded with that boot's world and config/xstats. Its display was
+# saved with its chunk, which nothing keeps loaded across the restart: forceloading it loads the
+# chunk, then its entities a few ticks later, which Sponge announces before the world's lookups find
+# them. The saved display must be the one shown (one display, not a second beside it), also after a
+# save sets every board's text again.
+logged: Stats ready
+run: xstats board list
+expect: kills, all at overworld 0 80 0
+run: forceload add 0 0
+expect: Marked
+run: tick sprint 40
+expect: Sprint completed
+run: scoreboard objectives add xstats_displays dummy
+expect: Created new objective
+run: execute positioned 0.5 80 0.5 store result score #count xstats_displays if entity @e[type=minecraft:text_display,distance=..1]
+run: scoreboard players get #count xstats_displays
+expect: #count has 1 [xstats_displays]
+run: xstats save
+expect: Saved 0 players
+run: tick sprint 20
+expect: Sprint completed
+run: execute positioned 0.5 80 0.5 run kill @e[type=minecraft:text_display,distance=..1]
+expect: Killed xstats-board:1

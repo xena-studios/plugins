@@ -1893,15 +1893,32 @@ jobs:
             zchat/sponge/build/r8/zChat-Sponge.jar xteleport/sponge/build/r8/xTeleport-Sponge.jar xbans/sponge/build/r8/xBans-Sponge.jar xvote/sponge/build/r8/xVote-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
             --checks xstats/sponge/boot-checks.txt "${args[@]}" xstats/sponge/build/r8/xStats-Sponge.jar
+      # A board found again after a restart, where there are text displays: placed in one boot, then
+      # a second on that boot's world and database finds its saved display, once (board-restart-checks.txt).
+      - name: boot xStats, a board across a restart
+        if: ${{ !startsWith(matrix.cell.version, '1.16.5-') }}
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
+            --checks xstats/sponge/board-place-checks.txt xstats/sponge/build/r8/xStats-Sponge.jar
+          seed=$RUNNER_TEMP/xstats-restart
+          rm -rf "$seed" && mkdir -p "$seed/config"
+          cp -R "build/boot/sponge-$VERSION/world" "$seed/"
+          cp -R "build/boot/sponge-$VERSION/config/xstats" "$seed/config/"
+          scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" --seed "$seed" \
+            --checks xstats/sponge/board-restart-checks.txt xstats/sponge/build/r8/xStats-Sponge.jar
       # xMarket with its menus through SpongeAPI's InventoryMenu; on a client cell, xMoney beside it
-      # and a real client clicking through to a purchase (xmarket/sponge/xmoney-client-checks.txt).
+      # and a real client clicking through to a purchase (xmarket/sponge/xmoney-client-checks.txt),
+      # then dying with /sellgui open (sellgui-death-client-checks.txt).
       - name: boot xMarket
         env:
           JAVA: ${{ steps.java.outputs.path }}
           CLIENT: ${{ matrix.cell.client }}
         run: |
           args=()
-          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xmarket/sponge/xmoney-client-checks.txt xmoney/sponge/build/r8/xMoney-Sponge.jar)
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xmarket/sponge/xmoney-client-checks.txt
+            --checks xmarket/sponge/sellgui-death-client-checks.txt xmoney/sponge/build/r8/xMoney-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
             --checks xmarket/sponge/boot-checks.txt "${args[@]}" xmarket/sponge/build/r8/xMarket-Sponge.jar
       # xVanish, hidden from everyone through SpongeAPI's VANISH_STATE; on a client cell, zChat and

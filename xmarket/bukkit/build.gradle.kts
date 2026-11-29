@@ -141,6 +141,10 @@ val fabricLines = listOf("1.20.1" to 17, "1.21.11" to 21, "26.3" to 25)
 val neoForgeLibs = rootProject.layout.projectDirectory.dir("core/platform-neoforge/build/libs")
 val neoForgeLines = listOf("1.21.1" to 21, "1.21.11" to 21, "26.3" to 25)
 
+// The Sponge jar, one for API 8 (1.16.5) on, from xmarket/sponge's shrinkJar.
+evaluationDependsOn(":xmarket:sponge")
+val spongeJar = project(":xmarket:sponge").tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }
+
 xenaRelease {
     pluginId = "xmarket"
     displayName = "xMarket"
@@ -178,6 +182,12 @@ xenaRelease {
         gameVersions = listOf("1.20.1")
         java = 17
         label = "Forge 1.20.1"
+    }
+    jar("sponge") {
+        platform = ReleasePlatform.SPONGE
+        file = spongeJar
+        minecraft("1.16.5")
+        java = 8
     }
 }
 

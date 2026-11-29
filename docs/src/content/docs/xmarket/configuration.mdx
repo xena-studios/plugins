@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-The config is `plugins/xMarket/config.yml` (`config/xmarket/config.yml` on Fabric, NeoForge and Forge), written on first start. The shop itself, its categories, items and prices, is in `shops/`, one file per category: see [The price list](/xmarket/price-list/). Apply changes to either with `/xmarket reload`: everything applies but `storage`.
+The config is `plugins/xMarket/config.yml` (`config/xmarket/config.yml` on Fabric, NeoForge, Forge and Sponge), written on first start. The shop itself, its categories, items and prices, is in `shops/`, one file per category: see [The price list](/xmarket/price-list/). Apply changes to either with `/xmarket reload`: everything applies but `storage`.
 
 | Section | What it's for |
 | --- | --- |
@@ -21,6 +21,6 @@ The config is `plugins/xMarket/config.yml` (`config/xmarket/config.yml` on Fabri
 
 ## Currencies
 
-`shop.currency` is what a category is paid in unless its file says (`currency:`): `money`, through xMoney when it's installed (each trade in its ledger, `/eco history` shows "xMarket: bought 16 diamond"), otherwise Vault's economy on Bukkit or the Common Economy API on Fabric (`shop.economy` picks one); `xp`, experience levels; or an item, `item:diamond`, which needs no economy at all. Items and levels are paid in whole numbers: a total is rounded up when buying and down when selling.
+`shop.currency` is what a category is paid in unless its file says (`currency:`): `money`, through xMoney when it's installed (each trade in its ledger, `/eco history` shows "xMarket: bought 16 diamond"), otherwise Vault's economy on Bukkit, the Common Economy API on Fabric or Sponge's economy service (`shop.economy` picks one); `xp`, experience levels; or an item, `item:diamond`, which needs no economy at all. Items and levels are paid in whole numbers: a total is rounded up when buying and down when selling.
 
 <Reference plugin="xmarket" show="config" />

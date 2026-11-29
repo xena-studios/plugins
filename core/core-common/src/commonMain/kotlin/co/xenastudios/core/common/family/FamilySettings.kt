@@ -359,6 +359,7 @@ public object FamilyConfig : ConfigSchema(
     public val messages: MessagesSection = MessagesSection(this, family = true)
     public val database: DatabaseSection = DatabaseSection(this)
     public val players: Players = Players(this)
+    public val debug: DebugReports = DebugReports(this)
 
     /** The family's player cache. */
     public class Players(parent: ConfigGroup) : ConfigSection(parent, "players", "The player cache every Xena plugin shares: names, last seen, language.") {
@@ -367,6 +368,16 @@ public object FamilyConfig : ConfigSchema(
             "How many players are kept in memory. With a shared database the rest are read from it",
             "when needed; without one, only these are kept.",
             min = 100, max = 1_000_000,
+        )
+    }
+
+    /** `/<plugin> debug`'s report, for every Xena plugin. */
+    public class DebugReports(parent: ConfigGroup) : ConfigSection(parent, "debug", "/<plugin> debug: the report to share when asking for help.") {
+        public val paste: ConfigKey<Boolean> = boolean(
+            "paste", true,
+            "Upload the report to mclo.gs and give its link (passwords and tokens are removed",
+            "first). false writes it to debug/ in the plugin's folder instead, to share yourself.",
+            "-Dxena.debug.paste=false on the server's command line turns uploads off too.",
         )
     }
 }

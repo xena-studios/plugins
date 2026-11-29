@@ -147,6 +147,15 @@ public object CoreMessages : MessageBundle() {
         placeholders = listOf("file"),
     )
 
+    /** After [debugSavedLocally]: how to share the file. */
+    public val debugShare: MessageKey = message(
+        "core.debug.share",
+        "<gray>Uploading is off (debug.paste). To share the report, paste its text at " +
+            "<click:open_url:'https://mclo.gs'><hover:show_text:'Open mclo.gs'><highlight>mclo.gs</highlight></hover></click> or attach the file.</gray>",
+        "/<plugin> debug, after the file's name, when uploading is turned off (debug.paste: false in the",
+        "family's config.yml, or -Dxena.debug.paste=false).",
+    )
+
     /** Neither upload nor file worked. */
     public val debugFailed: MessageKey = message(
         "core.debug.failed", "<prefix><error>Couldn't save the debug report: <reason></error>",

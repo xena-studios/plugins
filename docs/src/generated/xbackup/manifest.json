@@ -1339,6 +1339,15 @@
       ]
     },
     {
+      "key": "core.debug.share",
+      "english": "<gray>Uploading is off (debug.paste). To share the report, paste its text at <click:open_url:'https://mclo.gs'><hover:show_text:'Open mclo.gs'><highlight>mclo.gs</highlight></hover></click> or attach the file.</gray>",
+      "comment": [
+        "/<plugin> debug, after the file's name, when uploading is turned off (debug.paste: false in the",
+        "family's config.yml, or -Dxena.debug.paste=false)."
+      ],
+      "placeholders": []
+    },
+    {
       "key": "core.debug.failed",
       "english": "<prefix><error>Couldn't save the debug report: <reason></error>",
       "comment": [

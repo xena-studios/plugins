@@ -91,6 +91,7 @@ public class Family(
             }
         }
         loaded = load.config
+        debugPaste = load.config[FamilyConfig.debug.paste]
         return FamilyLoad(load.config, problems, notices, null)
     }
 
@@ -108,6 +109,16 @@ public class Family(
 
         /** The family's SQLite database, in its folder, for `database.type: sqlite`. */
         public val DATABASE_FILE: StoragePath = StoragePath.of("xena.db")
+
+        /**
+         * `debug.paste` in the family's config as last loaded, by any [Family] of this copy of
+         * the core: whether `/<plugin> debug` uploads its report ([co.xenastudios.core.common.admin.Debug]).
+         * `true` until a family loads. Kept here rather than handed to each plugin's report: every
+         * plugin reads the same file, and its report is made long after, if ever.
+         */
+        @Volatile
+        public var debugPaste: Boolean = true
+            internal set
     }
 }
 

@@ -248,8 +248,10 @@ public class AdminCommands(
                     when (result) {
                         is DebugResult.Uploaded -> reply(source, CoreMessages.debugUploaded, "url" to result.url)
                         is DebugResult.Saved ->
-                            if (result.uploadError == null) reply(source, CoreMessages.debugSavedLocally, "file" to result.file)
-                            else reply(source, CoreMessages.debugSaved, "reason" to result.uploadError, "file" to result.file)
+                            if (result.uploadError == null) {
+                                reply(source, CoreMessages.debugSavedLocally, "file" to result.file)
+                                reply(source, CoreMessages.debugShare)
+                            } else reply(source, CoreMessages.debugSaved, "reason" to result.uploadError, "file" to result.file)
                         is DebugResult.Failed -> reply(source, CoreMessages.debugFailed, "reason" to result.reason)
                         null -> reply(source, CoreMessages.debugFailed, "reason" to error.toString())
                     }

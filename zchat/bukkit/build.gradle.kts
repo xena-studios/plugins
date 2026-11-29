@@ -142,6 +142,10 @@ val neoForgeLines = listOf("1.21.1" to 21, "1.21.11" to 21, "26.3" to 25)
 evaluationDependsOn(":zchat:sponge")
 val spongeJar = project(":zchat:sponge").tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }
 
+// The Hytale jar (experimental, not yet tried in-game), from zchat/hytale's shrinkJar.
+evaluationDependsOn(":zchat:hytale")
+val hytaleJar = project(":zchat:hytale").tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }
+
 xenaRelease {
     pluginId = "zchat"
     displayName = "zChat"
@@ -208,6 +212,17 @@ xenaRelease {
         file = spongeJar
         minecraft("1.16.5")
         java = 8
+    }
+    // To CurseForge's Hytale project once it exists: set curseForgeHytaleId = <its id> above. Until
+    // then a dry run prints the upload and a real release skips it. Its game version is the Hytale
+    // release the jar is built against (gradle/libs.versions.toml), as CurseForge's Hytale versions
+    // name it: check it with a dry run that has CURSEFORGE_TOKEN set before the first release.
+    jar("hytale") {
+        platform = ReleasePlatform.HYTALE
+        file = hytaleJar
+        gameVersions = listOf(libs.versions.hytale.server.get())
+        java = 25
+        label = "Hytale (experimental)"
     }
 }
 

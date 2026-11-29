@@ -109,6 +109,16 @@
       "since": "4.0.0"
     },
     {
+      "id": "hytale",
+      "name": "Hytale (experimental)",
+      "kind": "server",
+      "minVersion": "0.7.7",
+      "maxVersion": "latest",
+      "java": 25,
+      "status": "release",
+      "since": "4.0.0"
+    },
+    {
       "id": "pumpkin",
       "name": "Pumpkin",
       "kind": "server",

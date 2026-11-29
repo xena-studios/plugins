@@ -1,0 +1,148 @@
+{
+  "WeatherForecasts": {
+    "0": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "1": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "2": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "3": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "4": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "5": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "6": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "7": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "8": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "9": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "10": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "11": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "12": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "13": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "14": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "15": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "16": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "17": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "18": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "19": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "20": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "21": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "22": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ],
+    "23": [
+      {
+        "WeatherId": "Clear",
+        "Weight": 1
+      }
+    ]
+  }
+}

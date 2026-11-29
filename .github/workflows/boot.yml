@@ -17,7 +17,9 @@ name: Boot
 # through the proxy (scripts/boot-proxy.sh); SpongeVanilla at API 8 (1.16.5) and the newest
 # (scripts/boot-sponge.sh), real clients joining SpongeVanilla 1.16.5 and its newest release, 1.21.10;
 # the Minestom test server on Minestom's 1.21.11 build, with a real client, and its newest build
-# (scripts/boot-minestom.sh). The whole matrix nightly and by hand, Waterfall among it. Pull requests always run, so `boot-ok` always reports.
+# (scripts/boot-minestom.sh); Hytale's server at the release the build compiles against
+# (scripts/boot-hytale.sh), and nightly its newest pre-release. The whole matrix nightly and by
+# hand, Waterfall among it. Pull requests always run, so `boot-ok` always reports.
 on:
   pull_request:
   schedule:
@@ -54,6 +56,7 @@ jobs:
       proxy: ${{ steps.matrix.outputs.proxy }}
       sponge: ${{ steps.matrix.outputs.sponge }}
       minestom: ${{ steps.matrix.outputs.minestom }}
+      hytale: ${{ steps.matrix.outputs.hytale }}
     steps:
       - uses: actions/checkout@v7
       # As the Plugins workflow: the changed files from the files API, everything if that fails.
@@ -154,6 +157,14 @@ jobs:
             {id: "minestom-1.21.11", name: "Minestom 1.21.11", version: "1.21.11", pr: true, client: true},
             {id: "minestom-26.2", name: "Minestom 26.2", version: "26.2", pr: true}
           ] | map({pr: false, client: false, "allow-failure": false} + .)')
+          # Hytale's server (experimental, M19): the release gradle/libs.versions.toml compiles
+          # against, and nightly the newest pre-release, allowed to fail: early warning of an API
+          # change, not a block (decisions/2026-11-28-platform-hytale.md). No account, no real clients.
+          hytale_release=$(sed -nE 's/^hytale-server = "([^"]+)"/\1/p' gradle/libs.versions.toml)
+          hytale=$(jq -nc --arg release "$hytale_release" '[
+            {id: "hytale", name: "Hytale \($release)", version: $release, pr: true},
+            {id: "hytale-pre-release", name: "Hytale (newest pre-release)", version: "pre-release", "allow-failure": true}
+          ] | map({pr: false, "allow-failure": false} + .)')
           # A pull request runs its platforms' `pr` cells; nightly and by hand, all of them.
           pick() {
             if [[ $FULL == true ]]; then echo "$2"
@@ -167,6 +178,7 @@ jobs:
           echo "proxy=$(pick proxy "$proxy")" | tee -a "$GITHUB_OUTPUT"
           echo "sponge=$(pick sponge "$sponge")" | tee -a "$GITHUB_OUTPUT"
           echo "minestom=$(pick minestom "$minestom")" | tee -a "$GITHUB_OUTPUT"
+          echo "hytale=$(pick hytale "$hytale")" | tee -a "$GITHUB_OUTPUT"
 
   # xSample's, xTwin's, xUtilities', zChat's, xMoney's, xTeleport's and xBans' Bukkit jars (with xMoney's
   # two test plugins), once for every Bukkit cell.
@@ -307,6 +319,38 @@ jobs:
             xutilities/minestom/build/r8/xUtilities-Minestom.jar
             zchat/minestom/build/r8/zChat-Minestom.jar
             core/platform-minestom/server/build/servers/
+          if-no-files-found: error
+
+  # xSample's and the rewritten plugins' Hytale jars, once for every Hytale cell. Only our jars are
+  # uploaded: Hytale's server is proprietary, so it's never in an artifact of ours (Gradle fetches
+  # it from Hypixel's repository to compile against, as any dependency).
+  build-hytale:
+    needs: changes
+    if: needs.changes.outputs.hytale != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      # assemble shrinks each jar with R8 (build/r8/); checkJarBudget fails one over its line in
+      # gradle/jar-budgets.txt.
+      - run: >-
+          ./gradlew :core:core-testing:sample:hytale:assemble
+          :core:core-testing:sample:hytale:checkJarBudget
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hytale-jars
+          # The R8 jars.
+          path: |
+            core/core-testing/sample/hytale/build/r8/XSample-Hytale.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -1998,8 +2042,54 @@ jobs:
           path: build/boot/*/console.log
           if-no-files-found: ignore
 
+  # Each Hytale cell: xSample, then each rewritten plugin's Hytale jar, alone, with its console
+  # checks and a clean stop, on a server started offline on our own asset pack
+  # (scripts/boot-hytale.sh). The server's jar is downloaded from Hypixel's repository each time,
+  # never cached.
+  hytale:
+    needs: [changes, build-hytale]
+    if: needs.changes.outputs.hytale != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    continue-on-error: ${{ matrix.cell.allow-failure }}
+    strategy:
+      fail-fast: false
+      matrix:
+        cell: ${{ fromJSON(needs.changes.outputs.hytale) }}
+    name: boot (${{ matrix.cell.name }})
+    env:
+      VERSION: ${{ matrix.cell.version }}
+    steps:
+      - uses: actions/checkout@v7
+      # One file: upload-artifact keeps it without its folders, so it goes back to its path here.
+      # With a plugin's jar beside it, the artifact keeps paths from the repo's root, as Sponge's
+      # does, and this becomes `path: .`.
+      - uses: actions/download-artifact@v8
+        with:
+          name: hytale-jars
+          path: core/core-testing/sample/hytale/build/r8
+      - id: java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: boot xSample
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks core/core-testing/sample/hytale/boot-checks.txt core/core-testing/sample/hytale/build/r8/XSample-Hytale.jar
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: boot-logs-${{ matrix.cell.id }}
+          path: build/boot/*/console.log
+          if-no-files-found: ignore
+
   boot-ok:
-    needs: [changes, build-bukkit, build-fabric, build-neoforge, build-proxy, build-sponge, build-minestom, bukkit, fabric, neoforge, proxy, sponge, minestom, budgets, benchmarks]
+    needs: [changes, build-bukkit, build-fabric, build-neoforge, build-proxy, build-sponge, build-minestom, build-hytale, bukkit, fabric, neoforge, proxy, sponge, minestom, hytale, budgets, benchmarks]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

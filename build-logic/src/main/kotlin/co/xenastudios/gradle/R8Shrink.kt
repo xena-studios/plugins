@@ -37,8 +37,9 @@ import org.gradle.process.ExecOperations
  * - `plugin.yml`'s and `paper-plugin.yml`'s `main` (and Paper's `bootstrapper` and `loader`),
  *   which the server makes by name;
  * - every entry point in `fabric.mod.json` (`main`, `server`, `client` and the rest),
- *   `velocity-plugin.json`'s `main`, each `entrypoint` in `META-INF/sponge_plugins.json`, and a
- *   Minestom library's entry class (`META-INF/xena/minestom-entry.txt`);
+ *   `velocity-plugin.json`'s `main`, each `entrypoint` in `META-INF/sponge_plugins.json`, a
+ *   Minestom library's entry class (`META-INF/xena/minestom-entry.txt`), and a Hytale
+ *   plugin's `manifest.json` `Main`;
  * - every service in `META-INF/services/`, and the interface it's for;
  * - the core's api types the plugin's own API exposes ([exposedCoreApi]), which keep their names
  *   and members like the API itself (common.pro keeps the API but not the relocated core's);
@@ -266,6 +267,13 @@ abstract class R8Shrink @Inject constructor(private val exec: ExecOperations) : 
             // (XUtilitiesMinestom.start()): its name and public members, and its companion's.
             text("META-INF/xena/minestom-entry.txt")?.trim()?.takeIf { it.isNotEmpty() }?.let { entry ->
                 append("# minestom-entry.txt\n-keep class $entry { public *; }\n-keep class $entry\$Companion { public *; }\n")
+            }
+
+            // A Hytale plugin's main class, which Hytale makes by name with its JavaPluginInit.
+            text("manifest.json")?.let { json ->
+                @Suppress("UNCHECKED_CAST")
+                val main = (JsonSlurper().parseText(json) as? Map<String, Any?>)?.get("Main")
+                if (main != null) append("# manifest.json Main\n-keep class $main { <init>(...); }\n")
             }
 
             zip.entries().asSequence().filter { it.name.startsWith("META-INF/services/") && !it.isDirectory }.forEach { entry ->

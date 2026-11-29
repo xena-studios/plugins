@@ -121,7 +121,7 @@ nothing=$'tasks=\nchecks=\nboot='
 rewrite="tasks=$rewriteTasks"$'\nchecks='
 
 check "Rewrite core only" core/core-common/src/commonMain/kotlin/co/xenastudios/core/common/text/Component.kt \
-  "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom'
+  "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
 check "Rewrite's Bukkit platform" core/platform-bukkit/src/main/kotlin/co/xenastudios/core/bukkit/BukkitText.kt \
   "$rewrite"$'\nboot=bukkit'
 check "Rewrite's Fabric platform (its own build)" core/platform-fabric/src/main/kotlin/co/xenastudios/core/fabric/FabricCommands.kt \
@@ -155,6 +155,12 @@ check "Minestom's test server" core/platform-minestom/server/src/main/kotlin/co/
   "$rewrite"$'\nboot=minestom'
 check "xSample's Minestom library" core/core-testing/sample/minestom/boot-checks.txt "$rewrite"$'\nboot=minestom'
 check "Rewrite's Minestom convention" build-logic/src/main/kotlin/xena.minestom-library.gradle.kts "$rewrite"$'\nboot=minestom'
+check "Hytale boot script" scripts/boot-hytale.sh $'tasks=\nchecks=\nboot=hytale'
+check "Hytale boots' asset pack" scripts/hytale-assets/Server/Environments/Default.json $'tasks=\nchecks=\nboot=hytale'
+check "Rewrite's Hytale platform" core/platform-hytale/src/main/kotlin/co/xenastudios/core/hytale/HytaleCommands.kt \
+  "$rewrite"$'\nboot=hytale'
+check "xSample's Hytale plugin" core/core-testing/sample/hytale/boot-checks.txt "$rewrite"$'\nboot=hytale'
+check "Rewrite's Hytale convention" build-logic/src/main/kotlin/xena.hytale-plugin.gradle.kts "$rewrite"$'\nboot=hytale'
 check "NeoForge mods' convention" build-logic/src/main/kotlin/xena.neoforge-mod.gradle.kts "$rewrite"$'\nboot=neoforge'
 check "A rewritten plugin's Fabric real-client checks" xutilities/fabric/client-checks.txt $'checks=\nboot=fabric'
 check "A rewritten plugin's common code" xutilities/common/src/commonMain/kotlin/co/xenastudios/xutilities/Commands.kt \
@@ -324,21 +330,21 @@ check "xStats' network test" xstats/velocity/network.sh \
   $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=proxy'
 check "Today's core (core/src)" core/src/main/java/co/xenastudios/core/XenaPlugin.java everything
 # No "today's plugin" case: xStats 2.0 was the last plugin still on today's Java core.
-check "Rewrite's convention" build-logic/src/main/kotlin/xena.r8.gradle.kts "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom'
-check "Rewrite's build-logic class" build-logic/src/main/kotlin/co/xenastudios/gradle/KotlinConventions.kt "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom'
+check "Rewrite's convention" build-logic/src/main/kotlin/xena.r8.gradle.kts "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
+check "Rewrite's build-logic class" build-logic/src/main/kotlin/co/xenastudios/gradle/KotlinConventions.kt "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
 # The floor check reads the shrunk jars and changes none, so nothing boots again.
 check "Rewrite's API floor check" build-logic/src/main/kotlin/co/xenastudios/gradle/ApiFloor.kt "$rewrite"$'\nboot='
 check "Today's convention" build-logic/src/main/kotlin/xena.plugin.gradle.kts everything
 check "build-logic's own build" build-logic/build.gradle.kts everything
-check "Rewrite's jar budgets" gradle/jar-budgets.txt "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom'
-check "Rewrite's shrinking rules" build-logic/src/main/resources/xena/r8/common.pro "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom'
+check "Rewrite's jar budgets" gradle/jar-budgets.txt "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
+check "Rewrite's shrinking rules" build-logic/src/main/resources/xena/r8/common.pro "$rewrite"$'\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
 check "Version catalog" gradle/libs.versions.toml everything
 check "Runtime budgets script" scripts/budgets/check.sh $'tasks=\nchecks=\nboot=bukkit'
 check "Paper and Folia boot script" scripts/boot-test.sh everything
 check "Docs only" $'docs/src/content/docs/index.mdx\nREADME.md' "$nothing"
 check "A decision" $'decisions/2026-11-24-decisions-one-file-each.md\nDECISIONS.md\nscripts/decisions.ts' "$nothing"
 check "Plugins workflow" .github/workflows/plugins.yml everything
-check "Boot workflow" .github/workflows/boot.yml $'tasks=\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
+check "Boot workflow" .github/workflows/boot.yml $'tasks=\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
 check "Another workflow" .github/workflows/docs.yml "$nothing"
 check "A new top-level file" Makefile everything
 

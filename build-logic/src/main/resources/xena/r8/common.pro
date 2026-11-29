@@ -52,6 +52,8 @@
 # name (JvmFamilyBoard.fromShims), and Guice reads @Inject on the main class's constructor.
 -keep class **.core.sponge.SpongeBootstrap { public java.lang.Object get(); }
 -keepclassmembers class * extends **.core.sponge.SpongeBootstrap { @com.google.inject.Inject <init>(...); }
+# Hytale's likewise: the others' family board is found on their main objects by this class's name.
+-keep class **.core.hytale.HytaleBootstrap { public java.lang.Object get(); }
 # Copied by its bytes into a fetched JDBC driver's class loader and run there (core-jvm's
 # IsolatedDriver), so it keeps its constructor and run(), and R8 can't fold it into a caller.
 -keep,allowobfuscation class **.loader.DriverRelease { *; }

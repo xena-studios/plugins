@@ -1,0 +1,19 @@
+# What scripts/boot-hytale.sh checks on Hytale's server with xSample, after the server boots.
+logged: [xSample|P] Enabled on Hytale
+# A player-only command from the console: our dispatcher's answer, through our command bridge.
+run: xsample
+expect: Only players can use this command.
+# An argument our parser refuses, with our usage line.
+run: xsample give Nobody 5
+expect: No player called Nobody is online.
+# The admin reload: on the plugin's global thread, so the scheduler ran it.
+run: xsample reload
+expect: Reloaded xSample: 1 module on.
+# The rebuilt commands answer after the reload.
+run: coins
+expect: Only players can use this command.
+run: xsample give Nobody 5
+expect: No player called Nobody is online.
+# The debug report: health checks, then the report written to mods/XenaStudios_xSample/debug/.
+run: xsample debug
+expect: Debug report saved as

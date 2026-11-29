@@ -291,9 +291,10 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what Minestom's
       # floor or newest build lacks unchecked.
       - run: >-
-          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble
+          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble :zchat:minestom:assemble
           :core:core-testing:sample:minestom:checkJarBudget :core:core-testing:sample:minestom:checkApiFloor :core:core-testing:sample:minestom:checkApiNewest
           :xutilities:minestom:checkJarBudget :xutilities:minestom:checkApiFloor :xutilities:minestom:checkApiNewest
+          :zchat:minestom:checkJarBudget :zchat:minestom:checkApiFloor :zchat:minestom:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
           name: minestom-jars
@@ -304,6 +305,7 @@ jobs:
             settings.gradle.kts
             core/core-testing/sample/minestom/build/r8/XSample-Minestom.jar
             xutilities/minestom/build/r8/xUtilities-Minestom.jar
+            zchat/minestom/build/r8/zChat-Minestom.jar
             core/platform-minestom/server/build/servers/
           if-no-files-found: error
 
@@ -1980,6 +1982,15 @@ jobs:
           [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xutilities/minestom/client-checks.txt)
           scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
             --checks xutilities/minestom/boot-checks.txt "${args[@]}" xutilities/minestom/build/r8/xUtilities-Minestom.jar
+      - name: boot zChat
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks zchat/minestom/client-checks.txt)
+          scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
+            --checks zchat/minestom/boot-checks.txt "${args[@]}" zchat/minestom/build/r8/zChat-Minestom.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

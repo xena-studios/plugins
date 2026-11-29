@@ -1,0 +1,30 @@
+---
+title: Minestom
+description: "zChat on a Minestom server: add the library to your server's build, start it in one line, and what works there."
+sidebar:
+  order: 9
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So zChat for Minestom is a library on Maven Central, `co.xenastudios.zchat:zchat-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="zchat" />
+
+Call `ZChatMinestom.start()` after `MinecraftServer.init()` and before `server.start(...)`. It stops with the server; `ZChatMinestom.stop()` stops it sooner. Its files are in `config/zchat/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `ZChatMinestom.start(Path.of("data"))` puts them under another folder.
+
+## Chat and permissions
+
+- **Chat comes through Minestom's `PlayerChatEvent`,** which Minestom never signs: zChat cancels it and sends each player the formatted line itself, as on Fabric and Sponge. A listener of your own that runs after zChat's sees the event cancelled.
+- **Permissions:** Minestom has none of its own, and zChat's formats per rank, filter bypass and cooldowns are permissions. Give every Xena plugin one hook, through any of them: `ZChatMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`). The console always is.
+- **Display names** are the ones your program sets (`player.setDisplayName(...)`), as plain text, else the player's name.
+
+## What works on Minestom
+
+Everything but network chat: the formats, the filter and anti-spam, mentions and their sound, `/msg` and `/reply`, `/togglechat`, `/socialspy`, `/mutechat`, `/clearchat`, `/filter` and the admin commands, in each player's own language.
+
+- **Not on Minestom: network chat.** The proxy layer has no Minestom end yet, so a server behind Velocity keeps its chat to itself, and the console says so if `network.enabled` is on.
+- **No `%placeholders%`:** there's no placeholder plugin on Minestom; other plugins can still give formats tags through the [API](/zchat/developer-api/#placeholders).
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

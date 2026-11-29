@@ -11,7 +11,7 @@ sidebar:
 
 Not released yet: 4.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 3.2 is the release, and 3.x gets its fixes.
 
-The rewrite: the same formats, filter, commands, permissions and settings as 3.2, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1** and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), with zChat's messages in eight languages. Keep the 3.2 jar to go back to.
+The rewrite: the same formats, filter, commands, permissions and settings as 3.2, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1** and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), and on **Minestom** (its 1.21.11 builds to 26.2) as a library on Maven Central, `co.xenastudios.zchat:zchat-minestom`, that a server's program starts in one line (without network chat, whose proxy layer has no Minestom end yet), with zChat's messages in eight languages. Keep the 3.2 jar to go back to.
 
 ### Upgrading from 3.x
 

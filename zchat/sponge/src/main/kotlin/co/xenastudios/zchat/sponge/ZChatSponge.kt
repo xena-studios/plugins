@@ -42,10 +42,12 @@ public class ZChatSponge @Inject constructor(container: PluginContainer) : Spong
         if (config.config[ZChatConfig.network.enabled]) {
             platform.log.warn("network.enabled is on, but network chat isn't on Sponge yet (the proxy layer has no Sponge end): this server's chat stays here.")
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         zchat.updates = platform.checkUpdates(ZChatPlugin.PLUGIN_ID, zchat.admin.updates, ZChatConfig.updates.settings(config.config)) {
             zchat.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/zChat/35758.
+        platform.metrics(35758)
         platform.scheduler.now(Where.Global) { zchat.start(config) }
         platform.scheduler.run(Where.Async) {
             zchat.settings.open()?.let(platform.log::warn)

@@ -58,6 +58,8 @@ public class ZChatVelocity(private val bootstrap: VelocityBootstrap) : PluginEnt
             proxy.apply(load())
         }
         val millis = (System.nanoTime() - started) / 1_000_000
+        // bStats: bstats.org/plugin/velocity/zChat/35767.
+        platform.metrics(35767)
         platform.log.info("zChat ${proxy.version} on ${platform.name}: carrying chat between servers on xena:zchat, enabled in $millis ms")
     }
 

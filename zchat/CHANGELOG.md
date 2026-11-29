@@ -34,6 +34,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **Translations:** zChat's messages in German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese, each player in their client's language.
 - **`/zchat debug`** (health checks and a report to share) and **`/zchat forget <player>`**.
 - **For other plugins:** a vanish plugin can hide players from mentions, `/msg` and its completion, and a plugin can give chat formats tags of its own (`<balance>`).
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity, BungeeCord and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 
 ### Changed
 

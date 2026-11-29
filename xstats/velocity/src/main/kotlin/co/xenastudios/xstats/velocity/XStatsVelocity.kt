@@ -89,6 +89,8 @@ public class XStatsVelocity(private val bootstrap: VelocityBootstrap) : PluginEn
             platform.scheduler.run(Where.Global) { _ -> xstats.apply(loaded) }
         }
         xstats.updates = platform.checkUpdates(XStatsPlugin.PLUGIN_ID, xstats.admin.updates, XStatsConfig.updates.settings(config.config)) { xstats.texts.translations }
+        // bStats: bstats.org/plugin/velocity/xStats/35770.
+        platform.metrics(35770)
         return xstats
     }
 

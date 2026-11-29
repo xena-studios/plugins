@@ -53,7 +53,7 @@ public class XTeleportHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
             val loaded = files.translations(config.config, config.problems)
             platform.scheduler.run(Where.Global) { xteleport.apply(loaded) }
         }
-        // No update checker and no bStats on Hytale yet (platform-hytale).
+        // No update checker on Hytale yet (platform-hytale).
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xteleport.stop().get(15, TimeUnit.SECONDS)
@@ -61,6 +61,8 @@ public class XTeleportHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
                 platform.log.warn("Stopping, xTeleport's database didn't finish saving in time: $e")
             }
         }
+        // bStats: bstats.org/plugin/hytale/xTeleport/35777.
+        platform.metrics(35777)
         platform.log.info("xTeleport ${xteleport.version} on ${platform.name}")
     }
 }

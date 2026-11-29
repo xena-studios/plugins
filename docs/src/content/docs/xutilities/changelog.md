@@ -40,12 +40,13 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **Eight languages**, each player's own: English, German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese. The seven besides English are machine-drafted, waiting for native speakers to read them; corrections are welcome.
 - `/xutilities debug`: checks that the plugin's tasks run where they should and the config read cleanly, then uploads a report to mclo.gs (passwords and tokens removed) to share when asking for help.
 - The gamemodes' names, flight's "enabled" and "disabled" and the speed types are words in `lang/`, so they're translated too.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 
 ### Changed
 
 - "No player named X is online" is "No player called X is online".
 - A command whose alias another xUtilities command already has keeps its name and loses the alias, with a warning, instead of the reload failing.
-- bStats (Bukkit only: bStats has no Fabric, NeoForge or Forge platform) and the update checker are the core's now, as above; `plugins/bStats/config.yml` still turns bStats off for every plugin.
+- bStats and the update checker are the core's now, as above; `plugins/bStats/config.yml` still turns bStats off for every plugin on Bukkit.
 
 ## 2.1.0
 

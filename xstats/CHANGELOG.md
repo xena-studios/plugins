@@ -19,6 +19,7 @@ The rewrite: the same commands, permissions, settings, stats, boards and website
 - **`/xstats migrate <sqlite|mysql>`** moves the stats between SQLite and MySQL in place: copied, counted, then used at once without a restart (saves wait while it copies).
 - **`/xstats forget <player>`** deletes everything xStats keeps about a player, for an erasure request, and **`/xstats debug`** writes a report to share when asking for help.
 - **For developers**: the API is the same on every platform, with players as `PlayerRef`s; `registerStat` takes decimals, `unregisterStats` takes a plugin's stats out of use, and two cancellable events join the two 1.x had: `StatChangeEvent` and `PrivacyChangeEvent`.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 
 ### Upgrading from 1.x
 

@@ -55,7 +55,7 @@ public class XVanishHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
         platform.events.subscribe(ServerStartedEvent.TYPE) {
             ZChatHidden.fabricApi()?.let { ZChatHidden.register(it, xvanish, xvanish.log) }
         }
-        // No update checker and no bStats on Hytale yet (platform-hytale).
+        // No update checker on Hytale yet (platform-hytale).
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xvanish.stop().get(15, TimeUnit.SECONDS)
@@ -63,6 +63,8 @@ public class XVanishHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
                 platform.log.warn("Stopping, xVanish didn't finish saving in time: $e")
             }
         }
+        // bStats: bstats.org/plugin/hytale/xVanish/35779.
+        platform.metrics(35779)
         platform.log.info("xVanish ${xvanish.version} on ${platform.name}")
     }
 }

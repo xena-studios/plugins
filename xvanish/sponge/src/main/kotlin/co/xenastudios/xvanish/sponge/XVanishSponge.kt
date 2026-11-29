@@ -51,10 +51,12 @@ public class XVanishSponge @Inject constructor(container: PluginContainer) : Spo
             val loaded = files.translations(config.config, config.problems)
             platform.scheduler.run(Where.Global) { xvanish.apply(loaded) }
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xvanish.updates = platform.checkUpdates(XVanishPlugin.PLUGIN_ID, xvanish.admin.updates, XVanishConfig.updates.settings(config.config)) {
             xvanish.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xVanish/35762.
+        platform.metrics(35762)
         platform.events.subscribe(ServerStartedEvent.TYPE) {
             ZChatHidden.fabricApi()?.let { ZChatHidden.register(it, xvanish, xvanish.log) }
         }

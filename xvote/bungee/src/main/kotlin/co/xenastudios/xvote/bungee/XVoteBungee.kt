@@ -103,6 +103,8 @@ public class XVoteBungee(private val bootstrap: BungeeBootstrap) : PluginEntry, 
             platform.scheduler.run(Where.Global) { _ -> xvote.apply(loaded) }
         }
         xvote.updates = platform.checkUpdates(XVotePlugin.PLUGIN_ID, xvote.admin.updates, XVoteConfig.updates.settings(config.config)) { xvote.texts.translations }
+        // bStats: bstats.org/plugin/bungeecord/xVote/35773.
+        platform.metrics(35773)
         return xvote
     }
 

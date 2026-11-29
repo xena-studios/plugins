@@ -88,6 +88,8 @@ public class XVoteSponge @Inject constructor(container: PluginContainer) : Spong
         xvote.updates = platform.checkUpdates(XVotePlugin.PLUGIN_ID, xvote.admin.updates, XVoteConfig.updates.settings(config.config)) {
             xvote.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xVote/35763.
+        platform.metrics(35763)
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xvote.stop().get(15, TimeUnit.SECONDS)

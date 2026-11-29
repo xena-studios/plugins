@@ -79,10 +79,12 @@ public class XStatsSponge @Inject constructor(container: PluginContainer) : Spon
                 if (open == true) platform.scheduler.run(Where.Global) { _ -> hooks = FamilyHooks(xstats, Shared).also { it.hookAll() } }
             }
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xstats.updates = platform.checkUpdates(XStatsPlugin.PLUGIN_ID, xstats.admin.updates, XStatsConfig.updates.settings(config.config)) {
             xstats.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xStats/35765.
+        platform.metrics(35765)
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             hooks?.close()
             // Players still online: one last reading each, on the server thread, without placeholders.

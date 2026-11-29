@@ -86,7 +86,7 @@ public class XStatsHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
                 }
             }
         }
-        // No update checker and no bStats on Hytale yet (platform-hytale).
+        // No update checker on Hytale yet (platform-hytale).
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             hooks?.close()
             // Players still online: one last reading each, without placeholders.
@@ -97,6 +97,8 @@ public class XStatsHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
                 platform.log.warn("Stopping, xStats' last save didn't finish in time: $e")
             }
         }
+        // bStats: bstats.org/plugin/hytale/xStats/35780.
+        platform.metrics(35780)
         platform.log.info("xStats ${xstats.version} on ${platform.name}")
     }
 

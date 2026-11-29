@@ -36,6 +36,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **`/xmoney debug`** (health checks, the database's among them, and a report to share) and **`/xmoney forget <player>`**, which deletes a player's account, balance and ledger rows.
 - **Balances in zChat's chat formats:** with zChat 4.0 installed, its formats can show `<balance>`, `<balance_raw>` and `<balance_short>`.
 - **For other plugins:** transaction hooks, so an add-on can refuse a payment and say why (a frozen plot, a locked market), beside the pre-transaction event.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 
 ### Changed
 

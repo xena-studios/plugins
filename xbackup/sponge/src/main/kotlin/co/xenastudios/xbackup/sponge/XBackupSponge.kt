@@ -62,10 +62,12 @@ public class XBackupSponge @Inject constructor(container: PluginContainer) : Spo
             val translated = files.translations(loaded.config, loaded.problems)
             platform.scheduler.run(Where.Global) { xbackup.translated(translated) }
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xbackup.updates = platform.checkUpdates(XBackupPlugin.PLUGIN_ID, xbackup.admin.updates, XBackupConfig.updates.settings(loaded.config)) {
             xbackup.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xBackup/35766.
+        platform.metrics(35766)
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xbackup.stop()

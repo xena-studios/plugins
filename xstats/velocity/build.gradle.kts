@@ -39,7 +39,10 @@ dependencies {
         isTransitive = false
         capabilities { requireFeature("velocity") }
     }
-    // No bStats: xStats has no Velocity service id. Downloaded by the shim into plugins/Xena/libraries/ and added with Velocity's
+    // bStats, relocated below: bStats refuses to run in its own package.
+    shade(libs.bstats.velocity)
+    compileOnly(libs.bstats.velocity)
+    // Downloaded by the shim into plugins/Xena/libraries/ and added with Velocity's
     // addToClasspath, never shaded.
     fetched(libs.kotlin.stdlib) { isTransitive = false }
     // The database drivers, downloaded when the database opens: a proxy ships none.
@@ -61,6 +64,7 @@ tasks.shadowJar {
     archiveFileName = "xStats-Velocity.jar"
     configurations = listOf(shadeClasspath.get())
     relocate("co.xenastudios.core", "co.xenastudios.xstats.core")
+    relocate("org.bstats", "co.xenastudios.xstats.bstats")
     exclude("META-INF/*.kotlin_module", "META-INF/maven/**")
 }
 

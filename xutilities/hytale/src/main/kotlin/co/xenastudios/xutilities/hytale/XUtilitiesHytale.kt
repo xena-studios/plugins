@@ -16,8 +16,8 @@ import com.hypixel.hytale.server.core.plugin.JavaPluginInit
  * `config.yml` (in `mods/XenaStudios_xUtilities/`) is read here, so the commands are there once
  * Hytale starts; the family's settings and `lang/` are read off the setup thread after.
  *
- * No update checker (it reads Modrinth; Hytale builds go to CurseForge) and no bStats (no Hytale
- * platform), as platform-hytale says.
+ * No update checker (it reads Modrinth; Hytale builds go to CurseForge), as platform-hytale
+ * says. bStats reports under xUtilities' Hytale service.
  */
 public class XUtilitiesHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
     override fun setup() {
@@ -44,6 +44,8 @@ public class XUtilitiesHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
             platform.scheduler.run(Where.Global) { xutilities.apply(loaded) }
         }
         platform.events.subscribe(ServerStoppingEvent.TYPE) { xutilities.stop() }
+        // bStats: bstats.org/plugin/hytale/xUtilities/35774.
+        platform.metrics(35774)
         platform.log.info("xUtilities ${xutilities.version} on ${platform.name}")
     }
 }

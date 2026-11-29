@@ -20,8 +20,8 @@ import com.hypixel.hytale.server.core.plugin.JavaPluginInit
  * starts; the family's settings, `lang/` and the remembered choices are read off the setup thread
  * after. Chat comes through the platform's chat bridge (Hytale's `PlayerChatEvent`).
  *
- * No network chat (the proxy layer has no Hytale end: Hytale has no proxies of ours), no update
- * checker and no bStats, as platform-hytale says.
+ * No network chat (the proxy layer has no Hytale end: Hytale has no proxies of ours) and no update
+ * checker, as platform-hytale says. bStats reports under zChat's Hytale service.
  */
 public class ZChatHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
     override fun setup() {
@@ -52,6 +52,8 @@ public class ZChatHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
             platform.scheduler.run(Where.Global) { zchat.apply(loaded) }
         }
         platform.events.subscribe(ServerStoppingEvent.TYPE) { zchat.stop() }
+        // bStats: bstats.org/plugin/hytale/zChat/35775.
+        platform.metrics(35775)
         platform.log.info("zChat ${zchat.version} on ${platform.name}")
     }
 }

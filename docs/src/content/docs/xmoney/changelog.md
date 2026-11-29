@@ -11,7 +11,7 @@ sidebar:
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, balances and ledger as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1** and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), with xMoney's messages in eight languages. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, balances and ledger as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1** and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), and on **Minestom** (its 1.21.11 builds to 26.2) as a library on Maven Central, `co.xenastudios.xmoney:xmoney-minestom`, that a server's program starts in one line (its API the way in there, with no economy service on Minestom), with xMoney's messages in eight languages. Keep the 1.0.1 jar to go back to.
 
 ### Upgrading from 1.x
 

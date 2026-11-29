@@ -44,7 +44,7 @@ On a network, run the import on one server. It's set in steps of a hundred balan
 
 Only players who have joined this server are imported from a plain Vault economy, since Vault can't list accounts. An economy on VaultUnlocked's API lists its own.
 
-On Fabric, NeoForge, Forge and Sponge, EssentialsX, CMI and Vault aren't there, so there's nothing to import from.
+On Fabric, NeoForge, Forge and Sponge, EssentialsX, CMI and Vault aren't there, so there's nothing to import from. On Minestom, `essentials` and `cmi` read the same files from `plugins/` in the program's working folder, for a server moved there with its old `plugins/` folder; there's no `vault` import.
 
 ## Names
 

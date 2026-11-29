@@ -1,0 +1,35 @@
+---
+title: Minestom
+description: "xMoney on a Minestom server: add the library to your server's build, start it in one line, and how other code reaches the economy there."
+sidebar:
+  order: 9
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So xMoney for Minestom is a library on Maven Central, `co.xenastudios.xmoney:xmoney-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="xmoney" />
+
+Call `XMoneyMinestom.start()` after `MinecraftServer.init()` and before `server.start(...)`. It stops with the server, saving every balance first; `XMoneyMinestom.stop()` stops it sooner. Its files and its SQLite database `money.db` are in `config/xmoney/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `XMoneyMinestom.start(Path.of("data"))` puts them under another folder.
+
+## The database and permissions
+
+- **The database driver:** Minestom ships none, so SQLite's (or MySQL's, for a [network](/xmoney/configuration/#networks)) is downloaded once into `config/xena/libraries/` and checked against its pinned hash, unless your program already has `org.xerial:sqlite-jdbc` or a MySQL connector on its class path, which is used first. Behind a firewall, set a Maven mirror with `-Dxena.libraries.mirror=<url>`.
+- **Permissions:** Minestom has none of its own. Give every Xena plugin one hook, through any of them: `XMoneyMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`), so `/eco` is theirs and `/balance`, `/pay` and `/baltop` everyone's. The console always is.
+
+## Other code and the economy
+
+Minestom has no shared economy service, no Vault, and no Sponge's economy service, so **xMoney's own [API](/xmoney/developer-api/) is the way in**: `XMoney.api()` from your program or another library, for balances, payments with a cause, the top list, and its events and hooks. Every library is on your program's class path, so it's the same object everywhere.
+
+- **zChat:** started beside it ([zChat on Minestom](/zchat/minestom/)), its chat formats get `<balance>`, `<balance_raw>` and `<balance_short>`.
+- **Moving a server to Minestom:** `/xmoney import essentials` and `/xmoney import cmi` read EssentialsX's and CMI's files from `plugins/` in your program's working folder, so bring the old server's `plugins/Essentials/userdata/` or `plugins/CMI/cmi.sqlite.db` along. See [Switching](/xmoney/switching/).
+
+## What works on Minestom
+
+Everything: balances, `/balance`, `/pay`, `/baltop`, `/eco` and its history, the ledger, networks on a shared MySQL database, the importers above and the admin commands, in each player's own language.
+
+- **Not on Minestom:** `/xmoney import vault` (there's no Vault, nor another economy to ask) and `%placeholders%` (there's no placeholder plugin; zChat's tags work).
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

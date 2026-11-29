@@ -1,8 +1,6 @@
 package co.xenastudios.core.neoforge.mixin;
 
 import co.xenastudios.core.neoforge.world.WorldPoints;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -16,19 +14,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PistonBaseBlock.class)
 public abstract class PistonMixin {
     @Inject(method = "moveBlocks", at = @At("HEAD"), cancellable = true)
-    private void xena$start(Level level, BlockPos pos, Direction direction, boolean extending, CallbackInfoReturnable<Boolean> cir,
-                            @Share("xena") LocalBooleanRef pushed) {
-        if (WorldPoints.heard == 0) return;
-        if (WorldPoints.piston(level, pos, direction, extending)) {
+    private void xena$start(Level level, BlockPos pos, Direction direction, boolean extending, CallbackInfoReturnable<Boolean> cir) {
+        if (WorldPoints.heard != 0 && WorldPoints.piston(level, pos, direction, extending)) {
             cir.setReturnValue(false);
             return;
         }
-        pushed.set(WorldPoints.suppress());
+        WorldPoints.suppress();
     }
 
     @Inject(method = "moveBlocks", at = @At("RETURN"))
-    private void xena$end(Level level, BlockPos pos, Direction direction, boolean extending, CallbackInfoReturnable<Boolean> cir,
-                          @Share("xena") LocalBooleanRef pushed) {
-        if (pushed.get()) WorldPoints.pop();
+    private void xena$end(Level level, BlockPos pos, Direction direction, boolean extending, CallbackInfoReturnable<Boolean> cir) {
+        WorldPoints.pop();
     }
 }

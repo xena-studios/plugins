@@ -1,8 +1,6 @@
 package co.xenastudios.core.neoforge.mixin;
 
 import co.xenastudios.core.neoforge.world.WorldPoints;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
@@ -18,14 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FlowingFluid.class)
 public abstract class FluidMixin {
     @Inject(method = "spreadTo", at = @At("HEAD"))
-    private void xena$start(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState fluid, CallbackInfo ci,
-                            @Share("xena") LocalBooleanRef pushed) {
-        pushed.set(WorldPoints.heard != 0 && WorldPoints.fluid((FlowingFluid) (Object) this));
+    private void xena$start(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState fluid, CallbackInfo ci) {
+        WorldPoints.fluid((FlowingFluid) (Object) this);
     }
 
     @Inject(method = "spreadTo", at = @At("RETURN"))
-    private void xena$end(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState fluid, CallbackInfo ci,
-                          @Share("xena") LocalBooleanRef pushed) {
-        if (pushed.get()) WorldPoints.pop();
+    private void xena$end(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState fluid, CallbackInfo ci) {
+        WorldPoints.pop();
     }
 }

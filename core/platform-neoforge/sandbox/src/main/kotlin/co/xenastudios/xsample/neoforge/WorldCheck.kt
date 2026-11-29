@@ -1,4 +1,3 @@
-//? if !forge {
 package co.xenastudios.xsample.neoforge
 
 import co.xenastudios.core.api.event.EventPriority
@@ -15,7 +14,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
 
 /**
- * The core's world hooks on a real NeoForge server (DECISIONS.md, "The world hooks"), as the server
+ * The core's world hooks on a real NeoForge or Forge server (DECISIONS.md, "The world hooks"), as the server
  * starts, which is what its mixins are checked by on each Minecraft line: a block set with no one
  * behind it isn't heard; an explosion destroys it and a logger hears that as the explosion's; an
  * item about to be added to the world is stopped and isn't; with the listeners gone nothing is
@@ -58,4 +57,3 @@ internal object WorldCheck {
         }
     }
 }
-//?}

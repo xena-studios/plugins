@@ -152,7 +152,9 @@ abstract class R8Shrink @Inject constructor(private val exec: ExecOperations) : 
 
     /**
      * The packages of the mixin configs the jar's `fabric.mod.json` lists (or its
-     * `META-INF/neoforge.mods.toml`, in its `[[mixins]]` tables), as paths (`co/xenastudios/x/core/fabric/mixin/`).
+     * `META-INF/neoforge.mods.toml`, in its `[[mixins]]` tables, or on Forge, whose
+     * `META-INF/mods.toml` has none, its manifest's `MixinConfigs`), as paths
+     * (`co/xenastudios/x/core/fabric/mixin/`).
      */
     private fun mixinPackages(jar: File): List<String> = ZipFile(jar).use { zip ->
         fun text(name: String) = zip.getEntry(name)?.let { entry -> zip.getInputStream(entry).use { it.readBytes().decodeToString() } }
@@ -169,6 +171,10 @@ abstract class R8Shrink @Inject constructor(private val exec: ExecOperations) : 
             descriptor = "META-INF/neoforge.mods.toml"
             // Each [[mixins]] table's config = "...", the only key of one.
             configs = Regex("""(?m)^\[\[mixins]]\s*\n\s*config\s*=\s*"([^"]+)"""").findAll(neoForge).map { it.groupValues[1] }.toList()
+        } else if (zip.getEntry("META-INF/mods.toml") != null) {
+            descriptor = "META-INF/MANIFEST.MF"
+            val manifest = zip.getEntry("META-INF/MANIFEST.MF")?.let { entry -> zip.getInputStream(entry).use { java.util.jar.Manifest(it) } }
+            configs = manifest?.mainAttributes?.getValue("MixinConfigs").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
         } else {
             return emptyList()
         }

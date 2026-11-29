@@ -22,9 +22,12 @@ import net.minecraft.world.level.block.state.BlockState
  * A change made with nothing on the stack (crops growing, redstone, worldgen, a plugin's own
  * rollback) isn't anyone's, and isn't heard.
  *
- * Each mod carries its own relocated copy of this, so its fields are that mod's alone. Every
- * entry point reads [heard] first: with no hook listening, a mixin costs one field read.
- * Frames are only kept on the server thread; anything else is ignored.
+ * Each mod carries its own relocated copy of this, so its fields are that mod's alone. Frames
+ * are only kept on the server thread; anything else is ignored. On that thread every wrapped
+ * method's start pushes exactly one entry (its frame, or a blank one when nothing listens for
+ * it) and its end pops one, so a start and its end pair up without carrying anything between
+ * them, which Forge 1.20.1 needs (it has no MixinExtras, whose `@Share` did that before). The
+ * entry points that hand over a change read [heard] first.
  */
 public object WorldPoints {
 
@@ -50,6 +53,8 @@ public object WorldPoints {
     // Frame kinds: a cause's ordinal, or one of these.
     private const val SUPPRESS = 100
     private const val REASON = 101
+    // A wrapped method nothing listens for: there only so its end has something to pop.
+    private const val BLANK = 102
 
     internal fun add(hook: NeoForgeWorldHooks, thread: Thread?) {
         synchronized(this) {
@@ -96,25 +101,26 @@ public object WorldPoints {
         }
     }
 
-    // Whether it pushed: a mixin's end pops only then (MixinExtras' @Share carries it across).
-    private fun push(kind: Int, player: ServerPlayer?, source: Any?, at: BlockPos? = null): Boolean {
-        if (!onServerThread()) return false
+    // One entry on the server thread, which the method's end pops (pop).
+    private fun push(kind: Int, player: ServerPlayer?, source: Any?, at: BlockPos? = null) {
+        if (!onServerThread()) return
         if (depth >= MAX) {
             depth++
-            return true
+            return
         }
         kinds[depth] = kind
         players[depth] = player
         sources[depth] = source
         clicked[depth] = at
         depth++
-        return true
     }
 
-    /** Ends the frame its method's start pushed (when that said it had). */
+    private fun blank() = push(BLANK, null, null)
+
+    /** Ends the entry its method's start pushed. */
     @JvmStatic
     public fun pop() {
-        if (depth == 0) return
+        if (depth == 0 || !onServerThread()) return
         depth--
         if (depth < MAX) {
             players[depth] = null
@@ -127,49 +133,49 @@ public object WorldPoints {
 
     /** A player starts breaking, using an item on a block, or using an item: what they change is theirs. */
     @JvmStatic
-    public fun player(player: ServerPlayer, at: BlockPos?): Boolean {
-        if (heard and PLAYER_BITS == 0) return false
-        return push(ChangeCause.PLAYER.ordinal, player, null, at)
+    public fun player(player: ServerPlayer, at: BlockPos?) {
+        if (heard and PLAYER_BITS == 0) return blank()
+        push(ChangeCause.PLAYER.ordinal, player, null, at)
     }
 
     /** An explosion starts changing blocks: [direct] is what exploded, [indirect] who set it off. */
     @JvmStatic
-    public fun explosion(direct: Entity?, indirect: Entity?): Boolean {
-        if (!hears(WorldHook.BLOCK_EXPLOSION)) return false
+    public fun explosion(direct: Entity?, indirect: Entity?) {
+        if (!hears(WorldHook.BLOCK_EXPLOSION)) return blank()
         val source = direct?.let { Names.entity(it) } ?: "minecraft:explosion"
-        return push(ChangeCause.EXPLOSION.ordinal, indirect as? ServerPlayer, source)
+        push(ChangeCause.EXPLOSION.ordinal, indirect as? ServerPlayer, source)
     }
 
     /** Fire's tick starts: the blocks it burns are fire's. */
     @JvmStatic
-    public fun fire(): Boolean {
-        if (!hears(WorldHook.BLOCK_FIRE)) return false
-        return push(ChangeCause.FIRE.ordinal, null, "minecraft:fire")
+    public fun fire() {
+        if (!hears(WorldHook.BLOCK_FIRE)) return blank()
+        push(ChangeCause.FIRE.ordinal, null, "minecraft:fire")
     }
 
     /** A fluid spreads into a block. */
     @JvmStatic
-    public fun fluid(fluid: net.minecraft.world.level.material.FlowingFluid): Boolean {
-        if (!hears(WorldHook.BLOCK_FLUID)) return false
-        return push(ChangeCause.FLUID.ordinal, null, fluid.source)
+    public fun fluid(fluid: net.minecraft.world.level.material.FlowingFluid) {
+        if (!hears(WorldHook.BLOCK_FLUID)) return blank()
+        push(ChangeCause.FLUID.ordinal, null, fluid.source)
     }
 
     /** An entity's tick starts: the blocks it changes are its own (a player's are theirs). */
     @JvmStatic
-    public fun entity(entity: Entity): Boolean {
+    public fun entity(entity: Entity) {
         if (entity is ServerPlayer) {
-            if (!hears(WorldHook.BLOCK_PLAYER)) return false
+            if (!hears(WorldHook.BLOCK_PLAYER)) return blank()
             return push(ChangeCause.PLAYER.ordinal, entity, null)
         }
-        if (!hears(WorldHook.BLOCK_ENTITY)) return false
-        return push(ChangeCause.ENTITY.ordinal, null, entity)
+        if (!hears(WorldHook.BLOCK_ENTITY)) return blank()
+        push(ChangeCause.ENTITY.ordinal, null, entity)
     }
 
     /** Something starts that spawns entities for [reason]. */
     @JvmStatic
-    public fun reason(reason: SpawnReason): Boolean {
-        if (!hears(WorldHook.ENTITY_SPAWN)) return false
-        return push(REASON, null, reason)
+    public fun reason(reason: SpawnReason) {
+        if (!hears(WorldHook.ENTITY_SPAWN)) return blank()
+        push(REASON, null, reason)
     }
 
     /**
@@ -181,7 +187,7 @@ public object WorldPoints {
         if (!blocksHeard() || depth == 0 || level !is ServerLevel || !onServerThread()) return false
         var top = depth - 1
         if (top >= MAX) return false
-        while (top >= 0 && kinds[top] == REASON) top--
+        while (top >= 0 && (kinds[top] == REASON || kinds[top] == BLANK)) top--
         if (top < 0) return false
         val kind = kinds[top]
         if (kind == SUPPRESS) return false
@@ -245,9 +251,9 @@ public object WorldPoints {
 
     /** Minecraft starts moving a piston's blocks itself: nothing it sets is heard (see [piston]). */
     @JvmStatic
-    public fun suppress(): Boolean {
-        if (!hears(WorldHook.BLOCK_PISTON)) return false
-        return push(SUPPRESS, null, null)
+    public fun suppress() {
+        if (!hears(WorldHook.BLOCK_PISTON)) return blank()
+        push(SUPPRESS, null, null)
     }
 
     /** An entity is about to be added to [level]: the hooks hear it, and the result says whether to stop it. */

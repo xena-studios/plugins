@@ -1,3 +1,4 @@
+import java.util.zip.ZipFile
 import co.xenastudios.gradle.R8Shrink
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
@@ -23,8 +24,9 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 //    line in gradle/jar-budgets.txt. The class NeoForge makes by its `@Mod` annotation, and the
 //    classes it calls by theirs, keep their names.
 // 4. On Forge 1.20.1 (ModDevGradle's legacy plugin, net.neoforged.moddev.legacyforge), its
-//    `reobfJar`: the shrunk jar to SRG names, which Forge runs. NeoForge runs Mojang's names,
-//    which the shrunk jar already has, so there nothing is remapped.
+//    `reobfJar`: the shrunk jar to SRG names, which Forge runs, the world mixins' own members
+//    with it (worldMixinMappings; their targets go through their refmap). NeoForge runs Mojang's
+//    names, which the shrunk jar already has, so there nothing is remapped.
 // 5. `collect`: the jar that ships, into the build's build/libs, for the boot scripts.
 //
 // The jar carries the descriptor of its loader: META-INF/neoforge.mods.toml on NeoForge,
@@ -37,6 +39,7 @@ plugins {
 
 val mod = extensions.create<XenaNeoForgeModExtension>("xenaNeoForgeMod")
 mod.worldHooks.convention(false)
+mod.mixinConfigs.convention(emptyList())
 
 // R8, only on Google's repository. ModDevGradle adds repositories to its projects too.
 repositories {
@@ -70,19 +73,51 @@ val jar = tasks.named<Jar>("jar") {
     exclude("META-INF/MANIFEST.MF", "META-INF/*.kotlin_module", "META-INF/maven/**", "META-INF/versions/**")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     // The world hooks' mixin config, as the mod's own (its name and package are the mod's, as the
-    // relocation below makes the mixins'), or nothing when the mod doesn't use them.
+    // relocation below makes the mixins'), or nothing when the mod doesn't use them. On Forge
+    // 1.20.1 their refmap too (the mixins by their relocated names), which the config names; the
+    // SRG names of their shadowed members are read from the bundle (worldMixinMappings) instead.
     val id = mod.id
     val hooks = mod.worldHooks
     inputs.property("worldHooks", hooks)
+    exclude("META-INF/xena/world-mixins.tsrg")
     eachFile {
-        if (path == "xena-world.mixins.json") {
+        if (path == "xena-world.mixins.json" || path == "xena-world.refmap.json") {
             if (!hooks.get()) {
                 exclude()
             } else {
-                path = "${id.get()}-world.mixins.json"
-                filter { line -> line.replace("\"co.xenastudios.core.", "\"co.xenastudios.${id.get()}.core.") }
+                path = path.replace("xena-world.", "${id.get()}-world.")
+                filter { line ->
+                    line.replace("\"co.xenastudios.core.", "\"co.xenastudios.${id.get()}.core.")
+                        .replace("\"co/xenastudios/core/", "\"co/xenastudios/${id.get()}/core/")
+                        .replace("\"xena-world.refmap.json\"", "\"${id.get()}-world.refmap.json\"")
+                }
             }
         }
+    }
+}
+
+// The SRG names of the world mixins' shadowed members, which Mixin's annotation processor wrote
+// for the adapter (core/platform-neoforge's build.gradle.kts), moved to the mod's relocated core:
+// what Forge's remap gives the mixins' own fields, which no refmap reaches.
+val worldMixinMappings = tasks.register("worldMixinMappings") {
+    description = "Writes the world mixins' SRG mappings, relocated to the mod's core."
+    val classpath = bundleClasspath.map { it.files }
+    val out = layout.buildDirectory.file("xena/world-mixins.tsrg")
+    val id = mod.id
+    inputs.files(bundleClasspath)
+    inputs.property("id", id)
+    outputs.file(out)
+    doLast {
+        val text = classpath.get().firstNotNullOfOrNull { file ->
+            if (file.isDirectory) {
+                file.resolve("META-INF/xena/world-mixins.tsrg").takeIf { it.isFile }?.readText()
+            } else {
+                ZipFile(file).use { zip: ZipFile ->
+                    zip.getEntry("META-INF/xena/world-mixins.tsrg")?.let { entry -> zip.getInputStream(entry).use { input -> input.readBytes().decodeToString() } }
+                }
+            }
+        } ?: throw GradleException("No bundled jar has META-INF/xena/world-mixins.tsrg: the world hooks need the adapter's Forge node")
+        out.get().asFile.writeText(text.replace("co/xenastudios/core/", "co/xenastudios/${id.get()}/core/"))
     }
 }
 
@@ -144,6 +179,19 @@ plugins.withId("net.neoforged.moddev.legacyforge") {
         tasks.named("reobfJar") {
             @Suppress("UNCHECKED_CAST")
             (property("input") as RegularFileProperty).set(shrinkJar.flatMap { it.outputJar })
+            // The world mixins' own members by their SRG names.
+            if (mod.worldHooks.get()) {
+                ((property("remapOperation") as Any).let { it.javaClass.getMethod("getMappings").invoke(it) } as ConfigurableFileCollection).from(worldMixinMappings)
+            }
+        }
+        // The mod's mixin configs in its manifest, where Forge 1.20.1 reads them (its mods.toml
+        // has no [[mixins]]) and R8Shrink finds the mixins it leaves as they are: the world
+        // hooks' and the mod's own.
+        val configs = (if (mod.worldHooks.get()) listOf("${mod.id.get()}-world.mixins.json") else emptyList()) + mod.mixinConfigs.get()
+        if (configs.isNotEmpty()) {
+            val attribute = "MixinConfigs" to configs.joinToString(",")
+            relocateJar.configure { manifest.attributes(attribute) }
+            tasks.named<Jar>("reobfJar") { manifest.attributes(attribute) }
         }
     }
 }

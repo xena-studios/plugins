@@ -1,8 +1,6 @@
 package co.xenastudios.core.neoforge.mixin;
 
 import co.xenastudios.core.neoforge.world.WorldPoints;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -17,12 +15,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FireBlock.class)
 public abstract class FireMixin {
     @Inject(method = "tick", at = @At("HEAD"))
-    private void xena$start(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci, @Share("xena") LocalBooleanRef pushed) {
-        pushed.set(WorldPoints.heard != 0 && WorldPoints.fire());
+    private void xena$start(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+        WorldPoints.fire();
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
-    private void xena$end(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci, @Share("xena") LocalBooleanRef pushed) {
-        if (pushed.get()) WorldPoints.pop();
+    private void xena$end(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+        WorldPoints.pop();
     }
 }

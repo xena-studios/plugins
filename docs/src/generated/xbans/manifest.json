@@ -99,6 +99,16 @@
       "since": "2.0.0"
     },
     {
+      "id": "minestom",
+      "name": "Minestom",
+      "kind": "library",
+      "minVersion": "1.21.11",
+      "maxVersion": "latest",
+      "java": 25,
+      "status": "release",
+      "since": "2.0.0"
+    },
+    {
       "id": "pumpkin",
       "name": "Pumpkin",
       "kind": "server",

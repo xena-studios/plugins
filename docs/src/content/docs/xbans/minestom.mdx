@@ -1,0 +1,30 @@
+---
+title: Minestom
+description: "xBans on a Minestom server: add the library to your server's build, start it in one line, and how bans and mutes work without vanilla's mechanics."
+sidebar:
+  order: 9
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So xBans for Minestom is a library on Maven Central, `co.xenastudios.xbans:xbans-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="xbans" />
+
+Call `XBansMinestom.start()` after `MinecraftServer.init()` and before `server.start(...)`. It stops with the server, saving what's queued; `XBansMinestom.stop()` stops it sooner. Its files and its SQLite database are in `config/xbans/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `XBansMinestom.start(Path.of("data"))` puts them under another folder. The database driver (SQLite's, or MySQL's) is downloaded once into `config/xena/libraries/`, unless your program already has it on its class path.
+
+## Permissions
+
+Minestom has none of its own. Give every Xena plugin one hook, through any of them: `XBansMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`). The console always is. Staff weights (`xbans.weight.<n>`) are read through the same hook.
+
+## What works on Minestom
+
+Everything: bans, temporary and IP bans, mutes, warnings and their actions, kicks, history, alts, the templates, `/xbans import` and the database, MySQL and MariaDB included.
+
+- **Bans** are checked at Minestom's pre-login, before the player is in the game, and again as they first spawn. The pre-login is off the server's threads, so a login in the seconds after a start waits for the bans (at most 10 seconds) rather than being turned away.
+- **Mutes** block chat (through the chat bridge, before [zChat](/zchat/) or any other Xena plugin formats it), the commands in `mutes.blocked-commands` by any of their names, and zChat's `/msg` and `/reply` when you start zChat too. Minestom has no signs, books or anvils of its own, so those mute settings don't apply.
+- **Imports** read from your program's working folder: `vanilla` reads `banned-players.json` and `banned-ips.json` there, and `essentials`, `litebans` and `advancedban` their folders in `plugins/` (copy them over from the server you're leaving), or LiteBans' and AdvancedBan's MySQL databases.
+- **Behind a proxy**, with network mode on and the network's database, the proxy's xBans keeps banned players off the network and every server reads the same punishments. A Minestom server can't tell the proxy of a ban at once yet (the proxy layer has no Minestom end), so a ban made there takes the player off that server, and the proxy sees it at their next login. See [Networks](/xbans/networks/).
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

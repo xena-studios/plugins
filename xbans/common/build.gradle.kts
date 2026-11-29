@@ -79,6 +79,8 @@ xenaReference {
     platform("forge", "Forge", "1.20.1", "1.20.1", java = 17, since = "2.0.0")
     // Sponge from API 8, SpongeVanilla 1.16.5: one jar for every API line.
     platform("sponge", "Sponge", "1.16.5", java = 8, since = "2.0.0")
+    // Minestom, as a library its server's program starts: from its last 1.21.11 build, on Java 25.
+    platform("minestom", "Minestom", "1.21.11", java = 25, since = "2.0.0", kind = "library")
     platform("pumpkin", "Pumpkin", "latest", status = "planned")
     platform("hytale", "Hytale", "latest", status = "planned")
 }

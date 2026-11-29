@@ -1,0 +1,35 @@
+---
+title: Minestom
+description: "xStats on a Minestom server: add the library to your server's build, start it in one line, and which stats it keeps there."
+sidebar:
+  order: 7.5
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So xStats for Minestom is a library on Maven Central, `co.xenastudios.xstats:xstats-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="xstats" />
+
+Call `XStatsMinestom.start()` after `MinecraftServer.init()` and before `server.start(...)`. It stops with the server, saving everyone online; `XStatsMinestom.stop()` stops it sooner. Its files (`config.yml`, `lang/`, the SQLite database `stats.db`) are in `config/xstats/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `XStatsMinestom.start(Path.of("data"))` puts them under another folder. Minestom ships no database driver, so SQLite's (or MySQL's) is downloaded once into `config/xena/libraries/` and checked against its pinned hash, unless your program already has one on its class path, which is used first.
+
+**Permissions:** Minestom has none of its own. Give every Xena plugin one hook, through any of them: `XStatsMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`), so `/xstats` is theirs. The console always is.
+
+**Network mode** works as on every platform: with `network.enabled` on and `storage` pointing at a MySQL or MariaDB database every server shares, each server's stats are kept under its own `server` name and the proxy's `/networkstats` reads them all (see [Networks](/xstats/networks/)). It's only the database, so nothing more is needed on Minestom.
+
+## What it keeps on Minestom
+
+**Minestom keeps no statistics.** It runs none of vanilla's mechanics, and has no counters of kills, deaths, blocks mined, distance or anything else for xStats to read. So:
+
+- **Kept:** xStats' own `xstats:playtime` (time online, not counting time standing still with the camera unmoved) and `xstats:sessions` (times joined), and the family's stats when your program starts their libraries too: `zchat_messages` ([zChat](/zchat/minestom/)), `xteleport_teleports` ([xTeleport](/xteleport/minestom/)), `xbans_punishments` ([xBans](/xbans/minestom/)), `xmoney_balance` and `xmoney_earned` ([xMoney](/xmoney/minestom/)), and `xvote_votes` ([xVote](/xvote/minestom/)). Every library is on your program's class path, so xStats finds each one's API by name once the server has ticked. Stats your own code adds through xStats' [API](/xstats/developer-api/) are kept the same way, so your program can count what Minestom doesn't.
+- **Leaderboards, `/stats`, `/leaderboard`, the [website](/xstats/website/) and its JSON API** work as everywhere, over those stats.
+- **Boards in the world** are text displays, placed with `/xstats board add` in an instance: a board names its world by the name your program gave the instance (`MinestomWorlds.name(instance, "lobby")`, from platform-minestom), else its UUID, which changes each start, so name the instances boards stand in. Minestom saves no entities, so each display is made again as xStats starts; placing one loads its chunk.
+
+## Not on Minestom
+
+- **Minecraft's own stats** (`player_kills`, `deaths`, `mob_kills`, `mined:*`, the distances, `jump`, `fish_caught` and every other source that isn't `xstats:` or another plugin's): each such stat reads nothing on Minestom and keeps the number it has, and the console says which at each start. The default config has a dozen; remove the ones you don't want from `stats:` in `config.yml`, or keep them for a history you imported.
+- **`papi:` stats and placeholders:** there's no placeholder plugin on Minestom. Read numbers from xStats' [API](/xstats/developer-api/) instead.
+- **`/xstats import`** reads `world/stats/` in your program's working folder: bring the world folder of the server you're moving from and its players' history is kept, as their numbers from then on stay as imported. Without it there's nothing to import.
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

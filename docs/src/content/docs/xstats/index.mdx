@@ -1,6 +1,6 @@
 ---
 title: xStats
-description: "xStats: free, open-source player stats, daily, weekly and monthly leaderboards, placeholders and a stats website your server hosts itself, for Paper, Folia, Spigot, Fabric, Sponge and Velocity."
+description: "xStats: free, open-source player stats, daily, weekly and monthly leaderboards, placeholders and a stats website your server hosts itself, for Paper, Folia, Spigot, Fabric, Sponge, Minestom and Velocity."
 sidebar:
   label: Overview
   order: 0
@@ -30,7 +30,7 @@ Replace the jar and restart: your stats, boards and settings are read as they ar
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.13 to the newest, Folia included, a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1 (server-side only: players install nothing), one jar for Sponge from API 8 (1.16.5) to the newest, and a jar for Velocity.
+One jar for every Bukkit-family server from 1.13 to the newest, Folia included, a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1 (server-side only: players install nothing), one jar for Sponge from API 8 (1.16.5) to the newest, and a jar for Velocity. On Minestom it's a [library](/xstats/minestom/) your server's program starts in one line.
 
 <Reference plugin="xstats" show="platforms" />
 
@@ -40,6 +40,7 @@ One jar for every Bukkit-family server from 1.13 to the newest, Folia included, 
 | **Spigot and CraftBukkit** | The same. Boards need text displays, so 1.19.4 or newer. |
 | **Fabric, NeoForge and Forge** | Minecraft's stats, playtime, sessions, the family's stats, the website, leaderboards and boards in the world (Minecraft's text displays). Placeholders and `papi:` stats through [Text Placeholder API](https://modrinth.com/mod/placeholder-api) when it's installed. |
 | **Sponge** | Minecraft's stats, playtime, sessions, the family's stats, the website and leaderboards; boards in the world on 1.19.4 and newer (Minecraft's text displays, SpongeAPI 17 on). No placeholder plugin is read, so there are no placeholders or `papi:` stats here. |
+| **Minestom** | Playtime, sessions, the family's stats, the website, leaderboards and boards in the world (text displays). Minestom keeps no statistics, so Minecraft's own stats (kills, deaths, blocks mined, distance...) read nothing there, and there are no placeholders. See [Minestom](/xstats/minestom/). |
 | **Velocity** | The network's view: every server's stats from the database they share, `/networkstats`, `/networkleaderboard` and the website for the whole network. It counts nothing itself. See [Networks](/xstats/networks/). |
 
 ## How it runs

@@ -1,0 +1,13 @@
+# xStats beside the family's Minestom libraries (zChat, xTeleport, xBans, xMoney and xVote, each
+# with its own relocated core, all on the program's one class path), after client-checks.txt: once its
+# database is open, xStats finds each one's API by name and listens on its bus (FamilyHooks), and
+# Joiner chats, goes home and kicks Friend; after a save each stat's leaderboard has whom it counted
+# (scripts/budgets/bots/client.js, xstats-family, without xMarket and xRewind, not on Minestom).
+logged: Keeping xBans' stats: xbans_punishments.
+logged: Keeping xTeleport's stats: xteleport_teleports.
+logged: Keeping zChat's stats: zchat_messages.
+logged: Keeping xMoney's stats: xmoney_balance, xmoney_earned.
+logged: Keeping xVote's stats: xvote_votes.
+run: xstats status
+expect: xBans, xMoney, xTeleport, xVote, zChat
+client: --plugin xstats-family --timeout 180

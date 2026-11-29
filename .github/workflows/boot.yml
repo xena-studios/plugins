@@ -303,7 +303,7 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what Minestom's
       # floor or newest build lacks unchecked.
       - run: >-
-          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble :zchat:minestom:assemble :xbans:minestom:assemble :xmoney:minestom:assemble :xteleport:minestom:assemble :xvanish:minestom:assemble :xvote:minestom:assemble
+          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble :zchat:minestom:assemble :xbans:minestom:assemble :xmoney:minestom:assemble :xteleport:minestom:assemble :xvanish:minestom:assemble :xvote:minestom:assemble :xstats:minestom:assemble
           :core:core-testing:sample:minestom:checkJarBudget :core:core-testing:sample:minestom:checkApiFloor :core:core-testing:sample:minestom:checkApiNewest
           :xutilities:minestom:checkJarBudget :xutilities:minestom:checkApiFloor :xutilities:minestom:checkApiNewest
           :zchat:minestom:checkJarBudget :zchat:minestom:checkApiFloor :zchat:minestom:checkApiNewest
@@ -312,6 +312,7 @@ jobs:
           :xteleport:minestom:checkJarBudget :xteleport:minestom:checkApiFloor :xteleport:minestom:checkApiNewest
           :xvanish:minestom:checkJarBudget :xvanish:minestom:checkApiFloor :xvanish:minestom:checkApiNewest
           :xvote:minestom:checkJarBudget :xvote:minestom:checkApiFloor :xvote:minestom:checkApiNewest
+          :xstats:minestom:checkJarBudget :xstats:minestom:checkApiFloor :xstats:minestom:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
           name: minestom-jars
@@ -328,6 +329,7 @@ jobs:
             xteleport/minestom/build/r8/xTeleport-Minestom.jar
             xvanish/minestom/build/r8/xVanish-Minestom.jar
             xvote/minestom/build/r8/xVote-Minestom.jar
+            xstats/minestom/build/r8/xStats-Minestom.jar
             core/platform-minestom/server/build/servers/
           if-no-files-found: error
 
@@ -2124,6 +2126,20 @@ jobs:
           [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xvote/fabric/xmoney-seed --checks xvote/minestom/xmoney-client-checks.txt xmoney/minestom/build/r8/xMoney-Minestom.jar)
           scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
             --checks xvote/minestom/boot-checks.txt "${args[@]}" xvote/minestom/build/r8/xVote-Minestom.jar
+      # xStats, Minestom keeping no statistics (playtime, sessions and the family's stats), its boards
+      # text displays; with a real client, zChat's, xTeleport's, xBans', xMoney's and xVote's libraries
+      # beside it, each one's stats kept (xstats/minestom/*-checks.txt).
+      - name: boot xStats
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xstats/minestom/client-checks.txt --checks xstats/minestom/family-client-checks.txt
+            zchat/minestom/build/r8/zChat-Minestom.jar xteleport/minestom/build/r8/xTeleport-Minestom.jar xbans/minestom/build/r8/xBans-Minestom.jar
+            xmoney/minestom/build/r8/xMoney-Minestom.jar xvote/minestom/build/r8/xVote-Minestom.jar)
+          scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
+            --checks xstats/minestom/boot-checks.txt "${args[@]}" xstats/minestom/build/r8/xStats-Minestom.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

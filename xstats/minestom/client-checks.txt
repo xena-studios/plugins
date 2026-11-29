@@ -1,0 +1,6 @@
+# A real client on Minestom (scripts/boot-minestom.sh --checks, with --seed scripts/boot-seeds/client
+# so the client is an operator), after boot-checks.txt: /stats in German, a save that counts the
+# session (Minestom keeps no statistics, so no jumps), the sessions leaderboard with the player on
+# it, a board placed where they stand and seen as a text display, then removed, and /stats private.
+# Only on Minestom's 1.21.11 build: mineflayer can't join 26.x.
+client: --plugin xstats

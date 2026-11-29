@@ -309,6 +309,10 @@ async function xteleport () {
     }
     return false
   }
+  // No mobs: a slime in the random world that kills Joiner or Friend respawns them elsewhere, which
+  // the position checks below then read as the plugin's doing. Minestom's test server has no
+  // /difficulty, nor mobs.
+  if (!onMinestom) await command('/difficulty peaceful', 'Peaceful', 'no mobs to get in the way')
   const distance = (a, b) => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2)
   // A home, then away with vanilla /tp, then /home brings Joiner back: replies from lang/de.yml.
   await command('/sethome base', de('Zuhause gesetzt: base.', 'Set home base.'), '/sethome answers the player in German')

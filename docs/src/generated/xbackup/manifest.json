@@ -85,14 +85,6 @@
       "minVersion": "latest",
       "maxVersion": "latest",
       "status": "planned"
-    },
-    {
-      "id": "hytale",
-      "name": "Hytale",
-      "kind": "server",
-      "minVersion": "latest",
-      "maxVersion": "latest",
-      "status": "planned"
     }
   ],
   "commands": [

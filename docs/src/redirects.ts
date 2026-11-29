@@ -1,7 +1,8 @@
 // Redirects for versioned docs, so no URL breaks when a plugin's rewrite ships. Its old pages
 // move from /<id>/<page>/ to /<id>/v<old>/<page>/ (src/data/versions.json); a page the new
 // major also has keeps its address and shows the new major, and every other one redirects to
-// where it moved. Read by astro.config.ts, which hands them to Astro.
+// where it moved. Read by scripts/postbuild.ts, which writes them to `_redirects` for Cloudflare
+// and a page at each old address.
 import fs from "node:fs";
 import path from "node:path";
 import type { DocsPlugin } from "./plugins.ts";

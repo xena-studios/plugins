@@ -22,14 +22,14 @@ A family of small plugins that each do one job, built on one shared core: every 
 ## Operating Context
 
 - Owners arrive from Modrinth, search or a link, compare against the plugin they use today, download from Modrinth (downloads count there) or, while Modrinth is still reviewing the plugin, from its GitHub releases, and come back for setup and reference.
-- Each plugin has its own pages: overview, download (versions read at build time from Modrinth's API, or from the plugin's GitHub releases while Modrinth is still reviewing it), commands, configuration and changelog, plus switching guides and a developer API page where it has them.
+- Each plugin has its own pages: overview, download (for today's released versions, read at build time from Modrinth's API, or from the plugin's GitHub releases while Modrinth is still reviewing it; for a rewrite, a download picker, `DownloadPicker`, from the plugin's manifest and `docs/src/data/releases/<plugin>.json`, written at its release), commands, configuration and changelog, plus switching guides and a developer API page where it has them.
 - Everything listing the plugins is generated from the brand repo's catalog (`docs/src/data/plugins.json` via `docs/scripts/catalog.ts`), so the site must keep working as plugins are added.
 
 ## Capabilities and Constraints
 
 - Fumadocs on TanStack Start, every page prerendered to static files, strict CSP (each page's own inline script moves to a file and the shared ones are hashed, by `docs/scripts/postbuild.ts`; fonts are self-hosted files). No server code, and a page-weight budget the build enforces.
 - Dark only today.
-- Eleven plugins, all released: xUtilities, zChat, xLimbo, xRewind, xPlots, xTeleport, xVote, xBans, xMoney, xBackup, xStats. Categories: Players, Moderation, Economy, Server.
+- Fourteen plugins. Eleven are released (today's versions, from `maintenance`; their rewrites are merged on `main` and released together later): xUtilities, zChat, xLimbo, xRewind, xPlots, xTeleport, xVote, xBans, xMoney, xBackup, xStats. Three are new and not released yet, their pages built but hidden: xVanish, xMarket, xLimits. Categories: Players, Moderation, Economy, Server.
 - A plugin whose Modrinth project is still in Modrinth's review has no public Modrinth page (it's a 404 to everyone else), nor does an unreleased one: never link one. The plugins in review are listed in `docs/src/data/modrinth.json`, which `docs/scripts/catalog.ts` reads; until Modrinth approves one, its downloads come from its GitHub releases.
 
 ## Brand Commitments

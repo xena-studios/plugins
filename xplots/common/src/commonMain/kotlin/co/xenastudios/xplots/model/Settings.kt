@@ -22,13 +22,13 @@ public class PlotSettings(
 /**
  * A field's own settings, set with `/xplots field set`, over the config's: stored as 1.x stored
  * them (`price=128;reset=false`), so either jar reads the other's. 1.x skips a key it doesn't
- * know (`auto-renew`, 2.0's), as 2.0 does.
+ * know (`auto-renew` and the [Flags], 2.0's), as 2.0 does.
  */
 public object Settings {
     public val KEYS: List<String> = listOf(
         "price", "period", "max-prepaid", "starting-slots", "max-slots", "slot-price", "reset", "abandon-refund",
         "sign-position", "sign-rotation", "auto-renew",
-    )
+    ) + Flags.KEYS
 
     /** The settings that move a field's signs when they change. */
     public val SIGN_KEYS: List<String> = listOf("sign-position", "sign-rotation")
@@ -53,6 +53,7 @@ public object Settings {
             "sign-position" -> oneOf(SignPlacement.Position.entries, v)
             "sign-rotation" -> oneOf(SignPlacement.Rotation.entries, v)
             "reset", "auto-renew" -> if (v == "true" || v == "false") Outcome.Ok(v) else Outcome.Err("must be true or false")
+            in Flags.KEYS -> if (v == "allow" || v == "deny") Outcome.Ok(v) else Outcome.Err("must be allow or deny")
             else -> Outcome.Err("isn't a setting. Use one of: ${KEYS.joinToString(", ")}")
         }
     }
@@ -103,6 +104,7 @@ public object Settings {
         "sign-position" -> SignPlacement.Position.entries.map(SignPlacement::name)
         "sign-rotation" -> SignPlacement.Rotation.entries.map(SignPlacement::name)
         "reset", "auto-renew" -> listOf("true", "false")
+        in Flags.KEYS -> listOf("allow", "deny")
         else -> emptyList()
     }
 

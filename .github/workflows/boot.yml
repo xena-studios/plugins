@@ -1449,6 +1449,24 @@ jobs:
           scripts/boot-fabric.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
             --checks xlimits/fabric/boot-checks.txt \
             core/platform-fabric/build/libs/xlimits-fabric-*+"$VERSION".jar
+      # xPlots alone: a field from a typed selection with its signs, TNT in a plot kept out by its
+      # own regions until the field allows explosions, staff's commands, a reload and debug
+      # (xplots/fabric/boot-checks.txt); on a `client` cell beside xMoney and xTeleport, a real
+      # client rents a plot through its sign and menu, a member builds and a stranger doesn't,
+      # water and a piston on the path stop at the plots' edges, and /home goes to the plot home
+      # (xplots/fabric/client-checks.txt).
+      - name: boot xPlots
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          libs=core/platform-fabric/build/libs
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xplots/fabric/client-checks.txt
+            "$libs"/xmoney-fabric-*+"$VERSION".jar "$libs"/xteleport-fabric-*+"$VERSION".jar)
+          scripts/boot-fabric.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
+            --checks xplots/fabric/boot-checks.txt "${args[@]}" \
+            "$libs"/xplots-fabric-*+"$VERSION".jar
       # xMoney beside zChat: zChat's formats get xMoney's <balance> through zChat's placeholder seam.
       - name: xMoney beside zChat
         if: matrix.cell.family

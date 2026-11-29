@@ -8,7 +8,7 @@ plugins {
     // Shrinks xPlots.jar to build/r8/, against its line in gradle/jar-budgets.txt: the jar
     // that ships, and the one the boot tests run.
     id("xena.r8")
-    // xplots-v<version> releases this jar: Bukkit only for 2.0 (Fabric and NeoForge come later, with xPlots' own regions).
+    // xplots-v<version> releases every jar: this one, and the Fabric build's (below), with xPlots' own regions.
     id("xena.release")
 }
 
@@ -134,6 +134,12 @@ runPaper.folia.registerTask {
     pluginJars.setFrom(tasks.shrinkJar.flatMap { it.outputJar })
 }
 
+// The Fabric jars come from platform-fabric's own build (DECISIONS.md, "platform-fabric"),
+// which the release workflow runs first (`./gradlew -p core/platform-fabric collect`): each
+// line's jar, its core relocated, in that build's build/libs. Locally, run it before a dry run.
+val fabricLibs = rootProject.layout.projectDirectory.dir("core/platform-fabric/build/libs")
+val fabricLines = listOf("1.20.1" to 17, "1.21.11" to 21, "26.3" to 25)
+
 xenaRelease {
     pluginId = "xplots"
     displayName = "xPlots"
@@ -150,6 +156,14 @@ xenaRelease {
         file = tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }
         minecraft("1.13")
         java = 8
+    }
+    fabricLines.forEach { (line, java) ->
+        jar("fabric-$line") {
+            platform = ReleasePlatform.FABRIC
+            file = fabricLibs.file("xplots-fabric-${project.version}+$line.jar")
+            gameVersions = listOf(line)
+            this.java = java
+        }
     }
 }
 

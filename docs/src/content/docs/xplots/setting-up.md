@@ -23,13 +23,21 @@ The grid is centred in your selection, and whatever is left over at the edges be
 
 A field can have its own: `/xplots field set box sign-position middle`, or `sign-rotation diagonal`. Its signs move as soon as you set it. After changing the config's, run `/xplots field signs box` to move a field's signs to match; that also undoes signs moved by hand.
 
-From the console, select by typing the corners: `/xplots select world 0 64 0 40 70 30`. With WorldEdit installed, `/xplots select` on its own takes your WorldEdit selection.
+From the console, select by typing the corners: `/xplots select world 0 64 0 40 70 30` (on Fabric, `minecraft:overworld`). With WorldEdit installed, `/xplots select` on its own takes your WorldEdit selection.
 
 ## What's protected
 
 The field's whole footprint is protected, at every height. Inside a plot, between the selection's lowest and highest blocks, its owner and members can build. Everywhere else in the field (the paths, above and below the plots, the signs, and plots nobody rents) belongs to staff with `xplots.bypass`.
 
-On paths, anyone can use doors, buttons and levers you put there, but not containers. Pistons, flowing liquids, fire, growing trees and dispensers can't reach from one plot into another, or into the field from outside. Explosions don't break anything in a field.
+On paths, anyone can use doors, buttons and levers you put there, but not containers. Pistons, flowing liquids, fire, growing trees and dispensers can't reach from one plot into another, or into the field from outside. Explosions and mobs don't break anything in a field.
+
+Those are the field's flags, `explosions`, `fire`, `fluids`, `pistons` and `mob-griefing`, each `deny` unless the config's `protection` says otherwise. One field can allow one, say a field of TNT arenas:
+
+```
+/xplots field set arena explosions allow
+```
+
+`default` puts it back to the config's. Plot signs are kept whatever a field allows. On Fabric these flags are all the regions a field has; see [Install](/xplots/install/#protection) for the little Fabric can't stop.
 
 PvP isn't touched: keep using whatever you control it with.
 

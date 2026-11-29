@@ -77,4 +77,13 @@ stonecutter parameters {
     // 1.21.5 parsed a whole compound tag with parseCompoundFully, parseTag before (the menus, on 1.21.1).
     constants["tag_parser_fully"] = current.parsed >= "1.21.5"
     constants["fml_environment_methods"] = current.parsed >= "1.21.9"
+    // 1.21.2 gave dust particles a packed colour, not a vector (xPlots).
+    constants["dust_rgb"] = current.parsed >= "1.21.2"
+    // 1.21.4 gave sendParticles an always-show flag, and custom model data its lists of values (xPlots).
+    constants["particles_always"] = current.parsed >= "1.21.4"
+    constants["model_floats"] = current.parsed >= "1.21.4"
+    // 1.21.9 made a head's profile resolved or not, with factories in place of its constructor (xPlots).
+    constants["resolved_profile"] = current.parsed >= "1.21.9"
+    // 26.1 kept a sign's two sides as SignTextSlots and its lines as lists (xPlots).
+    constants["sign_slots"] = current.parsed >= "26.1"
 }

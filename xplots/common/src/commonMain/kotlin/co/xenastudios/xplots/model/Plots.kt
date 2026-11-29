@@ -169,6 +169,20 @@ public class Field(public val id: Int, public val name: String, public val world
     /** Whether [plot] is one of the grid's, rather than one made by itself. */
     public fun isGrid(plot: Plot): Boolean = plot.number <= grid.size
 
+    /** Whether the field lets the world do [flag] ([Flags]), the config's [defaults] with its own on top. */
+    public fun allows(flag: Int, defaults: Int): Boolean {
+        val cached = flagsCache
+        val allowed = if (cached != null && cached.first == defaults && cached.second === overrides) {
+            cached.third
+        } else {
+            Flags.apply(defaults, overrides).also { flagsCache = Triple(defaults, overrides, it) }
+        }
+        return allowed and flag != 0
+    }
+
+    @Volatile
+    private var flagsCache: Triple<Int, Map<String, String>, Int>? = null
+
     /** The settings, the config's ([defaults]) with this field's own on top. */
     public fun settings(defaults: PlotSettings): PlotSettings {
         val cached = settingsCache
@@ -204,8 +218,17 @@ public class Field(public val id: Int, public val name: String, public val world
  * replaced whole as it changes.
  */
 public class Plots {
-    /** One world's fields, with the box around all of them, so most events stop at one check. */
-    private class WorldIndex(val fields: List<Field>, val signs: Map<Long, Plot>, val signChunks: Map<Long, List<Plot>>) {
+    /**
+     * One world's fields: the box around all of them, so most events stop at one check, and the
+     * fields over each chunk, so a block in a world of many fields is looked for in the one or
+     * two its chunk has.
+     */
+    private class WorldIndex(
+        val fields: List<Field>,
+        val byChunk: Map<Long, Array<Field>>,
+        val signs: Map<Long, Plot>,
+        val signChunks: Map<Long, List<Plot>>,
+    ) {
         val minX: Int = fields.minOfOrNull { it.bounds.minX } ?: Int.MAX_VALUE
         val minZ: Int = fields.minOfOrNull { it.bounds.minZ } ?: Int.MAX_VALUE
         val maxX: Int = fields.maxOfOrNull { it.bounds.maxX } ?: Int.MIN_VALUE
@@ -285,11 +308,20 @@ public class Plots {
     public fun at(world: String, x: Int, y: Int, z: Int): Plot? {
         val index = worlds[world] ?: return null
         if (x < index.minX || x > index.maxX || z < index.minZ || z > index.maxZ) return null
-        val list = index.fields
+        val list = index.byChunk[chunkKey(x shr 4, z shr 4)] ?: return null
         for (i in list.indices) {
             val plot = list[i].locate(x, y, z)
             if (plot != null) return plot
         }
+        return null
+    }
+
+    /** The field whose footprint has the column at [x] [z], or `null`. */
+    public fun fieldAt(world: String, x: Int, z: Int): Field? {
+        val index = worlds[world] ?: return null
+        if (x < index.minX || x > index.maxX || z < index.minZ || z > index.maxZ) return null
+        val list = index.byChunk[chunkKey(x shr 4, z shr 4)] ?: return null
+        for (i in list.indices) if (list[i].locate(x, 0, z) != null) return list[i]
         return null
     }
 
@@ -323,7 +355,12 @@ public class Plots {
                 chunks.getOrPut(chunkKey(s.x shr 4, s.z shr 4)) { ArrayList() } += plot
             }
         }
-        worlds = worlds + (world to WorldIndex(fields, signs, chunks))
+        val byChunk = HashMap<Long, MutableList<Field>>()
+        for (field in fields) {
+            val b = field.bounds
+            for (cx in (b.minX shr 4)..(b.maxX shr 4)) for (cz in (b.minZ shr 4)..(b.maxZ shr 4)) byChunk.getOrPut(chunkKey(cx, cz)) { ArrayList(1) } += field
+        }
+        worlds = worlds + (world to WorldIndex(fields, byChunk.mapValues { it.value.toTypedArray() }, signs, chunks))
     }
 
     private fun indexOwner(plot: Plot) {

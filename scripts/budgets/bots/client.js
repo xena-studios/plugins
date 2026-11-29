@@ -1108,7 +1108,9 @@ async function xplots () {
   await command(`/fill ${x0 - 2} ${g} ${z0 - 3} ${x0 + 13} ${g} ${z0 + 7} minecraft:dirt`, '', 'the ground is made')
   await command(`/fill ${x0 - 2} ${g + 1} ${z0 - 3} ${x0 + 13} ${g + 6} ${z0 + 7} minecraft:air`, '', 'the air above is cleared')
   await sleep(1000)
-  await command(`/xplots select world ${x0} ${g} ${z0} ${x0 + 11} ${g + 6} ${z0 + 4}`, de('Ausgewählt', 'Selected'), '/xplots select takes the corners')
+  // Fabric's and NeoForge's worlds are named by their dimension.
+  const worldName = onFabric ? 'minecraft:overworld' : 'world'
+  await command(`/xplots select ${worldName} ${x0} ${g} ${z0} ${x0 + 11} ${g + 6} ${z0 + 4}`, de('Ausgewählt', 'Selected'), '/xplots select takes the corners')
   await command('/xplots field create client size:5 path:2', '= 2', 'the field is previewed')
   await command('/xplots confirm', de('Erstellt:', 'Made'), 'the field is made, in German')
   if (withXMoney) await command(`/eco give ${username} 1000`, username, '/eco gives the client money through xMoney')
@@ -1157,6 +1159,25 @@ async function xplots () {
   left = await dig()
   check('as a member, Friend can', left === 'air', `the block is ${left}`)
   try { friend.bot.quit() } catch {}
+  // The world stops at a plot's edge (xPlots' own regions on Fabric and NeoForge, its listeners on
+  // Bukkit): water poured on the path between the plots flows along the path but not into
+  // either, and a piston on the path can't push a block into the free plot. Ticks, not time, are
+  // waited for: water spreads a block every 5, a piston moves in 2.
+  const path = x0 + 5
+  await command(`/setblock ${path} ${g + 1} ${z0 + 2} minecraft:water`, '', 'water on the path')
+  await bot.waitForTicks(40)
+  const name = (x, y, z) => { const b = bot.blockAt(new Vec3(x, y, z)); return b ? b.name : null }
+  check('water flows along the path', name(path + 1, g + 1, z0 + 2) === 'water', `beside it is ${name(path + 1, g + 1, z0 + 2)}`)
+  check("water doesn't flow into a plot", name(path - 1, g + 1, z0 + 2) === 'air' && name(path + 2, g + 1, z0 + 2) === 'air',
+    `the plots' edges are ${name(path - 1, g + 1, z0 + 2)} and ${name(path + 2, g + 1, z0 + 2)}`)
+  await command(`/fill ${path} ${g + 1} ${z0} ${path + 1} ${g + 1} ${z0 + 4} minecraft:air`, '', 'the water is taken away')
+  await command(`/setblock ${path + 2} ${g + 1} ${z0} minecraft:stone`, '', 'a block at the free plot\'s edge')
+  await command(`/setblock ${path + 1} ${g + 1} ${z0} minecraft:piston[facing=east]`, '', 'a piston on the path facing it')
+  await command(`/setblock ${path} ${g + 1} ${z0} minecraft:redstone_block`, '', 'the piston powered')
+  await bot.waitForTicks(20)
+  check("a piston on the path can't push into a plot", name(path + 2, g + 1, z0) === 'stone' && name(path + 3, g + 1, z0) === 'air',
+    `the plot's edge is ${name(path + 2, g + 1, z0)}, the block behind it ${name(path + 3, g + 1, z0)}`)
+  await command(`/fill ${path} ${g + 1} ${z0} ${path + 3} ${g + 1} ${z0} minecraft:air`, '', 'the piston is taken away')
   if (withXMoney) {
     await command('/homes', 'client-1', "xTeleport's /homes lists the plot home")
     // Away from the plot's front, on the ground made above: nothing of the world's own around.

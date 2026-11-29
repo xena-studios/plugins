@@ -4,6 +4,7 @@ import co.xenastudios.core.common.admin.AdminText
 import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.minestom.MinestomPermissions
 import co.xenastudios.core.minestom.MinestomPlatform
+import co.xenastudios.core.minestom.ServerStartedEvent
 import co.xenastudios.core.minestom.ServerStoppingEvent
 import co.xenastudios.core.sample.SampleMessages
 import co.xenastudios.core.sample.SamplePermissions
@@ -70,6 +71,8 @@ public object XSampleMinestom {
         platform.permissions.sync(SamplePermissions.permissions + sample.admin.permissions.permissions)
         sample.enable()
         platform.events.subscribe(ServerStoppingEvent.TYPE) { sample.disable() }
+        // The boot checks see it: the event comes on the server's first tick, after the program started every plugin.
+        platform.events.subscribe(ServerStartedEvent.TYPE) { platform.log.info("The server is ticking") }
         platform.log.info("Enabled on ${platform.name} (Kotlin ${KotlinVersion.CURRENT})")
         return platform
     }

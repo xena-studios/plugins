@@ -1,6 +1,7 @@
 package co.xenastudios.xbackup.neoforge
 
 import co.xenastudios.core.common.i18n.LanguageTag
+import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.neoforge.NeoForgePlatform
 import co.xenastudios.core.jvm.admin.MclogsPaste
 import co.xenastudios.core.jvm.db.DriverFetcher
@@ -65,8 +66,14 @@ public class XBackupMod {
         )
         platform.commands.feedback = co.xenastudios.core.common.command.CommandFeedback.of(xbackup.texts.admin)
         RestoreOnStart.report(home) { platform.log.info(it) }
-        val loaded = files.load()
+        // config.yml alone here; the family's settings and the lang files (eight languages) are read
+        // on an async task right after, as on Bukkit: English until then.
+        val loaded = files.config()
         xbackup.start(loaded)
+        platform.scheduler.run(Where.Async) {
+            val translated = files.translations(loaded.config, loaded.problems)
+            platform.scheduler.run(Where.Global) { xbackup.translated(translated) }
+        }
         // The update checker; bStats has no NeoForge platform, so there's no metrics here.
         xbackup.updates = platform.checkUpdates(XBackupPlugin.PLUGIN_ID, xbackup.admin.updates, XBackupConfig.updates.settings(loaded.config)) {
             xbackup.texts.translations

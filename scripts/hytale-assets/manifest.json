@@ -1,0 +1,7 @@
+{
+  "Group": "XenaStudios",
+  "Name": "BootAssets",
+  "Version": "1.0.0",
+  "Description": "The smallest asset pack Hytale's server starts with, for scripts/boot-hytale.sh: written by us, none of Hytale's own assets.",
+  "ServerVersion": "*"
+}

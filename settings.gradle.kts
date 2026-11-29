@@ -58,6 +58,14 @@ dependencyResolutionManagement {
             forRepository { maven("https://repo.spongepowered.org/repository/maven-public/") { name = "Sponge" } }
             filter { includeGroup("org.spongepowered") }
         }
+        // Hytale's server, compile-only, for core/platform-hytale and the plugins' hytale/
+        // adapters: Hypixel publishes it on its own repository for plugin developers (releases
+        // only; its pre-releases are in .../pre-release). It's proprietary: compiled against and
+        // booted in CI, never shipped (decisions/2026-11-28-platform-hytale.md).
+        exclusiveContent {
+            forRepository { maven("https://maven.hytale.com/release") { name = "Hytale" } }
+            filter { includeGroup("com.hypixel.hytale") }
+        }
         mavenCentral()
     }
 }
@@ -104,6 +112,8 @@ include("core:platform-sponge")
 // The rewrite's platform on Minestom: each plugin a library the server's own program starts, and the
 // small server program its boot tests run (scripts/boot-minestom.sh).
 include("core:platform-minestom", "core:platform-minestom:server")
+// The rewrite's platform on Hytale (experimental, M19): its Java 25 server API.
+include("core:platform-hytale")
 // A sample plugin on the rewrite's core, never released: its tests run its commands on the
 // fake platform, and its reference manifest is the one the docs' components are checked with.
 include("core:core-testing:sample")
@@ -117,6 +127,8 @@ include("core:core-testing:sample:velocity", "core:core-testing:sample:bungee")
 include("core:core-testing:sample:sponge")
 // xSample as a Minestom library on platform-minestom, for the Minestom boot tests.
 include("core:core-testing:sample:minestom")
+// xSample as a Hytale plugin on platform-hytale, for the Hytale boot tests.
+include("core:core-testing:sample:hytale")
 // xTwin, a second plugin on its own relocated core, booted beside xSample in the family test.
 include("core:core-testing:twin", "core:core-testing:twin:bukkit")
 // JMH benchmarks for the core's hot paths, with budgets: never shipped.

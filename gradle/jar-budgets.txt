@@ -45,6 +45,11 @@
 # relocated and shrunk, without the stdlib and the YAML parser, which are the library's Maven
 # dependencies (decisions/2026-11-28-platform-minestom.md). Size + about 10%.
 :core:core-testing:sample:minestom 360
+# xSample on Hytale (core/core-testing/sample/hytale, experimental): packaged as on Sponge, the
+# stdlib and the YAML parser inside, relocated and shrunk against Hytale's server, which has no
+# library loader either (xena.hytale-plugin). 667 KiB shrunk (4,303 KiB before R8), without the
+# chat bridge, menus and update checker Sponge's has. Never released.
+:core:core-testing:sample:hytale 760
 
 # xSample on Fabric (core/platform-fabric/sandbox, its own build), one jar a Minecraft line:
 # the adapter and the core, with fabric-language-kotlin's stdlib and the YAML parser downloaded.

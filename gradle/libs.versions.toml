@@ -90,6 +90,10 @@ spongeapi-newest = "17.0.0"
 # decisions/2026-11-28-platform-minestom.md).
 minestom = "2026.05.17-1.21.11"
 minestom-newest = "2026.10.07-26.2"
+# Hytale's server, compile-only (core/platform-hytale and the plugins' hytale/ adapters): the newest
+# release on Hypixel's repository (settings.gradle.kts), which is what the boot tests run too
+# (scripts/boot-hytale.sh reads this line). Early access: its API changes between releases.
+hytale-server = "0.7.7"
 # Brigadier's API, which core-jvm's BrigadierTree builds on: Minecraft's own on Fabric,
 # Velocity's fork of it there. Compile-only, Mojang's, the release Minecraft 1.20.1 (Fabric's
 # oldest line) ships, so nothing newer is called.
@@ -144,6 +148,7 @@ spongeapi = { module = "org.spongepowered:spongeapi", version.ref = "spongeapi" 
 spongeapi-newest = { module = "org.spongepowered:spongeapi", version.ref = "spongeapi-newest" }
 minestom = { module = "net.minestom:minestom", version.ref = "minestom" }
 minestom-newest = { module = "net.minestom:minestom", version.ref = "minestom-newest" }
+hytale-server = { module = "com.hypixel.hytale:Server", version.ref = "hytale-server" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 # The Minestom test server's log (core/platform-minestom/server): Minestom logs through SLF4J and
 # leaves the binding to the program.

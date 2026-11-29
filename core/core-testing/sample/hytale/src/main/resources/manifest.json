@@ -1,0 +1,10 @@
+{
+  "Group": "XenaStudios",
+  "Name": "xSample",
+  "Version": "${version}",
+  "Description": "The core's sample plugin on Hytale, for boot tests. Never released.",
+  "Authors": [{ "Name": "Xena Studios", "Url": "https://plugins.xenastudios.co/" }],
+  "Website": "https://plugins.xenastudios.co/",
+  "Main": "co.xenastudios.xsample.hytale.XSampleHytale",
+  "ServerVersion": "*"
+}

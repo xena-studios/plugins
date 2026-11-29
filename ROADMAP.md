@@ -62,7 +62,7 @@ neoskript/   NeoSkript: its engine, standard library, add-ons, CLI, editors and 
   plus a plugin's own modules: xmoney/vault-consumer and hook-consumer, xmarket/prices, xstats/web
 ```
 
-- Until a plugin's rewrite replaces it, today's Java stays on `main` beside the rewrite: the Java core is `core/` itself (the `:core` project), with the modules above as subprojects in its folder, and each plugin's Java stays in its folder until its milestone rewrites it in place.
+- Every plugin is rewritten in place, so today's Java is gone from `main` (decisions/2026-11-29-todays-java-core-retired.md): `core/` holds only the modules above, and the `maintenance` branch keeps today's Java core and plugins for their majors.
 - `common` never imports `java.*` or a platform. CI builds the `wasmWasi` target from the first commit, so it can't creep in.
 - Plugins reach each other only through their APIs. Each plugin relocates its own copy of the core, as now.
 - A platform picks its implementations once, at startup, never per call.

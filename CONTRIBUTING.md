@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for helping with xUtilities, zChat, xLimbo, xRewind, xPlots, xTeleport, xVote, xBans, xMoney, xBackup and xStats. Everyone follows the [code of conduct](https://github.com/xena-studios/.github/blob/main/CODE_OF_CONDUCT.md). Security problems go to [SECURITY.md](SECURITY.md), never a public issue.
+Thanks for helping with xUtilities, zChat, xMoney, xTeleport, xBans, xVanish, xMarket, xVote, xBackup, xRewind, xLimits, xLimbo, xPlots and xStats. Everyone follows the [code of conduct](https://github.com/xena-studios/.github/blob/main/CODE_OF_CONDUCT.md). Security problems go to [SECURITY.md](SECURITY.md), never a public issue.
+
+`main` is the Kotlin rewrite: every plugin's next major, on one shared core, for every platform it ships on ([ROADMAP.md](ROADMAP.md)). Today's Java plugins live on the `maintenance` branch, with their own build and releases; fixes to today's majors go there.
 
 ## Issues
 
@@ -10,21 +12,46 @@ Spotted a mistake in the docs? Most pages at [plugins.xenastudios.co](https://pl
 
 ## Building
 
-Needs JDK 21 or newer, plus JDK 25 to build against the newest Paper or boot-test on 26.x servers. The docs need Node 24 (see [docs/README.md](docs/README.md)).
+Needs JDK 25 to run Gradle; the Fabric and NeoForge builds also want JDK 17 and 21 (their older Minecraft lines compile through toolchains), and the boot scripts want the JDK each server needs (8 for Spigot 1.8.8). The wasmWasi tests run on a Node.js that Kotlin's Gradle plugin downloads. The docs need Node 24 (see [docs/README.md](docs/README.md)).
 
 ```sh
-./gradlew build                   # compile, test, check each jar's size budget
-./gradlew :<plugin>:runServer     # a Paper server with the plugin, in <plugin>/run/
-./gradlew test -PupdateGolden     # rewrite docs/src/generated/ after changing a default config
-./gradlew compileJava -Pxena.newestPaper=<paper-api version>   # build against the newest Paper
-./gradlew :<plugin>:api:apiDump   # after a deliberate API change: rewrite <plugin>/api/<plugin>-api.api
-./gradlew :core:core-api:updateKotlinAbi   # the same for a Kotlin API module of the rewrite
-./gradlew build -PupdatePins      # after bumping a library downloaded at runtime: rewrite gradle/library-pins.txt
-scripts/boot-test.sh --project paper --version 1.21.11 \
-  --run "sandbox selftest" --expect "SELFTEST PASS" sandbox/build/libs/sandbox-0.0.0.jar
+./gradlew build                                # compile, test on the JVM and wasmWasi, check every jar's budget and API lists
+./gradlew :<plugin>:bukkit:runServer           # a Paper server with the plugin's shrunk jar, in <plugin>/bukkit/run/ (runFolia for Folia)
+./gradlew -p core/platform-fabric build        # the Fabric mods: a Gradle build of its own, one node per Minecraft line
+./gradlew -p core/platform-neoforge build      # the NeoForge mods and Forge 1.20.1's, likewise
+./gradlew :<plugin>:common:updateXenaManifest  # after changing a command, setting or message: the docs' reference in docs/src/generated/<plugin>/
+./gradlew :<plugin>:api:updateKotlinAbi        # after a deliberate API change: rewrite <plugin>/api/api/ (xena.kmp-api's ABI validation)
+./gradlew :<plugin>:bukkit:updateApiFloor      # after a call the floor lacks, behind a check: rewrite <plugin>/bukkit/api-floor.txt
+./gradlew build -PupdatePins                   # after bumping a library downloaded at runtime: rewrite gradle/library-pins.txt
 ```
 
-The rewrite's loader (`core/core-loader`) is boot-tested on servers that can't be downloaded, with a jar from [BuildTools](https://www.spigotmc.org/wiki/buildtools/) and the JDK that server needs:
+The Fabric and NeoForge builds aren't projects of the root build ([decisions/2026-11-24-platform-fabric.md](decisions/2026-11-24-platform-fabric.md)): a plugin's `fabric/` and `neoforge/` are branches of `core/platform-fabric` and `core/platform-neoforge`, which build the core's modules and the plugin's `common/` from the root build. Sponge and Minestom adapters have `api-floor.txt` and `api-newest.txt` (`updateApiFloor`, `updateApiNewest`), checked against API 8 or Minestom's floor and the newest.
+
+### Boot tests
+
+Every adapter is booted on real servers, each platform by its own script; each takes the checks files beside the adapter (`boot-checks.txt` and the rest: console commands and what they must log).
+
+| Platform | Script | Example |
+|---|---|---|
+| Paper, Folia, Spigot and the forks | `scripts/boot-test.sh` (through each plugin's `bukkit/boot.sh`) | `xutilities/bukkit/boot.sh paper 26.3 --java <JDK 25 home>` |
+| Fabric | `scripts/boot-fabric.sh` | `scripts/boot-fabric.sh --version 26.3 --checks xutilities/fabric/boot-checks.txt core/platform-fabric/build/libs/xutilities-fabric-*+26.3.jar` |
+| NeoForge, Forge 1.20.1 | `scripts/boot-neoforge.sh` (`--loader forge`) | `scripts/boot-neoforge.sh --version 26.3 --checks xutilities/neoforge/boot-checks.txt core/platform-neoforge/build/libs/xutilities-neoforge-*+26.3.jar` |
+| Sponge | `scripts/boot-sponge.sh` | `scripts/boot-sponge.sh --version 1.16.5-8.2.0 --checks xutilities/sponge/boot-checks.txt xutilities/sponge/build/r8/xUtilities-Sponge.jar` |
+| Minestom | `scripts/boot-minestom.sh` (in core/platform-minestom's test server) | `scripts/boot-minestom.sh --version 1.21.11 --checks xutilities/minestom/boot-checks.txt xutilities/minestom/build/r8/xUtilities-Minestom.jar` |
+| Hytale | `scripts/boot-hytale.sh` | `scripts/boot-hytale.sh --checks xutilities/hytale/boot-checks.txt xutilities/hytale/build/r8/xUtilities-Hytale.jar` |
+| Velocity, BungeeCord, Waterfall | `scripts/boot-proxy.sh`, alone or in front of a backend | see below |
+
+Each script's header lists its options; run one with no arguments for its usage. The jars come from `./gradlew assemble` (R8's shrunk jars in `build/r8/`, as a release ships) or the Fabric and NeoForge builds' `collect`. `scripts/server-jar.sh` gets the servers that can't be downloaded directly: Spigot through [BuildTools](https://www.spigotmc.org/wiki/buildtools/) (`BUILDTOOLS_JAVA` is the JDK it runs on), and PandaSpigot, Leaf, Leaves, ShreddedPaper and Canvas from their own downloads. Pass `--jvm -Dxena.debug.paste=false` to a boot by hand (the plugins' `boot.sh` and the Fabric script set it), or `/<plugin> debug` uploads its report.
+
+The core's sample plugin, xSample (`core/core-testing/sample`), is built for every platform and boots in every cell; its checks run the platform's own (schedulers, files, the event bridge, text) at startup. On Paper its boot also passes `--paused-reload xSample`: a second, empty server waits for Paper to pause it and runs `/xsample reload`, since the core runs a reload on the global region scheduler, which a paused server stops ([#67](https://github.com/xena-studios/plugins/issues/67)). The family test boots xSample beside xTwin (`core/core-testing/twin`), a second plugin with its own relocated core, and the plugins beside each other, and checks they share the family's board, player cache and folder:
+
+```sh
+./gradlew :core:core-testing:sample:bukkit:assemble :core:core-testing:twin:bukkit:assemble
+core/core-testing/sample/bukkit/boot.sh "$(scripts/server-jar.sh spigot 1.8.8 | sed -n 's/^jar=//p')" --java <JDK 8 home> \
+  --checks core/core-testing/twin/family-checks.txt core/core-testing/twin/bukkit/build/r8/XTwin.jar
+```
+
+The loader (`core/core-loader`) is boot-tested on servers older than Paper's downloads, with a BuildTools jar and the JDK that server needs. `--logged` checks how the stdlib got there: `through URLClassLoader.addURL` on Java 8, `through the JDK's trusted lookup` on 9 and later, `Loaded library` where the server reads `libraries:`. `-DIReallyKnowWhatIAmDoingISwear` skips old Spigot's 20-second wait over its age:
 
 ```sh
 ./gradlew :core:core-loader:sandbox:assemble
@@ -33,52 +60,18 @@ scripts/boot-test.sh --server spigot-1.8.8.jar --java <JDK 8 home> --jvm -DIReal
   core/core-loader/sandbox/build/libs/LoaderSandbox.jar
 ```
 
-`--logged` checks how the stdlib got there: `through URLClassLoader.addURL` on Java 8, `through the JDK's trusted lookup` on 9 and later (Spigot 1.8.8 on 17), `Loaded library` where the server reads `libraries:` (Spigot 1.16.5 on Java 16, Paper). `-DIReallyKnowWhatIAmDoingISwear` skips old Spigot's 20-second wait over its age.
-
-On Paper, `boot-test.sh` then boots a second, empty server, waits for Paper to pause it, and runs every Xena plugin's `/<plugin> reload`. A paused server doesn't run the global region scheduler, so global work goes through the core's `Tasks`, which Paper keeps running.
-
-The rewrite's Bukkit platform (`core/platform-bukkit`) is boot-tested with xSample built as a Bukkit plugin on it. Its checks run the platform's own (schedulers, files, the event bridge) at startup, then console commands; `boot.sh` passes them, and `runServer` or `runFolia` starts a server with it in `core/core-testing/sample/bukkit/run/`:
+The proxies boot alone (platform checks, console commands and, with `--startup-budget`, startup) or in front of a backend (Paper behind Velocity through modern forwarding, Spigot behind BungeeCord), where a real client joins through the proxy while a plugin's two sides talk over the proxy layer ([decisions/2026-11-25-the-proxy-layer.md](decisions/2026-11-25-the-proxy-layer.md)). A plugin's network test (`<plugin>/bukkit/network.sh`, or its proxy side's `network-checks.txt`) runs this way:
 
 ```sh
-./gradlew :core:core-testing:sample:bukkit:assemble
-core/core-testing/sample/bukkit/boot.sh folia 26.3 --java <JDK 25 home>
-core/core-testing/sample/bukkit/boot.sh spigot-1.8.8.jar --java <JDK 8 home>
-```
-
-The Boot workflow runs these on every server the rewrite ships for, on Fabric through `scripts/boot-fabric.sh` and on NeoForge through `scripts/boot-neoforge.sh`: per PR the touched platforms at their floor and newest, the whole matrix nightly. `scripts/server-jar.sh` gets the servers it boots with a jar: Spigot through BuildTools (`BUILDTOOLS_JAVA` is the JDK it runs on), and PandaSpigot, Leaf, Leaves, ShreddedPaper and Canvas from their own downloads. The family test boots xSample beside xTwin (`core/core-testing/twin`), a second plugin with its own relocated core, and checks they share the family's board, player cache and folder:
-
-```sh
-./gradlew :core:core-testing:twin:bukkit:assemble
-core/core-testing/sample/bukkit/boot.sh "$(scripts/server-jar.sh spigot 1.8.8 | sed -n 's/^jar=//p')" --java <JDK 8 home> \
-  --checks core/core-testing/twin/family-checks.txt core/core-testing/twin/bukkit/build/r8/XTwin.jar
-```
-
-`boot.sh` boots the jar R8 shrank (`build/r8/XSample.jar`), as a release ships; the YAML parser and the stdlib are downloaded (`libraries:`, or the loader below 1.16.5). The Fabric sandbox is built and booted the same way, from its own build: `./gradlew -p core/platform-fabric build collect`, then `scripts/boot-fabric.sh --version 26.3 --java <JDK 25 home> --checks core/platform-fabric/sandbox/boot-checks.txt core/platform-fabric/build/libs/xsample-fabric-1.0.0+26.3.jar`. NeoForge's likewise: `./gradlew -p core/platform-neoforge build collect`, then `scripts/boot-neoforge.sh --version 26.3 --java <JDK 25 home> --checks core/platform-neoforge/sandbox/boot-checks.txt core/platform-neoforge/build/libs/xsample-neoforge-1.0.0+26.3.jar`, and Forge 1.20.1, a node of the same build, with `--loader forge --version 1.20.1 --java <JDK 17 home>` and `xsample-forge-1.0.0+1.20.1.jar` (decisions/2026-11-28-neoforge-and-forge.md).
-
-Real clients join the Fabric boots too, with the same `client:` step and the same scenarios (`scripts/budgets/bots/client.js`, mineflayer, so Node.js is needed): each plugin's `fabric/*client-checks.txt` beside the plugins its scenario needs, `--seed scripts/boot-seeds/client` so Joiner is an operator. Mineflayer joins up to 26.1, so they run on 1.20.1 and 1.21.11, not 26.3; on 1.20.1, which keeps no client language, Joiner reads English (decisions/2026-11-27-real-clients-on-fabric.md). xTeleport beside xMoney, for example:
-
-```sh
-libs=core/platform-fabric/build/libs
-scripts/boot-fabric.sh --version 1.21.11 --java <JDK 21 home> --seed scripts/boot-seeds/client --seed xteleport/fabric/xmoney-seed \
-  --checks xteleport/fabric/boot-checks.txt --checks xteleport/fabric/xmoney-client-checks.txt \
-  "$libs"/xteleport-fabric-*+1.21.11.jar "$libs"/xmoney-fabric-*+1.21.11.jar
-```
-
-The proxies boot through `scripts/boot-proxy.sh`, alone or in front of a backend, with xSample's proxy side (`core/core-testing/sample/velocity`, `bungee`). Alone, its platform checks and console commands, and with `--startup-budget` its startup; in front of a backend (Paper behind Velocity through modern forwarding, Spigot behind BungeeCord), the pair test, a real client joining through the proxy while xSample's two sides talk over the proxy layer (decisions/2026-11-25-the-proxy-layer.md):
-
-```sh
-./gradlew :core:core-testing:sample:velocity:assemble :core:core-testing:sample:bungee:assemble :core:core-testing:sample:bukkit:assemble
-scripts/boot-proxy.sh --proxy velocity --java <JDK 25 home> --checks core/core-testing/sample/velocity/boot-checks.txt \
-  --startup-budget 150 core/core-testing/sample/velocity/build/r8/XSample-Velocity.jar
+./gradlew :core:core-testing:sample:velocity:assemble :core:core-testing:sample:bukkit:assemble
 scripts/boot-proxy.sh --proxy velocity --java <JDK 25 home> --backend paper --backend-version 1.21.11 --backend-java <JDK 21 home> \
   --backend-plugin core/core-testing/sample/bukkit/build/r8/XSample.jar --grant 'Joiner=xsample.*,xsample.admin' \
   --checks core/core-testing/sample/velocity/pair-checks.txt core/core-testing/sample/velocity/build/r8/XSample-Velocity.jar
-scripts/boot-proxy.sh --proxy bungeecord --java <JDK 21 home> --backend "$(scripts/server-jar.sh spigot 1.8.8 | sed -n 's/^jar=//p')" \
-  --backend-java <JDK 8 home> --backend-plugin core/core-testing/sample/bukkit/build/r8/XSample.jar --grant 'Joiner=xsample.*,xsample.admin' \
-  --checks core/core-testing/sample/bungee/pair-checks.txt core/core-testing/sample/bungee/build/r8/XSample-Bungee.jar
 ```
 
-A rewritten plugin boots the same way. xUtilities, the first: `./gradlew :xutilities:bukkit:assemble`, then `xutilities/bukkit/boot.sh paper 26.3 --java <JDK 25 home>` (or a Spigot jar with `--java <JDK 8 home>`); its Fabric mod is a branch of platform-fabric's build, `./gradlew -p core/platform-fabric :xutilities:26.3:collect`, booted with `scripts/boot-fabric.sh --version 26.3 --checks xutilities/fabric/boot-checks.txt core/platform-fabric/build/libs/xutilities-fabric-*+26.3.jar`. The Boot workflow boots it in every cell, and beside xSample and xTwin in the family test.
+Real clients join with a `client:` step (`scripts/budgets/bots/client.js`, mineflayer, so Node.js is needed): each adapter's `*client-checks.txt`, with `--seed scripts/boot-seeds/client` so Joiner is an operator. Mineflayer joins up to 26.1, so on Fabric and NeoForge they run on the 1.20 and 1.21 lines ([decisions/2026-11-27-real-clients-on-fabric.md](decisions/2026-11-27-real-clients-on-fabric.md)). A client step must not depend on the random world: build the spots it needs with `/setblock`, summon mobs with `{NoAI:1b}`, and wait for the exact message it expects.
+
+The Boot workflow runs all of it: per pull request the platforms it touches at their floor and newest, the whole matrix nightly.
 
 ### Performance budgets
 
@@ -89,27 +82,27 @@ The runtime budgets in ROADMAP.md ("Fast, robust, light") are checked two ways, 
 # config reads), against core/core-benchmarks/budgets.txt: bytes allocated per call held
 # close, times loosely. Fails the build when one is over.
 ./gradlew :core:core-benchmarks:checkBenchmarks
-# A real Paper server with xSample's shrunk jar: startup (median of 3 boots), idle and
-# 10-bot tick cost from async-profiler, heap and metaspace, against gradle/perf-budgets.txt.
-./gradlew :core:core-testing:sample:bukkit:assemble
-scripts/budgets/check.sh --java <JDK 21 home> --commands "xsample,coins,pay {other} 1" \
-  core/core-testing/sample/bukkit/build/r8/XSample.jar
+# A real Paper server with a shrunk jar: startup (median of 3 boots), idle and 10-bot tick
+# cost from async-profiler, heap and metaspace, against gradle/perf-budgets.txt.
+./gradlew :xutilities:bukkit:assemble
+scripts/budgets/check.sh --java <JDK 21 home> xutilities/bukkit/build/r8/xUtilities.jar
 ```
 
-The Boot workflow runs both (its `budgets` and `benchmarks` jobs): startup is reported there with `--report-only startup-first-ms,startup-ms` until it's within its budget, and the 10-bot load runs nightly. `check.sh` exits 0 within every budget, 1 over one, 2 on a usage error and 3 when the measurement itself failed (a download, a server that didn't start, bots that didn't join). It needs Node.js for the bots (`--bots 0` skips them) and fetches Paper, async-profiler (pinned by SHA-256) and the bots' packages into `.cache/`. The report is `build/budgets/report.md`, and the job summary on GitHub Actions. On Linux, async-profiler wants `sysctl kernel.perf_event_paranoid=1`. Several plugin jars measure the family together; the first to enable gets the 150 ms first-plugin budget.
+The Boot workflow runs both: its `budgets` job is one matrix line per plugin, and the 10-bot load runs nightly. GitHub's runners have two cores, so reproduce a startup or metaspace number in a two-core container (`docker run --cpus=2`), with nothing else booting. `check.sh` exits 0 within every budget, 1 over one, 2 on a usage error and 3 when the measurement itself failed (a download, a server that didn't start, bots that didn't join). It needs Node.js for the bots (`--bots 0` skips them) and fetches Paper, async-profiler (pinned by SHA-256) and the bots' packages into `.cache/`. The report is `build/budgets/report.md`, and the job summary on GitHub Actions. On Linux, async-profiler wants `sysctl kernel.perf_event_paranoid=1`. `--record-startup` writes a plugin's `startup-classes.txt`, which the shim preloads. The first plugin to enable gets the 150 ms first-plugin budget.
 
 ## How it fits together
 
 | Folder | What it is |
 |---|---|
-| `core/` | Code every plugin shares, shaded into each jar; inside it, the rewrite's core (`core-common`, `core-api`, `core-jvm`, see [ROADMAP.md](ROADMAP.md), and `core-loader`, the Java shim and library loader) |
-| `build-logic/` | The Gradle conventions: `xena.plugin` for every plugin, `xena.api` for its developer API; `xena.kmp`, `xena.kmp-api` and `xena.kotlin-jvm` for the rewrite's Kotlin modules, `xena.java8` for its Java one, `xena.fetched-libraries` for jars that download libraries at runtime, `xena.r8` for a rewrite jar shrunk with R8 against its budget in `gradle/jar-budgets.txt` and, on Bukkit, against its floor's API (`checkApiFloor`: what it calls only after checking the server has it is listed in the adapter's `api-floor.txt`; `updateApiFloor` writes it) |
-| `sandbox/` | A plugin that's never released, used to test the core on real servers in CI |
-| `xutilities/`, `zchat/`, `xlimbo/`, `xrewind/`, `xplots/`, `xteleport/`, `xvote/`, `xbans/`, `xmoney/`, `xbackup/`, `xstats/` | The plugins, each with its own README |
-| `scripts/` | `affected.sh` and its test `affected-test.sh`, `decisions.ts` (writes DECISIONS.md), `boot-test.sh`, `boot-fabric.sh`, `boot-neoforge.sh`, `boot-proxy.sh`, `budgets/check.sh` (the runtime budgets on a real server), `server-jar.sh` (Spigot from BuildTools, the forks' and the proxies' jars), `changelog.sh`, `new-minecraft.sh`, `new-plugin.ts` and its template, `new-rewrite-plugin.ts` (a plugin in the rewrite's layout), `release.ts` |
-| `docs/` | plugins.xenastudios.co |
+| `core/` | The shared core, which every plugin carries relocated into its own package: `core-common` (Kotlin Multiplatform, the JVM and wasmWasi: config, i18n, markup, commands, modules, the scheduler, the family), `core-api` (what plugin APIs share), `core-jvm`, `core-loader` (the Java shims and the library loader), `core-testing` (the fake platform, xSample and xTwin), one `platform-<name>` per platform, `core-benchmarks` and `core-fuzz` |
+| `build-logic/` | The Gradle conventions: `xena.kmp`, `xena.kmp-api` and `xena.kotlin-jvm` for Kotlin modules, `xena.java8` for the loader's Java, `xena.fetched-libraries` for jars that download libraries at runtime, `xena.r8` for a jar shrunk with R8 against its line in `gradle/jar-budgets.txt` and, on Bukkit, against its floor's API (`checkApiFloor`), `xena.fabric-mod`, `xena.neoforge-mod`, `xena.sponge-plugin`, `xena.minestom-library` and `xena.hytale-plugin` for those platforms' jars, `xena.manifest` for the docs' reference, and `xena.release` for a plugin's release |
+| `xutilities/`, `zchat/`, `xmoney/`, `xteleport/`, `xbans/`, `xvanish/`, `xmarket/`, `xvote/`, `xbackup/`, `xrewind/`, `xlimits/`, `xlimbo/`, `xplots/`, `xstats/` | The plugins, each with its own README: `api/` (its public API), `common/` (all its logic) and a thin adapter per platform it ships on |
+| `neoskript/` | NeoSkript, a Gradle build of its own (below) |
+| `sandbox/` | Spikes kept for the record, each a build of its own: `m0` (M0's measurements), `n0` (NeoSkript's) |
+| `scripts/` | `affected.sh` and its test `affected-test.sh`, `decisions.ts` (writes DECISIONS.md), the boot scripts above, `budgets/check.sh` (the runtime budgets on a real server), `server-jar.sh`, `changelog.sh`, `new-minecraft.sh`, `new-rewrite-plugin.ts` (a new plugin's code), `release.ts` |
+| `docs/` | plugins.xenastudios.co (Fumadocs on TanStack Start) |
 
-A plugin extends `XenaPlugin`. It declares its config as records (`ConfigSpec`), and in `setup` says which commands and modules that config turns on. The core does the rest: registering on startup and on every reload, carrying old configs forward, the theme, the update checker and bStats.
+A plugin's `common/` holds everything it does: its config schema (`ConfigSchema`, with migrations from today's configs), its messages in `lang/en.yml` and the other languages, its commands (`CommandTree`), modules and API, written against the core's `Platform`. Each adapter only starts it on that platform's core (`BukkitPlatform`, `FabricPlatform` and the rest) and hands it the platform's registrars. Its tests run on `core-testing`'s `FakePlatform`.
 
 [DECISIONS.md](DECISIONS.md) explains why things are built this way, one file per decision in [`decisions/`](decisions/). Read the parts your change touches.
 
@@ -117,32 +110,38 @@ A plugin extends `XenaPlugin`. It declares its config as records (`ConfigSpec`),
 
 These keep the plugins fast and dependable on a busy server. A change that breaks one won't be merged.
 
+- **`common` stays platform-neutral.** No `java.*` and no platform's API in `commonMain`: the wasmWasi build fails when one creeps in. JVM-only code goes in `jvmMain`, and anything a platform does goes behind the core's interfaces, in the adapter.
 - **No repeating tasks**, unless a feature can't work without one, and then only while it's on.
 - **Listeners only while their feature is on.** A feature that's off costs nothing.
 - **Do the work once.** Parse messages, compile patterns and read config when the config loads, not on every event.
+- **Nothing slow on a server thread at startup.** Read only `config.yml` there; translations, databases and everything else load off it.
 - **Every setting applies on reload.** No "restart to apply". The one exception is where a plugin keeps its data (`storage`, and the `network` settings that share it), when the plugin must read that data before anyone joins; its Configuration page then says so.
-- **Old configs keep working.** Renamed or moved settings are carried forward by the config migration. When a default message changes, put its old text in the spec as `formerDefault`.
-- **Paper and Folia both work**, unless the plugin says otherwise (xLimbo 2 is Paper only). Schedule through the core's `Tasks` or Paper's region and entity schedulers. Global work goes through `Tasks.global` or `Tasks.nextTick`, never straight to Paper's global region scheduler: on Paper that scheduler stops while an empty server is paused, and `Tasks` uses Bukkit's scheduler there instead.
-- **Nothing copied between plugins.** Code a second plugin needs moves to the core, in its own pull request first; `./gradlew build` fails when the same code is in two modules ([#48](https://github.com/xena-studios/plugins/issues/48)).
-- **The jar stays within its budget** (`jarBudgetKb` in the plugin's `build.gradle.kts`). Going over usually means a library got shaded in by mistake.
+- **Old configs and databases keep working.** Settings that moved are carried forward by the schema's migrations, today's files are copied aside first, and going back to today's jar keeps working or has a documented, tested downgrade.
+- **Every platform's threading holds.** Schedule through the core's scheduler (`Where.Global`, `Where.Async`, a player's or a region's), never a server's own: it's right on Folia's regions, on a paused Paper server and everywhere else.
+- **The oldest server still runs it.** A Bukkit adapter compiles against Spigot 1.8.8's API; anything newer is called only after checking the server has it, in a class only newer servers load, and listed in `api-floor.txt` (`checkApiFloor` fails otherwise).
+- **Nothing copied between plugins.** Code a second plugin needs moves to the core, in its own pull request first; `./gradlew build` fails when the same Java is in two modules ([#48](https://github.com/xena-studios/plugins/issues/48)).
+- **The jar stays within its budget,** its line in [`gradle/jar-budgets.txt`](gradle/jar-budgets.txt) (500 KiB is the target; a line over it says why). Going over usually means a library got shaded in by mistake. Startup, heap and metaspace stay within `gradle/perf-budgets.txt`; the Bukkit family's metaspace is close to its limit, so a core change adds no class loaded at startup.
+- **Every message is translatable:** in `lang/en.yml`, with the other languages (de, es, fr, pt-BR, ru, pl, zh-CN) drafted and marked for review.
 
 ## Tests
 
 | Kind | What it covers |
 |---|---|
-| Unit tests (JUnit, MockBukkit) | Config migration and command logic. Keep them next to the code they test. |
-| Boot checks | Each plugin's `boot-checks.txt`: console commands CI runs on real Paper and Folia servers (1.21.11 and the newest), and what each must log. Add a line for each new command or feature. |
-| Default config | Compared with `docs/src/generated/<plugin>/config.yml`. After changing a default or a comment, run `./gradlew test -PupdateGolden` and commit the result. |
+| Unit tests (`kotlin.test`) | A plugin's logic, in `common/src/commonTest`, run on the JVM and wasmWasi against `core-testing`'s fakes (`FakePlatform`, `FakeCommandSource`, `FakeDatabase` and the rest); adapters' own code in their `src/test`. A test that waits on another thread waits for the exact line it expects, with a timeout, never a fixed sleep. |
+| Boot checks | Each adapter's `boot-checks.txt` and the other checks files beside it: console commands the Boot workflow runs on real servers of each platform, at the floor and the newest, and what each must log. Add a line for each new command or feature. |
+| Real clients | `*client-checks.txt`: what a mineflayer client sees, joining a real server. |
+| The docs' reference | Each plugin's commands, permissions, config and messages, compared with `docs/src/generated/<plugin>/` by `checkXenaManifest`. After changing one, run `./gradlew :<plugin>:common:updateXenaManifest` and commit the result. |
 | MySQL | The database code against a real MySQL or MariaDB, when `XR_MYSQL=host:port:database:user:password` is set, as CI sets it. Skipped otherwise. |
+| Fuzz and benchmarks | `core/core-fuzz` (Jazzer, on the parsers; the Fuzz workflow) and `core/core-benchmarks` (above). |
 
 ## Pull requests
 
 1. Branch from `main` (or fork).
 2. Make the change, with its tests and the docs pages that describe it.
-3. Add a line to the plugin's `CHANGELOG.md` under `## Unreleased`. Write it for server owners: what changed for them, not how.
-4. Run `./gradlew build` and open the PR.
+3. Add a line to the plugin's `CHANGELOG.md`, under its current section (`## <version> (unreleased)` until its release). Write it for server owners: what changed for them, not how.
+4. Run `./gradlew build` (and the Fabric and NeoForge builds if the change reaches them) and open the PR.
 
-CI builds, tests, boot-tests on Paper and Folia, compiles against the newest Paper, and runs CodeQL. `main` requires `plugins-ok`, `docs-ok` and `neoskript-ok`, and `boot-ok` (the rewrite's boot matrix) once it's added. Each workflow skips what a change doesn't touch, so a docs-only PR doesn't wait for boot tests. On a PR, the plugins workflow builds, tests and boots only the plugins it changes and any that use them (`sandbox` uses xRewind's API, for example); a change to today's core (`core/src`), what today's plugins build with in `build-logic/`, `gradle/`, the root build files, the scripts their boots run or the workflow itself checks everything, as every push to `main` does. A change only to the rewrite (its modules in `core/`, its conventions in `build-logic/`, its budgets and pins in `gradle/`, its boot and budget scripts) builds and tests just the rewrite's modules (on the JVM and on `wasmWasi`) and whatever uses them, and boots only the rewrite (the Boot workflow), never today's plugins on Paper and Folia. To see what a PR would run: `git diff --name-only main | scripts/affected.sh`, with bash 4 or newer (macOS's own is 3.2); `scripts/affected-test.sh` checks those rules, case by case. PRs and issues get labelled by plugin automatically.
+CI builds and tests (the Plugins workflow), boots on every platform (the Boot workflow), checks the scaffolder still makes a plugin that builds (Scaffold) and runs CodeQL. `main` requires `plugins-ok`, `boot-ok`, `docs-ok` and `neoskript-ok`. Each workflow skips what a change doesn't touch, so a docs-only PR doesn't wait for boot tests. On a PR, the Plugins workflow builds and tests only the plugins it changes and any that use them, and the Boot workflow boots only the platforms it touches; a change to the core's modules builds every plugin, and a change to `build-logic/`, `gradle/`, the root build files or `scripts/` checks everything, unless `scripts/affected.sh` lists the file as reaching less (a platform's convention or boot script boots only that platform). Every push to `main` checks everything. To see what a PR would run: `git diff --name-only main | scripts/affected.sh`, with bash 4 or newer (macOS's own is 3.2); `scripts/affected-test.sh` checks those rules, case by case. PRs and issues get labelled by plugin automatically.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) with the plugin as scope, or `core` for shared code: `fix(zchat): keep the reply target through a reload`, `feat(xlimbo): ...`, `docs: ...`, `build: ...`.
 
@@ -156,30 +155,17 @@ Don't edit `DECISIONS.md` in the same PR: it's the index, written by `node scrip
 
 ## Adding a plugin
 
-Plan it in a [New plugin issue](https://github.com/xena-studios/plugins/issues/new?template=new_plugin.yml), then, with [xena-studios/brand](https://github.com/xena-studios/brand) checked out beside this repo (and its fonts, see its `docs/building.md`):
+Plan it in a [New plugin issue](https://github.com/xena-studios/plugins/issues/new?template=new_plugin.yml). Then:
 
-```sh
-node scripts/new-plugin.ts xshop Shop Economy    # <id> <Name> <category>
-```
+1. **Its brand,** in [xena-studios/brand](https://github.com/xena-studios/brand) (its `pnpm new-plugin <id> <Name> <category>`, with `released: false`): a glyph, an accent that stays clear of every other Xena accent, and its entry in the brand catalog, where a plugin's name, words and colours live. Then `pnpm brand:sync` and `pnpm catalog` in `docs/` put it in the site's lists, the labels and the issue forms, hidden until it ships. Check the id is free as a Modrinth slug, and reserve it as a draft in the xena-studios organization: the update checker reads that slug's versions.
+2. **Its code:**
 
-It warns if another project already has the id as its Modrinth slug: the update checker reads that slug's versions, so reserve it as a draft in the xena-studios organization. Then it:
+   ```sh
+   node scripts/new-rewrite-plugin.ts xshop Shop --platforms    # <id> <Name> [--platforms[=bukkit,fabric,...]] [--no-build | --no-mods]
+   ```
 
-1. Adds the plugin to the brand repo (its `pnpm new-plugin`): a placeholder glyph, an accent that stays clear of every other Xena accent, and its entry in the brand catalog, where a plugin's name, words and colours live.
-2. Writes the module from [`scripts/new-plugin/template/`](scripts/new-plugin/template): the plugin class on `XenaPlugin`, its config with the theme in its accent, the `api/` subproject, a test that keeps the docs' config page in step, `boot-checks.txt`, `CHANGELOG.md`, `README.md`, `modrinth.md`, and the docs pages (Overview, Commands, Configuration, Developer API).
-3. Copies the brand's art and catalog into the docs (`pnpm brand:sync`) and rebuilds every list of the plugins (`pnpm catalog`): the README, the docs' sidebar, home page, footer and accents, the labels and the issue forms. That also writes the plugin's Changelog and Download pages.
-4. Writes the API's signatures and the docs' default config, and builds the plugin (`--no-build` skips this). It boots green as it is.
-
-What's left is marked TODO, and the script lists the files. Gradle finds the new folder on its own. In the brand repo, draw the glyph, write the headline, summary and blurb, rebuild, and open a pull request there; then `pnpm brand:sync` and `pnpm catalog` in `docs/` again. Add the plugin to [`docs/src/data/related.json`](docs/src/data/related.json), with the plugins it goes with and why, and add it to theirs: that's each Modrinth page's "More from Xena Studios". Until then its page lists every released plugin. Change the templates when the standard for every plugin changes, so the next one starts from it.
-
-The convention shades in the core, generates `paper-plugin.yml`, sets up Modrinth, and starts the jar budget at 150 KiB (`xena { jarBudgetKb = ... }`).
-
-**A plugin in the rewrite's layout** (ROADMAP.md, Architecture) starts from its own script, which writes the code only; the brand and docs steps above still apply:
-
-```sh
-node scripts/new-rewrite-plugin.ts xshop Shop    # <id> <Name> [--platforms] [--no-build]
-```
-
-It writes `xshop/api` (`xena.kmp-api`, its signatures committed in `xshop/api/api/`) and `xshop/common` (`xena.kmp`: a config, permissions and a `/xshop` command, with a test on the fake platform), writes the API's signatures and builds both on the JVM and wasmWasi. `--platforms` adds `xshop/bukkit` (the loader's Java shim, a Kotlin entry point, `plugin.yml`, R8 and a 150 KiB budget) and `xshop/fabric`, stubbed on `:core:platform-bukkit` and `:core:platform-fabric`; it refuses to build until those exist, since a project naming a missing one breaks every build. `settings.gradle.kts` includes the new folders on its own, and `scripts/affected.sh` builds only them when only they change. CI runs it end to end (`scaffold.yml`).
+   It writes `xshop/api` (`xena.kmp-api`, its signatures committed in `xshop/api/api/`), `xshop/common` (`xena.kmp`: a config, permissions and a `/xshop` command, with a test on the fake platform) and, with `--platforms`, an adapter for each platform (`bukkit`, `fabric`, `neoforge`, `sponge`, `minestom`, `hytale`, `velocity`, `bungee`, or the ones named) that starts the plugin and registers its command, with its `boot-checks.txt`. It gives each jar a line in `gradle/jar-budgets.txt` and the Fabric and NeoForge mods their branch in those builds' `settings.gradle.kts`, writes the API's signatures and the adapters' API lists, and builds it all, those two builds included (`--no-mods` skips them, `--no-build` builds nothing). `settings.gradle.kts` includes the new folders on its own, and `scripts/affected.sh` builds only them when only they change. CI runs it end to end (`scaffold.yml`).
+3. **The rest, by hand,** as the plugins before it have them: the TODOs the script leaves (config, lang files, the update checker and bStats in each adapter); `CHANGELOG.md` with `## 1.0.0 (unreleased)`; `README.md`; the store page as `modrinth.draft.md`, which nothing publishes until its release renames it; the docs pages at `docs/src/content/docs/<id>/`, its line in `docs/src/data/versions.json` (`"unreleased"`, so its pages stay at `/<id>/next/`) and in [`docs/src/data/related.json`](docs/src/data/related.json) (each Modrinth page's "More from Xena Studios"); its release project (`xena.release` on the Bukkit adapter, as xUtilities' has it); its cells in `.github/workflows/boot.yml` and its line in the `budgets` job's matrix; and a decision file.
 
 ## NeoSkript
 
@@ -197,34 +183,25 @@ CI: the NeoSkript workflow builds it and runs the harness's smoke scenarios on P
 
 ## Releasing
 
-For maintainers, with Node 24 and the GitHub CLI (`gh`), from an up-to-date `main` with a clean working tree:
+Nothing ships yet: the rewrite's majors are released together once every plugin has run on our own servers (ROADMAP.md, Release). Today's majors release from `maintenance`, by that branch's own `release.yml` and its CONTRIBUTING.md. For maintainers, with Node 24 and the GitHub CLI (`gh`), from an up-to-date `main` with a clean working tree:
 
-1. **Open the release PR:** `node scripts/release.ts <plugin>[@<version>]...`, such as `node scripts/release.ts xbans xvote@1.1.0`. For each plugin it renames `## Unreleased` in its `CHANGELOG.md` to `## <version>`, bumps `version` in its `build.gradle.kts` and the version its `boot-checks.txt` expects from `/<plugin> info`, and updates its docs: the "Current version" line, the API's Gradle and Maven snippets, and the note that the API reaches Maven Central with the release. Then it regenerates `docs/src/data/plugins.json` and DECISIONS.md (`scripts/decisions.ts`, listing the decisions added since the last release), commits on `release/<plugins>`, pushes, and opens one PR with each plugin's changelog section.
-   - Without `@<version>`, the version comes from the Unreleased section: only `### Fixed` (or `### Security`) is a patch, any other heading a minor. A major release, or a section that removes or breaks something, needs `@<version>`.
-   - A build version that's never been tagged, like a new plugin's 1.0.0, is released as it is. If its changelog already has a `## 1.0.0` section, that's the release notes, and the changelog is left alone.
-   - It refuses, changing nothing, when a plugin has nothing under `## Unreleased`, its version is already tagged or isn't newer than its last tag, or the working tree has changes.
-   - `--dry-run` prints every edit and changes nothing; `--no-push` commits on the release branch but doesn't push or open the PR.
-2. **Merge it,** once its checks pass, and wait for the Plugins workflow to pass on `main`'s merge commit.
-3. **Tag it:** `node scripts/release.ts --tag <pr-number>`. It reads each plugin's version and changelog at the merge commit, refuses unless the Plugins workflow passed on exactly that commit (Maven Central can't take a release back), and pushes an annotated `<plugin>-v<version>` tag for each, one at a time. `--dry-run` shows the tags without making them. Given plugin ids instead of a number, it tags `main`'s latest commit.
-4. Each tag runs the release workflow. It checks the tag is on `main` and matches the version and changelog, then publishes the API (if there is one) to Maven Central and the plugin to Modrinth, Hangar, voxel.shop and GitHub, with that changelog section as the notes, and redeploys the docs. Each store skips a version it already has, so if one fails, rerun the workflow once it's fixed. Its secrets are in the `release` environment, which only `main` and release tags can reach.
-
-**The rewrite's releases.** The steps above are today's plugins, released from `maintenance` by that branch's own `release.yml`. On `main`, [`release.yml`](.github/workflows/release.yml) is the rewrite's ([decisions/2026-11-27-the-release-set.md](decisions/2026-11-27-the-release-set.md)). Each plugin's project on `xena.release` lists every jar it ships (`xenaRelease`), and one run releases one plugin or the whole set to GitHub (with `SHA256SUMS` and build attestations), Modrinth, Hangar (Paper, Velocity, Waterfall), voxel.shop and CurseForge, and writes the SpigotMC and BuiltByBit update posts to paste. A store is skipped until the plugin's `xenaRelease` has its id (`hangarId`, `voxelId`, `curseForgeBukkitId`, `curseForgeModsId`, `curseForgeHytaleId`). Every jar is built and every store's request for every plugin checked against that store's schema and lists before anything is uploaded; then each store is its own job with only its own token, so rerun just the one that failed.
+**How a release works.** [`release.yml`](.github/workflows/release.yml) is the release ([decisions/2026-11-27-the-release-set.md](decisions/2026-11-27-the-release-set.md)). Each plugin's project on `xena.release` lists every jar it ships (`xenaRelease`), and one run releases one plugin or the whole set to GitHub (with `SHA256SUMS` and build attestations), Modrinth, Hangar (Paper, Velocity, Waterfall), voxel.shop and CurseForge, and writes the SpigotMC and BuiltByBit update posts to paste. A store is skipped until the plugin's `xenaRelease` has its id (`hangarId`, `voxelId`, `curseForgeBukkitId`, `curseForgeModsId`, `curseForgeHytaleId`). Every jar is built and every store's request for every plugin checked against that store's schema and lists before anything is uploaded; then each store is its own job with only its own token, so rerun just the one that failed.
 
 1. **Open the release pull request:** `node scripts/release.ts --together` (every plugin still `unreleased` in `docs/src/data/versions.json`, or name them). It takes `(unreleased)` and its note off each changelog section, deletes `"unreleased"` from each line (the site's switch), renames a new plugin's `modrinth.draft.md` to `modrinth.md`, adds the release to `docs/src/data/releases/<plugin>.json` with each jar's size and SHA-256, and regenerates the catalog and DECISIONS.md. The jars' facts are CI's, never a local build's (R8's bytes differ between machines): first run a dry run on main (`gh workflow run release.yml --ref main -f tags=all`), then pass its run id with `--from-run <id>`, or a release folder with `--site-data <dir>`. `--dry-run` prints it all and changes nothing; `--no-push` commits without pushing. The Release workflow's dry run on that pull request builds every jar again and fails if one differs from what the releases files record.
 2. **Merge it** once its checks pass, and wait for the Plugins workflow on `main`'s merge commit.
 3. **Release it:** `node scripts/release.ts --tag <pr-number>` checks each version and changelog at the merge commit and that the Plugins workflow passed there, then starts one Release run for every plugin (`--dry-run` shows the command). That run makes each `<plugin>-v<version>` tag with its GitHub release. A real run refuses a changelog section still marked `(unreleased)` or a site line still `unreleased`.
 
-**Dry run:** Actions → Release → Run workflow with `tags: all` (every rewritten plugin at its build's version) or a list of tags, `dry-run` ticked; pull requests touching the release code run it too. Locally: `./gradlew -p core/platform-fabric collect`, then `./gradlew <project>:releaseAssemble <project>:releasePublish -Pxena.release.root=release -Pxena.release.dryRun=true` for each project, which leaves each store's checked request in `release/<plugin>/dry-run/`. CurseForge needs `CURSEFORGE_TOKEN` in the `release` environment. A rewritten plugin's store page is `releaseStorePage` (`-Pxena.release.dryRun=true` checks and prints it).
+**Dry run:** Actions → Release → Run workflow with `tags: all` (every plugin at its build's version) or a list of tags, `dry-run` ticked; pull requests touching the release code run it too. Locally: `./gradlew -p core/platform-fabric collect`, then `./gradlew <project>:releaseAssemble <project>:releasePublish -Pxena.release.root=release -Pxena.release.dryRun=true` for each project, which leaves each store's checked request in `release/<plugin>/dry-run/`. CurseForge needs `CURSEFORGE_TOKEN` in the `release` environment. A plugin's store page is `releaseStorePage` (`-Pxena.release.dryRun=true` checks and prints it).
 
-**The APIs on Maven Central.** A rewritten plugin with an `api/` folder also releases `co.xenastudios.<plugin>:<plugin>-api` and `<plugin>-api-bukkit` ([decisions/2026-11-27-the-apis-on-maven-central.md](decisions/2026-11-27-the-apis-on-maven-central.md)), made from the classes its shipped Bukkit jar has, with sources and Dokka's javadoc. `releaseAssemble` writes the unsigned bundle into `release/<plugin>/maven/`; `releaseMavenCentral` checks it against Central's requirements; release.yml's `maven` job signs it with `gpg` and uploads it to the Central Portal, with the `release` environment's `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_PASSWORD`. `./gradlew <project>:releaseApiDocs` writes the API's HTML reference to its `build/dokka/api`.
+**The APIs on Maven Central.** A plugin with an `api/` folder also releases `co.xenastudios.<plugin>:<plugin>-api` and `<plugin>-api-bukkit` ([decisions/2026-11-27-the-apis-on-maven-central.md](decisions/2026-11-27-the-apis-on-maven-central.md)), made from the classes its shipped Bukkit jar has, with sources and Dokka's javadoc. `releaseAssemble` writes the unsigned bundle into `release/<plugin>/maven/`; `releaseMavenCentral` checks it against Central's requirements; release.yml's `maven` job signs it with `gpg` and uploads it to the Central Portal, with the `release` environment's `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_PASSWORD`. `./gradlew <project>:releaseApiDocs` writes the API's HTML reference to its `build/dokka/api`.
 
-**A plugin's first release.** Before tagging it, take `released: false` off its entry in the brand repo's `scripts/plugin-brand.ts`, rebuild there (`pnpm build:plugins`) and merge that; then `pnpm brand:sync` and `pnpm catalog` in `docs/` put it on the family's banners and take "Coming soon" off the README and the site. Once the release has put its first version on Modrinth, fill in the project's disclosures on modrinth.com and submit it for review. Until Modrinth approves it, its page there is a 404 to everyone else, so its id stays in [`docs/src/data/modrinth.json`](docs/src/data/modrinth.json) (`new-plugin.ts` puts it there): nothing links its Modrinth page, its README row and the other plugins' Modrinth pages link its docs, and its download page lists its GitHub releases. `pnpm catalog:check`, which CI runs, fails on a link to it. When Modrinth approves it, take it off the list, point its README's Download link at Modrinth, and run `pnpm catalog`. xenastudios.co lists the plugins by hand (xena-studios/website, `src/components/sections/Plugins.astro`): add it there too, with a Modrinth link only once it's approved.
+**A plugin's first release.** Before tagging it, take `released: false` off its entry in the brand repo's `scripts/plugin-brand.ts`, rebuild there (`pnpm build:plugins`) and merge that; then `pnpm brand:sync` and `pnpm catalog` in `docs/` put it on the family's banners and take "Coming soon" off the README and the site. Once the release has put its first version on Modrinth, fill in the project's disclosures on modrinth.com and submit it for review. Until Modrinth approves it, its page there is a 404 to everyone else, so its id stays in [`docs/src/data/modrinth.json`](docs/src/data/modrinth.json) (the release puts it there): nothing links its Modrinth page, its README row and the other plugins' Modrinth pages link its docs, and its download page lists its GitHub releases. `pnpm catalog:check`, which CI runs, fails on a link to it. When Modrinth approves it, take it off the list, point its README's Download link at Modrinth, and run `pnpm catalog`. xenastudios.co lists the plugins by hand (xena-studios/website, `src/components/sections/Plugins.astro`): add it there too, with a Modrinth link only once it's approved.
 
-Each plugin's Modrinth and Hangar page is its `modrinth.md`. [`modrinth.yml`](.github/workflows/modrinth.yml) publishes it whenever it changes on `main`, and every release publishes it again, so **edit the file, never the page on Modrinth or Hangar**. voxel.shop's API can't edit a resource's page, so that one is kept by hand. Text between `<!-- modrinth_exclude.start -->` and `<!-- modrinth_exclude.end -->` is left out. Dry run: `MODRINTH_TOKEN=x ./gradlew :<plugin>:modrinthSyncBody -Pxena.modrinthDryRun=true --info`.
+Each plugin's Modrinth and Hangar page is its `modrinth.md` (a new plugin's is `modrinth.draft.md` until its release renames it). [`modrinth.yml`](.github/workflows/modrinth.yml) publishes it whenever it changes on `main`, through the plugin's `releaseStorePage`, which checks it against both stores' limits first, and every release publishes it again, so **edit the file, never the page on Modrinth or Hangar**. voxel.shop's API can't edit a resource's page, so that one is kept by hand. Text between `<!-- modrinth_exclude.start -->` and `<!-- modrinth_exclude.end -->` is left out. Dry run: `./gradlew <project>:releaseStorePage -Pxena.release.dryRun=true`.
 
-**Hangar and voxel.shop.** A plugin is published to each only once it has a project there. Make the project on [Hangar](https://hangar.papermc.io) under the Xena Studios organization, named as the plugin (`xPlots`), with its summary, icon and the Folia tag if it runs on Folia; and the free resource on [voxel.shop](https://voxel.shop), with its page copied from `modrinth.md`. Then add them to the plugin's `build.gradle.kts`: `xena { hangarId = "xPlots"; voxelId = 1234 }`, where 1234 is the number at the end of the resource's link. Until then, releases and page syncs skip that store. A new voxel.shop resource also takes no updates until voxel.shop's staff approve it, so until then releases skip it with a warning. Versions with a `-` go to Hangar's Snapshot channel and are marked beta on voxel.shop. The `release` environment holds `HANGAR_API_TOKEN` (an organization API key with `create_version` and `edit_page`) and `VOXEL_API_KEY` (with "Post Updates").
+**Hangar, voxel.shop and CurseForge.** A plugin is published to each only once it has a project there. Make the project on [Hangar](https://hangar.papermc.io) under the Xena Studios organization, named as the plugin (`xPlots`), with its summary, icon and the Folia tag if it runs on Folia; the free resource on [voxel.shop](https://voxel.shop), with its page copied from `modrinth.md`; the projects on CurseForge. Then add their ids to the plugin's `xenaRelease` (`hangarId = "xPlots"`, `voxelId = 1234`, the number at the end of the resource's link, `curseForgeBukkitId`, `curseForgeModsId`, `curseForgeHytaleId`). Until then, releases and page syncs skip that store. A new voxel.shop resource also takes no updates until voxel.shop's staff approve it, so until then releases skip it with a warning. Versions with a `-` go to Hangar's Snapshot channel and are marked beta on voxel.shop. The `release` environment holds `HANGAR_API_TOKEN` (an organization API key with `create_version` and `edit_page`), `VOXEL_API_KEY` (with "Post Updates") and `CURSEFORGE_TOKEN`.
 
 ## Updates
 
-- **Dependencies:** [Renovate](https://docs.renovatebot.com) opens PRs on Monday mornings ([`renovate.json`](renovate.json), on top of the [org settings](https://github.com/xena-studios/.github/blob/main/renovate-config.json)). Minor and patch updates come in one PR that merges itself once CI passes; majors wait for review. WorldGuard and WorldEdit stay on the newest builds for Java 21, and xBackup's downloaded libraries (pinned by SHA-256) get a PR of their own, merged by hand. So does the rewrite's Kotlin, whose stdlib is downloaded too: its PR fails until `./gradlew build -PupdatePins` has updated `gradle/library-pins.txt`. The minimum Paper in `gradle/libs.versions.toml` is never bumped automatically, because raising it drops servers.
-- **New Minecraft versions:** [`minecraft.yml`](.github/workflows/minecraft.yml) runs on Mondays, or by hand (**Actions → New Minecraft → Run workflow**). When Paper has a stable build of a newer version, it opens a PR that adds it to `xena.gameVersions` and moves the boot tests and newest-API compile onto it. Merge it if the checks pass; Modrinth lists the new version from each plugin's next release.
+- **Dependencies:** [Renovate](https://docs.renovatebot.com) opens PRs on Monday mornings ([`renovate.json`](renovate.json), on top of the [org settings](https://github.com/xena-studios/.github/blob/main/renovate-config.json)). Minor and patch updates come in one PR that merges itself once CI passes; majors wait for review. WorldGuard and WorldEdit stay on the newest builds for Java 21 (xPlots boots against Modrinth's jars, pinned in `xplots/bukkit/boot.sh`), and xBackup's downloaded libraries (pinned by SHA-256) get a PR of their own, merged by hand. So does the rewrite's Kotlin, whose stdlib is downloaded too: its PR fails until `./gradlew build -PupdatePins` has updated `gradle/library-pins.txt`. The minimum Paper in `gradle/libs.versions.toml` is never bumped automatically, because raising it drops servers.
+- **New Minecraft versions:** [`minecraft.yml`](.github/workflows/minecraft.yml) runs on Mondays, or by hand (**Actions → New Minecraft → Run workflow**). When Paper has a stable build of a newer version, it opens a PR that adds it to `xena.gameVersions` and moves the boot tests onto it. Merge it if the checks pass; Modrinth lists the new version from each plugin's next release.

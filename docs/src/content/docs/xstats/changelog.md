@@ -11,7 +11,7 @@ sidebar:
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, stats, boards and website as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.13 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3** (server-side: players install nothing), and **Velocity**, with xStats' messages in eight languages. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, stats, boards and website as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.13 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3** (server-side: players install nothing), **Sponge from API 8 (SpongeVanilla 1.16.5)**, one jar for every API line, and **Velocity**, with xStats' messages in eight languages. Keep the 1.0.1 jar to go back to.
 
 ### New
 

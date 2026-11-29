@@ -47,6 +47,7 @@ common/     the plugin, for every platform: config and its 1.x carry-over, messa
 bukkit/     Paper, Folia, Spigot and CraftBukkit 1.13+: Minecraft's stats, boards as text displays (1.19.4+),
             PlaceholderAPI, the Bukkit events
 fabric/     the Fabric mod, a branch of core/platform-fabric's build: Minecraft's stats, Text Placeholder API
+sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin): stats from Keys.STATISTICS, boards on 1.19.4+
 velocity/   the network's view on Velocity, and the network test (network.sh)
 web/        the website: plain HTML, CSS and JS, copied into the jars
 ```

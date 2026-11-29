@@ -1,0 +1,10 @@
+# xStats beside the family's Sponge plugins (zChat, xTeleport, xBans and xVote, each with its own
+# relocated core and stdlib, in the one class loader Sponge gives every plugin), after
+# boot-checks.txt: once its database is open, xStats finds each one's API by name and listens on
+# its bus through proxies of their own types (FamilyHooks), keeping their numbers as stats.
+logged: Keeping xVote's stats: xvote_votes.
+logged: Keeping xBans' stats: xbans_punishments.
+logged: Keeping xTeleport's stats: xteleport_teleports.
+logged: Keeping zChat's stats: zchat_messages.
+run: xstats status
+expect: xBans, xTeleport, xVote, zChat

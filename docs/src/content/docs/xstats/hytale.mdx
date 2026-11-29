@@ -1,0 +1,20 @@
+---
+title: Hytale
+description: "xStats on a Hytale server (experimental, not yet tried in-game): playtime, the family's stats, leaderboards and the website, without Minecraft's counters."
+sidebar:
+  order: 12
+---
+
+:::caution[Experimental, not yet tried in-game]
+xStats' Hytale build boots on Hytale's server in our tests, every command works from the console and it keeps the stats of the other Xena plugins beside it, but no one has joined a server with it yet: there's no Hytale client we can run in tests. Someone with the game tries it before it's released. Tell us what you find on [GitHub](https://github.com/xena-studios/plugins/issues).
+:::
+
+xStats for Hytale is one jar for Hytale's server, built against its newest release (0.7.7) and checked nightly against its newest pre-release. Put `xStats-Hytale.jar` in the server's `mods/` folder and restart. Its files and its SQLite database `stats.db` are in `mods/XenaStudios_xStats/`, and the settings every Xena plugin shares in `mods/xena/`; Hytale ships no database driver, so SQLite's (or MySQL's) is downloaded once into `mods/xena/libraries/`. Hytale is in early access and changes between releases, so an update to Hytale can need an update to xStats.
+
+## What works on Hytale
+
+Playtime, sessions and AFK time, the stats of the Xena plugins on the server ([xMoney](/xmoney/)'s balance and earnings, [xBans](/xbans/)' punishments, [xTeleport](/xteleport/)'s teleports, [zChat](/zchat/)'s messages), daily, weekly and monthly leaderboards, `/stats`, the [website](/xstats/website/) and its API, and the database (SQLite, or MySQL shared across servers).
+
+- **Minecraft's own stats** (kills, deaths by mob, blocks mined, jumps and the rest of the default `stats`) stay empty: Hytale keeps no such counters for plugins to read. Take them out of `stats` in `config.yml` so leaderboards don't list them.
+- **Not on Hytale:** boards in the world (Hytale has no text displays a plugin places), placeholders (no placeholder plugin), and `/xstats import` of Minecraft's stats files.
+- **No update notices and no bStats** on Hytale yet.

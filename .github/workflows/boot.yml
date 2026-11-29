@@ -355,7 +355,7 @@ jobs:
       # assemble shrinks each jar with R8 (build/r8/); checkJarBudget fails one over its line in
       # gradle/jar-budgets.txt.
       - run: >-
-          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble :zchat:hytale:assemble :xbans:hytale:assemble :xmoney:hytale:assemble :xteleport:hytale:assemble :xvanish:hytale:assemble
+          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble :zchat:hytale:assemble :xbans:hytale:assemble :xmoney:hytale:assemble :xteleport:hytale:assemble :xvanish:hytale:assemble :xstats:hytale:assemble
           :core:core-testing:sample:hytale:checkJarBudget
           :xutilities:hytale:checkJarBudget
           :zchat:hytale:checkJarBudget
@@ -363,6 +363,7 @@ jobs:
           :xmoney:hytale:checkJarBudget
           :xteleport:hytale:checkJarBudget
           :xvanish:hytale:checkJarBudget
+          :xstats:hytale:checkJarBudget
       - uses: actions/upload-artifact@v7
         with:
           name: hytale-jars
@@ -375,6 +376,7 @@ jobs:
             xmoney/hytale/build/r8/xMoney-Hytale.jar
             xteleport/hytale/build/r8/xTeleport-Hytale.jar
             xvanish/hytale/build/r8/xVanish-Hytale.jar
+            xstats/hytale/build/r8/xStats-Hytale.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -2291,6 +2293,15 @@ jobs:
           # Beside the others: its hooks.
           scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
             --checks xvanish/hytale/zchat-checks.txt xvanish/hytale/build/r8/xVanish-Hytale.jar zchat/hytale/build/r8/zChat-Hytale.jar
+      - name: boot xStats
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks xstats/hytale/boot-checks.txt xstats/hytale/build/r8/xStats-Hytale.jar
+          # Beside the others: its hooks.
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks xstats/hytale/family-checks.txt xstats/hytale/build/r8/xStats-Hytale.jar xmoney/hytale/build/r8/xMoney-Hytale.jar xbans/hytale/build/r8/xBans-Hytale.jar xteleport/hytale/build/r8/xTeleport-Hytale.jar zchat/hytale/build/r8/zChat-Hytale.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

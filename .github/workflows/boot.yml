@@ -349,14 +349,16 @@ jobs:
       # assemble shrinks each jar with R8 (build/r8/); checkJarBudget fails one over its line in
       # gradle/jar-budgets.txt.
       - run: >-
-          ./gradlew :core:core-testing:sample:hytale:assemble
+          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble
           :core:core-testing:sample:hytale:checkJarBudget
+          :xutilities:hytale:checkJarBudget
       - uses: actions/upload-artifact@v7
         with:
           name: hytale-jars
-          # The R8 jars.
+          # The R8 jars, kept at their paths from the repo's root (their common folder).
           path: |
             core/core-testing/sample/hytale/build/r8/XSample-Hytale.jar
+            xutilities/hytale/build/r8/xUtilities-Hytale.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -2120,13 +2122,11 @@ jobs:
       VERSION: ${{ matrix.cell.version }}
     steps:
       - uses: actions/checkout@v7
-      # One file: upload-artifact keeps it without its folders, so it goes back to its path here.
-      # With a plugin's jar beside it, the artifact keeps paths from the repo's root, as Sponge's
-      # does, and this becomes `path: .`.
+      # The artifact keeps the jars' paths from the repo's root, as Sponge's does.
       - uses: actions/download-artifact@v8
         with:
           name: hytale-jars
-          path: core/core-testing/sample/hytale/build/r8
+          path: .
       - id: java
         uses: actions/setup-java@v6
         with:
@@ -2138,6 +2138,12 @@ jobs:
         run: |
           scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
             --checks core/core-testing/sample/hytale/boot-checks.txt core/core-testing/sample/hytale/build/r8/XSample-Hytale.jar
+      - name: boot xUtilities
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks xutilities/hytale/boot-checks.txt xutilities/hytale/build/r8/xUtilities-Hytale.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

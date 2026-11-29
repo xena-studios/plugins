@@ -1,6 +1,6 @@
 ---
 title: Install
-description: "Install xPlots on your server: the steps for Paper, Folia, Spigot and Fabric."
+description: "Install xPlots on your server: the steps for Paper, Folia, Spigot, Fabric, NeoForge and Forge."
 sidebar:
   order: 1
 ---
@@ -11,7 +11,7 @@ Pick your platform.
 
 <InstallTabs plugin="xplots" />
 
-On the first start xPlots writes `config.yml`, one file per language in `lang/`, and its SQLite database `plots.db`, in `plugins/xPlots/` (Bukkit) or `config/xplots/` (Fabric). Fabric servers have no database driver of their own, so SQLite's (or MySQL's) is downloaded once into the family's `libraries/` folder. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric).
+On the first start xPlots writes `config.yml`, one file per language in `lang/`, and its SQLite database `plots.db`, in `plugins/xPlots/` (Bukkit) or `config/xplots/` (Fabric, NeoForge and Forge). Fabric servers have no database driver of their own, so SQLite's (or MySQL's) is downloaded once into the family's `libraries/` folder. Settings every Xena plugin shares, such as the language and the look of messages, are in `plugins/Xena/config.yml` (`config/xena/` on Fabric, NeoForge and Forge).
 
 The database is read off the server thread as xPlots starts, in a moment: until it has been, no player can change a block (xPlots can't tell yet where its fields are), so a plot is never unprotected.
 
@@ -19,11 +19,11 @@ The database is read off the server thread as xPlots starts, in a moment: until 
 
 xPlots protects its fields itself, on every platform: its owner and members build in a rented plot, nobody else does, and the paths and signs are staff's. What the world may do in a field, explosions, fire, fluids, pistons and mobs, is the field's flags: kept out by default, as 1.x did, and changed for every field in `protection` or for one with `/xplots field set <field> <flag> allow|deny`. See [Configuration](/xplots/configuration/#protection).
 
-On Fabric there's no WorldGuard, so these are all the regions a field has. Fabric keeps out of fields what players do and what explosions, fire, fluids, pistons, falling blocks and trampling mobs do; a mob that takes a block away (an enderman picking one up, a ravager, a wither) and an explosion breaking an item frame or a painting aren't stopped there, so set the `mobGriefing` game rule to false if that matters on your server.
+On Fabric, NeoForge and Forge there's no WorldGuard, so these are all the regions a field has. They keep out of fields what players do and what explosions, fire, fluids, pistons, falling blocks and mobs do. On Fabric alone, a mob that takes a block away (an enderman picking one up, a ravager, a wither) and an explosion breaking an item frame or a painting aren't stopped, so set the `mobGriefing` game rule to false there if that matters on your server; NeoForge and Forge have events for both.
 
 ## Rent
 
-Rent is paid through the server's economy: [xMoney](/xmoney/) when it's installed, or any economy plugin through [Vault](https://www.spigotmc.org/resources/vault.34315/) (EssentialsX, CMI) on Bukkit; on Fabric, xMoney. Or set `currency.type: item` to take an item such as a box server's Coin. See [Configuration](/xplots/configuration/#currency).
+Rent is paid through the server's economy: [xMoney](/xmoney/) when it's installed, or any economy plugin through [Vault](https://www.spigotmc.org/resources/vault.34315/) (EssentialsX, CMI) on Bukkit; on Fabric, NeoForge and Forge, xMoney. Or set `currency.type: item` to take an item such as a box server's Coin. See [Configuration](/xplots/configuration/#currency).
 
 ## Optional
 

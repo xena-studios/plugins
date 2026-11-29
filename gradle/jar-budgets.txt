@@ -346,6 +346,12 @@
 :core:platform-fabric:xplots:1.20.1 865
 :core:platform-fabric:xplots:1.21.11 865
 :core:platform-fabric:xplots:26.3 880
+# On NeoForge and Forge 1.20.1, 804-806 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
+# Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
+:core:platform-neoforge:xplots:1.20.1-forge 870
+:core:platform-neoforge:xplots:1.21.1 870
+:core:platform-neoforge:xplots:1.21.11 870
+:core:platform-neoforge:xplots:26.3 870
 # On Fabric, 686-701 KiB, shrunk before Loom remaps it, its core relocated and the world hooks'
 # mixins carried as they are (xena.fabric-mod); lines size + about 10%.
 :core:platform-fabric:xrewind:1.20.1 755

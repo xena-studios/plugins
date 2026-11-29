@@ -8,7 +8,6 @@
 # (sandbox/m0/budgets/RESULTS.md), are each plugin's limit when its rewrite lands:
 #   xbackup 483, xbans 349, xlimbo 185, xmoney 369, xplots 290, xrewind 327, xstats 399,
 #   xteleport 293, xutilities 163, xvote 320, zchat 189
-# Today's (1.x) jars keep their own budgets in their build files (jarBudgetKb).
 
 # The loader's boot-test plugin: the shim, the loader and a Kotlin entry point, no core.
 # 27 KiB shrunk (43 KiB before R8); its budget leaves room for the loader to grow, not for a library

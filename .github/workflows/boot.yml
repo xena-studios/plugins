@@ -3,7 +3,7 @@ name: Boot
 # The rewrite's boot matrix (ROADMAP.md, "Build, CI and releases"): xSample, the core's sample
 # plugin, and each rewritten plugin (xUtilities, zChat, xMoney, xTeleport, xBans, xVanish, xMarket, xVote, xBackup, xRewind, xLimits and xLimbo, Paper only) on real servers of every platform they ship
 # for, and the family test, xSample, xTwin and the rewritten plugins on one server. The Plugins workflow
-# boots today's plugins; this one boots the rewrite.
+# builds and tests; this one boots.
 #
 # Per pull request, the platforms it touches (scripts/affected.sh's `boot`: a change in core/
 # or the samples) at their floor and newest: Spigot 1.8.8 and Paper for Bukkit, the oldest and
@@ -642,7 +642,7 @@ jobs:
             [[ -f $jar ]] || { echo "::error::$jar is missing: the bukkit-jars artifact landed somewhere else"; find . -name '*.jar' -path '*build/*' | head -20; exit 1; }
           done
       # xMoney beside vault-consumer (a plugin.yml plugin that depends on Vault) and, on Paper and
-      # Folia, hook-consumer (today's core's Vault hook): every command, Vault 1 and VaultUnlocked 2
+      # Folia, hook-consumer (a Paper plugin on Vault's API): every command, Vault 1 and VaultUnlocked 2
       # from other threads, the importers, a reload and debug; below 1.15.2 beside a real Vault.jar,
       # which boot.sh downloads. On a `family` or `client` cell beside zChat too, its format seeded
       # to show <balance>; on a `client` cell also two real clients, Joiner paying Friend in German

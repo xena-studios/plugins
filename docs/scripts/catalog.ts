@@ -413,7 +413,7 @@ for (const file of fs.readdirSync(path.join(DOCS, "public/accents"))) {
 if (check && stale.length) {
   console.error(`Out of date (run pnpm catalog in docs/):\n  ${stale.join("\n  ")}`);
 }
-// Writing still succeeds, so release.ts and new-plugin.ts, which write and then commit, never
+// Writing still succeeds, so release.ts, which writes and then commits, never
 // stop half-way; CI's check fails on it.
 if (reviewLinks.length) {
   console.error(

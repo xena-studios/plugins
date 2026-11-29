@@ -16,7 +16,7 @@ class MarkupTest {
     private val green = TextColor(0x5EE08A)
     private val coral = TextColor(0xFF6B6B)
 
-    // Today's default theme (core/src/main/java/co/xenastudios/core/text/Theme.java), as tags.
+    // Today's default theme (the 1.x core's text/Theme.java, on the maintenance branch), as tags.
     private val theme = mapOf(
         "highlight" to MarkupTag.Styling(Style(color = purple)),
         "success" to MarkupTag.Styling(Style(color = green)),

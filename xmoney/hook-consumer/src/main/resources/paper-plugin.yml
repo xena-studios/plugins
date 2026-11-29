@@ -1,5 +1,5 @@
-# Never released. A Paper plugin that charges through the core's Vault hook, declared the
-# way xPlots and xTeleport declare Vault: optional, loaded first, classes shared.
+# Never released. A Paper plugin that charges through Vault's API, declaring Vault the way
+# Paper plugins do: optional, loaded first, classes shared.
 name: HookConsumer
 version: 0.0.0
 main: co.xenastudios.xmoney.hookconsumer.HookConsumer

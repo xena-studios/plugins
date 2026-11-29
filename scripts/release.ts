@@ -30,7 +30,7 @@
 // The first opens one pull request, on a branch named release/<plugins>, that releases
 // each plugin. For each one it:
 //   - turns "## Unreleased" in <plugin>/CHANGELOG.md into "## <version>";
-//   - bumps version = "..." in <plugin>/build.gradle.kts, and the version boot-checks.txt
+//   - bumps version = "..." in the plugin's project on xena.release, and the version boot-checks.txt
 //     expects from /<plugin> info;
 //   - updates the docs: the "Current version" line, the API's Gradle and Maven snippets,
 //     and the note that the API reaches Maven Central with the release;
@@ -85,15 +85,16 @@ for (const line of versionLines) {
   }
 }
 
-/** A plugin in the rewrite's layout (settings.gradle.kts' isRewrite): common/, and no build at the top. */
+/** A plugin in the rewrite's layout (settings.gradle.kts' isPlugin): common/, and no build at the top. */
 function isRewrite(id: string, at?: string): boolean {
   if (at) return !!git("ls-tree", "--name-only", at, `${id}/common/build.gradle.kts`) && !git("ls-tree", "--name-only", at, `${id}/build.gradle.kts`);
   return fs.existsSync(path.join(ROOT, id, "common/build.gradle.kts")) && !fs.existsSync(path.join(ROOT, id, "build.gradle.kts"));
 }
 
 /**
- * The build file whose version the plugin releases as: today's plugins' <id>/build.gradle.kts, a
- * rewrite's project on xena.release (<id>/bukkit/build.gradle.kts for every one so far).
+ * The build file whose version the plugin releases as: its project on xena.release
+ * (<id>/bukkit/build.gradle.kts for every one so far), or <id>/build.gradle.kts at a commit from
+ * before its rewrite (the maintenance branch's layout).
  */
 function releaseBuildFile(id: string, at?: string): string {
   if (!isRewrite(id, at)) return `${id}/build.gradle.kts`;

@@ -29,13 +29,10 @@ jobs:
       pull-requests: read
     outputs:
       tasks: ${{ steps.check.outputs.tasks }}
-      compile: ${{ steps.check.outputs.compile }}
-      checks: ${{ steps.check.outputs.checks }}
     steps:
       # The script reads the build files, to find which plugins use which.
       - uses: actions/checkout@v7
-      # Its rules, checked: what it treats as the rewrite's alone is out of today's plugins'
-      # reach, and each kind of change runs what it should.
+      # Its rules, checked: each kind of change runs what it should.
       - run: scripts/affected-test.sh
       - id: check
         env:
@@ -59,8 +56,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    outputs:
-      newest: ${{ steps.newest.outputs.minecraft }}
     # A real MariaDB, so the MySQL tests (the core's change feed, xRewind, xVote, xBans,
     # xMoney and xStats) run the same SQL their MySQL users do.
     services:
@@ -75,9 +70,6 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v7
-      # The newest Minecraft CI boots, from gradle.properties, for the boot matrix.
-      - id: newest
-        run: echo "minecraft=$(sed -n 's/^xena\.ciNewestMinecraft=//p' gradle.properties)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -88,116 +80,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      # Compiles, runs the tests, and fails any jar over its size budget (today's plugins'
-      # in their build files, the rewrite's R8-shrunk jars in gradle/jar-budgets.txt): `build` for
-      # everything, or only the changed plugins' builds, the jars their boot tests need,
-      # and the root's, whose copy-paste check always reads every module. The rewrite's
-      # modules in core/ build with everything, or alone when only they changed; their
+      # Compiles, runs the tests, and fails any R8-shrunk jar over its size budget in
+      # gradle/jar-budgets.txt: `build` for everything, or only the changed plugins' builds,
+      # the jars they need, and the root's, whose copy-paste check always reads every module.
+      # The core's modules build with everything, or with the plugins when they changed; their
       # wasmWasi tests run on the Node that Kotlin's Gradle plugin pins and downloads
-      # (cached with Gradle's dependencies).
+      # (cached with Gradle's dependencies). The Boot workflow boots the jars.
       - run: ./gradlew $TASKS
         env:
           TASKS: ${{ needs.changes.outputs.tasks }}
           XR_MYSQL: 127.0.0.1:3306:xr:root:ci
-      # For the boot tests, when any run: a change to the rewrite's modules alone builds no jar.
-      - if: needs.changes.outputs.checks != ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: jars
-          # Plugin jars only: core (and the rewrite's modules in it) and build-logic
-          # are libraries, and -plain jars lack the core.
-          path: |
-            */build/libs/*.jar
-            sandbox/consumer/build/libs/*.jar
-            sandbox/paper-consumer/build/libs/*.jar
-            !core/build/libs/*
-            !build-logic/build/libs/*
-            !*/build/libs/*-plain.jar
-          if-no-files-found: error
-
-  # Compiles against the newest Paper API, failing on anything it marks for
-  # removal, so a coming break shows up here before it reaches a server.
-  newest-api:
-    needs: changes
-    if: needs.changes.outputs.compile != ''
-    runs-on: ubuntu-26.04
-    # A hung build fails the job instead of holding a runner for six hours.
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 25
-      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      # The build scripts/new-minecraft.sh keeps in gradle.properties, for every module
-      # or only the changed plugins'.
-      - run: ./gradlew $COMPILE -Pxena.newestPaper="$(sed -n 's/^xena\.ciNewestPaperApi=//p' gradle.properties)"
-        env:
-          COMPILE: ${{ needs.changes.outputs.compile }}
-
-  # Boots the plugins on a real server, at the oldest version we support and the
-  # newest, on Paper and Folia: every plugin, or only the changed ones (with any
-  # plugin they use, built for it).
-  boot:
-    needs: [changes, build]
-    if: needs.changes.outputs.checks != ''
-    runs-on: ubuntu-26.04
-    # A hung test or server fails the job instead of holding a runner for six hours.
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [paper, folia]
-        # The minimum (keep in step with `paper` in gradle/libs.versions.toml), and the
-        # newest release from gradle.properties, which scripts/new-minecraft.sh moves.
-        target: ${{ fromJSON(format('[{{"version":"1.21.11","java":21}},{{"version":"{0}","java":25}}]', needs.build.outputs.newest)) }}
-    name: boot (${{ matrix.project }} ${{ matrix.target.version }})
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: ${{ matrix.target.java }}
-      - uses: actions/download-artifact@v8
-        with:
-          name: jars
-          path: jars
-      # The server build boot-test.sh will download, so the cache refreshes when Paper
-      # or Folia ships a new one instead of keeping the first forever.
-      - id: server
-        env:
-          PROJECT: ${{ matrix.project }}
-          VERSION: ${{ matrix.target.version }}
-        run: echo "build=$(curl -fsS "https://fill.papermc.io/v3/projects/$PROJECT/versions/$VERSION/builds/latest" | jq -r .id)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
-        with:
-          path: .cache/servers
-          key: servers-${{ matrix.project }}-${{ matrix.target.version }}-${{ steps.server.outputs.build }}
-          restore-keys: servers-${{ matrix.project }}-${{ matrix.target.version }}-
-      # Runs the changed modules' boot-checks.txt (every module's, for everything) against
-      # all the jars built at once. xMoney 2.0, which stands in for Vault, boots in the Boot
-      # workflow, so the sandbox's check of the core's Vault hook without Vault holds here.
-      - if: needs.changes.outputs.checks != ''
-        env:
-          CHECKS: ${{ needs.changes.outputs.checks }}
-        run: |
-          checks=()
-          for file in $CHECKS; do checks+=(--checks "$file"); done
-          mapfile -t jars < <(find jars -name '*.jar' | sort)
-          scripts/boot-test.sh --project ${{ matrix.project }} --version ${{ matrix.target.version }} \
-            "${checks[@]}" "${jars[@]}"
 
   # The one check main requires: passes when every job above passed or was
   # skipped because nothing they cover changed, and fails when any that ran failed.
   plugins-ok:
-    needs: [changes, build, newest-api, boot]
+    needs: [changes, build]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

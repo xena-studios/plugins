@@ -25,9 +25,10 @@
 # error and warning lines containing the text don't fail the run, and the text
 # must appear, so the run also checks the error happened. Only that run gets it.
 #
-# On Paper, a second boot waits for the empty server to pause, as Paper pauses
-# a server nobody is on, then runs every Xena plugin's "/<plugin> reload" and
-# expects it to finish (#67, #69). Folia never pauses.
+# --paused-reload <Name>: on Paper, a second boot waits for the empty server to pause, as
+# Paper pauses a server nobody is on, then runs that plugin's "/<name> reload" and expects it
+# to finish (#67, #69): the core runs a reload on the global region scheduler, which stops
+# while the server is paused. Folia never pauses. xSample's boot passes it, for the core.
 #
 # Server jars, Mojang's jar and libraries are cached in .cache/servers/.
 #
@@ -55,6 +56,7 @@ seeds=()
 properties=()
 steps=()
 jars=()
+reloadable=()
 while (($#)); do
   case "$1" in
     --project) project=$2; shift 2 ;;
@@ -69,6 +71,7 @@ while (($#)); do
     --logged) steps+=("logged: $2"); shift 2 ;;
     --allow) steps+=("allow: $2"); shift 2 ;;
     --client) steps+=("client: $2"); shift 2 ;;
+    --paused-reload) reloadable+=("$2"); shift 2 ;;
     --checks)
       while IFS= read -r line || [[ -n $line ]]; do
         [[ -z ${line//[[:space:]]/} || $line == \#* ]] || steps+=("$line")
@@ -110,11 +113,9 @@ fi
 
 # ---- the plugins ----
 # Our plugins' names, to spot their warnings in the log. Folia gets only the
-# plugins that declare they run on it. The ones built on the core (their jar holds
-# its relocated XenaPlugin) have "/<lowercase name> reload".
+# plugins that declare they run on it.
 names=()
 installed=()
-reloadable=()
 for jar in "${jars[@]}"; do
   # unzip complains about whichever descriptor the jar doesn't have.
   descriptor=$({ unzip -p "$jar" paper-plugin.yml plugin.yml 2>/dev/null || true; })
@@ -126,10 +127,6 @@ for jar in "${jars[@]}"; do
   name=$(sed -n 's/^name: *//p' <<<"$descriptor" | head -1)
   names+=("$name")
   installed+=("$jar")
-  # Not grep -q, which would stop unzip early and fail the pipe.
-  if unzip -Z1 "$jar" | grep '/core/XenaPlugin\.class$' >/dev/null; then
-    reloadable+=("$name")
-  fi
 done
 ((${#names[@]})) || { echo "no plugins to test on $project"; exit 0; }
 ours=$(IFS='|'; echo "${names[*]}")
@@ -288,7 +285,7 @@ if [[ $project == paper ]] && ((${#reloadable[@]})); then
   done
   run+=("logged: Server empty for 1 seconds, pausing")
   for name in "${reloadable[@]}"; do
-    run+=("run: $(tr '[:upper:]' '[:lower:]' <<<"$name") reload" "expect: Reloaded $name in")
+    run+=("run: $(tr '[:upper:]' '[:lower:]' <<<"$name") reload" "expect: Reloaded $name:")
   done
   boot "$base-paused" 1
   echo "Reloads work on a paused server: ${reloadable[*]}"

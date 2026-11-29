@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Boots xMoney on one Bukkit-family server with its boot checks (boot-checks.txt), beside the two
 # never-released plugins that use it as Vault (xmoney/vault-consumer, and on Paper and Folia
-# xmoney/hook-consumer, a Paper plugin on today's core's Vault hook): every command from the
+# xmoney/hook-consumer, a Paper plugin declaring Vault as Paper plugins do): every command from the
 # console, Vault 1 and VaultUnlocked 2 called the ways real plugins call them, the importers, a
 # reload, debug, and a clean stop. For CI's boot matrix and by hand, after
 # ./gradlew :xmoney:bukkit:assemble :xmoney:vault-consumer:assemble :xmoney:hook-consumer:assemble.
@@ -74,7 +74,7 @@ if older; then
 fi
 
 consumers=("$root/xmoney/vault-consumer/build/libs/vault-consumer.jar")
-# The core's Vault hook (today's xPlots and xTeleport) is a Paper plugin: Paper and Folia only.
+# hook-consumer is a Paper plugin: Paper and Folia only.
 [[ $paper == false ]] || consumers+=("$root/xmoney/hook-consumer/build/libs/hook-consumer.jar")
 for consumer in "${consumers[@]}"; do [[ -f $consumer ]] || { echo "no $consumer: assemble it first" >&2; exit 2; }; done
 args=()

@@ -2,9 +2,9 @@ name: Store pages
 
 # Publishes <plugin>/modrinth.md as the plugin's Modrinth and Hangar project pages
 # when it changes on main, or every page when run by hand. Releases publish it too.
-# Hangar is skipped for a plugin with no Hangar project yet (xena.hangarId, or a rewrite's
-# xenaRelease hangarId). A rewritten plugin's page goes through its release project's
-# releaseStorePage (xena.release), which checks it against both stores' limits first; a new
+# Hangar is skipped for a plugin with no Hangar project yet (its xenaRelease hangarId). A
+# page goes through the plugin's release project's releaseStorePage (xena.release), which
+# checks it against both stores' limits first; a new
 # plugin's page is modrinth.draft.md, which nothing publishes, until its release pull request
 # renames it.
 on:
@@ -34,7 +34,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           if [[ $GITHUB_EVENT_NAME == push ]]; then
-            # glob magic: * stops at a slash, so scripts/new-plugin/template/ is left out.
+            # glob magic: * stops at a slash, so only a plugin's own page counts.
             changed=$(git diff --name-only "$BEFORE" HEAD -- ':(glob)*/modrinth.md')
           else
             changed=$(printf '%s\n' ./*/modrinth.md | sed 's#^\./##')
@@ -42,16 +42,12 @@ jobs:
           tasks=""
           for f in $changed; do
             plugin=${f%/modrinth.md}
-            if [[ -f $plugin/common/build.gradle.kts && ! -f $plugin/build.gradle.kts ]]; then
-              # The rewrite's layout: the project on xena.release, found the way release.yml does
-              # (a "<plugin> <path> <version> <folder>" line from releaseInfo), without Gradle here:
-              # the one build file under the plugin's folder that applies it.
-              build=$(grep -l 'id("xena.release")' "$plugin"/*/build.gradle.kts)
-              project=":${build%/build.gradle.kts}"
-              tasks+="${project//\//:}:releaseStorePage "
-            else
-              tasks+=":$plugin:modrinthSyncBody :$plugin:syncAllPagesToHangar "
-            fi
+            # The project on xena.release, found the way release.yml does (a
+            # "<plugin> <path> <version> <folder>" line from releaseInfo), without Gradle here:
+            # the one build file under the plugin's folder that applies it.
+            build=$(grep -l 'id("xena.release")' "$plugin"/*/build.gradle.kts)
+            project=":${build%/build.gradle.kts}"
+            tasks+="${project//\//:}:releaseStorePage "
           done
           echo "tasks=$tasks" >> "$GITHUB_OUTPUT"
       - if: steps.plugins.outputs.tasks != ''

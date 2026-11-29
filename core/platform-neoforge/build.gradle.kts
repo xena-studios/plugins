@@ -73,13 +73,29 @@ sourceSets.test {
     runtimeClasspath += sourceSets.main.get().compileClasspath
 }
 
-// The world hooks are mixins in Mojang's names, which Forge 1.20.1 doesn't run (SRG): its node
-// has none of them, and NeoForgePlatform.world isn't there.
+// The world hooks' mixins on Forge 1.20.1, which runs SRG names: Mixin's annotation processor
+// writes their refmap (what each injection's Mojang-named target is called in SRG) into this jar,
+// and the SRG names of their own shadowed members, which the mod's jar is remapped with once its
+// core is relocated (xena.neoforge-mod). Both go in the jar under fixed names, for the mod's build.
 if (forge) {
-    sourceSets.main {
-        java.exclude("co/xenastudios/core/neoforge/mixin/**")
-        kotlin.exclude("co/xenastudios/core/neoforge/world/**")
-        resources.exclude("xena-world.mixins.json")
+    repositories {
+        maven("https://repo.spongepowered.org/repository/maven-public/") {
+            name = "Sponge"
+            content { includeGroup("org.spongepowered") }
+        }
+    }
+    dependencies {
+        "annotationProcessor"("org.spongepowered:mixin:0.8.5:processor")
+    }
+    val mixin = extensions.getByType<net.neoforged.moddevgradle.legacyforge.dsl.MixinExtension>()
+    mixin.add(sourceSets.main.get(), "xena-world.refmap.json")
+    tasks.jar {
+        // Where ModDevGradle has the processor write them: build/mixin/<refmap>.mappings.tsrg.
+        dependsOn(tasks.compileJava)
+        from(layout.buildDirectory.file("mixin/xena-world.refmap.json.mappings.tsrg")) {
+            into("META-INF/xena")
+            rename { "world-mixins.tsrg" }
+        }
     }
 }
 
@@ -88,7 +104,10 @@ if (forge) {
 tasks.processResources {
     val java = "JAVA_" + minOf(requiredJava.majorVersion.toInt(), 21)
     inputs.property("java", java)
-    filesMatching("xena-world.mixins.json") { expand("java" to java) }
+    // Forge 1.20.1's names the mixins' targets through the refmap (above), which the config names.
+    val refmap = if (forge) "\n  \"refmap\": \"xena-world.refmap.json\"," else ""
+    inputs.property("refmap", refmap)
+    filesMatching("xena-world.mixins.json") { expand("java" to java, "refmap" to refmap) }
 }
 
 tasks.test {

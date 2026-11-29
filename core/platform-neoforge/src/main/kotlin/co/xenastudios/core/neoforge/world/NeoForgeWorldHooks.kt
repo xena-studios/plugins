@@ -21,6 +21,7 @@ import net.neoforged.bus.api.EventPriority as NeoPriority
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent
 import net.neoforged.neoforge.event.server.ServerStartedEvent
+//? if !forge
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
@@ -190,6 +191,11 @@ public class NeoForgeWorldHooks internal constructor(
             done = true
             val game = NeoForge.EVENT_BUS
             game.addListener(NeoPriority.NORMAL, false, ServerStartedEvent::class.java) { event -> WorldPoints.serverStarted(event.server.runningThread) }
+            //? if forge {
+            /*game.addListener(NeoPriority.NORMAL, false, net.minecraftforge.event.TickEvent.ServerTickEvent::class.java) { event ->
+                if (event.phase == net.minecraftforge.event.TickEvent.Phase.START) WorldPoints.tick()
+            }
+            *///?} else
             game.addListener(NeoPriority.NORMAL, false, ServerTickEvent.Pre::class.java) { _ -> WorldPoints.tick() }
             // Last, and only when no mod stopped the death, as Fabric API's AFTER_DEATH.
             game.addListener(NeoPriority.LOWEST, false, LivingDeathEvent::class.java) { event ->

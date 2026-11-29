@@ -1,8 +1,6 @@
 package co.xenastudios.core.neoforge.mixin;
 
 import co.xenastudios.core.neoforge.world.WorldPoints;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
     @Inject(method = "tickNonPassenger", at = @At("HEAD"))
-    private void xena$tickStart(Entity entity, CallbackInfo ci, @Share("xena") LocalBooleanRef pushed) {
-        pushed.set(WorldPoints.heard != 0 && WorldPoints.entity(entity));
+    private void xena$tickStart(Entity entity, CallbackInfo ci) {
+        WorldPoints.entity(entity);
     }
 
     @Inject(method = "tickNonPassenger", at = @At("RETURN"))
-    private void xena$tickEnd(Entity entity, CallbackInfo ci, @Share("xena") LocalBooleanRef pushed) {
-        if (pushed.get()) WorldPoints.pop();
+    private void xena$tickEnd(Entity entity, CallbackInfo ci) {
+        WorldPoints.pop();
     }
 
     @Inject(method = "addFreshEntity", at = @At("HEAD"), cancellable = true)

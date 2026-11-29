@@ -1,8 +1,6 @@
 package co.xenastudios.core.neoforge.mixin;
 
 import co.xenastudios.core.neoforge.world.WorldPoints;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
@@ -26,36 +24,36 @@ public abstract class PlayerGameModeMixin {
     protected ServerPlayer player;
 
     @Inject(method = "destroyBlock", at = @At("HEAD"))
-    private void xena$destroyStart(BlockPos pos, CallbackInfoReturnable<Boolean> cir, @Share("xena") LocalBooleanRef pushed) {
-        pushed.set(WorldPoints.heard != 0 && WorldPoints.player(player, pos));
+    private void xena$destroyStart(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        WorldPoints.player(player, pos);
     }
 
     @Inject(method = "destroyBlock", at = @At("RETURN"))
-    private void xena$destroyEnd(BlockPos pos, CallbackInfoReturnable<Boolean> cir, @Share("xena") LocalBooleanRef pushed) {
-        if (pushed.get()) WorldPoints.pop();
+    private void xena$destroyEnd(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        WorldPoints.pop();
     }
 
     @Inject(method = "useItemOn", at = @At("HEAD"))
     private void xena$useOnStart(ServerPlayer user, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit,
-                                 CallbackInfoReturnable<InteractionResult> cir, @Share("xena") LocalBooleanRef pushed) {
-        pushed.set(WorldPoints.heard != 0 && WorldPoints.player(user, hit.getBlockPos()));
+                                 CallbackInfoReturnable<InteractionResult> cir) {
+        WorldPoints.player(user, hit.getBlockPos());
     }
 
     @Inject(method = "useItemOn", at = @At("RETURN"))
     private void xena$useOnEnd(ServerPlayer user, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit,
-                               CallbackInfoReturnable<InteractionResult> cir, @Share("xena") LocalBooleanRef pushed) {
-        if (pushed.get()) WorldPoints.pop();
+                               CallbackInfoReturnable<InteractionResult> cir) {
+        WorldPoints.pop();
     }
 
     @Inject(method = "useItem", at = @At("HEAD"))
     private void xena$useStart(ServerPlayer user, Level level, ItemStack stack, InteractionHand hand,
-                               CallbackInfoReturnable<InteractionResult> cir, @Share("xena") LocalBooleanRef pushed) {
-        pushed.set(WorldPoints.heard != 0 && WorldPoints.player(user, null));
+                               CallbackInfoReturnable<InteractionResult> cir) {
+        WorldPoints.player(user, null);
     }
 
     @Inject(method = "useItem", at = @At("RETURN"))
     private void xena$useEnd(ServerPlayer user, Level level, ItemStack stack, InteractionHand hand,
-                             CallbackInfoReturnable<InteractionResult> cir, @Share("xena") LocalBooleanRef pushed) {
-        if (pushed.get()) WorldPoints.pop();
+                             CallbackInfoReturnable<InteractionResult> cir) {
+        WorldPoints.pop();
     }
 }

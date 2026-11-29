@@ -159,7 +159,6 @@ co.xenastudios.xteleport.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xteleport.core.bukkit.BukkitPlayers
 co.xenastudios.xteleport.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xteleport.core.bukkit.BukkitCommands
-co.xenastudios.xteleport.core.bukkit.BukkitCommands$Root
 kotlin.jvm.internal.TypeIntrinsics
 kotlin.jvm.functions.Function0
 co.xenastudios.xteleport.core.bukkit.Refresher

@@ -142,6 +142,13 @@ public class BukkitCommands internal constructor(
         }
     }
 
+    /** Whoever ran a command, and what they're told after it, for Paper's path: one object, not a lambda each. */
+    internal inner class Host : java.util.function.Function<CommandSender, CommandSource>, java.util.function.Supplier<CommandFeedback> {
+        override fun apply(sender: CommandSender): CommandSource = Source(sender)
+
+        override fun get(): CommandFeedback = feedback
+    }
+
     /** Who ran a command, as the dispatcher sees them. */
     internal inner class Source(private val sender: CommandSender) : CommandSource {
         override val name: String get() = sender.name
@@ -209,12 +216,8 @@ public class BukkitCommands internal constructor(
 
         // Paper's path, or null (Bukkit's) where the plugin can't ask for Paper's event.
         private fun paper(commands: BukkitCommands, plugin: Plugin, log: Log, known: MutableMap<String, Command>): CommandRegistrar? {
-            val paper = PaperCommands(
-                plugin, log, { commands.Source(it) }, { commands.feedback }, { known.remove(it) },
-                // As on the command map: a command no plugin owns is the server's (Paper's map shows
-                // Brigadier's commands as Bukkit ones).
-                { label -> known[label].let { it != null && it !is PluginIdentifiableCommand } },
-            )
+            val host = commands.Host()
+            val paper = PaperCommands(plugin, log, host, host, known)
             return try {
                 paper.listen()
                 paper

@@ -160,7 +160,6 @@ co.xenastudios.zchat.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.zchat.core.bukkit.BukkitPlayers
 co.xenastudios.zchat.core.bukkit.BukkitCommands$Companion
 co.xenastudios.zchat.core.bukkit.BukkitCommands
-co.xenastudios.zchat.core.bukkit.BukkitCommands$Root
 kotlin.jvm.internal.TypeIntrinsics
 kotlin.jvm.functions.Function0
 co.xenastudios.zchat.core.bukkit.Refresher

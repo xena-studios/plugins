@@ -165,7 +165,6 @@ co.xenastudios.xbackup.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xbackup.core.bukkit.BukkitPlayers
 co.xenastudios.xbackup.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xbackup.core.bukkit.BukkitCommands
-co.xenastudios.xbackup.core.bukkit.BukkitCommands$Root
 kotlin.jvm.internal.TypeIntrinsics
 kotlin.jvm.functions.Function0
 co.xenastudios.xbackup.core.bukkit.Refresher

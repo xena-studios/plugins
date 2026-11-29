@@ -158,7 +158,6 @@ co.xenastudios.xplots.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xplots.core.bukkit.BukkitPlayers
 co.xenastudios.xplots.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xplots.core.bukkit.BukkitCommands
-co.xenastudios.xplots.core.bukkit.BukkitCommands$Root
 kotlin.jvm.internal.TypeIntrinsics
 kotlin.jvm.functions.Function0
 co.xenastudios.xplots.core.bukkit.Refresher

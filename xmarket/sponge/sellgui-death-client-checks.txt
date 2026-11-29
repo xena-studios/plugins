@@ -1,0 +1,5 @@
+# A real client on Sponge dying with xMarket's /sellgui open (scripts/budgets/bots/client.js,
+# xmarket-death), with xMoney beside it, after xmoney-client-checks.txt: a diamond and a bedrock put
+# in its chest, then the client dies. The deposit ends before the death's drops (SpongeMenus): the
+# diamond is sold and paid once, the bedrock drops once with the rest, and nothing comes back.
+client: --plugin xmarket-death --xmoney

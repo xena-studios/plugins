@@ -37,6 +37,11 @@ import net.kyori.adventure.text.Component as AdventureComponent
  * custom name, `xstats-board:<id>`: one is reused as its chunk's entities load again, and one whose
  * board is gone (removed while its chunk was unloaded) is removed as they load. Its text is the
  * display's `DISPLAY_NAME`, which SpongeAPI maps to the text it shows. All of it on the server thread.
+ *
+ * A chunk's saved entities are taken from the load event's own chunk ([held]): Sponge fires it
+ * before they're in the world's lookups, which for a few ticks don't find them (a lookup then made a
+ * second display after a restart). For the same reason nothing is spawned in a chunk whose entities
+ * haven't loaded yet ([entitiesLoaded]): its load event will place the board.
  */
 internal class SpongeBoards private constructor(
     private val platform: SpongePlatform,
@@ -54,6 +59,9 @@ internal class SpongeBoards private constructor(
     private val texts = ConcurrentHashMap<Int, AdventureComponent>()
 
     private val waiting = ConcurrentHashMap.newKeySet<Int>()
+
+    // Each board's display as its chunk's entities loaded, before the world's lookups find it.
+    private val held = ConcurrentHashMap<Int, Entity>()
 
     override fun spot(player: PlayerRef): Store.BoardRow? {
         if (!Sponge.isServerAvailable()) return null
@@ -77,17 +85,21 @@ internal class SpongeBoards private constructor(
         val world = world(row.world) ?: return
         if (!world.isChunkLoaded(floor(row.x).toInt() shr 4, 0, floor(row.z).toInt() shr 4, false)) return
         val text = texts[row.id] ?: return
-        val found = displays(world, row)
+        val found = (listOfNotNull(held[row.id]?.takeUnless { it.isRemoved }) + displays(world, row)).distinct()
         if (found.isEmpty()) {
+            // Its chunk's saved entities (this board's display among them) are still to come.
+            if (!entitiesLoaded(world, floor(row.x).toInt() shr 4, floor(row.z).toInt() shr 4)) return
             val display = world.createEntity(type, Vector3d(row.x, row.y, row.z))
             display.offer(Keys.CUSTOM_NAME, AdventureComponent.text(PREFIX + row.id))
             display.offer(Keys.IS_CUSTOM_NAME_VISIBLE, false)
             Billboard.vertical(display)
             display.offer(Keys.DISPLAY_NAME, text)
             world.spawnEntity(display)
+            held[row.id] = display
             return
         }
         found[0].offer(Keys.DISPLAY_NAME, text)
+        held[row.id] = found[0]
         // A second one, as from a crash before a removal was saved: only one stays.
         for (extra in found.drop(1)) extra.remove()
     }
@@ -95,6 +107,7 @@ internal class SpongeBoards private constructor(
     override fun remove(row: Store.BoardRow) {
         texts.remove(row.id)
         platform.scheduler.run(Where.Global) {
+            held.remove(row.id)?.remove()
             val world = world(row.world) ?: return@run
             for (display in displays(world, row)) display.remove()
         }
@@ -127,17 +140,22 @@ internal class SpongeBoards private constructor(
     }
 
     // A chunk's entities loaded: its boards' displays are shown again, orphans removed, next tick.
+    // The displays come from the event's chunk, which has them before the world's lookups do.
     private fun loaded(event: ChunkEvent.WorldScoped) {
         val rows = rows
         if (rows.isEmpty()) return
         val key = event.worldKey()
         val chunk = event.chunkPosition()
+        val loaded = loadedEntities(event).filter { it.type() == type }
         platform.scheduler.run(Where.Global) {
-            val world = Sponge.server().worldManager().world(key).orElse(null) ?: return@run
-            val x = chunk.x() shl 4
-            val z = chunk.z() shl 4
-            val box = AABB.of(Vector3d(x.toDouble(), world.min().y().toDouble(), z.toDouble()), Vector3d(x + 16.0, world.max().y() + 1.0, z + 16.0))
-            for (entity in world.entities(box) { it.type() == type }) orphan(entity)
+            Sponge.server().worldManager().world(key).orElse(null) ?: return@run
+            for (entity in loaded) {
+                if (entity.isRemoved || orphan(entity)) continue
+                val id = board(entity) ?: continue
+                val before = held.put(id, entity)
+                // A second one, as from a crash before a removal was saved: only one stays.
+                if (before != null && before !== entity && !before.isRemoved) entity.remove().also { held[id] = before }
+            }
             val name = name(key)
             for (row in rows) {
                 if (full(row.world) == full(name) && floor(row.x).toInt() shr 4 == chunk.x() && floor(row.z).toInt() shr 4 == chunk.z()) place(row)
@@ -145,10 +163,43 @@ internal class SpongeBoards private constructor(
         }
     }
 
-    private fun orphan(display: Entity) {
-        val id = board(display) ?: return
-        if (known && rows.none { it.id == id }) display.remove()
+    // Removes [display] if its board is gone, and says so.
+    private fun orphan(display: Entity): Boolean {
+        val id = board(display) ?: return false
+        if (!known || rows.any { it.id == id }) return false
+        display.remove()
+        held.remove(id, display)
+        return true
     }
+
+    /** What the load event's chunk holds (`ChunkEvent.Entities.Load.chunk()`, API 17, by name). */
+    private fun loadedEntities(event: ChunkEvent.WorldScoped): List<Entity> = try {
+        val chunk = event.javaClass.getMethod("chunk").invoke(event) as org.spongepowered.api.world.volume.entity.EntityVolume
+        chunk.entities().toList()
+    } catch (e: ReflectiveOperationException) {
+        emptyList()
+    }
+
+    /**
+     * Whether the chunk at [chunkX], [chunkZ] has its saved entities loaded: Minecraft's own
+     * `ServerLevel.areEntitiesLoaded`, which Sponge's world is, by name (Mojang's on every line).
+     * True when it can't be asked, as before.
+     */
+    private fun entitiesLoaded(world: ServerWorld, chunkX: Int, chunkZ: Int): Boolean {
+        val method = areEntitiesLoaded ?: try {
+            world.javaClass.getMethod("areEntitiesLoaded", Long::class.javaPrimitiveType).also { areEntitiesLoaded = it }
+        } catch (e: ReflectiveOperationException) {
+            return true
+        }
+        return try {
+            method.invoke(world, (chunkX.toLong() and 0xFFFFFFFFL) or ((chunkZ.toLong() and 0xFFFFFFFFL) shl 32)) as Boolean
+        } catch (e: ReflectiveOperationException) {
+            true
+        }
+    }
+
+    @Volatile
+    private var areEntitiesLoaded: java.lang.reflect.Method? = null
 
     private fun board(entity: Entity): Int? {
         val name = entity.get(Keys.CUSTOM_NAME).orElse(null)?.let(::plain) ?: return null

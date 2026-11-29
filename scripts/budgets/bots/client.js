@@ -7,7 +7,7 @@
 // and quit in the family's player cache, with the language) is xSample's PlatformCheck. Prints
 // each check, then CLIENT PASS and exits 0, or CLIENT FAIL and exits 1.
 //
-//   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xplots|xstats|xstats-family|xstats-network] [--zchat] [--xmoney]
+//   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xplots|xstats|xstats-family|xstats-network|xmarket-death] [--zchat] [--xmoney]
 //     [--version 1.21.11] [--forge xena:xsample] [--vote-port 8192] [--vote-token <token>] [--fabric] [--sponge] [--minestom] [--fixed-language]
 //
 // --plugin picks whose commands it checks: xSample's (the default), xUtilities' (/fly,
@@ -37,7 +37,8 @@
 // (xvote-network: the votes sent to the proxy's receiver, Friend paid on lobby as Friend first
 // joins, then on game, where Friend moved, and Joiner on lobby), or xMarket's (with --xmoney: /shop's
 // menus, a category and the amount screen clicked through to a purchase that xMoney debits, /sell
-// hand that it credits, /shop buy and /worth, all in German), or xBackup's (Joiner builds, backs
+// hand that it credits, /shop buy and /worth, all in German), or xMarket's /sellgui with a death
+// while it's open (xmarket-death: what has a price sold, the rest dropped once, nothing back), or xBackup's (Joiner builds, backs
 // up and plans, stages and calls off a restore of the world, all in German, with /backup's
 // completion; Friend, no operator, is refused), or xLimits' (with xlimits/bukkit's
 // boot seed, a cap of 3 cows and 1 hopper per chunk: /xlimits here in German, three cows
@@ -682,6 +683,7 @@ async function run () {
   if (plugin === 'xvote') return xvote()
   if (plugin === 'xvote-network') return xvoteNetwork()
   if (plugin === 'xmarket') return xmarket()
+  if (plugin === 'xmarket-death') return xmarketDeath()
   if (plugin === 'xvanish-network') return xvanishNetwork()
   if (plugin === 'xrewind') return xrewind()
   if (plugin === 'xlimits') return xlimits()
@@ -766,6 +768,73 @@ async function xmarket () {
   await sleep(500)
   await command('/worth', de('Stone verkauft sich für $0.30 pro Stück, $19.20 für 64.', 'Stone sells for $0.30 each, $19.20 for 64.'), '/worth prices the held stack')
   if (withXMoney) await command('/balance', de('Kontostand: $796.00', 'Balance: $796.00'), 'xMoney took 200 and 64, and paid 60')
+  finish()
+}
+
+// xMarket's /sellgui with a death while it's open (xmarket-death, with --xmoney): a diamond, which
+// has a price, and a bedrock, which hasn't, put in its chest, then Joiner dies with it open. Nothing
+// may be lost or come twice: the diamond is sold (xMoney pays $60), the bedrock drops once with the
+// rest of what Joiner carried, the chest keeps nothing, and the respawned Joiner has nothing back.
+async function xmarketDeath () {
+  const title = (w) => JSON.stringify(w && w.title)
+  const count = (name) => bot.inventory.items().filter((i) => i.name === name).reduce((n, i) => n + i.count, 0)
+  const opened = (ms = 8000) => new Promise((resolve) => {
+    const timer = setTimeout(() => { bot.removeListener('windowOpen', on); resolve(null) }, ms)
+    const on = (w) => { clearTimeout(timer); resolve(w) }
+    bot.once('windowOpen', on)
+  })
+  // How many dropped item entities of [item] the server has, as a scoreboard reads it back.
+  const dropped = async (item) => {
+    bot.chat(`/execute store result score #${item} xmarket_drops if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:${item}"}}]`)
+    await sleep(500)
+    const from = heard.length
+    bot.chat(`/scoreboard players get #${item} xmarket_drops`)
+    const line = await hear(`#${item}`, from)
+    const m = line && line.match(/(\d+)\s*\[/)
+    return m ? Number(m[1]) : null
+  }
+  // Joiner's balance through xMoney, as /balance says it: an earlier scenario may have spent some.
+  const balance = async () => {
+    const from = heard.length
+    bot.chat('/balance')
+    const line = await hear(de('Kontostand', 'Balance'), from)
+    const m = line && line.match(/\$([\d,]+\.\d\d)/)
+    return m ? Number(m[1].replace(/,/g, '')) : null
+  }
+  await command('/gamerule keepInventory false', '', 'the world drops what a player carries at death')
+  await command('/scoreboard objectives add xmarket_drops dummy', '', 'a scoreboard to count the drops')
+  const before = withXMoney ? await balance() : null
+  bot.chat(`/give ${username} minecraft:diamond 1`)
+  bot.chat(`/give ${username} minecraft:bedrock 1`)
+  await sleep(1500)
+  check('the client holds a diamond and a bedrock', count('diamond') === 1 && count('bedrock') === 1, `holds ${count('diamond')} diamond, ${count('bedrock')} bedrock`)
+  let w = opened()
+  bot.chat('/sellgui')
+  w = await w
+  check('/sellgui opens its chest', w != null, `window ${title(w)}`)
+  if (!w) return finish()
+  // Shift-clicks from the client's own slots (after the chest's) move each into the chest.
+  for (const name of ['diamond', 'bedrock']) {
+    const slot = w.slots.findIndex((s, i) => i >= w.inventoryStart && s && s.name === name)
+    try { await bot.clickWindow(slot, 0, 1) } catch (e) { /* the server's answer decides */ }
+    await sleep(500)
+  }
+  const inChest = (name) => w.slots.filter((s, i) => i < w.inventoryStart && s && s.name === name).length
+  check('both are in the chest', inChest('diamond') === 1 && inChest('bedrock') === 1, `chest ${JSON.stringify(w.slots.slice(0, w.inventoryStart).filter(Boolean).map((s) => s.name))}`)
+  const died = new Promise((resolve) => bot.once('death', resolve))
+  bot.chat('/kill')
+  await Promise.race([died, sleep(8000)])
+  await new Promise((resolve) => bot.once('spawn', resolve)).catch(() => {})
+  await sleep(2000)
+  check('the respawned client has nothing back', count('diamond') === 0 && count('bedrock') === 0, `holds ${count('diamond')} diamond, ${count('bedrock')} bedrock`)
+  const bedrock = await dropped('bedrock')
+  check('the bedrock dropped once where the client died', bedrock === 1, `${bedrock} bedrock items on the ground`)
+  const diamond = await dropped('diamond')
+  check('the diamond was sold, not dropped', diamond === 0, `${diamond} diamond items on the ground`)
+  if (withXMoney) {
+    const after = await balance()
+    check("xMoney paid the diamond's $60, once", before != null && after != null && Math.abs(after - before - 60) < 0.001, `balance ${before} before, ${after} after`)
+  }
   finish()
 }
 

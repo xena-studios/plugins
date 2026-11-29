@@ -1,0 +1,14 @@
+# The first boot of the restart check (board-restart-checks.txt): a board placed and shown, then
+# the server stops, its display saved with its chunk.
+logged: Stats ready
+run: forceload add 0 0
+expect: Marked
+run: xstats board add kills all overworld 0.5 80 0.5
+expect: Placed board 1
+run: xstats save
+expect: Saved 0 players
+run: execute positioned 0.5 80 0.5 if entity @e[type=minecraft:text_display,distance=..1] run say BOARD SHOWN
+expect: BOARD SHOWN
+# Unloaded before the stop (some lines keep a forceload across a restart), so the next boot loads it.
+run: forceload remove 0 0
+expect: Unmarked

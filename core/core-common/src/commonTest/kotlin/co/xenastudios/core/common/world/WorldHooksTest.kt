@@ -109,4 +109,25 @@ class WorldHooksTest {
         assertEquals(1, heard)
         assertTrue(log.errors.isNotEmpty())
     }
+
+    @Test
+    fun aChangeSaysWhereItSpreadFromAndFlowsAreHeardOnlyByName() {
+        val world = FakeWorld(RecordingLog())
+        val every = ArrayList<BlockChange>()
+        val flows = ArrayList<BlockChange>()
+        world.onBlockChange(WorldHooks.ALL_CAUSES) { every += it }
+        assertFalse(WorldHook.BLOCK_FLOW in world.active, "every cause but flows")
+        val piston = FakeWorld.at("world", 16, 64, -3)
+        val pushed = world.change(spot, "minecraft:air", "minecraft:stone", ChangeCause.PISTON, source = "minecraft:piston", from = piston)!!
+        assertTrue(pushed.isSpread)
+        assertEquals(listOf(16, 64, -3), listOf(pushed.fromX, pushed.fromY, pushed.fromZ))
+        val broken = world.change(spot, "minecraft:stone", "minecraft:air", player = alex, playerName = "Alex")!!
+        assertFalse(broken.isSpread)
+        assertEquals(listOf(17, 64, -3), listOf(broken.fromX, broken.fromY, broken.fromZ))
+        assertNull(world.change(spot, "minecraft:air", "minecraft:water", ChangeCause.FLOW, source = "minecraft:water", from = piston))
+        world.onBlockChange(setOf(ChangeCause.FLOW)) { flows += it; it.isCancelled = true }
+        assertTrue(world.change(spot, "minecraft:air", "minecraft:water", ChangeCause.FLOW, source = "minecraft:water", from = piston)!!.isCancelled)
+        assertEquals(1, flows.size)
+        assertEquals(2, every.size, "a listener for every cause doesn't hear flows")
+    }
 }

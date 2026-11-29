@@ -85,6 +85,7 @@ internal class BukkitWorldHooks(
             WorldHook.BLOCK_FLUID -> Flows(this)
             WorldHook.BLOCK_ENTITY -> EntityBlocks(this, players = false)
             WorldHook.BLOCK_DECAY -> Decays(this)
+            WorldHook.BLOCK_FLOW -> Flowing(this)
             WorldHook.CONTAINER -> Containers(this)
             WorldHook.CONTAINER_HOPPER -> Hoppers(this)
             WorldHook.ENTITY_SPAWN -> Spawns(this)
@@ -160,11 +161,12 @@ internal class BukkitWorldHooks(
         source: String?,
         cancelled: Boolean,
         cancellable: Boolean = true,
+        from: Block = block,
     ): BlockChange {
         val world = block.world
         val event = BlockChange(
             ref(world), block.x, block.y, block.z, BukkitBlock(before), BukkitBlock(after), cause,
-            player?.let(::ref), player?.name, if (player == null) source else null, cancellable, world,
+            player?.let(::ref), player?.name, if (player == null) source else null, cancellable, world, from.x, from.y, from.z,
         )
         if (cancelled) event.isCancelled = true
         return fire(event)

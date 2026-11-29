@@ -91,6 +91,7 @@ public object WorldPoints {
 
     /** A new tick: frames a method left behind (it threw) are dropped. */
     internal fun tick() {
+        if (exploded.isNotEmpty()) exploded.clear()
         if (depth != 0) {
             for (i in 0 until depth) {
                 players[i] = null
@@ -116,6 +117,11 @@ public object WorldPoints {
     }
 
     private fun blank() = push(BLANK, null, null)
+
+    private fun blankAndGo(): Int {
+        blank()
+        return PUSHED
+    }
 
     /** Ends the entry its method's start pushed. */
     @JvmStatic
@@ -146,18 +152,71 @@ public object WorldPoints {
         push(ChangeCause.EXPLOSION.ordinal, indirect as? ServerPlayer, source)
     }
 
-    /** Fire's tick starts: the blocks it burns are fire's. */
+    // Blocks an explosion's list was heard for, so the blast's own sets of them aren't heard again.
+    private val exploded = HashSet<BlockPos>()
+
+    /**
+     * An explosion is about to destroy [blocks] in [level]: each is heard now, while it's all
+     * still there, and the ones a listener stops come out of the list (as Bukkit does), so they
+     * stay with nothing dropped. Returns the list to destroy, [blocks] itself if nothing changed.
+     */
     @JvmStatic
-    public fun fire() {
-        if (!hears(WorldHook.BLOCK_FIRE)) return blank()
-        push(ChangeCause.FIRE.ordinal, null, "minecraft:fire")
+    public fun exploding(level: Level, blocks: MutableList<BlockPos>): MutableList<BlockPos> {
+        exploded.clear()
+        if (!hears(WorldHook.BLOCK_EXPLOSION) || level !is ServerLevel || !onServerThread() || blocks.isEmpty()) return blocks
+        var top = minOf(depth, MAX) - 1
+        while (top >= 0 && kinds[top] != ChangeCause.EXPLOSION.ordinal) top--
+        val player = if (top >= 0) players[top] else null
+        val source = if (top >= 0) sources[top] as? String else "minecraft:explosion"
+        val air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+        var kept: ArrayList<BlockPos>? = null
+        for (i in blocks.indices) {
+            val pos = blocks[i]
+            val before = level.getBlockState(pos)
+            var cancelled = false
+            if (!before.isAir) for (hook in hooks) if (hook.blockChange(level, pos, before, air, ChangeCause.EXPLOSION, player, source, true)) cancelled = true
+            if (cancelled) {
+                if (kept == null) kept = ArrayList<BlockPos>(blocks.size).also { it.addAll(blocks.subList(0, i)) }
+            } else {
+                exploded += pos
+                kept?.add(pos)
+            }
+        }
+        return kept ?: blocks
     }
 
-    /** A fluid spreads into a block. */
+    /** Fire's tick starts at [at]: the blocks it burns are fire's, and can be kept (burning drops nothing). */
     @JvmStatic
-    public fun fluid(fluid: net.minecraft.world.level.material.FlowingFluid) {
-        if (!hears(WorldHook.BLOCK_FLUID)) return blank()
-        push(ChangeCause.FLUID.ordinal, null, fluid.source)
+    public fun fire(at: BlockPos) {
+        if (!hears(WorldHook.BLOCK_FIRE)) return blank()
+        push(ChangeCause.FIRE.ordinal, null, "minecraft:fire", at)
+    }
+
+    /**
+     * A fluid is about to spread from the block beside [pos] (against [direction]) into it, as
+     * [state]: its flow is heard as [ChangeCause.FLOW], and a block it would destroy as
+     * [ChangeCause.FLUID], here, before anything drops, so either can stop it. [STOP] says to
+     * stop the spread (nothing was pushed); [PUSHED] that the mixin's end pops; [GO] neither.
+     */
+    @JvmStatic
+    public fun fluid(fluid: net.minecraft.world.level.material.FlowingFluid, level: net.minecraft.world.level.LevelAccessor, pos: BlockPos, direction: Direction, state: net.minecraft.world.level.material.FluidState): Int {
+        val flows = hears(WorldHook.BLOCK_FLOW)
+        val destroys = hears(WorldHook.BLOCK_FLUID)
+        if ((!flows && !destroys) || level !is ServerLevel || !onServerThread()) return blankAndGo()
+        val before = level.getBlockState(pos)
+        val after = state.createLegacyBlock()
+        val from = pos.relative(direction.opposite)
+        val source = Names.fluid(fluid.source)
+        var cancelled = false
+        for (hook in hooks) {
+            if (flows && hook.blockChange(level, pos, before, after, ChangeCause.FLOW, null, source, true, from)) cancelled = true
+            if (destroys && !Names.spreadable(before) && hook.blockChange(level, pos, before, after, ChangeCause.FLUID, null, source, true, from)) cancelled = true
+        }
+        if (cancelled) return STOP
+        // Heard: its own block isn't heard again as it's set; what else changes meanwhile is the fluid's.
+        if (!destroys) return blankAndGo()
+        push(ChangeCause.FLUID.ordinal, null, fluid.source, pos)
+        return PUSHED
     }
 
     /** An entity's tick starts: the blocks it changes are its own (a player's are theirs). */
@@ -196,8 +255,13 @@ public object WorldPoints {
         val before = level.getBlockState(pos)
         if (before === state) return false
         when (cause) {
-            // What fire and fluids spread into isn't a change: only what they destroy.
-            ChangeCause.FIRE, ChangeCause.FLUID -> if (Names.spreadable(before)) return false
+            // What fire spreads into isn't a change: only what it destroys.
+            ChangeCause.FIRE -> if (Names.spreadable(before)) return false
+            // A fluid's own block was heard as it started (fluid); what else changes meanwhile is
+            // its, if it destroys something.
+            ChangeCause.FLUID -> if (Names.spreadable(before) || pos == clicked[top]) return false
+            // The blocks in an explosion's list were heard before it (exploding).
+            ChangeCause.EXPLOSION -> if (pos in exploded) return false
             // An entity pressing a plate or a tripwire isn't a change to the block; one turning
             // farmland to dirt or taking a block is.
             ChangeCause.ENTITY -> if (before.block === state.block) return false
@@ -210,9 +274,14 @@ public object WorldPoints {
             is String -> from
             else -> null
         }
+        // Stopping it here leaves the block as it was with nothing dropped: a player's change, fire's
+        // (burning drops nothing), and an entity's that doesn't take the block away (an
+        // enderman taking one has it already, a ravager's has dropped).
+        val cancellable = cause == ChangeCause.PLAYER || cause == ChangeCause.FIRE || (cause == ChangeCause.ENTITY && !state.isAir)
+        val from = if (cause == ChangeCause.FIRE) clicked[top] ?: pos else pos
         var cancelled = false
         for (hook in hooks) {
-            if (hook.blockChange(level, pos, before, state, cause, player, source, cause == ChangeCause.PLAYER)) cancelled = true
+            if (hook.blockChange(level, pos, before, state, cause, player, source, cancellable, from)) cancelled = true
         }
         return cancelled
     }
@@ -237,13 +306,13 @@ public object WorldPoints {
         for (hook in hooks) {
             if (!hook.hearsHook(WorldHook.BLOCK_PISTON)) continue
             for (broken in resolver.toDestroy) {
-                if (hook.blockChange(level, broken, level.getBlockState(broken), air, ChangeCause.PISTON, null, source, true)) cancelled = true
+                if (hook.blockChange(level, broken, level.getBlockState(broken), air, ChangeCause.PISTON, null, source, true, pos)) cancelled = true
             }
             for ((to, state) in arriving) {
-                if (hook.blockChange(level, to, level.getBlockState(to), state, ChangeCause.PISTON, null, source, true)) cancelled = true
+                if (hook.blockChange(level, to, level.getBlockState(to), state, ChangeCause.PISTON, null, source, true, pos)) cancelled = true
             }
             for (from in toPush) {
-                if (from !in arriving && hook.blockChange(level, from, level.getBlockState(from), air, ChangeCause.PISTON, null, source, true)) cancelled = true
+                if (from !in arriving && hook.blockChange(level, from, level.getBlockState(from), air, ChangeCause.PISTON, null, source, true, pos)) cancelled = true
             }
         }
         return cancelled
@@ -350,6 +419,11 @@ public object WorldPoints {
     }
 
     private val CAUSES = ChangeCause.entries.toTypedArray()
+
+    /** What [fluid] says: stop the spread; the mixin's end pops; neither. */
+    public const val STOP: Int = 2
+    public const val PUSHED: Int = 1
+    public const val GO: Int = 0
 
     private val BLOCK_BITS: Int = ChangeCause.entries.fold(0) { bits, cause -> bits or (1 shl WorldHook.of(cause).ordinal) }
 

@@ -101,11 +101,12 @@ public class FabricWorldHooks internal constructor(
         player: ServerPlayer?,
         source: String?,
         cancellable: Boolean,
+        from: BlockPos = pos,
     ): Boolean {
         if (!hears(cause)) return false
         val event = BlockChange(
             ref(level), pos.x, pos.y, pos.z, Names.data(before), Names.data(after), cause,
-            player?.ref, player?.scoreboardName, if (player == null) source else null, cancellable, level,
+            player?.ref, player?.scoreboardName, if (player == null) source else null, cancellable, level, from.x, from.y, from.z,
         )
         return fire(event).isCancelled
     }

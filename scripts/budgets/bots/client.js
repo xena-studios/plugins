@@ -317,6 +317,14 @@ async function xteleport () {
   // A home, then away with vanilla /tp, then /home brings Joiner back: replies from lang/de.yml.
   await command('/sethome base', de('Zuhause gesetzt: base.', 'Set home base.'), '/sethome answers the player in German')
   const home = bot.entity.position.clone()
+  // Somewhere to stand 40 blocks away, at the same height: off a hill the fall can kill Joiner
+  // (Spigot 1.8.8 on #349), and a respawn reads as /home failing. Minestom's floor is flat.
+  if (!onMinestom) {
+    bot.chat('/fill ~-1 ~ ~39 ~1 ~2 ~41 minecraft:air')
+    await sleep(500)
+    bot.chat('/setblock ~ ~-1 ~40 minecraft:stone')
+    await sleep(500)
+  }
   bot.chat(`/tp ${username} ~ ~ ~40`)
   await sleep(1500)
   check('vanilla /tp moved the player away', distance(bot.entity.position, home) > 30, `at ${bot.entity.position}, home ${home}`)

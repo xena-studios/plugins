@@ -43,6 +43,50 @@
       "enabled": false
     },
     {
+      "description": "The text and proxy APIs the core compiles against are floors, compile-only, since servers ship their own (gradle/libs.versions.toml): Adventure 4.7.0 is what Paper 1.16.5 bundles, bungeecord-chat 1.16-R0.4 the oldest on Maven Central, Velocity 3.4.0 the first Velocity on Java 21. A newer one, a minor too, lets a call older servers lack compile; Adventure 5 (Velocity 4, Minestom) changed return types that code compiled against it would link to, so Adventure 4.7 servers couldn't run it. One jar runs Velocity 3.4 to 4.x already (boot cells 3.4.0, 3.5.1, 4.3.1). Raised by hand only when a floor is dropped (decisions/2026-11-29-dependency-majors-held.md).",
+      "matchFileNames": [
+        "gradle/libs.versions.toml"
+      ],
+      "matchPackageNames": [
+        "net.kyori:adventure-api",
+        "net.md-5:bungeecord-chat",
+        "com.velocitypowered:velocity-api"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The SpongeAPI and Minestom floors (`spongeapi`, API 8 for SpongeVanilla 1.16.5; `minestom`, the last 1.21.11 build), which every Sponge jar and Minestom library compiles against so nothing newer is called. Their `-newest` entries, which the shrunk jars are checked against, still update. Raising a floor drops servers, so it's done by hand (decisions/2026-11-28-platform-sponge.md, decisions/2026-11-28-platform-minestom.md, decisions/2026-11-29-dependency-majors-held.md).",
+      "matchFileNames": [
+        "gradle/libs.versions.toml"
+      ],
+      "matchPackageNames": [
+        "org.spongepowered:spongeapi",
+        "net.minestom:minestom"
+      ],
+      "matchCurrentVersion": "/^8\\.|-1\\.21\\.11$/",
+      "enabled": false
+    },
+    {
+      "description": "docs/pnpm-workspace.yaml overrides Miniflare's undici 7 (below 7.30.1) with the patched 7.30.1. The override fixes 7 in place; undici 8 would hand Miniflare a major it wasn't built for, so it stays on 7 and is dropped once Wrangler's Miniflare depends on a fixed 7.",
+      "matchFileNames": [
+        "docs/pnpm-workspace.yaml"
+      ],
+      "matchPackageNames": [
+        "undici"
+      ],
+      "allowedVersions": "<8"
+    },
+    {
+      "description": "The site's @types/node is the oldest Node it supports (docs/package.json engines, Node 24), so its code calls nothing newer; CI runs the newest LTS (setup-node). Raised with the engines floor, by hand.",
+      "matchFileNames": [
+        "docs/package.json"
+      ],
+      "matchPackageNames": [
+        "@types/node"
+      ],
+      "allowedVersions": "<25"
+    },
+    {
       "description": "Third-party actions run with the repo's secrets, so they're pinned to a commit (CodeQL flags tags, which can be moved); Renovate keeps the pins current. GitHub's own actions stay on tags.",
       "matchManagers": [
         "github-actions"

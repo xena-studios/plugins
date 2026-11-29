@@ -4,6 +4,7 @@
 com/destroystokyo/paper/event/block/TNTPrimeEvent
 io/papermc/paper/command/brigadier/CommandSourceStack
 io/papermc/paper/command/brigadier/Commands
+io/papermc/paper/command/brigadier/argument/CustomArgumentType
 io/papermc/paper/plugin/bootstrap/PluginProviderContext
 io/papermc/paper/plugin/configuration/PluginMeta
 io/papermc/paper/plugin/lifecycle/event/LifecycleEventManager

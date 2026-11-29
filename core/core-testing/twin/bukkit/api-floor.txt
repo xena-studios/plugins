@@ -3,6 +3,7 @@
 # here (decisions/2026-11-28-api-floor-check.md); updateApiFloor rewrites it from the jar.
 io/papermc/paper/command/brigadier/CommandSourceStack
 io/papermc/paper/command/brigadier/Commands
+io/papermc/paper/command/brigadier/argument/CustomArgumentType
 io/papermc/paper/plugin/lifecycle/event/LifecycleEventManager
 io/papermc/paper/plugin/lifecycle/event/handler/LifecycleEventHandler
 io/papermc/paper/plugin/lifecycle/event/registrar/ReloadableRegistrarEvent

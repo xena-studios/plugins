@@ -4,6 +4,7 @@
 com/destroystokyo/paper/profile/PlayerProfile
 io/papermc/paper/command/brigadier/CommandSourceStack
 io/papermc/paper/command/brigadier/Commands
+io/papermc/paper/command/brigadier/argument/CustomArgumentType
 io/papermc/paper/connection/PlayerConfigurationConnection
 io/papermc/paper/event/player/AsyncPlayerSpawnLocationEvent
 io/papermc/paper/plugin/bootstrap/PluginProviderContext

@@ -117,13 +117,18 @@ internal class SpongeVoteServer(private val platform: SpongePlatform, private va
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.let { platform.permissions.has(it, node) } ?: false
 
+    // At once when already on the server thread, as a reward is (paid in its player's task, which
+    // found them online): scheduled, it ran a tick later, and a player who left in that tick (a
+    // client that quits on the thanks, a slow tick) was gone by then, "No player was found".
     override fun dispatch(line: String) {
-        platform.scheduler.run(Where.Global) {
-            try {
-                Sponge.server().commandManager().process(line)
-            } catch (e: Exception) {
-                platform.log.warn("Couldn't run /$line: $e")
-            }
+        if (platform.scheduler.owns(Where.Global)) process(line) else platform.scheduler.run(Where.Global) { process(line) }
+    }
+
+    private fun process(line: String) {
+        try {
+            Sponge.server().commandManager().process(line)
+        } catch (e: Exception) {
+            platform.log.warn("Couldn't run /$line: $e")
         }
     }
 

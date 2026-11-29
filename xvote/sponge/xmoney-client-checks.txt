@@ -7,6 +7,11 @@ logged: Money rewards are paid through xMoney.
 client: --plugin xvote --xmoney --vote-token xvote-boot-test --timeout 120
 logged: Vote for Friend from PlanetMinecraft.com (v2): held until Friend first joins.
 logged: Paying Friend for 1 votes from while they were away.
+# The reward's diamond and sound (Minecraft's /give and /playsound on Sponge) reach Friend, who
+# quits the moment the thanks arrive: they run in the same server tick as the thanks, not a tick
+# later, when a Friend who left at once is gone ("No player was found").
+logged: Gave 1 [Diamond] to Friend
+logged: Played sound minecraft:entity.player.levelup to Friend
 logged: Vote for Joiner from PlanetMinecraft.com (v2): paid.
 run: eco history Joiner
 expect: xVote

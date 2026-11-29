@@ -269,21 +269,23 @@ check "xMarket's Sponge adapter" xmarket/sponge/src/main/kotlin/co/xenastudios/x
 check "xMarket's Fabric mod (platform-fabric's build)" xmarket/fabric/src/main/kotlin/co/xenastudios/xmarket/fabric/FabricMarketServer.kt \
   $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build :xmarket:sponge:build\nchecks=\nboot=fabric'
 check "xVote's common code" xvote/common/src/commonMain/kotlin/co/xenastudios/xvote/Votes.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
 check "xVote's API" xvote/api/src/commonMain/kotlin/co/xenastudios/xvote/api/XVoteApi.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
 check "xVote's receiver" xvote/common/src/jvmMain/kotlin/co/xenastudios/xvote/receiver/Receiver.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
 check "xVote's Bukkit adapter" xvote/bukkit/src/main/kotlin/co/xenastudios/xvote/bukkit/BukkitVoteServer.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit'
 check "xVote's family checks" xvote/bukkit/xmoney-checks.txt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=bukkit'
 check "xVote's Fabric mod (platform-fabric's build)" xvote/fabric/src/main/kotlin/co/xenastudios/xvote/fabric/XVoteMod.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=fabric'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=fabric'
+check "xVote's Minestom library" xvote/minestom/src/main/kotlin/co/xenastudios/xvote/minestom/MinestomVoteServer.kt \
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=minestom'
 check "xVote's Velocity side" xvote/velocity/src/main/kotlin/co/xenastudios/xvote/velocity/XVoteVelocity.kt \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=proxy'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=proxy'
 check "xVote's network test" xvote/velocity/network.sh \
-  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=proxy'
+  $'tasks=:build :xvote:api:build :xvote:bukkit:build :xvote:bungee:build :xvote:common:build :xvote:minestom:build :xvote:sponge:build :xvote:velocity:build\nchecks=\nboot=proxy'
 check "xRewind's common code" xrewind/common/src/commonMain/kotlin/co/xenastudios/xrewind/log/Writer.kt \
   $'tasks=:build :xrewind:api:build :xrewind:bukkit:build :xrewind:common:build\nchecks=\nboot=bukkit fabric neoforge'
 check "xRewind's API" xrewind/api/src/commonMain/kotlin/co/xenastudios/xrewind/api/XRewindApi.kt \

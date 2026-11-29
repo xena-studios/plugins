@@ -1,0 +1,14 @@
+# Two real clients on Minestom with xMoney's library beside xVote (scripts/boot-minestom.sh with
+# xMoney's jar, --seed xvote/fabric/xmoney-seed, the same config/ paths, and --seed
+# scripts/boot-seeds/client, so Joiner is an operator), after boot-checks.txt: real Votifier v2
+# votes signed with the seeded token, one for Friend before Friend has ever joined, paid as Friend
+# joins, one for Joiner, paid at once with a diamond into the inventory and 25 through xMoney's API,
+# recorded as xVote's, and /vote in German (scripts/budgets/bots/client.js, xvote --xmoney). Only
+# on Minestom's 1.21.11 build: mineflayer can't join 26.x.
+logged: Money rewards are paid through xMoney.
+client: --plugin xvote --xmoney --vote-token xvote-boot-test --timeout 120
+logged: Vote for Friend from PlanetMinecraft.com (v2): held until Friend first joins.
+logged: Paying Friend for 1 votes from while they were away.
+logged: Vote for Joiner from PlanetMinecraft.com (v2): paid.
+run: eco history Joiner
+expect: xVote

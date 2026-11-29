@@ -6,8 +6,18 @@ on:
   push:
     branches: [main]
     # The docs, and what the plugin catalog reads: each plugin's build file (its version and
-    # Folia support), api/ folder and changelog; and the lang files the languages page reads.
-    paths: ["docs/**", ".github/workflows/docs.yml", "*/build.gradle.kts", "*/api/build.gradle.kts", "*/CHANGELOG.md", "*/common/src/commonMain/resources/lang/*.yml"]
+    # Folia support), api/ folder and changelog; the lang files the languages page reads; and
+    # what the API reference is made from (the api job's key).
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+      - "*/build.gradle.kts"
+      - "*/api/build.gradle.kts"
+      - "*/CHANGELOG.md"
+      - "*/common/src/commonMain/resources/lang/*.yml"
+      - "*/api/src/**"
+      - "core/core-api/src/**"
+      - "*/bukkit/src/main/kotlin/co/xenastudios/*/api/**"
   pull_request:
   # Redeploy main by hand from the Actions tab. A release does too (release.yml), so its
   # download page lists it at once.
@@ -53,6 +63,8 @@ jobs:
               */build.gradle.kts | */api/build.gradle.kts | */CHANGELOG.md | */modrinth.md | */README.md | xstats/web/*) docs=true ;;
               # The languages page reads each rewritten plugin's lang files.
               */common/src/commonMain/resources/lang/*.yml) docs=true ;;
+              # The API reference is made from the APIs' sources (the api job).
+              */api/src/* | core/core-api/src/* | */bukkit/src/main/kotlin/co/xenastudios/*/api/*) docs=true ;;
               README.md | .github/labeler.yml | .github/workflows/labels.yml | .github/ISSUE_TEMPLATE/bug_report.yml | .github/ISSUE_TEMPLATE/feature_request.yml) docs=true ;;
             esac
           done <<< "$files"
@@ -72,8 +84,54 @@ jobs:
           node-version: 24
       - run: node scripts/decisions.ts --check
 
-  docs:
+  # The API reference: Dokka's HTML for every rewritten plugin's API (docs/scripts/api.ts, each
+  # release project's releaseApiDocs), handed to the build as an artifact. Gradle runs only when
+  # what it's made from changed: the key is the API's sources (the plugin's api/, the core's api,
+  # the Bukkit events), the build logic and the versions. So a docs-only pull request restores it
+  # from main's cache in seconds, and only one that changes an API, or the build, waits for Gradle.
+  # (The jar R8 shrinks only decides which of the core's api files are kept; a plugin starting to
+  # use another one changes its api/ too.)
+  api:
     needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: docs/dokka
+          key: >-
+            api-docs-${{ hashFiles('*/api/src/**', '*/api/build.gradle.kts', 'core/core-api/src/**', 'core/core-api/build.gradle.kts',
+            '*/bukkit/src/main/kotlin/co/xenastudios/*/api/**', '*/bukkit/build.gradle.kts', 'build-logic/**', 'gradle/libs.versions.toml',
+            'gradle/wrapper/gradle-wrapper.properties', 'settings.gradle.kts', 'docs/src/apiDocs.ts', 'docs/scripts/api.ts', 'docs/src/data/versions.json') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: node docs/scripts/api.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: api-docs
+          path: docs/dokka
+          retention-days: 3
+          if-no-files-found: error
+
+  docs:
+    needs: [changes, api]
     if: needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-26.04
     defaults:
@@ -81,6 +139,10 @@ jobs:
         working-directory: docs
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: api-docs
+          path: docs/dokka
       # The version comes from packageManager in docs/package.json.
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
         with:
@@ -98,9 +160,11 @@ jobs:
       # file that doesn't match its schema, a broken internal link or #fragment, an inline
       # script the CSP wouldn't allow, or a page over the page-weight budget (scripts/postbuild.ts).
       # The token (contents: read) keeps the download pages' GitHub reads under the rate limit.
+      # XENA_API_DOCS=require: the API reference from the api job must be there for every plugin.
       - run: pnpm build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          XENA_API_DOCS: require
       - run: pnpm exec wrangler deploy --dry-run
 
   # Main only (on push or by hand), once the build passes. The Cloudflare token
@@ -121,6 +185,10 @@ jobs:
         with:
           # Every commit, so each page's "Last updated" is when it last changed, not the deploy.
           fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: api-docs
+          path: docs/dokka
       # The version comes from packageManager in docs/package.json.
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
         with:
@@ -134,6 +202,7 @@ jobs:
       - run: pnpm build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          XENA_API_DOCS: require
       - name: Deploy to Cloudflare
         run: pnpm exec wrangler deploy
         env:
@@ -141,10 +210,10 @@ jobs:
           # Not sensitive (it's in every dashboard URL), so a variable, not a secret.
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 
-  # The one check main requires: passes when the decisions' check passed and the build passed
-  # or was skipped because the docs didn't change.
+  # The one check main requires: passes when the decisions' check passed and the build (with the
+  # API reference) passed or was skipped because the docs didn't change.
   docs-ok:
-    needs: [changes, decisions, docs, deploy]
+    needs: [changes, decisions, api, docs, deploy]
     if: always()
     runs-on: ubuntu-26.04
     steps:

@@ -10,7 +10,8 @@
     "preview": "node scripts/serve.ts",
     "brand:sync": "node scripts/sync-brand.ts",
     "catalog": "node scripts/catalog.ts",
-    "catalog:check": "node scripts/catalog.ts --check"
+    "catalog:check": "node scripts/catalog.ts --check",
+    "api": "node scripts/api.ts"
   },
   "engines": {
     "node": ">=24"

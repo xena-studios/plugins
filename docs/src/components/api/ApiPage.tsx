@@ -1,5 +1,6 @@
-// /api/ and /api/<plugin>/: where each developer API's reference is. Dokka's pages replace these
-// once the Gradle build writes them; meanwhile they point at the guide and javadoc.io.
+// /api/ and /api/<plugin>/: where each developer API's reference is. A released rewritten plugin's
+// /api/<plugin>/ is Dokka's reference instead (src/apiDocs.ts); until then the page points at the
+// guide and javadoc.io.
 import Link from "fumadocs-core/link";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { DocsLayout } from "fumadocs-ui/layouts/notebook";
@@ -76,7 +77,15 @@ export function ApiPage({ info }: { info: ApiInfo }) {
                         <img src={iconOf(x.id)} alt="" width="24" height="24" />
                         <Link href={`/api/${x.id}/`}>{x.name}</Link>
                       </td>
-                      <td>{x.released ? <a href={`https://javadoc.io/doc/co.xenastudios.${x.id}/${x.id}-api`}>Javadoc</a> : "At its first release"}</td>
+                      <td>
+                        {x.rewritten && !x.unreleasedRewrite ? (
+                          <Link href={`/api/${x.id}/`}>Dokka</Link>
+                        ) : x.released ? (
+                          <a href={`https://javadoc.io/doc/co.xenastudios.${x.id}/${x.id}-api`}>Javadoc</a>
+                        ) : (
+                          "At its first release"
+                        )}
+                      </td>
                       <td>
                         <Link href={x.guide}>Developer API</Link>
                       </td>

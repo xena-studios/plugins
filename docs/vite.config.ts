@@ -38,6 +38,9 @@ export default defineConfig({
         crawlLinks: true,
         autoSubfolderIndex: true,
         failOnError: true,
+        // An unreleased plugin's API reference, /api/<id>/next/, is Dokka's HTML, which the
+        // postbuild copies in (src/apiDocs.ts): nothing here renders it.
+        filter: (page) => !/^\/api\/[^/]+\/next\//.test(page.path),
       },
       pages: [
         ...[...pages, "/api/", ...apis].map((p) => ({ path: p })),

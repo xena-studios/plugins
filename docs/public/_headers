@@ -18,6 +18,11 @@
 /.well-known/security.txt
   Content-Type: text/plain; charset=utf-8
 
+# An unreleased plugin's API reference (Dokka's, src/apiDocs.ts) is built but hidden, as its
+# /<plugin>/next/ pages are: its pages also carry a noindex meta tag, and this covers its files.
+/api/:plugin/next/*
+  X-Robots-Tag: noindex
+
 # For editors: a manifest or releases file names its schema by this address.
 /schemas/*
   Content-Type: application/schema+json; charset=utf-8

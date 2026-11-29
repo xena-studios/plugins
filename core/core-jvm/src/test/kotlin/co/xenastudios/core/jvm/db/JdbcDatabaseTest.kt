@@ -59,6 +59,21 @@ class JdbcDatabaseTest {
     }.await().ok().associate { it[Accounts.name] to it[Accounts.balance] }
 
     @Test
+    fun `a boot test can hold one plugin's database back`() {
+        System.setProperty(JdbcDatabase.SLOW_OPEN, "xOther:60000, xSlowTest:150")
+        try {
+            val started = System.nanoTime()
+            JdbcDatabase.slowOpen("xslowtest")
+            assertTrue(System.nanoTime() - started >= 150_000_000L)
+            val fast = System.nanoTime()
+            JdbcDatabase.slowOpen("xNamedNowhere")
+            assertTrue(System.nanoTime() - fast < 50_000_000L)
+        } finally {
+            System.clearProperty(JdbcDatabase.SLOW_OPEN)
+        }
+    }
+
+    @Test
     fun opensSqliteInWalAndMigratesOnce() {
         val log = RecordingLog()
         val database = database(log)

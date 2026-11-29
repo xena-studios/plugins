@@ -626,6 +626,7 @@ public class JdbcDatabase internal constructor(
             sqliteMinimum: SqlVersion,
             wrap: (() -> Connection) -> () -> Connection = Unwrapped,
         ): Outcome<JdbcDatabase, DbError> {
+            slowOpen(name)
             if (!Sql.validPrefix(settings.prefix)) {
                 return Outcome.Err(DbError(DbError.Kind.BAD_STATEMENT, "storage.table-prefix can only use lowercase letters, digits and _"))
             }
@@ -636,6 +637,25 @@ public class JdbcDatabase internal constructor(
             return when (settings.type) {
                 DatabaseSettings.Type.SQLITE -> openSqlite(settings, sqliteFile, drivers, log, name, pooled, sqliteMinimum, wrap)
                 DatabaseSettings.Type.MYSQL -> openMySql(settings, drivers, log, name, pooled, wrap)
+            }
+        }
+
+        /** The property [slowOpen] reads: `-Dxena.test.slow-open=xMoney:8000,xBans:8000`. */
+        public const val SLOW_OPEN: String = "xena.test.slow-open"
+
+        /**
+         * For boot tests only: holds [name]'s database back as long as [SLOW_OPEN] says, so a test
+         * can start the family with one plugin's database slow to open, as a far MySQL server is,
+         * and see the others still find its API. Off the server's threads, as [open] is.
+         */
+        @JvmStatic
+        public fun slowOpen(name: String) {
+            val wanted = System.getProperty(SLOW_OPEN) ?: return
+            for (entry in wanted.split(',')) {
+                if (!entry.substringBefore(':').trim().equals(name, ignoreCase = true)) continue
+                val millis = entry.substringAfter(':', "").trim().toLongOrNull() ?: continue
+                if (millis > 0) Thread.sleep(millis)
+                return
             }
         }
 

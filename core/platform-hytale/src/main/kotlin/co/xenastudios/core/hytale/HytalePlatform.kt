@@ -151,23 +151,26 @@ public class HytalePlatform(
      * Turns bStats on under the plugin's bStats [serviceId] (bstats.org/plugin/hytale/<name>/<id>),
      * with bstats-hytale, which the plugin's jar carries relocated (xena.hytale-plugin). bStats
      * reads `bstats.txt` in the server's folder, made on the first start, whose `enabled=false`
-     * is the owner's switch for every plugin. Never with `-Dxena.offline=true`. It stops as the
-     * plugin shuts down.
+     * is the owner's switch for every plugin. It starts a second later, on an async task, and
+     * stops as the plugin shuts down. Never with `-Dxena.offline=true`.
      */
     public fun metrics(serviceId: Int) {
         bStats?.close()
         bStats = null
         if (java.lang.Boolean.getBoolean("xena.offline")) return
-        bStats = try {
-            HytaleBStats(bootstrap, serviceId)
-        } catch (e: LinkageError) {
-            log.warn("bStats isn't in this plugin's jar, so it doesn't report: shade org.bstats:bstats-hytale and relocate it", e)
-            null
-        } catch (e: IllegalStateException) {
-            // Its own check that it was relocated.
-            log.warn("bStats didn't start: ${e.message}", e)
-            null
-        }
+        // A second later, off the plugin's setup (LaterMetrics).
+        bStats = co.xenastudios.core.jvm.update.LaterMetrics {
+            try {
+                HytaleBStats(bootstrap, serviceId)
+            } catch (e: LinkageError) {
+                log.warn("bStats isn't in this plugin's jar, so it doesn't report: shade org.bstats:bstats-hytale and relocate it", e)
+                null
+            } catch (e: IllegalStateException) {
+                // Its own check that it was relocated.
+                log.warn("bStats didn't start: ${e.message}", e)
+                null
+            }
+        }.schedule(scheduler)
     }
 
     private fun stop() {

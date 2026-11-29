@@ -65,7 +65,7 @@ jobs:
     # xMoney and xStats) run the same SQL their MySQL users do.
     services:
       mariadb:
-        image: mariadb:11
+        image: mariadb:13
         env:
           MARIADB_ROOT_PASSWORD: ci
           MARIADB_DATABASE: xr

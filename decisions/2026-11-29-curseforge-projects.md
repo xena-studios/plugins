@@ -17,12 +17,12 @@ signed in and asked for them to be made now, so CurseForge's review is behind us
   - The mod and Hytale projects take a short page: banner, tagline, summary and what the platform needs, with links to the docs, issues and source.
   - CurseForge's upload API can't edit descriptions, so the release PR's store-page switch doesn't reach them. At the release, update each description by hand, or in the author console, to the new major.
 - **Names:** a CurseForge name must be unique within a game.
-  - **Bukkit:** the plugin's name, or "<name> by Xena Studios" where another project already has it: xUtilities, zChat and xVote.
+  - **Bukkit:** the plugin's name, or "<name> by Xena Studios" where another project already has it: xUtilities, zChat, xVote and xVanish.
   - **Mods:** "<name> for Fabric & NeoForge"; the jars include Forge 1.20.1 too, as the summary says.
   - **Hytale:** the plugin's name.
   - Names and slugs can be changed in the console before the first file.
 - **Not public yet.** A CurseForge project goes live only once its first file is approved. The first files are the release's, so nothing shows until then.
-- **xVanish, xMarket and xLimits** get their projects once their brand entries (icons) exist. xLimbo has a Bukkit project only: it is Paper-only by design.
+- **xVanish, xMarket and xLimits** were made once their brand entries existed (brand#34). Their banners are linked from the brand repo's main branch until the next brand release puts them on `brand@1`. xLimbo has a Bukkit project only: it is Paper-only by design.
 
 | Plugin | Bukkit | Mods | Hytale |
 |---|---|---|---|
@@ -37,3 +37,6 @@ signed in and asked for them to be made now, so CurseForge's review is behind us
 | xPlots | 1841089 | 1841101 | |
 | xLimbo | 1841090 | | |
 | xVote | 1841092 | 1841102 | |
+| xVanish | 1841159 | 1841162 | 1841165 |
+| xMarket | 1841160 | 1841163 | |
+| xLimits | 1841161 | 1841164 | |

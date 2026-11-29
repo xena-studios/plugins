@@ -104,9 +104,10 @@ fail() {
 
 # Waits up to $2 seconds for the fixed string $1 to appear in the log after line $3 (see
 # boot-fabric.sh for why the grep reads to the end).
+# Lines are compared without their colours: a reply's highlighted word is coloured mid-line.
 wait_for() {
   for ((i = 0; i < $2 * 2; i++)); do
-    tail -n "+$((${3:-0} + 1))" "$log" 2>/dev/null | grep -F -- "$1" >/dev/null && return 0
+    tail -n "+$((${3:-0} + 1))" "$log" 2>/dev/null | sed $'s/\x1b\\[[0-9;]*m//g' | grep -F -- "$1" >/dev/null && return 0
     kill -0 "$pid" 2>/dev/null || fail "server exited while waiting for \"$1\""
     sleep 0.5
   done

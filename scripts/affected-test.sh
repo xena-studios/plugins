@@ -164,13 +164,15 @@ check "Rewrite's Hytale convention" build-logic/src/main/kotlin/xena.hytale-plug
 check "NeoForge mods' convention" build-logic/src/main/kotlin/xena.neoforge-mod.gradle.kts "$rewrite"$'\nboot=neoforge'
 check "A rewritten plugin's Fabric real-client checks" xutilities/fabric/client-checks.txt $'checks=\nboot=fabric'
 check "A rewritten plugin's common code" xutilities/common/src/commonMain/kotlin/co/xenastudios/xutilities/Commands.kt \
-  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge minestom'
+  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:hytale:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge minestom hytale'
 check "A rewritten plugin's Bukkit adapter" xutilities/bukkit/src/main/kotlin/co/xenastudios/xutilities/bukkit/BukkitXServer.kt \
-  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:hytale:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=bukkit'
 check "A rewritten plugin's Sponge adapter" xutilities/sponge/src/main/kotlin/co/xenastudios/xutilities/sponge/SpongeXServer.kt \
-  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=sponge'
+  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:hytale:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=sponge'
 check "A rewritten plugin's Minestom library" xutilities/minestom/src/main/kotlin/co/xenastudios/xutilities/minestom/MinestomXServer.kt \
-  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=minestom'
+  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:hytale:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=minestom'
+check "A rewritten plugin's Hytale adapter" xutilities/hytale/src/main/kotlin/co/xenastudios/xutilities/hytale/HytaleXServer.kt \
+  $'tasks=:build :xutilities:api:build :xutilities:bukkit:build :xutilities:common:build :xutilities:hytale:build :xutilities:minestom:build :xutilities:sponge:build\nchecks=\nboot=hytale'
 check "A rewritten plugin's Fabric mod (platform-fabric's build)" xutilities/fabric/src/main/kotlin/co/xenastudios/xutilities/fabric/XUtilitiesMod.kt \
   $'checks=\nboot=fabric'
 check "A rewritten plugin's NeoForge mod (platform-neoforge's build)" xutilities/neoforge/src/main/kotlin/co/xenastudios/xutilities/neoforge/XUtilitiesMod.kt \

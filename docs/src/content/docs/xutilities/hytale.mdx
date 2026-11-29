@@ -1,0 +1,24 @@
+---
+title: Hytale
+description: "xUtilities on a Hytale server (experimental, not yet tried in-game): which commands carry over, and which say they aren't on Hytale."
+sidebar:
+  order: 10
+---
+
+:::caution[Experimental, not yet tried in-game]
+xUtilities' Hytale build boots on Hytale's server in our tests, and every command answers from the console, but no one has joined a server with it yet: there's no Hytale client we can run in tests. Someone with the game tries it before it's released. Tell us what you find on [GitHub](https://github.com/xena-studios/plugins/issues).
+:::
+
+xUtilities for Hytale is one jar for Hytale's server, built against its newest release (0.7.7) and checked nightly against its newest pre-release. Put `xUtilities-Hytale.jar` in the server's `mods/` folder and restart. Its files are in `mods/XenaStudios_xUtilities/`, and the settings every Xena plugin shares in `mods/xena/`. Hytale is in early access and changes between releases, so an update to Hytale can need an update to xUtilities.
+
+## What works on Hytale
+
+`/gamemode` with Hytale's two modes (`/creative` and `/adventure`, `gmc` and `gma`), `/fly`, `/speed`, `/setrotation`, `/ping`, `/heal`, `/repair`, `/clear`, `/top`, `/back`, the link commands and the admin commands. Ours replace Hytale's own `/gamemode`, as a plugin's commands replace a server's.
+
+- **Not on Hytale**, because the game hasn't the idea: `/survival` and `/spectator` (Hytale's modes are Adventure and Creative), `/feed` (no hunger), `/enderchest` (no Ender Chests), the workstation menus (`/anvil`, `/craft`, `/grinder`, `/loom`, `/smith`, `/stonecutter`, `/cartography`) and `/trash` (no chest menus). Each is still there, with its aliases and permission, and says it isn't on this server.
+- **`/heal`** restores health and, with `clear-negative-effects`, takes away Hytale's harmful effects; `extinguish-fire` takes away burning, which is an effect on Hytale. `restore-hunger` does nothing: there's no hunger.
+- **`/speed`** is a multiple of Hytale's own walking and flying speeds: `/speed 2` is Hytale's normal, `/speed 10` five times it.
+- **`/top`** finds the highest block you can stand on above you, in Hytale's 320 blocks; Hytale's own `/tp top` stays as it is.
+- **`/back`** remembers deaths, xUtilities' own teleports and those other plugins report through the API, as on Fabric and Sponge: Hytale has no event for a teleport.
+- **Sounds:** the defaults are Minecraft's, which Hytale hasn't, so they play nothing. Give a command a Hytale sound event's id (such as `SFX_Sleep_Success`) to hear one.
+- **No update notices and no bStats** on Hytale yet.

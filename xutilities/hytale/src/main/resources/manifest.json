@@ -1,0 +1,10 @@
+{
+  "Group": "XenaStudios",
+  "Name": "xUtilities",
+  "Version": "${version}",
+  "Description": "Gamemode, fly, speed, heal, repair and more, for Hytale. Experimental: not yet tried in-game.",
+  "Authors": [{ "Name": "Xena Studios", "Url": "https://plugins.xenastudios.co/" }],
+  "Website": "https://plugins.xenastudios.co/xutilities/",
+  "Main": "co.xenastudios.xutilities.hytale.XUtilitiesHytale",
+  "ServerVersion": "*"
+}

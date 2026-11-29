@@ -1,0 +1,55 @@
+# What scripts/boot-hytale.sh checks on Hytale's server with xUtilities, from the console. No client
+# can join (no headless Hytale client), so what a player sees is in HytaleXServerTest and needs a
+# person with the game before a release.
+logged: [xUtilities|P] xUtilities 3.0.0 on Hytale
+run: xutilities info
+expect: on Hytale
+# Ours replaces Hytale's /gamemode, as a plugin's commands replace the server's.
+run: gamemode creative Nobody
+expect: No player called Nobody is online.
+run: gmc Nobody
+expect: No player called Nobody is online.
+run: adventure Nobody
+expect: No player called Nobody is online.
+run: back
+expect: Only players can use this command.
+run: top
+expect: Only players can use this command.
+run: ping Nobody
+expect: No player called Nobody is online.
+run: fly
+expect: Only players can use this command.
+run: speed 11
+expect: Speed must be from 1 to 10.
+run: setrotation 400 0
+expect: 400 is more than 360.
+run: heal Nobody
+expect: No player called Nobody is online.
+run: repair all Nobody
+expect: No player called Nobody is online.
+run: clear Nobody
+expect: No player called Nobody is online.
+run: discord
+expect: Join our Discord: discord.gg/example
+# What Hytale hasn't: each says so (Features.absent).
+run: feed
+expect: /feed isn't on this server: it has no hunger.
+run: survival
+expect: /survival isn't on this server: it has no survival mode
+run: spectator
+expect: /spectator isn't on this server: it has no spectator mode.
+run: enderchest
+expect: /enderchest isn't on this server: it has no Ender Chests.
+run: anvil
+expect: /anvil isn't on this server: it has no anvil menu.
+run: trash
+expect: /trash isn't on this server: it has no chest menus.
+# The reload: the rebuilt commands answer through the same bridge.
+run: xu reload
+expect: Reloaded xUtilities: 1 module on.
+run: clear Nobody
+expect: No player called Nobody is online.
+run: feed
+expect: /feed isn't on this server: it has no hunger.
+run: xutilities debug
+expect: Debug report saved as

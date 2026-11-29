@@ -1,0 +1,42 @@
+# What scripts/boot-hytale.sh checks on Hytale's server with xBans, from the console: a ban's life,
+# mutes and warnings, IP bans, the history and list, an import with nothing to import, a reload. No
+# client can join (no headless Hytale client), and Hytale has no uuid for a name that never joined
+# (its offline players bring their own), so these name players by uuid. The door, kicks and mutes
+# in chat need a person with the game before a release.
+logged: [xBans|P] xBans 2.0.0 on Hytale
+logged: Loaded 0 bans and mutes in force from the SQLite database punishments.db, schema 1.
+run: xbans info
+expect: xBans 2.0.0 on
+run: ban Steve griefing
+expect: Steve has never joined this server.
+run: ban 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e -s 7d griefing the spawn
+expect: [Silent] Console banned 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e for 1w: griefing the spawn
+run: checkban 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e
+expect: Reason: griefing the spawn
+run: ban 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e for good
+expect: Console banned 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e permanently: for good
+run: tempban 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e 1d shorter
+expect: is already banned until
+run: pardon 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e appealed
+expect: Console unbanned 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e.
+run: history 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e
+expect: 0d5b8a1e-3c4f-4b2a-9e1d-6f7a8b9c0d1e's history (2)
+run: mute 6a1f2e3d-4c5b-4a69-8877-665544332211 spam
+expect: Console muted 6a1f2e3d-4c5b-4a69-8877-665544332211 for 1h: Spamming
+run: warn 6a1f2e3d-4c5b-4a69-8877-665544332211 1h language
+expect: Console warned 6a1f2e3d-4c5b-4a69-8877-665544332211: Inappropriate language
+run: unmute 6a1f2e3d-4c5b-4a69-8877-665544332211
+expect: Console unmuted 6a1f2e3d-4c5b-4a69-8877-665544332211.
+run: ipban 198.51.100.7 boot test
+expect: Console IP-banned 198.51.x.x permanently: boot test
+run: unban 198.51.100.7
+expect: Console unbanned 198.51.x.x.
+run: banlist
+expect: Nobody.
+run: kick Nobody
+expect: No player called Nobody is online.
+# Minecraft's ban lists don't apply on Hytale: the Bukkit plugins' files do, from mods/.
+run: xbans import essentials
+expect: Couldn't import: there's no Essentials/userdata folder
+run: xbans reload
+expect: Reloaded xBans

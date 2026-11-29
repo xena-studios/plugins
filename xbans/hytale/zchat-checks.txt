@@ -1,0 +1,5 @@
+# With zChat beside it (an optional dependency in xBans' manifest, so Hytale loads zChat first and
+# lets xBans reach its API): zChat asks xBans who's muted before every chat line and /msg.
+logged: [xBans|P] xBans 2.0.0 on Hytale
+logged: [zChat|P] zChat 4.0.0 on Hytale
+logged: zChat asks xBans who's muted before each message.

@@ -48,6 +48,7 @@ org/bukkit/block/data/Waterlogged
 org/bukkit/entity/Entity.getScheduler()Lio/papermc/paper/threadedregions/scheduler/EntityScheduler;
 org/bukkit/entity/EntityType.getKey()Lorg/bukkit/NamespacedKey;
 org/bukkit/entity/Player.getLocale()Ljava/lang/String;
+org/bukkit/event/block/BlockBurnEvent.getIgnitingBlock()Lorg/bukkit/block/Block;
 org/bukkit/event/entity/EntityBreedEvent
 org/bukkit/event/entity/EntityChangeBlockEvent.getBlockData()Lorg/bukkit/block/data/BlockData;
 org/bukkit/event/entity/EntityPlaceEvent

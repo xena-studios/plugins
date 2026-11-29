@@ -24,6 +24,7 @@ public enum class WorldHook {
     BLOCK_FLUID,
     BLOCK_ENTITY,
     BLOCK_DECAY,
+    BLOCK_FLOW,
     CONTAINER,
     CONTAINER_HOPPER,
     ENTITY_SPAWN,
@@ -224,7 +225,10 @@ public abstract class WorldHooks(
     }
 
     public companion object {
-        /** Every cause, for a listener that wants every block change. */
-        public val ALL_CAUSES: Set<ChangeCause> = ChangeCause.entries.toSet()
+        /**
+         * Every cause that changes a block, for a listener that wants every block change: all
+         * but [ChangeCause.FLOW], every fluid's flow into air, which a listener names on its own.
+         */
+        public val ALL_CAUSES: Set<ChangeCause> = ChangeCause.entries.toSet() - ChangeCause.FLOW
     }
 }

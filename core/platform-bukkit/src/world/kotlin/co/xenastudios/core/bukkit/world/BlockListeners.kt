@@ -162,7 +162,8 @@ internal class Burns(private val hooks: BukkitWorldHooks) : Listener {
     init {
         hooks.on(this, BlockBurnEvent::class.java) { event ->
             val block = event.block
-            event.isCancelled = hooks.change(block, block.blockData, AIR, ChangeCause.FIRE, null, "minecraft:fire", event.isCancelled).isCancelled
+            val from = event.ignitingBlock ?: block
+            event.isCancelled = hooks.change(block, block.blockData, AIR, ChangeCause.FIRE, null, "minecraft:fire", event.isCancelled, from = from).isCancelled
         }
     }
 }
@@ -182,15 +183,16 @@ internal class Pistons(private val hooks: BukkitWorldHooks) : Listener {
     private fun move(event: BlockEvent, blocks: List<Block>, direction: BlockFace) {
         event as Cancellable
         if (event.isCancelled || blocks.isEmpty()) return
-        val source = Keys.of(event.block.type)
+        val piston = event.block
+        val source = Keys.of(piston.type)
         val arriving = LinkedHashMap<Block, BukkitData>(blocks.size * 2)
         for (block in blocks) arriving[block.getRelative(direction)] = block.blockData
         var cancelled = false
         for ((block, data) in arriving) {
-            cancelled = hooks.change(block, block.blockData, data, ChangeCause.PISTON, null, source, cancelled).isCancelled
+            cancelled = hooks.change(block, block.blockData, data, ChangeCause.PISTON, null, source, cancelled, from = piston).isCancelled
         }
         for (block in blocks) {
-            if (block !in arriving) cancelled = hooks.change(block, block.blockData, AIR, ChangeCause.PISTON, null, source, cancelled).isCancelled
+            if (block !in arriving) cancelled = hooks.change(block, block.blockData, AIR, ChangeCause.PISTON, null, source, cancelled, from = piston).isCancelled
         }
         event.isCancelled = cancelled
     }
@@ -209,8 +211,25 @@ internal class Flows(private val hooks: BukkitWorldHooks) : Listener {
             val from = event.block
             val liquid = from.type
             if (liquid != Material.WATER && liquid != Material.LAVA) return@on
-            val change = hooks.change(to, to.blockData, from.blockData, ChangeCause.FLUID, null, Keys.of(liquid), event.isCancelled)
+            val change = hooks.change(to, to.blockData, from.blockData, ChangeCause.FLUID, null, Keys.of(liquid), event.isCancelled, from = from)
             event.isCancelled = change.isCancelled
+        }
+    }
+}
+
+/**
+ * Every flow of water or lava from one block into the next, air included ([ChangeCause.FLOW]),
+ * for a listener that keeps fluids from crossing an edge; one that destroys a block is heard as
+ * [ChangeCause.FLUID] too, by [Flows].
+ */
+internal class Flowing(private val hooks: BukkitWorldHooks) : Listener {
+    init {
+        hooks.on(this, BlockFromToEvent::class.java) { event ->
+            val from = event.block
+            val liquid = from.type
+            if (liquid != Material.WATER && liquid != Material.LAVA) return@on
+            val to = event.toBlock
+            event.isCancelled = hooks.change(to, to.blockData, from.blockData, ChangeCause.FLOW, null, Keys.of(liquid), event.isCancelled, from = from).isCancelled
         }
     }
 }

@@ -6,6 +6,7 @@ import co.xenastudios.core.api.event.Cancellable
 import co.xenastudios.core.api.event.Event
 import co.xenastudios.core.api.event.EventType
 import kotlin.jvm.JvmField
+import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
 
 /**
@@ -34,6 +35,14 @@ public enum class ChangeCause {
 
     /** Leaves decayed. */
     DECAY,
+
+    /**
+     * Water or lava flowed from one block into the next, air included: every flow, which on a
+     * busy server is most of what happens. Heard only by a listener that names it (a protection
+     * plugin keeping fluids from crossing into a claim), never by one that names [FLUID] alone;
+     * [BlockChange.fromX] is the block it flowed from. Can be stopped on every platform.
+     */
+    FLOW,
 }
 
 /**
@@ -86,6 +95,10 @@ public abstract class ItemData {
  * the TNT, emptied the bucket. Otherwise [source] names what did it: an entity's type
  * (`minecraft:creeper`, `minecraft:tnt`, `minecraft:enderman`), a fluid (`minecraft:water`),
  * a block (`minecraft:fire`, `minecraft:piston`, `minecraft:red_bed`). One of the two is set.
+ * **From where.** [fromX] [fromY] [fromZ] is the block the change spread from: the piston that
+ * moved it, the fluid's block that flowed into it, the fire that burnt it; for anything else
+ * (a player's change, an explosion's, an entity's) the block itself. A claims plugin asks it
+ * whether a change crosses a claim's edge.
  *
  * **Before or after.** A change to air (a break, a burn, a block an explosion destroys) is
  * heard while the block, and whatever it holds (a chest's items, a sign's text), is still
@@ -99,7 +112,7 @@ public abstract class ItemData {
  *
  * Don't keep the event: what it says is worth copying, its [nativeWorld] isn't.
  */
-public class BlockChange(
+public class BlockChange @JvmOverloads constructor(
     /** The world it's in. */
     @JvmField public val world: WorldRef,
     /** The block's x. */
@@ -124,6 +137,12 @@ public class BlockChange(
     @JvmField public val cancellable: Boolean,
     /** The platform's own world: Bukkit's `World`, Minecraft's `ServerLevel`. For a plugin's own adapter. */
     @JvmField public val nativeWorld: Any,
+    /** The x of the block it spread from (a piston, a fluid, a fire), or [x]. */
+    @JvmField public val fromX: Int = x,
+    /** The y of the block it spread from, or [y]. */
+    @JvmField public val fromY: Int = y,
+    /** The z of the block it spread from, or [z]. */
+    @JvmField public val fromZ: Int = z,
 ) : Cancellable {
 
     private var cancelled = false
@@ -139,6 +158,9 @@ public class BlockChange(
 
     /** Whether a block arrives: [before] is air (or a fluid a block replaces, as Minecraft does) and [after] isn't. */
     public val isPlace: Boolean get() = before.isAir && !after.isAir
+
+    /** Whether it came from another block (a piston, a fluid, a fire) rather than [x] [y] [z] itself. */
+    public val isSpread: Boolean get() = fromX != x || fromY != y || fromZ != z
 
     /** The chunk's x: 16 blocks to a chunk. */
     public val chunkX: Int get() = x shr 4

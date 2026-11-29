@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class FireMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     private void xena$start(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-        WorldPoints.fire();
+        WorldPoints.fire(pos);
     }
 
     @Inject(method = "tick", at = @At("RETURN"))

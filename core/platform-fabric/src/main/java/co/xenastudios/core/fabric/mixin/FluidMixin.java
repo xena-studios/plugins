@@ -14,13 +14,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Water or lava spreading into a block: what it destroys is the fluid's. */
+/**
+ * Water or lava spreading into a block: its flow and what it destroys are the fluid's, heard
+ * before anything drops, so a listener can stop the spread.
+ */
 @Mixin(FlowingFluid.class)
 public abstract class FluidMixin {
-    @Inject(method = "spreadTo", at = @At("HEAD"))
+    @Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)
     private void xena$start(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState fluid, CallbackInfo ci,
                             @Share("xena") LocalBooleanRef pushed) {
-        pushed.set(WorldPoints.heard != 0 && WorldPoints.fluid((FlowingFluid) (Object) this));
+        if (WorldPoints.heard == 0) return;
+        int said = WorldPoints.fluid((FlowingFluid) (Object) this, level, pos, direction, fluid);
+        if (said == WorldPoints.STOP) ci.cancel();
+        else pushed.set(said == WorldPoints.PUSHED);
     }
 
     @Inject(method = "spreadTo", at = @At("RETURN"))

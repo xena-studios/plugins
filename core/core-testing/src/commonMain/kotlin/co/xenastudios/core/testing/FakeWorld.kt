@@ -57,7 +57,8 @@ public class FakeWorld(
     /**
      * A block at [at] changes from [before] to [after] (states as text,
      * `minecraft:chest[facing=north]`) because of [cause]. Returns the event the listeners
-     * heard, or `null` if none listens for [cause]; check its `isCancelled`.
+     * heard, or `null` if none listens for [cause]; check its `isCancelled`. [from] is the block
+     * it spread from (a piston, a fluid, a fire), if not [at] itself.
      */
     public fun change(
         at: Spot,
@@ -68,9 +69,16 @@ public class FakeWorld(
         playerName: String? = null,
         source: String? = null,
         cancellable: Boolean = true,
+        from: Spot? = null,
     ): BlockChange? {
         if (!hears(cause)) return null
-        return fire(BlockChange(at.world, at.x, at.y, at.z, block(before), block(after), cause, player, playerName, source, cancellable, nativeWorld))
+        val origin = from ?: at
+        return fire(
+            BlockChange(
+                at.world, at.x, at.y, at.z, block(before), block(after), cause, player, playerName, source, cancellable, nativeWorld,
+                origin.x, origin.y, origin.z,
+            ),
+        )
     }
 
     /**

@@ -102,7 +102,11 @@ internal class NeoForgeVanishServer(private val platform: NeoForgePlatform) : Va
                 viewer.connection.send(ClientboundRemoveEntitiesPacket(entity.id))
             }
         }
-        // A vanished player can't be hurt, as Fabric API's ALLOW_DAMAGE answers.
+        // A vanished player can't be hurt, as Fabric API's ALLOW_DAMAGE answers: Forge 1.20.1's
+        // earliest cancellable damage event is LivingAttackEvent.
+        //? if forge {
+        /*game.addListener(NeoPriority.NORMAL, false, net.minecraftforge.event.entity.living.LivingAttackEvent::class.java) { event ->
+        *///?} else
         game.addListener(NeoPriority.NORMAL, false, net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent::class.java) { event ->
             val view = harmless
             val entity = event.entity

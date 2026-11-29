@@ -24,11 +24,20 @@ if (forge) {
     apply(plugin = "net.neoforged.moddev")
     configure<net.neoforged.moddevgradle.dsl.NeoForgeExtension> { version = sc.properties["deps.neoforge"] }
 }
-// xVanish's own mixins (a player placed, a broadcast) are in Mojang's names, which Forge 1.20.1
-// doesn't run (SRG): its node there builds no jar (decisions/2026-11-28-neoforge-and-forge.md).
+// xVanish's own mixins (a player placed, a broadcast), in Mojang's names. On Forge 1.20.1, which
+// runs SRG names, Mixin's annotation processor writes their refmap (ModDevGradle's `mixin`; their
+// package is xVanish's own, which nothing relocates), and the manifest lists their config, as
+// Forge reads it (decisions/2026-11-28-world-hooks-on-forge-1-20-1.md).
+xenaNeoForgeMod.mixinConfigs = listOf("xvanish.mixins.json")
 if (forge) {
-    sourceSets.main { java.exclude("**"); kotlin.exclude("**"); resources.exclude("**") }
-    tasks.configureEach { if (name in setOf("jar", "relocateJar", "shrinkJar", "checkJarBudget", "reobfJar", "collect")) enabled = false }
+    repositories {
+        maven("https://repo.spongepowered.org/repository/maven-public/") {
+            name = "Sponge"
+            content { includeGroup("org.spongepowered") }
+        }
+    }
+    dependencies { "annotationProcessor"("org.spongepowered:mixin:0.8.5:processor") }
+    extensions.getByType<net.neoforged.moddevgradle.legacyforge.dsl.MixinExtension>().add(sourceSets.main.get(), "xvanish.refmap.json")
 }
 
 version = "1.0.0+${sc.current.version}"
@@ -117,4 +126,11 @@ tasks.processResources {
     )
     inputs.properties(props)
     filesMatching(listOf("META-INF/neoforge.mods.toml", "META-INF/mods.toml")) { expand(props) }
+    // The mixin config for this line's Java (Mixin knows levels to 21), and on Forge its refmap.
+    val mixin = mapOf(
+        "java" to "JAVA_" + minOf(requiredJava.majorVersion.toInt(), 21),
+        "refmap" to if (forge) "\n  \"refmap\": \"xvanish.refmap.json\"," else "",
+    )
+    inputs.properties(mixin)
+    filesMatching("xvanish.mixins.json") { expand(mixin) }
 }

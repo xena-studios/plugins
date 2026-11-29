@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "co.xenastudios.xvanish.neoforge.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "${java}",${refmap}
   "mixins": [
     "PlayerListMixin"
   ],

@@ -26,6 +26,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 
 ### Added
 
+- **Hytale** (experimental, not yet tried in-game: no one has joined a server with it yet), one jar for Hytale's server from its 0.7.7 release: chat formats, the filter, anti-spam and anti-repeat, mentions, `/msg` and `/reply`, social spy, `/mutechat`, `/clearchat` and `/togglechat`, through Hytale's own chat event. Not there: network chat (no proxy of ours runs in front of Hytale), `%placeholders%` (no placeholder plugin) and display names (Hytale has none: a player's name is their username). See [Hytale](https://plugins.xenastudios.co/zchat/hytale/).
 - **Sponge**, API 8 (SpongeVanilla 1.16.5) on, one jar for every API line: formats, the filter, anti-spam, mentions, private messages and every command. Network chat and `%placeholders%` aren't on Sponge yet.
 - **Spigot, CraftBukkit and Fabric**, from 1.8.8 and 1.20.1, beside Paper and Folia.
 - **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1**, a jar per line, with Kotlin for Forge, as on Fabric: the same formats, filter, mentions and private messages.
@@ -103,7 +104,6 @@ A rewrite. Replace the jar and restart: your zChat 2 config is carried forward, 
 
 ### New
 
-- **Hytale** (experimental, not yet tried in-game: no one has joined a server with it yet), one jar for Hytale's server from its 0.7.7 release: chat formats, the filter, anti-spam and anti-repeat, mentions, `/msg` and `/reply`, social spy, `/mutechat`, `/clearchat` and `/togglechat`, through Hytale's own chat event. Not there: network chat (no proxy of ours runs in front of Hytale), `%placeholders%` (no placeholder plugin) and display names (Hytale has none: a player's name is their username). See [Hytale](https://plugins.xenastudios.co/zchat/hytale/).
 - **A smarter filter.** `words` are matched as whole words, so innocent words like *class* are left alone, and with `smart: true` (the default) the filter also catches s p a c e d, b4dw0rd, baaadword, bädword, full-width letters and invisible characters. It censors exactly what was typed. Colour tags can't hide a word from it. `patterns` still take regular expressions.
 - **Anti-repeat**: stops a player sending the same, or nearly the same, message again within 30 seconds.
 - **Mentions**: a player's name in chat is highlighted and pings them. `@everyone` for players with `zchat.mention.everyone`.

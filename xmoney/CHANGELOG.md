@@ -4,7 +4,7 @@
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, balances and ledger as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1** and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), and on **Minestom** (its 1.21.11 builds to 26.2) as a library on Maven Central, `co.xenastudios.xmoney:xmoney-minestom`, that a server's program starts in one line (its API the way in there, with no economy service on Minestom), with xMoney's messages in eight languages. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, balances and ledger as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1** and **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), and on **Minestom** (its 1.21.11 builds to 26.2) as a library on Maven Central, `co.xenastudios.xmoney:xmoney-minestom`, that a server's program starts in one line (its API the way in there, with no economy service on Minestom), and on **Hytale** (experimental, not yet tried in-game), with xMoney's messages in eight languages. Keep the 1.0.1 jar to go back to.
 
 ### Upgrading from 1.x
 
@@ -28,6 +28,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 
 ### Added
 
+- **Hytale** (experimental, not yet tried in-game: no one has joined a server with it yet), one jar for Hytale's server from its 0.7.7 release: balances, `/pay`, `/baltop`, `/eco`, the ledger, the database (SQLite or MySQL), zChat's `<balance>` tags and the EssentialsX and CMI imports. Other plugins reach the economy through xMoney's own API, with xMoney as a dependency in their manifest: Hytale has no shared economy service. See [Hytale](https://plugins.xenastudios.co/xmoney/hytale/).
 - **Sponge**, API 8 (SpongeVanilla 1.16.5) on, one jar for every API line: every command, and Sponge's own economy service, so Sponge plugins that use an economy use xMoney's.
 - **Spigot, CraftBukkit and Fabric**, from 1.8.8 and 1.20.1, beside Paper and Folia. On Spigot from 1.15.2 xMoney stands in for Vault as on Paper; below 1.15.2 put Vault.jar beside it. On Fabric, other mods find the economy through the **Common Economy API**.
 - **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1**, a jar per line, with Kotlin for Forge. They have no shared economy API like Fabric's, so other mods reach the economy through xMoney's own API.

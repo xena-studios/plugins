@@ -1,0 +1,40 @@
+# What scripts/boot-hytale.sh checks on Hytale's server with xMoney, from the console:
+# every command answered by the core's dispatcher and drawn from lang/en.yml, the SQLite driver
+# fetched on demand (Hytale ships none). No client can join (no headless Hytale client). Run with
+# --seed xmoney/hytale/import-seed.
+logged: [xMoney|P] xMoney 2.0.0 on Hytale
+logged: Loaded 0 accounts from the SQLite database money.db.
+run: xmoney info
+expect: xMoney 2.0.0 on
+run: baltop
+expect: Nobody has any money yet.
+run: eco give Nobody_Here_12 5
+expect: Nobody_Here_12 has never played here.
+run: balance
+expect: Only players can use this command.
+run: pay Alex 5
+expect: Only players can use this command.
+run: xmoney status
+expect: Problem: none
+run: xmoney reload
+expect: Reloaded xMoney: 1 module on.
+# Reloading rebuilds the commands while the server runs: the rebuilt ones answer.
+run: baltop
+expect: Nobody has any money yet.
+# The health checks, and the report written to debug/ (boot-hytale.sh turns the upload off).
+run: xmoney debug
+expect: Database: the SQLite database money.db answered in
+expect: Debug report saved as debug/debug-
+# /xmoney import reads EssentialsX's and CMI's files from mods/, where a Bukkit server moved to
+# Hytale brings its plugins' folders (--seed xmoney/hytale/import-seed: one EssentialsX player,
+# Steve); no Vault here.
+run: xmoney import essentials
+expect: EssentialsX has 1 balances
+run: xmoney import essentials confirm
+expect: Imported 1 balances from EssentialsX.
+run: baltop
+expect: Steve $1,234.56
+run: xmoney import cmi
+expect: there's no mods/CMI/cmi.sqlite.db.
+run: xmoney import vault
+expect: "vault" isn't one of essentials, cmi.

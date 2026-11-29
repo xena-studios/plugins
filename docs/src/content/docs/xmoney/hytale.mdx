@@ -1,0 +1,21 @@
+---
+title: Hytale
+description: "xMoney on a Hytale server (experimental, not yet tried in-game): the economy, and how other Hytale plugins reach it."
+sidebar:
+  order: 10
+---
+
+:::caution[Experimental, not yet tried in-game]
+xMoney's Hytale build boots on Hytale's server in our tests and every command works from the console, but no one has joined a server with it yet: there's no Hytale client we can run in tests. Someone with the game tries it before it's released. Tell us what you find on [GitHub](https://github.com/xena-studios/plugins/issues).
+:::
+
+xMoney for Hytale is one jar for Hytale's server, built against its newest release (0.7.7) and checked nightly against its newest pre-release. Put `xMoney-Hytale.jar` in the server's `mods/` folder and restart. Its files and its SQLite database `money.db` are in `mods/XenaStudios_xMoney/`, and the settings every Xena plugin shares in `mods/xena/`; Hytale ships no database driver, so SQLite's (or MySQL's) is downloaded once into `mods/xena/libraries/`. Hytale is in early access and changes between releases, so an update to Hytale can need an update to xMoney.
+
+## What works on Hytale
+
+Balances, `/balance`, `/pay`, `/baltop`, `/eco`, the ledger of every change, the database (SQLite, or MySQL shared across servers), [zChat](/zchat/)'s `<balance>` tags when zChat is on the server too, and `/xmoney import` from EssentialsX's and CMI's files, which a server moved to Hytale brings to `mods/Essentials/` and `mods/CMI/`.
+
+- **Other plugins** reach the economy through xMoney's own [API](/xmoney/developer-api/) (`XMoney.api()`): Hytale has no shared economy service like Vault. A plugin that uses it names xMoney in its `manifest.json`'s `Dependencies` (or `OptionalDependencies`), so Hytale loads xMoney first and lets it reach xMoney's classes.
+- **Names** in `/pay` and `/eco` are players online, then everyone who has joined since a Xena plugin was installed: Hytale keeps no list of past players a plugin can read.
+- **Not on Hytale:** the Vault import (no Vault).
+- **No update notices and no bStats** on Hytale yet.

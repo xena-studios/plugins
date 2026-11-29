@@ -1,0 +1,14 @@
+# xStats and xVote beside xMoney, xBans and xTeleport, with xMoney's and xBans' databases held
+# back 25 s (-Dxena.test.slow-open=xMoney:25000,xBans:25000, so they open after the server has
+# started): each family API is there from its plugin's start, so xStats, hooking the family once
+# the server has started, keeps every one's stats, and xVote finds xMoney for its money rewards.
+logged: Keeping xMoney's stats: xmoney_balance, xmoney_earned.
+logged: Keeping xBans' stats: xbans_punishments.
+logged: Keeping xVote's stats: xvote_votes.
+logged: Keeping xTeleport's stats: xteleport_teleports.
+logged: Money rewards are paid through xMoney.
+run: xstats status
+expect: xBans, xMoney, xTeleport, xVote
+# Then the held-back databases open, after all of that.
+logged: Loaded 0 accounts from
+logged: Loaded 0 bans and mutes in force from

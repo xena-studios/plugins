@@ -6,7 +6,11 @@
 #
 #   scripts/boot-fabric.sh --version 1.21.11 [--loader fabric|quilt] [--java <JDK home>] \
 #     [--checks file]... [--run "console command"]... [--expect "log text"]... \
-#     [--logged "log text"]... [--client "client.js arguments"]... [--seed folder]... mod.jar...
+#     [--logged "log text"]... [--client "client.js arguments"]... [--seed folder]... \
+#     [--jvm "-Dname=value"]... mod.jar...
+#
+# --jvm passes an option to the server's JVM, such as -Dxena.test.slow-open=xMoney:8000 (a
+# plugin's database held back, JdbcDatabase.slowOpen).
 #
 # Steps work as in boot-test.sh: each --expect waits for text logged after the --run (or
 # client:) before it, --logged for text logged at any point; a checks file holds "run: ",
@@ -41,6 +45,7 @@ version=""
 java_home=""
 steps=()
 seeds=()
+jvm=()
 jars=()
 while (($#)); do
   case "$1" in
@@ -52,6 +57,7 @@ while (($#)); do
     --logged) steps+=("logged: $2"); shift 2 ;;
     --client) steps+=("client: $2"); shift 2 ;;
     --seed) seeds+=("$(cd "$2" && pwd)"); shift 2 ;;
+    --jvm) jvm+=("$2"); shift 2 ;;
     --checks)
       while IFS= read -r line || [[ -n $line ]]; do
         [[ -z ${line//[[:space:]]/} || $line == \#* ]] || steps+=("$line")
@@ -207,7 +213,7 @@ EOF
 
 mkfifo "$base/stdin"
 # Debug reports stay in the server's folder: a boot test never uploads one.
-(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false -jar "$launcher" nogui <stdin >"$log" 2>&1) &
+(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false ${jvm[@]+"${jvm[@]}"} -jar "$launcher" nogui <stdin >"$log" 2>&1) &
 pid=$!
 exec 3>"$base/stdin"
 

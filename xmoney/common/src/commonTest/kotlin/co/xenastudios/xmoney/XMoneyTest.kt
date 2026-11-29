@@ -1,6 +1,7 @@
 package co.xenastudios.xmoney
 
 import co.xenastudios.core.api.PlayerRef
+import co.xenastudios.core.api.isSettled
 import co.xenastudios.core.common.Outcome
 import co.xenastudios.core.common.command.CommandResult
 import co.xenastudios.core.common.db.Database
@@ -65,6 +66,31 @@ class XMoneyTest {
         assertTrue(plugin.ready.settled())
         assertTrue(XMoney.isEnabled())
         assertEquals("2.0.0", XMoney.api().version)
+    }
+
+    @Test
+    fun theApiIsThereBeforeTheDatabaseAndItsChangesWaitForIt() {
+        platform.scheduler.runAs(Where.Global) { plugin.stop() }
+        val later = XMoneyPlugin(platform, server, { loaded }, server)
+        platform.scheduler.runAs(Where.Global) { later.start(loaded) }
+        // Another plugin looking for xMoney as the server starts finds it, its database still opening.
+        assertTrue(XMoney.isEnabled())
+        val paid = XMoney.api().deposit("xVote", steve.player!!, Amount.parse("5")!!, "vote reward")
+        assertFalse(paid.isSettled)
+        later.open(Outcome.Ok<Database>(FakeDatabase(prefix = "xmoney_")), network = false)
+        platform.scheduler.runPending()
+        assertEquals(TransactionResult.Status.SUCCESS, paid.settled().status)
+        assertEquals(units("5"), later.balanceOf(steve.player!!))
+        platform.scheduler.runAs(Where.Global) { later.stop() }
+
+        // A database that can't be opened: what waited is unavailable, and xMoney is gone for other plugins.
+        val failing = XMoneyPlugin(platform, server, { loaded }, server)
+        platform.scheduler.runAs(Where.Global) { failing.start(loaded) }
+        val waiting = XMoney.api().withdraw("xMarket", steve.player!!, Amount.parse("1")!!, "a sale")
+        failing.open(Outcome.Err("no such server"), network = false)
+        platform.scheduler.runPending()
+        assertEquals(TransactionResult.Status.UNAVAILABLE, waiting.settled().status)
+        assertFalse(XMoney.isEnabled())
     }
 
     @Test

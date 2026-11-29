@@ -43,6 +43,8 @@ api.transfer("xPlots", tenant, owner, rent, "rent for plot 12");
 
 The first argument is your plugin's name, which the ledger records with the reason. A deposit makes an account for a player who has none. On a single server every result is already complete when it's returned; on a network a withdrawal completes once the shared database has taken it, off the calling thread, and is `UNAVAILABLE` (nothing taken, then or later) if it doesn't within five seconds.
 
+The API is there from the moment xMoney starts, before its database is open, so a plugin that looks for it as the server starts finds it however long the database takes. Until the balances are read, `balance`, `has` and `top` answer as for nobody, and a payment, withdrawal, transfer or `history` waits for them and then runs; if the database can't be opened at all, those complete `UNAVAILABLE` and `XMoney.isEnabled()` turns false.
+
 `top(from, count)` reads the richest players, `history(player, page)` a page of the ledger (it reads the database: a future, off the server's threads), and `format(amount)` writes an amount as the currency's config says: `$1,234.50`.
 
 ## Hooks

@@ -196,6 +196,9 @@ public class XBansPlugin(
         running = true
         apply(loaded)
         channel?.let { listen(it) }
+        // The API now, so other plugins find it however long the database takes (or while it's
+        // retried): what needs the bans answers as it does until they're read.
+        XBans.register(this)
     }
 
     /** Opens the database the config names, off the server's threads, then reads what's in force. Any thread. */
@@ -320,7 +323,6 @@ public class XBansPlugin(
             }
             log.info("Loaded ${fresh.active.size} bans and mutes in force from ${db.description}, schema 1" +
                 if (fresh.shared) ", sharing changes with the network." else ".")
-            XBans.register(this@XBansPlugin)
             ready.resolve(true)
             // Players who are online already (a reload, a database swapped) and banned on the new one.
             platform.scheduler.run(Where.Global, action = this)

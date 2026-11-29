@@ -24,13 +24,13 @@ Not planned: 1.7.10, Legacy Fabric (1.8.9), native Rust ports, a web config edit
 |---|---|
 | Branches | `maintenance` holds today's versions and takes fixes only (released from there). `main` is the rewrite. |
 | Releasing | The rewrites ship together. Each plugin's milestone ends with its rewrite merged on `main`; nothing of the rewrite is released until the release milestone, after the last plugin, when every new major goes out at once. Until then `maintenance` keeps releasing fixes to today's versions, and those are what the stores and the site show. |
-| Versions | Each plugin's rewrite is its next major: xUtilities 3.0, zChat 4.0, xLimbo 3.0, the others 2.0; new plugins start at 1.0. A platform added later is a minor. Each API has its own semver. |
+| Versions | Each plugin's rewrite is its next major: xUtilities 3.0, zChat 4.0, xLimbo 3.0, the others 2.0; new plugins start at 1.0. Until a plugin's major is released, a platform added to it goes into that unreleased version, in the same changelog entry (decisions/2026-11-28-neoforge-and-forge.md); once the major is released, a platform added later is a minor. Each API has its own semver. |
 | Language | Kotlin. Plugin logic is Kotlin Multiplatform, built for the JVM and for `wasmWasi` (Pumpkin's Kotlin API is Kotlin/Wasm). Platform adapters are Kotlin/JVM. |
 | Bytecode | Java 8 for the core and the Bukkit jar: Spigot 1.13–1.16.5 refuse to start on Java 17, so a Java 17 jar can't reach them (M0). The main class is a small Java shim that loads the stdlib, then the Kotlin code. Paper-only code is Java 21 in its own source set. Fabric, NeoForge and Forge follow Minecraft: 17 for 1.20.x, 21 for 1.21.x, 25 for 26.x. Java 25 for Hytale. On the proxies the Kotlin is Java 8 too; Velocity's shim is Java 21, Velocity's own. |
 | Kotlin stdlib | Never shaded where it can be fetched: `plugin.yml` `libraries:` on Spigot 1.16.5+ (May 2021 builds on) and BungeeCord, the core's loader (SHA-256 pinned) below that and on Velocity (through its `addToClasspath`), `fabric-language-kotlin` on Fabric, KotlinForForge on NeoForge and Forge. Shaded and shrunk with R8 on Sponge and Hytale. Servers before 1.15 share the first plugin's copy, so every Xena plugin pins the same Kotlin version. |
 | Text | Our own MiniMessage-style markup in `common`, drawn once per language to each server's own text: Adventure where it's native (Paper, Folia, Velocity, Sponge), Bukkit's components on Spigot, Minecraft's text on Fabric, NeoForge and Forge, Pumpkin's text on Pumpkin, Hytale's `Message` on Hytale. No `adventure-platform` (8 µs a send on Spigot, about 1 MB in a Fabric jar). |
-| Commands | Incendo Cloud 2's core on the JVM, with its platform modules where they exist (Paper, Bukkit, NeoForge, Velocity) and our own small bridge where they don't (Sponge 8+, Hytale). Fabric registers straight onto Minecraft's Brigadier. Pumpkin's commands on Pumpkin. |
-| What a major needs | Paper, Folia, Spigot (down to the plugin's floor) and Fabric, plus a proxy where the plugin has network features. NeoForge, Forge 1.20.1, Sponge, Pumpkin, Vine, Minestom and Hytale follow as minors. |
+| Commands | The core's own command tree and dispatcher, in `common` (decisions/2026-11-24-commands-are-data-that-runs.md); no Incendo Cloud. Each platform registers it its own way: Bukkit's command map at runtime, Brigadier on Fabric, NeoForge, Forge and Velocity (the core's `BrigadierTree`), BungeeCord's commands, Minestom's command API, and small bridges on Sponge 8+ and Hytale. Pumpkin's commands on Pumpkin. |
+| What a major needs | Paper, Folia, Spigot (down to the plugin's floor) and Fabric, plus a proxy where the plugin has network features. NeoForge, Forge 1.20.1, Sponge, Pumpkin, Vine, Minestom and Hytale follow in waves: so far each went into the plugin's unreleased major (see Versions); after the release they're minors. |
 | Dropping a platform | Under 1% of bStats installs for six months, announced a major ahead. |
 
 ## Architecture
@@ -38,24 +38,28 @@ Not planned: 1.7.10, Legacy Fabric (1.8.9), native Rust ports, a web config edit
 ```
 core/
   core-common        KMP: config schema, i18n, markup, SQL, formatters, event bus, the Platform interfaces. Nothing from java.*
-  core-jvm           Adventure bridge, JDBC, library loader, Cloud, importers
+  core-jvm           Adventure bridge, JDBC, library loader, Brigadier tree, importers
   core-api           what plugin APIs share: player refs by UUID, Location, events
+  core-loader        Paper's plugin loader, which hands Paper the plugin's libraries from the family's cache
   core-testing       KMP: a fake platform with virtual time, for every plugin's tests
+  core-benchmarks    JMH for the hot paths
+  core-fuzz          Jazzer fuzz tests for the markup and config parsers
   platform-bukkit    1.8.8 → latest, with Paper and Folia paths picked once at startup
   platform-fabric    server-side, one jar per Minecraft line through Stonecutter
   platform-neoforge  likewise, with Forge 1.20.1 as a node of the same tree (decisions/2026-11-28-neoforge-and-forge.md)
   platform-sponge    API 8+
   platform-velocity  3.4 → 4.x, a plugin's proxy side; the proxy layer to its servers is in common
   platform-bungee    BungeeCord and Waterfall
-  platform-pumpkin   Kotlin/Wasm, on pumpkin-api-kt
-  platform-vine      Kotlin/Wasm, Pumpkin's proxy
   platform-minestom  plugins shipped as libraries
-  platform-hytale    the Java 25 server API
+  platform-hytale    the Java 25 server API (experimental)
+  (M17's, not yet written: platform-pumpkin, Kotlin/Wasm on pumpkin-api-kt; platform-vine, Pumpkin's proxy)
 neoskript/   NeoSkript: its engine, standard library, add-ons, CLI, editors and site (#201)
 <plugin>/
   api/      the public API, platform-neutral
   common/   KMP: all the plugin's logic
-  bukkit/ fabric/ neoforge/ (Forge 1.20.1 too) sponge/ velocity/ pumpkin/ vine/ minestom/ hytale/   thin adapters
+  bukkit/ fabric/ neoforge/ (Forge 1.20.1 too) sponge/ velocity/ bungee/ minestom/ hytale/   thin adapters, where the plugin has them
+  pumpkin/ vine/   M17's, none yet
+  plus a plugin's own modules: xmoney/vault-consumer and hook-consumer, xmarket/prices, xstats/web
 ```
 
 - Until a plugin's rewrite replaces it, today's Java stays on `main` beside the rewrite: the Java core is `core/` itself (the `:core` project), with the modules above as subprojects in its folder, and each plugin's Java stays in its folder until its milestone rewrites it in place.
@@ -63,29 +67,29 @@ neoskript/   NeoSkript: its engine, standard library, add-ons, CLI, editors and 
 - Plugins reach each other only through their APIs. Each plugin relocates its own copy of the core, as now.
 - A platform picks its implementations once, at startup, never per call.
 - No NMS, no `kotlin-reflect`.
-- **On Pumpkin** (M0): a plugin reaches another only by sending bytes, so each plugin's API there is a small serialized request and reply; storage is files in the plugin's own folder, so no shared database and no SQL; the clock and storage come from platform interfaces, never the stdlib. Pumpkin's Kotlin SDK can't use WASI inside a callback yet, and kaml has no `wasmWasi` build: both are upstream fixes M17 waits on.
+- **On Pumpkin** (M0): a plugin reaches another only by sending bytes, so each plugin's API there is a small serialized request and reply; storage is files in the plugin's own folder, so no shared database and no SQL; the clock and storage come from platform interfaces, never the stdlib. Where upstream stands (checked 2026-11-29, decisions/2026-11-29-m17-upstream-status.md): Pumpkin's v0.1 plugin ABI is frozen and its v0.2 ABI is still behind a feature flag that's off, and still changing; pumpkin-api-kt (v0.1.2 the newest) still can't use WASI inside a callback (pumpkin-api-kt#7, open, no reply); kaml is archived (0.104.0, 2025-11, the last), so a `wasmWasi` kaml will never come from upstream, and snakeyaml-engine-kmp, the parser the core uses on the JVM, has none yet either (krzema12/snakeyaml-engine-kmp#523, open): we'd own a `wasmWasi` YAML build (M0's sandbox/m0/wasm/scripts/kaml-wasi.sh makes one) or a small YAML reader of our own. Vine has its own plugin ABI (`vine:plugin@0.1.0`) with only a Rust SDK.
 - **Vault on old servers:** `provides:` exists from 1.15.2, so below that xMoney needs Vault.jar beside it.
 
 ## Platforms per plugin
 
-| Plugin | Bukkit floor | In the major | Later minors |
+| Plugin | Bukkit floor | In the major | Platform waves |
 |---|---|---|---|
-| xUtilities 3.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Sponge, Pumpkin, Hytale |
-| zChat 4.0 | 1.8.8 | + Velocity, BungeeCord | NeoForge, Sponge, Pumpkin, Hytale |
-| xMoney 2.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Sponge, Pumpkin, Hytale |
-| xTeleport 2.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Sponge, Pumpkin, Hytale |
-| xBans 2.0 | 1.8.8 | + Velocity, BungeeCord | NeoForge, Sponge, Pumpkin, Hytale |
-| xVanish 1.0 (#109) | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Sponge, Pumpkin, Hytale |
-| xVote 2.0 | 1.8.8 | + Velocity, BungeeCord | NeoForge, Sponge, Pumpkin |
-| xMarket 1.0 (#110) | 1.8.8, to confirm | Paper, Folia, Spigot, Fabric | NeoForge, Sponge, Pumpkin |
-| xStats 2.0 | 1.13 | + Velocity | NeoForge, Sponge, Pumpkin, Hytale |
-| xBackup 2.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Sponge, Pumpkin if its file access allows |
-| xRewind 2.0 | 1.13 | Paper, Folia, Spigot, Fabric | NeoForge, Pumpkin |
-| xPlots 2.0 | 1.13 | Paper, Folia, Spigot (WorldGuard) | Fabric and NeoForge with our own regions |
-| xLimits 1.0 (#111) | 1.13 | Paper, Folia, Spigot, Fabric | NeoForge |
+| xUtilities 3.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale (experimental) done; Pumpkin |
+| zChat 4.0 | 1.8.8 | + Velocity, BungeeCord | NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale (experimental) done; Pumpkin, Vine |
+| xMoney 2.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale (experimental) done; Pumpkin |
+| xTeleport 2.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale (experimental) done; Pumpkin |
+| xBans 2.0 | 1.8.8 | + Velocity, BungeeCord | NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale (experimental) done; Pumpkin, Vine |
+| xVanish 1.0 (#109) | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale (experimental) done; Pumpkin |
+| xVote 2.0 | 1.8.8 | + Velocity, BungeeCord | NeoForge, Forge 1.20.1, Sponge, Minestom done; Pumpkin, Vine |
+| xMarket 1.0 (#110) | 1.8.8, to confirm | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1, Sponge done; Pumpkin |
+| xStats 2.0 | 1.13 | + Velocity | NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale (experimental) done; Pumpkin, Vine |
+| xBackup 2.0 | 1.8.8 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1, Sponge done; Pumpkin if its file access allows |
+| xRewind 2.0 | 1.13 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1 done; Pumpkin |
+| xPlots 2.0 | 1.13 | Paper, Folia, Spigot (WorldGuard) | Fabric, NeoForge and Forge 1.20.1 with our own regions, done |
+| xLimits 1.0 (#111) | 1.13 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1 done |
 | xLimbo 3.0 | Paper 1.21.11 | Paper only, by design | A Velocity companion |
 
-The floors are proposals; M0 confirms them. In the later minors, NeoForge brings Forge 1.20.1 with it (M16), every plugin with a proxy part gets Vine with Pumpkin (M17), and the plugins that make sense without vanilla mechanics get Minestom (M18).
+The floors are proposals; M0 confirms them. In the platform waves, NeoForge brought Forge 1.20.1 with it (M16), the plugins that make sense without vanilla mechanics got Minestom (M18) and the ones that fit got Hytale (M19); every plugin with a proxy part gets Vine with Pumpkin (M17). Each went into the plugin's unreleased major. Each plugin's `common/build.gradle.kts` lists its platforms, the planned ones too, for the site's platform table.
 
 ## Fast, robust, light
 
@@ -213,12 +217,12 @@ NeoSkript moves into `neoskript/` and is rewritten in Kotlin on the core, on a t
 - **Always releasable:** converted in place, with Skript's test suite and the differential tests at 100% on every pull request, so NeoSkript keeps shipping betas from `main` and isn't held for the release milestone below.
 - **Later platforms** follow the core's: NeoForge, Forge and Sponge after M16, Pumpkin after M17, Minestom after M18, Hytale after M19.
 
-**Release: every new major at once.** After M15, before the platform waves (their minors build on released majors). Every rewritten plugin runs on our own servers first, long enough to trust it; then one release pull request ships them all: each version set, each changelog's `(unreleased)` taken off, each plugin's docs switched to the new major (one line each in `docs/src/data/versions.json`) with its releases file for the download picker, the release tooling taught the rewrite's layout (`scripts/release.ts` reads `<plugin>/build.gradle.kts` today), then the tags, which publish to every store. Until then `maintenance` keeps shipping fixes to today's versions. *Exit:* every new major released everywhere, its pages live.
+**Release: every new major at once.** After the platform waves M16, M18 and M19, which went into the unreleased majors (decisions/2026-11-28-neoforge-and-forge.md), and before M17, which waits on upstream. Every rewritten plugin runs on our own servers first, long enough to trust it; then one release pull request ships them all: each version set, each changelog's `(unreleased)` taken off, each plugin's docs switched to the new major (one line each in `docs/src/data/versions.json`) with its releases file for the download picker, made by `node scripts/release.ts --together`, which knows the rewrite's layout; then the tags, which publish to every store. Until then `maintenance` keeps shipping fixes to today's versions. *Exit:* every new major released everywhere, its pages live.
 
-**M16: NeoForge, Forge 1.20.1 and Sponge.** The three platforms, then each plugin as a minor. Forge is 1.20.1 only, where Forge modpack servers stay.
-**M17: Pumpkin and Vine.** Once Pumpkin's plugin ABI is stable: `platform-pumpkin`, then each plugin as a minor; `platform-vine` for the proxy parts of zChat, xBans, xVote and xStats.
-**M18: Minestom.** Minestom has no plugin loader, so each plugin ships as libraries a Minestom server adds and starts.
-**M19: Hytale.** Experimental: `platform-hytale`, then the plugins that fit, on CurseForge.
+**M16: NeoForge, Forge 1.20.1 and Sponge.** Done: the three platforms, then each plugin on them, in its unreleased major. Forge is 1.20.1 only, where Forge modpack servers stay.
+**M17: Pumpkin and Vine.** Waiting on upstream (decisions/2026-11-29-m17-upstream-status.md): Pumpkin's v0.2 plugin ABI is still off by default and changing, pumpkin-api-kt can't use WASI in a callback, no YAML parser builds for `wasmWasi` upstream (kaml is archived), and Vine's own ABI has only a Rust SDK. Once Pumpkin's ABI is stable: `platform-pumpkin`, then each plugin as a minor; `platform-vine` for the proxy parts of zChat, xBans, xVote and xStats.
+**M18: Minestom.** Done: Minestom has no plugin loader, so each plugin that fits ships as libraries a Minestom server adds and starts, in its unreleased major.
+**M19: Hytale.** Delivered, experimental: `platform-hytale`, then the plugins that fit, in their unreleased majors, with CurseForge's upload wired as a dry run.
 **M20: Retire `maintenance`.** Once every major has been out about a month.
 
 After M19, revisit Bedrock servers (PowerNukkitX or Allay).

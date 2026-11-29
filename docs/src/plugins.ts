@@ -30,7 +30,7 @@ export interface DocsPlugin {
   older: number[];
   /** The catalog plugin whose accent and icon its pages wear: [id] but for an unreleased major's pages. */
   catalogId: string;
-  /** The sidebar group its pages are in (astro.config.ts makes one per plugin folder). */
+  /** The sidebar group its pages are in (src/routeData.ts makes one per plugin folder). */
   group: string;
   /** For an unreleased plugin, the subgroup its pages are in: the current major's ("v2"). */
   folder?: string;

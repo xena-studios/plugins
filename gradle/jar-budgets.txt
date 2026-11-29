@@ -328,8 +328,9 @@
 :core:platform-fabric:xlimits:1.21.11 595
 :core:platform-fabric:xlimits:26.3 585
 # On NeoForge, 534 KiB a line with the world hooks' mixins, shrunk, its core relocated
-# (xena.neoforge-mod), as on Fabric, and 696 KiB on Forge 1.20.1 with their refmap (before the SRG
+# (xena.neoforge-mod), as on Fabric, and 533 KiB on Forge 1.20.1 with their refmap (before the SRG
 # remap); lines size + about 8%.
+:core:platform-neoforge:xlimits:1.20.1-forge 580
 :core:platform-neoforge:xlimits:1.21.1 580
 :core:platform-neoforge:xlimits:1.21.11 580
 :core:platform-neoforge:xlimits:26.3 580

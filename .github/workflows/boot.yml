@@ -1526,14 +1526,17 @@ jobs:
           scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
             --checks xrewind/neoforge/boot-checks.txt "${args[@]}" \
             "$libs"/xrewind-"$LOADER"-*+"$VERSION".jar
+      # xLimits, through the core's world hooks (Forge 1.20.1's through their refmap); on a client cell
+      # also a real client refused a hopper and a spawn egg past its seeded caps (xlimits/neoforge/client-checks.txt).
       - name: boot xLimits
-        # The world hooks are NeoForge's alone: Forge 1.20.1 has no xLimits.
-        if: matrix.cell.loader == 'neoforge'
         env:
           JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
         run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xlimits/neoforge/client-seed --checks xlimits/neoforge/client-checks.txt)
           scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
-            --checks xlimits/neoforge/boot-checks.txt \
+            --checks xlimits/neoforge/boot-checks.txt "${args[@]}" \
             core/platform-neoforge/build/libs/xlimits-"$LOADER"-*+"$VERSION".jar
       - name: boot xTeleport
         env:

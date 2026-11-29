@@ -1,0 +1,5 @@
+# A real client (scripts/boot-neoforge.sh --seed scripts/boot-seeds/client --seed
+# xlimits/neoforge/client-seed, the Bukkit seed's caps of 3 cows and 1 hopper per chunk), after
+# boot-checks.txt: /xlimits here in German, a second hopper refused and gone, a spawn egg past the
+# cap refused with the player told why. Both through the core's world hooks, on Forge 1.20.1 too.
+client: --plugin xlimits --fabric

@@ -1439,6 +1439,19 @@ jobs:
         run: |
           scripts/boot-fabric.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
             --checks xstats/fabric/boot-checks.txt core/platform-fabric/build/libs/xstats-fabric-*+"$VERSION".jar
+      # The family's APIs are there from each mod's start: xStats and xVote beside xMoney, xBans and
+      # xTeleport whose databases (xMoney's, xBans') open 25 s after the server has started still
+      # keep every stat and pay through xMoney (xstats/fabric/slow-family-checks.txt).
+      - name: boot xStats, the family with slow databases
+        if: ${{ matrix.cell.client }}
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          libs=core/platform-fabric/build/libs
+          scripts/boot-fabric.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
+            --jvm -Dxena.test.slow-open=xMoney:25000,xBans:25000 --checks xstats/fabric/slow-family-checks.txt \
+            "$libs"/xstats-fabric-*+"$VERSION".jar "$libs"/xmoney-fabric-*+"$VERSION".jar "$libs"/xbans-fabric-*+"$VERSION".jar \
+            "$libs"/xvote-fabric-*+"$VERSION".jar "$libs"/xteleport-fabric-*+"$VERSION".jar
       - name: boot xRewind
         env:
           JAVA: ${{ steps.java.outputs.path }}
@@ -1994,6 +2007,18 @@ jobs:
             zchat/sponge/build/r8/zChat-Sponge.jar xteleport/sponge/build/r8/xTeleport-Sponge.jar xbans/sponge/build/r8/xBans-Sponge.jar xvote/sponge/build/r8/xVote-Sponge.jar)
           scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
             --checks xstats/sponge/boot-checks.txt "${args[@]}" xstats/sponge/build/r8/xStats-Sponge.jar
+      # The family's APIs are there from each plugin's start: xStats and xVote beside xMoney, xBans and
+      # xTeleport whose databases (xMoney's, xBans') open 25 s after the server has started still
+      # keep every stat and pay through xMoney (xstats/sponge/slow-family-checks.txt).
+      - name: boot xStats, the family with slow databases
+        if: ${{ matrix.cell.client }}
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-sponge.sh --version "$VERSION" --java "$JAVA" \
+            --jvm -Dxena.test.slow-open=xMoney:25000,xBans:25000 --checks xstats/sponge/slow-family-checks.txt \
+            xstats/sponge/build/r8/xStats-Sponge.jar xmoney/sponge/build/r8/xMoney-Sponge.jar xbans/sponge/build/r8/xBans-Sponge.jar \
+            xvote/sponge/build/r8/xVote-Sponge.jar xteleport/sponge/build/r8/xTeleport-Sponge.jar
       # A board found again after a restart, where there are text displays: placed in one boot, then
       # a second on that boot's world and database finds its saved display, once (board-restart-checks.txt).
       - name: boot xStats, a board across a restart

@@ -220,12 +220,15 @@ public class XTeleportPlugin(
     public fun start(loaded: Loaded) {
         running = true
         apply(loaded)
+        // The API now, so other plugins find it (and add their destinations and hooks) however
+        // long the database takes: homes and warps answer as they do until it's read.
+        XTeleport.register(this)
     }
 
     /**
      * The database the adapter opened (off the server's threads), or why it couldn't: its tables
      * brought up to date, the warps and the spawn read, every online player's homes, then the API
-     * registered and [opened] settled. On the database's threads.
+     * [opened] settled. On the database's threads.
      */
     public fun open(result: Outcome<Database, String>) {
         val db = when (result) {
@@ -259,7 +262,6 @@ public class XTeleportPlugin(
             log.info("Loaded $warps ${if (warps == 1) "warp" else "warps"}${if (places.setSpawn == null) "" else " and the spawn"} from ${db.description}.")
             // Players who joined while it opened (a reload with players online).
             for (player in server.online()) homes.of(player)
-            XTeleport.register(this@XTeleportPlugin)
             opened.resolve(true)
         }
     }

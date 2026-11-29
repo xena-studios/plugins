@@ -6,7 +6,10 @@
 #
 #   scripts/boot-sponge.sh --version 1.16.5-8.2.0 [--java <JDK home>] [--checks file]... \
 #     [--run "console command"]... [--expect "log text"]... [--logged "log text"]... \
-#     [--client "client.js arguments"]... [--seed folder]... plugin.jar...
+#     [--client "client.js arguments"]... [--seed folder]... [--jvm "-Dname=value"]... plugin.jar...
+#
+# --jvm passes an option to the server's JVM, such as -Dxena.test.slow-open=xMoney:8000 (a
+# plugin's database held back, JdbcDatabase.slowOpen).
 #
 # --version is SpongeVanilla's, `<Minecraft>-<API>` as Sponge publishes it (1.16.5-8.2.0,
 # 26.3-21.0.0-RC2827): the jar comes from Sponge's repository, checked against the SHA-1 it
@@ -34,6 +37,7 @@ version=""
 java_home=""
 steps=()
 seeds=()
+jvm=()
 jars=()
 while (($#)); do
   case "$1" in
@@ -44,6 +48,7 @@ while (($#)); do
     --logged) steps+=("logged: $2"); shift 2 ;;
     --client) steps+=("client: $2"); shift 2 ;;
     --seed) seeds+=("$(cd "$2" && pwd)"); shift 2 ;;
+    --jvm) jvm+=("$2"); shift 2 ;;
     --checks)
       while IFS= read -r line || [[ -n $line ]]; do
         [[ -z ${line//[[:space:]]/} || $line == \#* ]] || steps+=("$line")
@@ -164,7 +169,7 @@ PROPS
 
 mkfifo "$base/stdin"
 # Debug reports stay in the server's folder: a boot test never uploads one. No colours in the log.
-(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false -Dterminal.ansi=false -Djline.terminal=dumb -jar "$server" nogui <stdin >"$log" 2>&1) &
+(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false -Dterminal.ansi=false -Djline.terminal=dumb ${jvm[@]+"${jvm[@]}"} -jar "$server" nogui <stdin >"$log" 2>&1) &
 pid=$!
 exec 3>"$base/stdin"
 

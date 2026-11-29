@@ -25,6 +25,13 @@ import kotlin.jvm.JvmStatic
  * database has agreed, off the calling thread. Nothing here reads the database on the calling
  * thread.
  *
+ * The API is there from the moment xMoney starts, before its database is open, so a plugin that
+ * looks for it as the server starts always finds it. Until the balances are read, what's from
+ * memory answers as for nobody (zero, no account, an empty top), and the changes and [history]
+ * wait for them, then run (their pre-event then fires on the database's thread). If the database
+ * can't be opened, they complete [TransactionResult.Status.UNAVAILABLE] and [XMoney.isEnabled]
+ * turns `false`.
+ *
  * @since 1.0.0
  */
 public interface XMoneyApi {

@@ -224,6 +224,9 @@ public class XVotePlugin(
         running = true
         apply(loaded)
         channel?.let { Network.listen(this, it) }
+        // The API now, so other plugins find it (and add their reward types) however long the
+        // database takes: votes that come before it's read are handled as the receiver's are.
+        XVote.register(this)
     }
 
     /** Opens the database the config names, off the server's threads, then reads every voter and starts the receiver. Any thread. */
@@ -283,7 +286,6 @@ public class XVotePlugin(
                         plugin.log.warn("xVote on the proxy stores what it receives in ${db.description}, which the servers don't share, so no server pays those votes. " +
                             "Give the proxy and every server the same MySQL or MariaDB database in storage, with network.enabled: true.")
                     }
-                    XVote.register(plugin)
                     plugin.ready.resolve(true)
                     // Players online already (a reload of the server): treat them as joining now.
                     for (player in plugin.server.online()) plugin.server.name(player)?.let { plugin.votes()?.joined(player, it) }

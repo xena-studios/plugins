@@ -7,6 +7,7 @@ import co.xenastudios.core.api.map
 import co.xenastudios.core.api.newPending
 import co.xenastudios.core.api.onSettled
 import co.xenastudios.core.api.pendingOf
+import co.xenastudios.core.api.reject
 import co.xenastudios.core.api.resolve
 import co.xenastudios.core.common.Outcome as DbOutcome
 import co.xenastudios.core.common.admin.Debug
@@ -224,15 +225,20 @@ public class XMoneyPlugin(
     @Volatile
     private var madePlaceholders: Placeholders? = null
 
-    /** Turns the plugin on with what [Files] read: permissions and commands. The database comes with [open]. */
+    /**
+     * Turns the plugin on with what [Files] read: permissions and commands, and the API, so other
+     * plugins find it however long the database takes (what needs the database waits for it).
+     * The database comes with [open].
+     */
     public fun start(loaded: Loaded) {
         apply(loaded)
+        XMoney.register(this)
     }
 
     /**
      * The database the adapter opened (off the server's threads), or why it couldn't: its tables
      * brought up to date, every balance read into memory, the change feed started on a network,
-     * then the API registered and [ready] settled. On the database's threads.
+     * then [ready] settled. On the database's threads.
      */
     public fun open(opened: DbOutcome<Database, String>, network: Boolean) {
         val db = when (opened) {
@@ -286,7 +292,6 @@ public class XMoneyPlugin(
             this@XMoneyPlugin.ledger = ledger
             log.info("Loaded ${ledger.accounts.size} accounts from ${db.description}${if (feed != null) ", shared with the other servers on it" else ""}.")
             platform.scheduler.run(Where.Global, action = this)
-            XMoney.register(this@XMoneyPlugin)
             ready.resolve(true)
         }
 
@@ -298,6 +303,8 @@ public class XMoneyPlugin(
 
     private fun fail(reason: String) {
         failure = reason
+        // No economy after all: plugins that can use another find that one instead.
+        XMoney.register(null)
         log.error("$reason $NAME can't run without its database: fix storage in config.yml and restart. Until then there's no economy, and plugins that use Vault find none.")
         ready.resolve(false)
     }
@@ -405,18 +412,37 @@ public class XMoneyPlugin(
 
     override fun has(player: PlayerRef, amount: Amount): Boolean = amount.units <= 0 || balanceOf(player) >= amount.units
 
+    // Each of these waits while the database is still opening (another plugin found the API as the
+    // server started), then runs: UNAVAILABLE only if it couldn't be opened.
     override fun deposit(source: String, player: PlayerRef, amount: Amount, reason: String): Pending<TransactionResult> =
-        money().deposit(source, player, amount, reason)
+        if (opening) afterOpening { money().deposit(source, player, amount, reason) } else money().deposit(source, player, amount, reason)
 
     override fun withdraw(source: String, player: PlayerRef, amount: Amount, reason: String): Pending<TransactionResult> =
-        money().withdraw(source, player, amount, reason)
+        if (opening) afterOpening { money().withdraw(source, player, amount, reason) } else money().withdraw(source, player, amount, reason)
 
     override fun transfer(source: String, from: PlayerRef, to: PlayerRef, amount: Amount, reason: String): Pending<TransactionResult> =
-        money().transfer(source, from, to, amount, reason)
+        if (opening) afterOpening { money().transfer(source, from, to, amount, reason) } else money().transfer(source, from, to, amount, reason)
 
     override fun top(from: Int, count: Int): List<TopEntry> = money().top(from, count)
 
-    override fun history(player: PlayerRef, page: Int): Pending<HistoryPage> = money().history(player, page)
+    override fun history(player: PlayerRef, page: Int): Pending<HistoryPage> =
+        if (opening) afterOpening { money().history(player, page) } else money().history(player, page)
+
+    /** [call], once the database is open (or couldn't be): for the API's calls made while it opens. */
+    private fun <T> afterOpening(call: () -> Pending<T>): Pending<T> {
+        val done = newPending<T>()
+        ready.onSettled { _, _ ->
+            try {
+                call().onSettled { value, error ->
+                    @Suppress("UNCHECKED_CAST")
+                    if (error != null) done.reject(error) else done.resolve(value as T)
+                }
+            } catch (e: Exception) {
+                done.reject(e)
+            }
+        }
+        return done
+    }
 
     override fun format(amount: Amount): String = format(amount.units)
 

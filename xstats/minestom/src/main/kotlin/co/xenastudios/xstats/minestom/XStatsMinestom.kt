@@ -14,7 +14,6 @@ import co.xenastudios.core.minestom.onlinePlayer
 import co.xenastudios.core.minestom.onlinePlayers
 import co.xenastudios.core.minestom.ref
 import co.xenastudios.xstats.FamilyHooks
-import co.xenastudios.xstats.Integrations
 import co.xenastudios.xstats.JvmDatabase
 import co.xenastudios.xstats.JvmExtras
 import co.xenastudios.xstats.JvmFiles
@@ -27,7 +26,6 @@ import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
 import java.util.function.BiFunction
 import kotlin.concurrent.Volatile
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * xStats on Minestom: the shared plugin on platform-minestom, as a library the server's program
@@ -46,9 +44,6 @@ import kotlin.time.Duration.Companion.seconds
 public object XStatsMinestom {
     @Volatile
     private var platform: MinestomPlatform? = null
-
-    // Seconds the family's libraries not hooked yet are tried again for.
-    private const val HOOK_TRIES = 30
 
     /** Starts xStats, its files in [folder]`/xstats/` (`config/` unless given). Again does nothing until [stop]. */
     @JvmStatic
@@ -120,19 +115,10 @@ public object XStatsMinestom {
         var hooks: FamilyHooks? = null
         platform.events.subscribe(ServerStartedEvent.TYPE) {
             // Every library is on the program's class path, so the family's APIs are found by name
-            // once the server has ticked, and their stats registered once the database is open.
-            // A library's API is there once its own database is open, which can be after xStats'
-            // (xBans'), so the running libraries not hooked yet are tried again each second, a while.
+            // once the server has ticked (each is there from its library's start, whatever its
+            // database is doing), and their stats registered once xStats' own database is open.
             xstats.ready.thenAccept { open ->
-                if (open != true) return@thenAccept
-                val made = FamilyHooks(xstats, Shared)
-                var tries = 0
-                platform.scheduler.run(Where.Global, period = 1.seconds) { task ->
-                    hooks = made
-                    made.hookAll()
-                    val waiting = Integrations.SPECS.any { Shared(it.plugin) != null && it.plugin !in made.names }
-                    if (!waiting || ++tries >= HOOK_TRIES || platform.isStopped) task.cancel()
-                }
+                if (open == true) platform.scheduler.run(Where.Global) { _ -> hooks = FamilyHooks(xstats, Shared).also { it.hookAll() } }
             }
         }
         // No update checker and no bStats: a library's updates come through the program's build (Maven Central).

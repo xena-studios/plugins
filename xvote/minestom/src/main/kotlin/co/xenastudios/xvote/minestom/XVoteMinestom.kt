@@ -22,7 +22,6 @@ import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
 import java.util.function.BiFunction
 import kotlin.concurrent.Volatile
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * xVote on Minestom: the shared plugin on platform-minestom, as a library the server's program
@@ -100,9 +99,9 @@ public object XVoteMinestom {
         }
         platform.events.subscribe(PlayerJoinEvent.TYPE) { xvote.joined(it.player, it.name) }
         platform.events.subscribe(PlayerQuitEvent.TYPE) { xvote.quit(it.player, it.name) }
-        // xMoney's API, found by name (every library is on the program's one class path) once it
-        // has read its balances: the first tick can come before, so it's looked for again a while.
-        platform.events.subscribe(ServerStartedEvent.TYPE) { findXMoney(platform, xvote, XMONEY_TRIES) }
+        // xMoney's API, found by name (every library is on the program's one class path) once every
+        // library has started: xMoney's is there from its start, and waits for its database itself.
+        platform.events.subscribe(ServerStartedEvent.TYPE) { findXMoney(xvote) }
         // No update checker and no bStats: a library's updates come through the program's build (Maven Central).
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
@@ -115,14 +114,8 @@ public object XVoteMinestom {
         return platform
     }
 
-    private fun findXMoney(platform: MinestomPlatform, xvote: XVotePlugin, tries: Int) {
-        if (platform.isStopped) return
-        val api = XMoneyEconomy.shared()
-        if (api == null) {
-            // Only while xMoney's library is there, still opening its database.
-            if (tries > 0 && xMoneyPresent()) platform.scheduler.run(Where.Global, 1.seconds) { findXMoney(platform, xvote, tries - 1) }
-            return
-        }
+    private fun findXMoney(xvote: XVotePlugin) {
+        val api = XMoneyEconomy.shared() ?: return
         val (economy, why) = XMoneyEconomy.of(api)
         if (economy != null) {
             xvote.economy = economy
@@ -131,19 +124,6 @@ public object XVoteMinestom {
             xvote.log.warn("Couldn't pay money rewards through xMoney: $why")
         }
     }
-
-    private fun xMoneyPresent(): Boolean = try {
-        Class.forName(XMONEY_API, false, XVoteMinestom::class.java.classLoader)
-        true
-    } catch (e: ClassNotFoundException) {
-        false
-    } catch (e: LinkageError) {
-        false
-    }
-
-    // A minute, a try a second: xMoney's database opens off the server thread as the program starts.
-    private const val XMONEY_TRIES = 60
-    private const val XMONEY_API = "co.xenastudios.xmoney.api.XMoney"
 
     private fun relative(path: Path): String {
         val here = Paths.get("").toAbsolutePath()

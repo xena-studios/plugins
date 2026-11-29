@@ -1,6 +1,6 @@
 ---
 title: xRewind
-description: "xRewind: a free block logger with rollback for Paper, Folia, Spigot, Fabric and NeoForge, with CoreProtect's commands, rollbacks that never freeze the server and carry on after a restart, and an import of your CoreProtect history."
+description: "xRewind: a free block logger with rollback for Paper, Folia, Spigot, Fabric, NeoForge and Forge, with CoreProtect's commands, rollbacks that never freeze the server and carry on after a restart, and an import of your CoreProtect history."
 sidebar:
   label: Overview
   order: 0
@@ -13,7 +13,7 @@ Current version: **2.0.0**
 xRewind is a block logger with rollback. When someone griefs spawn or empties the shared chest, it shows you who placed, broke or took what, where and when, and puts it back.
 
 - **Every feature free.** No premium version, no early-access builds, nothing behind a Patreon. Automatic purges included (30 days by default).
-- **On every server you run.** One jar for Paper, Folia, Spigot and CraftBukkit from 1.13 to the newest, and a jar per Minecraft line on Fabric and NeoForge (server-side: players install nothing).
+- **On every server you run.** One jar for Paper, Folia, Spigot and CraftBukkit from 1.13 to the newest, and a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1 (server-side: players install nothing).
 - **You won't feel it running.** Nothing touches the database on a game thread: each change is queued as a small record and written in batches by one background thread. Logging you turn off isn't listened for at all. See [Performance](/xrewind/performance/).
 - **Rollback that doesn't freeze the server.** A rollback works out each block's final state once, then applies it a few milliseconds per tick, chunk by chunk, region by region on Folia. Preview it first, and undo it after. **A restart doesn't lose it:** one the server stopped carries on as it starts again.
 - **Easy to switch to.** CoreProtect's command syntax, so habits and guides carry over, and your CoreProtect history imported with one command: see [Switching from CoreProtect](/xrewind/switching/).
@@ -39,7 +39,7 @@ On by default: blocks placed and broken (with what they held, and the torches, s
 | --- | --- |
 | **Paper and Folia** | Everything. Chunks load off the server thread for a rollback and are kept loaded while it works; on Folia each region works its own chunks on its own thread. Items and containers are kept in Paper's own format (1.x's), and signs with both sides and their wax. |
 | **Spigot and CraftBukkit** | Everything, from 1.13 (block data's first version). Chunks load on the server thread, a few a tick; items are written with Bukkit's own serialization, and signs' front only. |
-| **Fabric and NeoForge** | Every block, container, kill and session change, through the core's mixins, and the inspector, chat and clicks. Minecraft has no event for a sign being written or a command before it runs, so `log.signs` and `log.commands` are Bukkit's. A block's contents (a chest's items, a sign's text, a banner's patterns) are kept as Minecraft saves them. CoreProtect is a Bukkit plugin, so there's nothing to import. |
+| **Fabric, NeoForge and Forge 1.20.1** | Every block, container, kill and session change, through the core's mixins, and the inspector, chat and clicks. Minecraft has no event for a sign being written or a command before it runs, so `log.signs` and `log.commands` are Bukkit's. A block's contents (a chest's items, a sign's text, a banner's patterns) are kept as Minecraft saves them. CoreProtect is a Bukkit plugin, so there's nothing to import. |
 
 History written on one platform rolls back on another only for its blocks: Bukkit and Fabric keep items and contents each in their own format, and a rollback leaves what it can't read as it is.
 

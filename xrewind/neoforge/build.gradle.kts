@@ -24,13 +24,9 @@ if (forge) {
     apply(plugin = "net.neoforged.moddev")
     configure<net.neoforged.moddevgradle.dsl.NeoForgeExtension> { version = sc.properties["deps.neoforge"] }
 }
-// The core's world hooks, on NeoForge. Forge 1.20.1 has none (decisions/2026-11-28-neoforge-and-
-// forge.md), and xRewind can't run without them, so its node there builds no jar.
-xenaNeoForgeMod.worldHooks = !forge
-if (forge) {
-    sourceSets.main { kotlin.exclude("**"); resources.exclude("**") }
-    tasks.configureEach { if (name in setOf("jar", "relocateJar", "shrinkJar", "checkJarBudget", "reobfJar", "collect")) enabled = false }
-}
+// The core's world hooks, which xRewind can't run without, on every line and Forge 1.20.1
+// (decisions/2026-11-28-world-hooks-on-forge-1-20-1.md).
+xenaNeoForgeMod.worldHooks = true
 
 version = "2.0.0+${sc.current.version}"
 base.archivesName = if (forge) "xrewind-forge" else "xrewind-neoforge"

@@ -1,0 +1,5 @@
+# xRewind on Forge 1.20.1 (2026-11-28)
+
+xRewind needs the core's world hooks, which Forge 1.20.1 now has (decisions/2026-11-28-world-hooks-on-forge-1-20-1.md), so its `neoforge/` build makes a Forge 1.20.1 jar too, `xrewind-forge-2.0.0+1.20.1.jar`, from the same source with no change to its code (Minecraft 1.20.1's differences, block entity NBT and registry lookups, are the constants platform-fabric already switches): in 2.0.0, the unreleased version, which its changelog already named, and in its release set. 696 KiB before the SRG remap, as on NeoForge (budget 755, over the 500 KiB target for the reason decisions/2026-11-27-xrewind-2.md records). Its `mods.toml` is the NeoForge descriptor in Forge's terms, without the `[[mixins]]` table (the mixin config goes in the manifest).
+
+The Boot workflow's Forge cell now boots it with its console checks and the real client the NeoForge cells run: a block broken and one placed, both looked up in German, rolled back, the rollback undone, the inspector on and off. That passed locally on Forge 1.20.1, which also shows the mixins' remapped shadowed field (a player's break goes through `ServerPlayerGameMode`'s `player`).

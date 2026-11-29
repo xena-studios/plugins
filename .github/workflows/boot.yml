@@ -303,12 +303,13 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what Minestom's
       # floor or newest build lacks unchecked.
       - run: >-
-          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble :zchat:minestom:assemble :xbans:minestom:assemble :xmoney:minestom:assemble
+          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble :zchat:minestom:assemble :xbans:minestom:assemble :xmoney:minestom:assemble :xteleport:minestom:assemble
           :core:core-testing:sample:minestom:checkJarBudget :core:core-testing:sample:minestom:checkApiFloor :core:core-testing:sample:minestom:checkApiNewest
           :xutilities:minestom:checkJarBudget :xutilities:minestom:checkApiFloor :xutilities:minestom:checkApiNewest
           :zchat:minestom:checkJarBudget :zchat:minestom:checkApiFloor :zchat:minestom:checkApiNewest
           :xbans:minestom:checkJarBudget :xbans:minestom:checkApiFloor :xbans:minestom:checkApiNewest
           :xmoney:minestom:checkJarBudget :xmoney:minestom:checkApiFloor :xmoney:minestom:checkApiNewest
+          :xteleport:minestom:checkJarBudget :xteleport:minestom:checkApiFloor :xteleport:minestom:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
           name: minestom-jars
@@ -322,6 +323,7 @@ jobs:
             zchat/minestom/build/r8/zChat-Minestom.jar
             xbans/minestom/build/r8/xBans-Minestom.jar
             xmoney/minestom/build/r8/xMoney-Minestom.jar
+            xteleport/minestom/build/r8/xTeleport-Minestom.jar
             core/platform-minestom/server/build/servers/
           if-no-files-found: error
 
@@ -2079,6 +2081,17 @@ jobs:
           [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xmoney/fabric/zchat-seed --checks xmoney/minestom/client-checks.txt zchat/minestom/build/r8/zChat-Minestom.jar)
           scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
             --seed xmoney/minestom/import-seed --checks xmoney/minestom/boot-checks.txt "${args[@]}" xmoney/minestom/build/r8/xMoney-Minestom.jar
+      # A real /rtp search over the generated stone; with a real client, xMoney's library beside it:
+      # a home, /tpa's warmup, an /rtp and /spawn paid through xMoney (xmoney-client-checks.txt).
+      - name: boot xTeleport
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xteleport/fabric/xmoney-seed --checks xteleport/minestom/xmoney-client-checks.txt xmoney/minestom/build/r8/xMoney-Minestom.jar)
+          scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
+            --checks xteleport/minestom/boot-checks.txt "${args[@]}" xteleport/minestom/build/r8/xTeleport-Minestom.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

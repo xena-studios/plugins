@@ -198,15 +198,17 @@ check "xMoney's Minestom library" xmoney/minestom/src/main/kotlin/co/xenastudios
 check "xMoney's Vault test plugin" xmoney/vault-consumer/src/main/java/co/xenastudios/xmoney/vaultconsumer/VaultConsumer.java \
   $'tasks=:build :xmoney:api:build :xmoney:bukkit:build :xmoney:common:build :xmoney:hook-consumer:build :xmoney:minestom:build :xmoney:sponge:build :xmoney:vault-consumer:build\nchecks=\nboot=bukkit fabric neoforge sponge minestom'
 check "xTeleport's common code" xteleport/common/src/commonMain/kotlin/co/xenastudios/xteleport/rtp/Search.kt \
-  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
+  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:minestom:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge minestom'
 check "xTeleport's API" xteleport/api/src/commonMain/kotlin/co/xenastudios/xteleport/api/XTeleportApi.kt \
-  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
+  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:minestom:build :xteleport:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge minestom'
 check "xTeleport's Bukkit adapter" xteleport/bukkit/src/main/kotlin/co/xenastudios/xteleport/bukkit/BukkitTeleportServer.kt \
-  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:minestom:build :xteleport:sponge:build\nchecks=\nboot=bukkit'
 check "xTeleport's real-client checks" xteleport/bukkit/client-checks.txt \
-  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:sponge:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:minestom:build :xteleport:sponge:build\nchecks=\nboot=bukkit'
 check "xTeleport's Fabric mod (platform-fabric's build)" xteleport/fabric/src/main/kotlin/co/xenastudios/xteleport/fabric/FabricTeleportServer.kt \
   $'checks=\nboot=fabric'
+check "xTeleport's Minestom library" xteleport/minestom/src/main/kotlin/co/xenastudios/xteleport/minestom/MinestomTeleportServer.kt \
+  $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:minestom:build :xteleport:sponge:build\nchecks=\nboot=minestom'
 check "xBans' common code" xbans/common/src/commonMain/kotlin/co/xenastudios/xbans/Punisher.kt \
   $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
 check "xBans' API" xbans/api/src/commonMain/kotlin/co/xenastudios/xbans/api/XBansApi.kt \

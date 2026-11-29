@@ -176,6 +176,10 @@
 :core:platform-neoforge:xteleport:1.21.1 695
 :core:platform-neoforge:xteleport:1.21.11 695
 :core:platform-neoforge:xteleport:26.3 695
+# As a Minestom library (decisions/2026-11-28-platform-minestom.md), 612 KiB shrunk: its core inside,
+# the stdlib and the YAML parser its Maven dependencies. Over the 500 KiB target as on every platform,
+# for the plugin's own size (decisions/2026-11-26-xteleport-2.md). Size + about 10%.
+:xteleport:minestom 675
 
 # xBans 2.0 (M6), shrunk: 815 KiB on Bukkit, over the 500 KiB target with the reason recorded in
 # decisions/2026-11-26-xbans-2.md: about 420 KiB the shared core xBans reaches (its database layer

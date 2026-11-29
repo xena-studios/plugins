@@ -1,0 +1,10 @@
+{
+  "id": "xlimbo",
+  "name": "xLimbo",
+  "version": "${version}",
+  "description": "Never drop a player again. On the proxy: players a server drops wait in limbo, and go back to their own server as soon as it's up.",
+  "url": "https://plugins.xenastudios.co/xlimbo/",
+  "authors": ["Xena Studios"],
+  "dependencies": [],
+  "main": "co.xenastudios.xlimbo.velocity.XLimboVelocityBootstrap"
+}

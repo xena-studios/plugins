@@ -1,0 +1,17 @@
+# xLimbo's companion on Velocity in front of lobby (plain Paper) and game (the limbo, with xLimbo)
+# (xlimbo/velocity/network.sh): a real client on lobby; lobby stops, and the client lands in limbo,
+# not the menu; lobby starts again, and the client is sent back to it.
+logged: xLimbo 3.0.0 on
+game: xLimbo 3.0.0 on
+background client: --plugin xlimbo-network --version 1.21.11 --timeout 420
+logged: Joiner -> lobby has connected
+backend: on lobby, stop it
+backend stop
+logged: Joiner -> game has connected
+game: xLimbo's companion on the proxy is speaking
+run: xlimboproxy status
+expect: lobby down, 1 waiting for it
+backend start
+wait client
+run: xlimboproxy status
+expect: Limbo server game: 0 waiting.

@@ -317,13 +317,17 @@ check "xLimits' boot seed" xlimits/bukkit/boot-seed/plugins/xLimits/config.yml \
 check "xLimits' Fabric mod (platform-fabric's build)" xlimits/fabric/src/main/kotlin/co/xenastudios/xlimits/fabric/FabricLimitsServer.kt \
   $'tasks=:build :xlimits:api:build :xlimits:bukkit:build :xlimits:common:build\nchecks=\nboot=fabric'
 check "xLimbo's common code" xlimbo/common/src/commonMain/kotlin/co/xenastudios/xlimbo/XLimboPlugin.kt \
-  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build :xlimbo:velocity:build\nchecks=\nboot=bukkit proxy'
 check "xLimbo's API" xlimbo/api/src/commonMain/kotlin/co/xenastudios/xlimbo/api/XLimboApi.kt \
-  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build :xlimbo:velocity:build\nchecks=\nboot=bukkit proxy'
 check "xLimbo's Paper adapter" xlimbo/bukkit/src/main/kotlin/co/xenastudios/xlimbo/bukkit/BukkitLimboServer.kt \
-  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build :xlimbo:velocity:build\nchecks=\nboot=bukkit'
+check "xLimbo's Velocity companion" xlimbo/velocity/src/main/kotlin/co/xenastudios/xlimbo/velocity/XLimboVelocity.kt \
+  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build :xlimbo:velocity:build\nchecks=\nboot=proxy'
+check "xLimbo's network test" xlimbo/velocity/network.sh \
+  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build :xlimbo:velocity:build\nchecks=\nboot=proxy'
 check "xLimbo's budgets seed" xlimbo/bukkit/budgets-seed/plugins/xLimbo/config.yml \
-  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xlimbo:api:build :xlimbo:bukkit:build :xlimbo:common:build :xlimbo:velocity:build\nchecks=\nboot=bukkit'
 check "xStats' common code" xstats/common/src/commonMain/kotlin/co/xenastudios/xstats/XStatsPlugin.kt \
   $'tasks=:build :xstats:api:build :xstats:bukkit:build :xstats:common:build :xstats:hytale:build :xstats:minestom:build :xstats:sponge:build :xstats:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
 check "xStats' API" xstats/api/src/commonMain/kotlin/co/xenastudios/xstats/api/XStatsApi.kt \

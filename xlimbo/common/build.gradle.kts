@@ -40,5 +40,6 @@ xenaReference {
     pluginId = "xlimbo"
     source = "co.xenastudios.xlimbo.XLimboReference"
     platform("paper", "Paper", "1.21.11", java = 21, since = "1.0.0")
-    platform("velocity", "Velocity", "latest", status = "planned")
+    // The companion (decisions/2026-11-29-xlimbo-velocity-companion.md): catching and sending players home.
+    platform("velocity", "Velocity", "3.4", java = 21, since = "3.0.0")
 }

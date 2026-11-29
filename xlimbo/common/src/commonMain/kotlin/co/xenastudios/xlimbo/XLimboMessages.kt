@@ -79,6 +79,40 @@ public object XLimboMessages : MessageBundle() {
         placeholders = listOf("player"),
     )
 
+    // ---- the Velocity companion, on the proxy ----
+
+    public val caught: MessageKey = message(
+        "proxy.caught", "<prefix><highlight><server></highlight> went down, so you're waiting in limbo. You'll be sent back as soon as it's up.",
+        "On the proxy: to a player it sent to limbo instead of disconnecting them. <server> is the server they were on, or joining. Blank for none.",
+        placeholders = listOf("server"),
+    )
+    public val proxyInfo: MessageKey = message(
+        "proxy.info", "<prefix>xLimbo <highlight><version></highlight> on <platform>: catching players for <highlight><limbo></highlight>, <count> waiting there. <gray>/xlimboproxy status | reload | debug",
+        "/xlimboproxy on its own, on the proxy.", placeholders = listOf("version", "platform", "limbo", "count"),
+    )
+    public val statusLimbo: MessageKey = message(
+        "proxy.status.limbo", "<prefix>Limbo server <highlight><limbo></highlight>: <count> waiting. Servers they go back to:",
+        "/xlimboproxy status, first.", placeholders = listOf("limbo", "count"),
+    )
+    public val statusNoLimbo: MessageKey = message(
+        "proxy.status.no-limbo", "<prefix><error>The proxy has no server called <highlight><limbo></highlight>,</error> so nobody is caught: set limbo-server to xLimbo's server as the proxy's config names it.",
+        "/xlimboproxy status, and the console as the proxy starts, when limbo-server isn't one of the proxy's servers.", placeholders = listOf("limbo"),
+    )
+    public val statusUp: MessageKey = message(
+        "proxy.status.up", " <highlight><server></highlight> <success>up</success>, <count> waiting for it", placeholders = listOf("server", "count"),
+    )
+    public val statusDown: MessageKey = message(
+        "proxy.status.down", " <highlight><server></highlight> <error>down</error>, <count> waiting for it",
+        "A server that didn't answer, or hasn't been asked yet.", placeholders = listOf("server", "count"),
+    )
+    public val statusMain: MessageKey = message(
+        "proxy.status.main", "<gray>Players with no server of their own go to <highlight><server></highlight>, the limbo server's main-server.",
+        placeholders = listOf("server"),
+    )
+    public val statusNoMain: MessageKey = message(
+        "proxy.status.no-main", "<gray>The limbo server hasn't said its main-server yet; it does as players arrive.",
+    )
+
     /** Every message the lang files hold: the core's, then xLimbo's own. */
     public val catalog: MessageCatalog = MessageCatalog.of(CoreMessages, this)
 }

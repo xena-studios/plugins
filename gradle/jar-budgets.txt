@@ -401,8 +401,13 @@
 # shared core it reaches (commands, config, messages and translations, the family's cache, the admin
 # commands, the update checker), the rest xLimbo's own with its API: the world and its generator,
 # the return queue and its status ping, the thirteen protections, the commands, the family's
-# bridges and the Bukkit events, plus the seven translations and bStats.
+# bridges and the Bukkit events, plus the seven translations and bStats. With the channel to its
+# Velocity companion (the proxy layer's frames, signing and secret), 605 KiB.
 :xlimbo:bukkit 620
+# Its companion on Velocity (decisions/2026-11-29-xlimbo-velocity-companion.md), shrunk: 452 KiB,
+# under the target: the core's proxy side (platform-velocity, commands, config, messages and
+# translations, the proxy layer) and the companion's catching, pings and state; size + 10%.
+:xlimbo:velocity 490
 
 # xStats 2.0 (M10), shrunk: 850 KiB on Bukkit, over 1.x's 399 KiB and the 500 KiB target, with the
 # reason recorded in decisions/2026-11-28-xstats-2.md: about 425 KiB the shared core xStats reaches

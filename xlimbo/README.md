@@ -27,7 +27,7 @@ Needs Paper 1.21.11 or newer (or Purpur) and Java 21 or newer. Not for Folia: Fo
 From the repo root (setup, tests and pull requests are in [CONTRIBUTING.md](../CONTRIBUTING.md)):
 
 ```sh
-./gradlew :xlimbo:common:build :xlimbo:bukkit:build   # compile, test, shrink and check the jar's budget
+./gradlew :xlimbo:common:build :xlimbo:bukkit:build :xlimbo:velocity:build   # compile, test, shrink and check the jars' budgets
 ./gradlew :xlimbo:bukkit:runServer                    # a Paper server with xLimbo, in xlimbo/bukkit/run/
 xlimbo/bukkit/boot.sh paper 1.21.11                   # its boot checks on a real server
 ```
@@ -38,6 +38,8 @@ common/    xLimbo's logic for every platform: the config, messages, the return q
            ping, /join and /xlimbo, the API; jvmMain reads the files and carries a 2.x config forward
 bukkit/    the Paper adapter: the world and its void generator, the listeners and protections,
            xTeleport's and xVanish's bridges, the Bukkit events, boot checks and budgets
+velocity/  the companion on Velocity: kicks caught into limbo, each player's own server pinged,
+           the limbo server told (common's proxy/), its boot checks and network test
 CHANGELOG.md, modrinth.md
 ```
 

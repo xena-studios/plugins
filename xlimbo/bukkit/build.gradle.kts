@@ -138,6 +138,17 @@ xenaRelease {
         minecraft("1.21.11")
         java = 21
     }
+    // The companion on Velocity, which sends players a server drops to limbo and tells the limbo
+    // server where each goes back to (decisions/2026-11-29-xlimbo-velocity-companion.md).
+    jar("velocity") {
+        platform = ReleasePlatform.VELOCITY
+        file = project(":xlimbo:velocity").tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }
+        // The limbo server's floor: the network's other servers can be any version.
+        minecraft("1.21.11")
+        // Hangar lists Velocity's own versions: every one from 3.4 (the first on Java 21) on.
+        hangarFrom = "3.4"
+        java = 21
+    }
 }
 
 // The release notes are the plugin's, one folder up.

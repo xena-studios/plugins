@@ -7,7 +7,7 @@
 // and quit in the family's player cache, with the language) is xSample's PlatformCheck. Prints
 // each check, then CLIENT PASS and exits 0, or CLIENT FAIL and exits 1.
 //
-//   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xplots|xstats|xstats-family|xstats-network|xmarket-death] [--zchat] [--xmoney]
+//   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xlimbo-network|xplots|xstats|xstats-family|xstats-network|xmarket-death] [--zchat] [--xmoney]
 //     [--version 1.21.11] [--forge xena:xsample] [--vote-port 8192] [--vote-token <token>] [--fabric] [--sponge] [--minestom] [--fixed-language]
 //
 // --plugin picks whose commands it checks: xSample's (the default), xUtilities' (/fly,
@@ -48,7 +48,11 @@
 // Friend, and /join goes out with its cooldown), or xLimbo as a world on a server with xTeleport and
 // xVanish beside it (xlimbo-family, send-back.via: teleport: Joiner sets xTeleport's spawn and sends
 // Friend into limbo in adventure mode; Joiner, vanished, follows and isn't counted for Friend;
-// Friend's /join takes them back through xTeleport's spawn, their game mode given back), or xPlots'
+// Friend's /join takes them back through xTeleport's spawn, their game mode given back), or xLimbo's
+// companion on Velocity (xlimbo-network, xlimbo/velocity/network.sh: Joiner on lobby; the boot stops
+// lobby, and the proxy sends Joiner to the limbo server, game, telling them why in German, instead
+// of off the network; the boot starts lobby again, and the limbo's queue sends Joiner back to it on
+// the proxy's word), or xPlots'
 // (Joiner makes a field of two plots beside them, rents one through its sign and menu, paid through xMoney with --xmoney; Friend, no operator, can't break a block in it
 // until Joiner adds them with /plots add; and with --xmoney, xTeleport beside it lists the plot home
 // in /homes and /home takes Joiner there; all in German), or xStats keeping the family's stats
@@ -719,6 +723,7 @@ async function run () {
   if (plugin === 'xlimits') return xlimits()
   if (plugin === 'xlimbo') return xlimbo()
   if (plugin === 'xlimbo-family') return xlimboFamily()
+  if (plugin === 'xlimbo-network') return xlimboNetwork()
   if (plugin === 'xplots') return xplots()
   if (plugin === 'xstats') return xstats()
   if (plugin === 'xstats-family') return xstatsFamily()
@@ -1055,6 +1060,33 @@ async function xlimbo () {
   await command('/join', de('Verbinde dich mit main', 'Connecting you to main'), "/join asks the proxy for main, in German")
   await command('/server', de('Warte', 'Wait'), "/join's alias shares its cooldown")
   try { friend.bot.quit() } catch {}
+  finish()
+}
+
+// xLimbo's companion on Velocity (xlimbo/velocity/network.sh): lobby's floor is stone, the limbo's
+// purple glass, so where Joiner stands says which server they're on. The boot's steps stop and
+// start lobby while this runs ("backend stop", "backend start").
+async function xlimboNetwork () {
+  const under = () => bot.entity && bot.blockAt(bot.entity.position.offset(0, -1, 0))?.name
+  const until = async (test, ms) => {
+    for (let waited = 0; waited < ms; waited += 200) {
+      if (test()) return true
+      await sleep(200)
+    }
+    return test()
+  }
+  const from = heard.length
+  check('Joiner joins lobby', await until(() => under() === 'stone', 15000), `on ${under()}`)
+  // Said on lobby, which logs it: the boot stops lobby once it has (network-checks.txt), and its
+  // "Server closed" kick is what the proxy turns into a move to limbo.
+  bot.chat('on lobby, stop it')
+  const caught = await hear(de('lobby ist ausgefallen', 'lobby went down'), from, 120000)
+  check("lobby going down sends Joiner to limbo, told why in German, not off the network", caught != null, `heard ${JSON.stringify(heard.slice(from)).slice(0, 400)}`)
+  check("Joiner stands on limbo's floor", await until(() => under() === 'purple_stained_glass', 20000), `on ${under()} at ${bot.entity?.position}`)
+  // The boot starts lobby again: the proxy sees it answer, and the limbo's queue sends Joiner home.
+  const back = await hear(de('Der Server ist wieder da', 'The server is back up'), from, 240000)
+  check('Joiner is told lobby is back', back != null, `heard ${JSON.stringify(heard.slice(from)).slice(0, 400)}`)
+  check('and is back on lobby', await until(() => under() === 'stone', 30000), `on ${under()} at ${bot.entity?.position}`)
   finish()
 }
 

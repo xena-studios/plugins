@@ -85,9 +85,10 @@ public class ReturnedEvent(
 }
 
 /**
- * The main server went up or down, as server-check saw it. Only while server-check is on, and only
- * for a change: the first answer after it starts isn't one. Fired off the server thread, on the
- * thread that asked, only when something listens; by then
+ * The main server went up or down, as server-check saw it, or xLimbo's Velocity companion while it
+ * speaks. Only while one of them is on, and only for a change: the first answer after it starts
+ * isn't one. Fired off the server thread, on the thread that asked (on the server thread for the
+ * companion's answers), only when something listens; by then
  * [co.xenastudios.xlimbo.api.XLimboApi.isMainServerUp] already answers the new status. On Paper
  * it's also `co.xenastudios.xlimbo.api.bukkit.BukkitMainServerStatusEvent`.
  *

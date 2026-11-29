@@ -296,8 +296,11 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: minestom-jars
-          # The R8 jars and the test servers, kept at their paths from the repo's root.
+          # The R8 jars and the test servers, kept at their paths from the repo's root: upload-artifact
+          # stores them relative to their common folder, so a file at the root (settings.gradle.kts, the same
+          # as the checkout's, and not executable, which an artifact's files never are) keeps it there.
           path: |
+            settings.gradle.kts
             core/core-testing/sample/minestom/build/r8/XSample-Minestom.jar
             core/platform-minestom/server/build/servers/
           if-no-files-found: error

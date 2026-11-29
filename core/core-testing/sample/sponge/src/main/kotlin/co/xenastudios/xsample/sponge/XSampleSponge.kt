@@ -41,6 +41,9 @@ public class XSampleSponge @Inject constructor(container: PluginContainer) : Spo
         sample.enable()
         // The update checker, as every plugin has it (xSample isn't on Modrinth, so it finds nothing).
         platform.checkUpdates("xsample", sample.admin.updates, SampleConfig.updates.settings(SampleConfig.defaults)) { translations }
+        // bStats, carried relocated in the jar, only when -Dxsample.bstats names an id: boot-sponge.sh
+        // does, with Sponge's metrics settings off, so it starts and nothing is sent.
+        Integer.getInteger("xsample.bstats")?.let(platform::metrics)
         platform.events.subscribe(ServerStoppingEvent.TYPE) { sample.disable() }
         platform.log.info("Enabled on ${platform.name} (Kotlin ${KotlinVersion.CURRENT})")
     }

@@ -137,8 +137,36 @@ public class HytalePlatform(
         // Also when the plugin alone is unloaded (Hytale's `/plugin unload`), with no ShutdownEvent.
         bootstrap.onShutdown {
             stop()
+            bStats?.close()
+            bStats = null
             commands.clear()
             scheduler.close()
+        }
+    }
+
+    @Volatile
+    private var bStats: AutoCloseable? = null
+
+    /**
+     * Turns bStats on under the plugin's bStats [serviceId] (bstats.org/plugin/hytale/<name>/<id>),
+     * with bstats-hytale, which the plugin's jar carries relocated (xena.hytale-plugin). bStats
+     * reads `bstats.txt` in the server's folder, made on the first start, whose `enabled=false`
+     * is the owner's switch for every plugin. Never with `-Dxena.offline=true`. It stops as the
+     * plugin shuts down.
+     */
+    public fun metrics(serviceId: Int) {
+        bStats?.close()
+        bStats = null
+        if (java.lang.Boolean.getBoolean("xena.offline")) return
+        bStats = try {
+            HytaleBStats(bootstrap, serviceId)
+        } catch (e: LinkageError) {
+            log.warn("bStats isn't in this plugin's jar, so it doesn't report: shade org.bstats:bstats-hytale and relocate it", e)
+            null
+        } catch (e: IllegalStateException) {
+            // Its own check that it was relocated.
+            log.warn("bStats didn't start: ${e.message}", e)
+            null
         }
     }
 

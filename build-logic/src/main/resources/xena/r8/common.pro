@@ -54,6 +54,9 @@
 -keepclassmembers class * extends **.core.sponge.SpongeBootstrap { @com.google.inject.Inject <init>(...); }
 # Hytale's likewise: the others' family board is found on their main objects by this class's name.
 -keep class **.core.hytale.HytaleBootstrap { public java.lang.Object get(); }
+# bStats' Sponge Metrics starts on ConstructPluginEvent, through a @Listener method Sponge finds by
+# reflection when the Metrics registers itself (SpongePlatform.metrics).
+-keepclassmembers class **.bstats.sponge.Metrics { @org.spongepowered.api.event.Listener <methods>; }
 # Copied by its bytes into a fetched JDBC driver's class loader and run there (core-jvm's
 # IsolatedDriver), so it keeps its constructor and run(), and R8 can't fold it into a caller.
 -keep,allowobfuscation class **.loader.DriverRelease { *; }

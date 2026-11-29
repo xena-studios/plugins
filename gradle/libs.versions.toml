@@ -155,6 +155,9 @@ slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
 bstats-velocity = { module = "org.bstats:bstats-velocity", version.ref = "bstats" }
 bstats-bungeecord = { module = "org.bstats:bstats-bungeecord", version.ref = "bstats" }
+# bStats on Sponge and on Hytale, shaded and relocated into each plugin's jar (xena.sponge-plugin, xena.hytale-plugin).
+bstats-sponge = { module = "org.bstats:bstats-sponge", version.ref = "bstats" }
+bstats-hytale = { module = "org.bstats:bstats-hytale", version.ref = "bstats" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
 # Applied by the rewrite's conventions in build-logic (xena.kmp, xena.kotlin-jvm).
 # The stdlib the rewrite's plugins download at runtime instead of shading (xena.fetched-libraries),

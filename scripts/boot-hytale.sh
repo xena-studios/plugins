@@ -135,13 +135,16 @@ cat >"$base/universe/worlds/default/config.json" <<'JSON'
   "IsSpawningNPC": false
 }
 JSON
+# bStats off: bstats-hytale reads bstats.txt in the server's folder. The plugins start it under
+# their real service ids (xSample under a made-up one, -Dxsample.bstats), and a boot sends nothing.
+printf 'enabled=false\nserver-uuid=00000000-0000-0000-0000-000000000000\nlog-errors=false\nlog-sent-data=false\nlog-response-status-text=false\n' >"$base/bstats.txt"
 for seed in "${seeds[@]+"${seeds[@]}"}"; do cp -R "$seed/." "$base/"; done
 # A port under Linux's ephemeral range, as in boot-test.sh (UDP: Hytale's QUIC).
 port=$((20000 + RANDOM % 12000))
 
 mkfifo "$base/stdin"
 # Debug reports stay in the server's folder: a boot test never uploads one.
-(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false -jar "$server" \
+(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false -Dxsample.bstats=1 -jar "$server" \
   --auth-mode offline --disable-sentry --assets assets --bind "127.0.0.1:$port" <stdin >"$log" 2>&1) &
 pid=$!
 exec 3>"$base/stdin"

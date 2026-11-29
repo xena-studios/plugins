@@ -199,6 +199,8 @@ public class SpongePlatform(
         listen(object : TypeToken<StoppingEngineEvent<Server>>() {}, Order.POST) { _ ->
             updates?.let { (checker, subscription) -> subscription.cancel(); checker.close() }
             updates = null
+            bStats?.close()
+            bStats = null
             ticks?.cancel()
             ticks = null
             scheduler.close(wait = 10.seconds)
@@ -320,9 +322,6 @@ public class SpongePlatform(
      * [settings]' channel for Sponge and this Minecraft version; said in the console and to players
      * with [permission] as they join, each in their language from [translations]. Call the
      * checker's `apply` on every reload; it stops with the server.
-     *
-     * bStats has a Sponge platform, but each plugin needs a service of its own for it on
-     * bstats.org, which only the owner can make, so Sponge has no `metrics` yet.
      */
     public fun checkUpdates(
         project: String,
@@ -350,6 +349,37 @@ public class SpongePlatform(
         updates = checker to joins
         checker.apply(settings)
         return checker
+    }
+
+    @Volatile
+    private var bStats: AutoCloseable? = null
+
+    /**
+     * Turns bStats on under the plugin's bStats [serviceId] (bstats.org/plugin/sponge/<name>/<id>),
+     * with bstats-sponge, which the plugin's jar carries relocated (xena.sponge-plugin). Call it
+     * as Sponge constructs the plugin (its main class's `init`): bStats starts on the plugin's
+     * `ConstructPluginEvent`, which comes right after. Sponge's own metrics settings
+     * (`config/sponge/metrics.conf`, or `/sponge metrics <plugin> enable`) are the owner's switch,
+     * for every plugin or one, and they're off until the owner turns them on. Never with
+     * `-Dxena.offline=true`. It stops with the server.
+     */
+    public fun metrics(serviceId: Int) {
+        bStats?.close()
+        bStats = null
+        if (java.lang.Boolean.getBoolean("xena.offline")) return
+        bStats = try {
+            SpongeBStats(this, serviceId)
+        } catch (e: LinkageError) {
+            log.warn("bStats isn't in this plugin's jar, so it doesn't report: shade org.bstats:bstats-sponge and relocate it", e)
+            null
+        } catch (e: ReflectiveOperationException) {
+            log.warn("bStats didn't start: $e", e)
+            null
+        } catch (e: IllegalStateException) {
+            // Its own check that it was relocated.
+            log.warn("bStats didn't start: ${e.message}", e)
+            null
+        }
     }
 
     // An event no one listens to isn't even made.

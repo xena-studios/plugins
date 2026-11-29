@@ -451,7 +451,7 @@ jobs:
           path: core/platform-neoforge/build/libs/*.jar
           if-no-files-found: error
 
-  # xSample's, zChat's, xBans', xVote's and xStats' proxy jars, and their Bukkit jars for the backends, once for every proxy cell.
+  # xSample's, zChat's, xBans', xVote's, xStats' and xLimbo's proxy jars, and their Bukkit jars for the backends, once for every proxy cell.
   build-proxy:
     needs: changes
     if: needs.changes.outputs.proxy != '[]'
@@ -474,9 +474,10 @@ jobs:
           :xbans:velocity:assemble :xbans:bungee:assemble :xbans:bukkit:assemble :xvanish:bukkit:assemble
           :xvote:velocity:assemble :xvote:bungee:assemble :xvote:bukkit:assemble
           :xstats:velocity:assemble :xstats:bukkit:assemble
+          :xlimbo:velocity:assemble :xlimbo:bukkit:assemble
           :core:core-testing:sample:velocity:checkJarBudget :core:core-testing:sample:bungee:checkJarBudget
           :zchat:velocity:checkJarBudget :zchat:bungee:checkJarBudget :xbans:velocity:checkJarBudget :xbans:bungee:checkJarBudget
-          :xvote:velocity:checkJarBudget :xvote:bungee:checkJarBudget :xstats:velocity:checkJarBudget
+          :xvote:velocity:checkJarBudget :xvote:bungee:checkJarBudget :xstats:velocity:checkJarBudget :xlimbo:velocity:checkJarBudget
       - uses: actions/upload-artifact@v7
         with:
           name: proxy-jars
@@ -496,6 +497,8 @@ jobs:
             xvote/bukkit/build/r8/xVote.jar
             xstats/velocity/build/r8/xStats-Velocity.jar
             xstats/bukkit/build/r8/xStats.jar
+            xlimbo/velocity/build/r8/xLimbo-Velocity.jar
+            xlimbo/bukkit/build/r8/xLimbo.jar
           if-no-files-found: error
 
   bukkit:
@@ -1042,7 +1045,8 @@ jobs:
                      xvanish/bukkit/build/r8/xVanish.jar \
                      xvote/velocity/build/r8/xVote-Velocity.jar xvote/bungee/build/r8/xVote-Bungee.jar \
                      xvote/bukkit/build/r8/xVote.jar xstats/velocity/build/r8/xStats-Velocity.jar \
-                     xstats/bukkit/build/r8/xStats.jar; do
+                     xstats/bukkit/build/r8/xStats.jar xlimbo/velocity/build/r8/xLimbo-Velocity.jar \
+                     xlimbo/bukkit/build/r8/xLimbo.jar; do
             [[ -f $jar ]] || { echo "::error::$jar is missing: the proxy-jars artifact landed somewhere else"; find . -name '*.jar' -path '*build/r8*' | head -20; exit 1; }
           done
       # What will boot, for the cache key: the proxy's version and build (and the Java it needs),
@@ -1256,6 +1260,34 @@ jobs:
           version=()
           [[ $VERSION == latest ]] || version=(--version "$VERSION")
           xstats/velocity/network.sh "${version[@]}" --java "$JAVA" --backend "${BACKEND_JAR:-$BACKEND}" \
+            --backend-version "$BACKEND_VERSION" --backend-java "$BACKEND_JAVA"
+      # xLimbo's companion on Velocity alone (it has no BungeeCord side), with its startup against the
+      # budget: no limbo server, which it says, and /xlimboproxy. Then, where the cell has a backend,
+      # the network test: lobby (plain Paper) and game (the limbo, with xLimbo) behind the proxy, a
+      # real client on lobby; lobby stops and the client lands in limbo instead of the menu, lobby
+      # starts again and the limbo's queue sends the client back (xlimbo/velocity/network-checks.txt).
+      - name: boot xLimbo
+        if: matrix.cell.proxy == 'velocity'
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          VERSION: ${{ steps.server.outputs.version }}
+        run: |
+          version=()
+          [[ $VERSION == latest ]] || version=(--version "$VERSION")
+          budget=$(sed -n 's/^startup-first-ms //p' gradle/perf-budgets.txt)
+          scripts/boot-proxy.sh --proxy velocity "${version[@]}" --java "$JAVA" --jvm -Dxena.debug.paste=false \
+            --checks xlimbo/velocity/boot-checks.txt --startup-budget "$budget" xlimbo/velocity/build/r8/xLimbo-Velocity.jar
+      - name: xLimbo network test
+        if: matrix.cell.proxy == 'velocity' && matrix.cell.backend != ''
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          VERSION: ${{ steps.server.outputs.version }}
+          BACKEND_JAVA: ${{ steps.backend-java.outputs.path }}
+          BACKEND_JAR: ${{ steps.backend-jar.outputs.jar }}
+        run: |
+          version=()
+          [[ $VERSION == latest ]] || version=(--version "$VERSION")
+          xlimbo/velocity/network.sh "${version[@]}" --java "$JAVA" --backend "${BACKEND_JAR:-$BACKEND}" \
             --backend-version "$BACKEND_VERSION" --backend-java "$BACKEND_JAVA"
       - if: failure()
         uses: actions/upload-artifact@v7

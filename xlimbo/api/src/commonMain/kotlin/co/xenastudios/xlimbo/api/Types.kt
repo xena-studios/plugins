@@ -22,7 +22,7 @@ public enum class ReturnRoute {
  * @since 3.0.0
  */
 public enum class EnterReason {
-    /** Server-check says the main server is down. */
+    /** Server-check, or xLimbo's Velocity companion, says the main server is down. */
     MAIN_SERVER_DOWN,
 
     /** xLimbo sent them back moments ago and they're here again: the main server refused them (full, banned, kicked, or not ready). */

@@ -29,6 +29,7 @@ import co.xenastudios.core.common.module.ModuleContext
 import co.xenastudios.core.common.module.ModuleSet
 import co.xenastudios.core.common.permission.PermissionRegistrar
 import co.xenastudios.core.common.platform.Platform
+import co.xenastudios.core.common.proxy.ProxyChannel
 import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.common.scheduler.now
 import co.xenastudios.core.common.text.Component
@@ -90,6 +91,11 @@ public class XLimboPlugin(
     /** Where `/xlimbo debug` uploads its report; `null` to write a file. */
     paste: PasteService? = null,
     override val version: String = VERSION,
+    /**
+     * `xena:xlimbo` to the proxy, where xLimbo's Velocity companion may be listening, or `null` for
+     * none (a test, or a server not behind one). Heard only with `send-back.via: proxy`.
+     */
+    channel: ProxyChannel? = null,
 ) : XLimboApi {
 
     /** Where the plugin's console lines go; the last 50 warnings and errors are kept for `/xlimbo debug`. */
@@ -120,7 +126,13 @@ public class XLimboPlugin(
     /** When players arrived and were sent back, kept across reloads. Server thread only. */
     public val history: ReturnHistory = ReturnHistory()
 
-    /** The return queue, while automatic returns are on (auto-join or server-check); otherwise `null`. */
+    /** What the proxy's companion says, when there's a channel to it; heard while it speaks ([ProxyLink.active]). */
+    public val link: ProxyLink? = channel?.let { ProxyLink(this, it) }
+
+    /** Whether the companion speaks and players go back through the proxy: its word, not server-check's, sends them. */
+    internal val linked: Boolean get() = route == ReturnRoute.PROXY && link?.active == true
+
+    /** The return queue, while automatic returns are on (auto-join, server-check or the companion); otherwise `null`. */
     @Volatile
     public var returns: Returns? = null
         internal set
@@ -211,6 +223,7 @@ public class XLimboPlugin(
     /** Turns the plugin on with what [Files] read: the commands, the modules, the world, and the players already here (a reload). Server thread. */
     public fun start(loaded: Loaded) {
         running = true
+        link?.start()
         apply(loaded)
         XLimbo.register(this)
     }
@@ -219,6 +232,7 @@ public class XLimboPlugin(
     public fun stop() {
         running = false
         XLimbo.register(null)
+        link?.close()
         updates?.close()
         updates = null
         modules.clear()
@@ -255,11 +269,17 @@ public class XLimboPlugin(
         want(Switch.ARRIVALS, true)
         want(Switch.HIDE_OTHERS, c[XLimboConfig.player.hideOthers])
         val teleport = c[XLimboConfig.sendBack.via] == ReturnRoute.TELEPORT
-        val checking = !teleport && c[XLimboConfig.serverCheck.enabled]
+        // The companion speaking takes server-check's place, and sends everyone back on its own.
+        val linked = !teleport && link?.active == true
+        val checking = !teleport && (linked || c[XLimboConfig.serverCheck.enabled])
         val automatic = checking || c[XLimboConfig.autoJoin.enabled]
         if (automatic) {
             // Keyed by what decides how it runs, so changing it on reload starts it again.
-            val key = if (checking) "returns.check.${c[XLimboConfig.serverCheck.intervalSeconds]}" else "returns.auto"
+            val key = when {
+                linked -> "returns.companion"
+                checking -> "returns.check.${c[XLimboConfig.serverCheck.intervalSeconds]}"
+                else -> "returns.auto"
+            }
             on["$key.${c[XLimboConfig.sendBack.via].name.lowercase()}"] = Make(RETURNS)
         }
         if (c[XLimboConfig.actionBar.enabled] || automatic) on["action-bar.${c[XLimboConfig.actionBar.intervalTicks]}"] = Make(ACTION_BAR)
@@ -321,10 +341,11 @@ public class XLimboPlugin(
         val reason = when {
             !joined -> EnterReason.SENT
             history.bounced(player, now) -> EnterReason.REFUSED
-            route == ReturnRoute.PROXY && config[XLimboConfig.serverCheck.enabled] && returns?.up == false -> EnterReason.MAIN_SERVER_DOWN
+            route == ReturnRoute.PROXY && (linked || config[XLimboConfig.serverCheck.enabled]) && returns?.up == false -> EnterReason.MAIN_SERVER_DOWN
             else -> EnterReason.UNKNOWN
         }
         history.arrived(player, now)
+        if (joined && route == ReturnRoute.PROXY) link?.hello()
         server.equip(player, config)
         for (work in whileOccupied.toList()) work.wake()
         // A moment later: a client's language reaches the server after it joins (a proxy's switch
@@ -341,6 +362,7 @@ public class XLimboPlugin(
     /** [player] left limbo: quit, or (sent back by a teleport) left its world. Server thread. */
     public fun left(player: PlayerRef, quit: Boolean) {
         returns?.left(player)
+        link?.forget(player)
         history.left(player)
         if (quit) joinCooldowns.remove(player)
     }
@@ -350,6 +372,30 @@ public class XLimboPlugin(
     /** Where players go: the proxy's name for the main server, or the teleport's destination. */
     internal val destination: String
         get() = if (route == ReturnRoute.PROXY) config[XLimboConfig.mainServer] else config[XLimboConfig.sendBack.destination]
+
+    /** Where [player] goes: through the proxy, the server the companion says they came from, else [destination]. */
+    internal fun destinationFor(player: PlayerRef): String =
+        if (route == ReturnRoute.PROXY) link?.target(player) ?: config[XLimboConfig.mainServer] else config[XLimboConfig.sendBack.destination]
+
+    /**
+     * The companion spoke ([link]): the queue hears which servers came up since [before], and if it
+     * had gone quiet ([was] false), the queue starts again on its word. Server thread.
+     */
+    internal fun heard(link: ProxyLink, before: Map<String, Boolean>, was: Boolean) {
+        if (!running || route != ReturnRoute.PROXY) return
+        if (!was) {
+            log.info("xLimbo's companion on the proxy is speaking: players go back to the server they came from, as soon as it's up.")
+            modules.sync(wanted())
+        }
+        returns?.heard(link, before)
+    }
+
+    /** The companion went quiet: server-check and auto-join, as the config says, again. Server thread. */
+    internal fun unlinked() {
+        if (!running) return
+        log.info("xLimbo's companion on the proxy stopped speaking: back to server-check and auto-join as config.yml says.")
+        modules.sync(wanted())
+    }
 
     /** Whether something keeps [player] in limbo: a hold, or a listener cancelling [PreReturnEvent]. Server thread. */
     internal fun mayReturn(player: PlayerRef, cause: ReturnCause): Boolean {
@@ -362,7 +408,7 @@ public class XLimboPlugin(
             }
             if (held) return false
         }
-        val event = fire(PreReturnEvent.TYPE) { PreReturnEvent(player, cause, route, destination) }
+        val event = fire(PreReturnEvent.TYPE) { PreReturnEvent(player, cause, route, destinationFor(player)) }
         return event?.isCancelled != true
     }
 
@@ -397,7 +443,7 @@ public class XLimboPlugin(
 
     // The route itself, once it's decided they go.
     private fun go(player: PlayerRef, cause: ReturnCause) {
-        val where = destination
+        val where = destinationFor(player)
         when (route) {
             ReturnRoute.PROXY -> {
                 server.connect(player, where)
@@ -434,7 +480,7 @@ public class XLimboPlugin(
         joinCooldowns[player] = now
         val queue = returns
         if (queue != null) queue.sentByHand(player) else history.sent(player, now)
-        texts.render(player, XLimboMessages.sending, "server" to destination)?.let(reply)
+        texts.render(player, XLimboMessages.sending, "server" to destinationFor(player))?.let(reply)
         go(player, ReturnCause.JOIN_COMMAND)
     }
 
@@ -474,7 +520,7 @@ public class XLimboPlugin(
 
     override fun isServerCheckEnabled(): Boolean = route == ReturnRoute.PROXY && config[XLimboConfig.serverCheck.enabled]
 
-    override fun isMainServerUp(): Boolean = isServerCheckEnabled() && returns?.up == true
+    override fun isMainServerUp(): Boolean = (isServerCheckEnabled() || linked) && returns?.up == true
 
     override fun isInLimbo(player: PlayerRef): Boolean = server.name(player) != null && server.isInLimbo(player)
 

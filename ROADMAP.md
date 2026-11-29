@@ -87,7 +87,7 @@ neoskript/   NeoSkript: its engine, standard library, add-ons, CLI, editors and 
 | xRewind 2.0 | 1.13 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1 done; Pumpkin |
 | xPlots 2.0 | 1.13 | Paper, Folia, Spigot (WorldGuard) | Fabric, NeoForge and Forge 1.20.1 with our own regions, done |
 | xLimits 1.0 (#111) | 1.13 | Paper, Folia, Spigot, Fabric | NeoForge, Forge 1.20.1 done |
-| xLimbo 3.0 | Paper 1.21.11 | Paper only, by design | A Velocity companion |
+| xLimbo 3.0 | Paper 1.21.11 | Paper only, by design | Velocity companion done (no BungeeCord one: decisions/2026-11-29-xlimbo-velocity-companion.md) |
 
 The floors are proposals; M0 confirms them. In the platform waves, NeoForge brought Forge 1.20.1 with it (M16), the plugins that make sense without vanilla mechanics got Minestom (M18) and the ones that fit got Hytale (M19); every plugin with a proxy part gets Vine with Pumpkin (M17). Each went into the plugin's unreleased major. Each plugin's `common/build.gradle.kts` lists its platforms, the planned ones too, for the site's platform table.
 

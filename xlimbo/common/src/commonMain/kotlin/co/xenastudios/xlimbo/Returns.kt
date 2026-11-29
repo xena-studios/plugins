@@ -46,6 +46,12 @@ public class Returns internal constructor(private val plugin: XLimboPlugin) : Mo
 
     private var checking = false
 
+    // The companion on the proxy speaks: its word on each player's own server, not the ping.
+    private var linked = false
+
+    // Servers the companion saw come up since the last tick: their players are told, and go first.
+    private val cameUpServers = HashSet<String>()
+
     private var ticking: WhileOccupied? = null
 
     override fun enable(context: ModuleContext) {
@@ -58,8 +64,12 @@ public class Returns internal constructor(private val plugin: XLimboPlugin) : Mo
         // arrives next (as when the tick ran with nobody here and used it up).
         ticking = plugin.occupy(context, 1.seconds, started = { cameUp = false }) { tick() }
         val config = plugin.config
-        checking = plugin.route == ReturnRoute.PROXY && config[XLimboConfig.serverCheck.enabled]
-        if (checking) {
+        linked = plugin.linked
+        checking = linked || plugin.route == ReturnRoute.PROXY && config[XLimboConfig.serverCheck.enabled]
+        if (linked) {
+            // What the proxy last said, until it says more.
+            up = plugin.link?.isUp(config[XLimboConfig.mainServer])
+        } else if (checking) {
             context.scheduler.every(Where.Async, config[XLimboConfig.serverCheck.intervalSeconds].seconds, delay = kotlin.time.Duration.ZERO) { ping(it) }
         } else {
             // Auto-join only, or a teleport back: nothing to ask, so the main server counts as up.
@@ -83,7 +93,7 @@ public class Returns internal constructor(private val plugin: XLimboPlugin) : Mo
      * and everyone goes back when it comes up. Whether they're in line now.
      */
     internal fun enqueue(player: PlayerRef): Boolean {
-        if (up != true) return false
+        if (!upFor(player)) return false
         if (queue.add(player)) publish()
         ticking?.wake()
         return true
@@ -126,8 +136,28 @@ public class Returns internal constructor(private val plugin: XLimboPlugin) : Mo
         if (before != null && before != answer) plugin.fire(MainServerStatusEvent.TYPE) { MainServerStatusEvent(answer) }
     }
 
+    // Whether [player]'s own server is up: the companion's word on it, else the main server's.
+    private fun upFor(player: PlayerRef): Boolean {
+        if (!linked) return up == true
+        val link = plugin.link ?: return false
+        return link.isUp(plugin.destinationFor(player))
+    }
+
+    /**
+     * The companion's answers, as they arrive (server thread): each server that came up since
+     * [before] is remembered for the next tick, and the main server's as server-check's would be.
+     */
+    internal fun heard(link: ProxyLink, before: Map<String, Boolean>) {
+        if (!linked) return
+        for ((server, now) in link.up) if (now && before[server] == false) cameUpServers += server
+        val main = plugin.config[XLimboConfig.mainServer]
+        link.up[main]?.let(::answered)
+        ticking?.wake()
+    }
+
     // Once a second on the server thread: fills the line, then sends the next few.
     internal fun tick() {
+        if (linked) return tickLinked()
         val config = plugin.config
         val now = plugin.now()
         if (up != true) {
@@ -153,23 +183,61 @@ public class Returns internal constructor(private val plugin: XLimboPlugin) : Mo
             val due = if (checking) announce || here >= GRACE_MILLIS else autoJoin && here >= delay
             if (due && queue.add(player)) changed = true
         }
-        if (queue.isNotEmpty()) {
-            if (plugin.hasPriorities()) reorder()
-            val perSecond = config[XLimboConfig.queue.perSecond]
-            var sending = if (perSecond == 0) queue.size else perSecond
-            val next = queue.iterator()
-            while (sending > 0 && next.hasNext()) {
-                val player = next.next()
-                next.remove()
-                changed = true
-                if (server.name(player) == null || !server.isInLimbo(player)) continue
-                sending--
-                plugin.sendNow(player, ReturnCause.QUEUE)
-            }
-        }
+        if (send()) changed = true
         // Every second while anyone waits: who's vanished may have changed, and so who's counted.
         if (changed || queue.isNotEmpty()) publish()
         history.prune(now)
+    }
+
+    // tick(), on the companion's word: each player waits for their own server, and goes back as
+    // soon as it's up (at once when it comes back, after a moment for someone who arrives while it's up).
+    private fun tickLinked() {
+        val link = plugin.link
+        if (link == null || !link.active) {
+            plugin.unlinked()
+            return
+        }
+        val now = plugin.now()
+        val server = plugin.server
+        val online = server.online()
+        val came = if (cameUpServers.isEmpty()) emptySet() else HashSet(cameUpServers).also { cameUpServers.clear() }
+        cameUp = false
+        var changed = false
+        // Whoever's server went down again waits out of line.
+        if (queue.removeAll { !link.isUp(plugin.destinationFor(it)) }) changed = true
+        for (player in online) {
+            if (!server.isInLimbo(player)) continue
+            // A player the proxy hasn't placed yet waits a little for it, then goes to main-server.
+            val known = link.target(player) != null || history.here(player, now) >= UNPLACED_MILLIS
+            if (!known) continue
+            val where = plugin.destinationFor(player)
+            if (where in came) plugin.texts.send(player, XLimboMessages.serverUp)
+            if (player in queue || !link.isUp(where) || history.recentlySent(player, now) || history.triedTooOften(player, now)) continue
+            if ((where in came || history.here(player, now) >= GRACE_MILLIS) && queue.add(player)) changed = true
+        }
+        if (send()) changed = true
+        if (changed || queue.isNotEmpty()) publish()
+        history.prune(now)
+    }
+
+    // The next few in line, as queue.per-second says; whether anyone left the line.
+    private fun send(): Boolean {
+        if (queue.isEmpty()) return false
+        if (plugin.hasPriorities()) reorder()
+        val server = plugin.server
+        val perSecond = plugin.config[XLimboConfig.queue.perSecond]
+        var sending = if (perSecond == 0) queue.size else perSecond
+        val next = queue.iterator()
+        var changed = false
+        while (sending > 0 && next.hasNext()) {
+            val player = next.next()
+            next.remove()
+            changed = true
+            if (server.name(player) == null || !server.isInLimbo(player)) continue
+            sending--
+            plugin.sendNow(player, ReturnCause.QUEUE)
+        }
+        return changed
     }
 
     // Higher priorities first; a stable sort keeps the order players joined the line in.
@@ -211,5 +279,8 @@ public class Returns internal constructor(private val plugin: XLimboPlugin) : Mo
     internal companion object {
         /** Arrivals while the main server is up wait this long, in case they were sent here on purpose. */
         const val GRACE_MILLIS: Long = 5_000
+
+        /** How long an arrival waits for the companion to say where they came from, before main-server is where they go. */
+        const val UNPLACED_MILLIS: Long = 10_000
     }
 }

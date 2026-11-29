@@ -33,9 +33,10 @@ public interface XLimboApi {
 
     /**
      * Whether the main server answered xLimbo's last status check. The check runs in the
-     * background, every `server-check.interval-seconds`.
+     * background, every `server-check.interval-seconds`, or, while xLimbo's Velocity companion
+     * speaks, is the companion's (every player's own server is then asked, the main server among them).
      *
-     * @return `true` if it answered; `false` if it didn't, hasn't been asked yet, or server-check is off
+     * @return `true` if it answered; `false` if it didn't, hasn't been asked yet, or neither server-check nor the companion is on
      */
     public fun isMainServerUp(): Boolean
 

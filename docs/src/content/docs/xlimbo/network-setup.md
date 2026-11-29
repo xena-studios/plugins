@@ -26,6 +26,53 @@ Players join `main` when it's up and `limbo` when it isn't. When `main` goes dow
 
 `/join` uses the BungeeCord plugin messaging channel, which Velocity supports while `bungee-plugin-message-channel` is `true` (the default).
 
+## The Velocity companion
+
+`try` and failover catch a server that crashes, but not one that's stopped or restarted (its players are kicked with "Server closed", and Velocity only sends a kicked player to the next server in `try`), nor players on a server that isn't in `try` at all, and nothing sends anyone back to the server they were on. **xLimbo's Velocity companion** does all three. Put `xLimbo-Velocity.jar` in the proxy's `plugins/` (it's in the same release as the Paper jar), keep `xLimbo.jar` on the limbo server, and set the limbo's name in the proxy's `plugins/xlimbo/config.yml` (its settings, as the companion writes them):
+
+```yaml
+# The server xLimbo runs on, as velocity.toml names it under [servers].
+limbo-server: "limbo"
+
+# Which players go to limbo: those a server drops (it crashed, stopped or restarted), and
+# those joining the network while their server is down or full. A player moving from one
+# server to another stays where they are, as Velocity has it.
+catch:
+  # Only players on these servers (velocity.toml's names). Empty: every server but the limbo.
+  servers: []
+  # Never players on these servers.
+  ignore: []
+  # Kick messages that mean the server went away, matched in any case anywhere in the
+  # message (its text, or its translation key). A server that's unreachable or crashed
+  # gives no message and always counts. Any other kick (a ban, /kick) goes on as Velocity
+  # has it. "*" counts every kick.
+  reasons:
+    - "server closed"
+    - "restart"
+    - "shutting down"
+    - "server_shutdown"
+    - "server is full"
+    - "server_full"
+    - "internal-server-connection-error"
+    - "timed out"
+    - "disconnect.timeout"
+
+# Seconds between asking the servers players wait for whether they're up, as a server
+# list does. Only while anyone is in limbo. The limbo server sends them back, a few a
+# second (its queue.per-second), as soon as theirs answers.
+check-every: 5
+```
+
+With it:
+
+- **A player a server drops goes to limbo, not the menu**: it crashed, stopped, restarted or timed out, as `catch.reasons` says. So does a player joining the network whose server is down or full. A ban or a `/kick` goes on as Velocity has it, and a player moving from one server to another stays where they are. They're told why (`proxy.caught` in `lang/`, in their language).
+- **Each player goes back to their own server.** The companion remembers where everyone in limbo came from (caught by it, Velocity's own `try`, or `/server limbo`), asks those servers whether they're up every `check-every` seconds, and tells the limbo server. Its queue sends each player back, a few a second (`queue.per-second`), as soon as theirs answers, and tells them it's back (`server-check.up`). `/join` goes to their own server too. A player who joined the limbo directly goes to `main-server`.
+- **No `server-check` needed.** While the companion speaks, its word replaces server-check, which pings nothing; `server-check.address` matters only without it. If it stops speaking for three of its intervals (the proxy restarted without it), server-check and auto-join are as `config.yml` says again.
+
+The two sides talk on `xena:xlimbo`, signed with Velocity's modern forwarding secret, which a Paper server behind Velocity already has, so there's nothing more to set. On the proxy, `/xlimboproxy status` (or `/xlp status`, `xlimbo.admin`) shows who waits for which server and whether it's up; `/xlimboproxy reload` and `debug` are there too.
+
+There's no BungeeCord companion: BungeeCord gives a plugin no say over a player whose server crashed (it moves them through `priorities` itself), so the setup below is the way there.
+
 ## BungeeCord and Waterfall
 
 In the proxy's `config.yml`, add xLimbo to `servers` and list it after your main server in the listener's `priorities`:
@@ -88,7 +135,7 @@ auto-join:
 
 ## Test it
 
-With a player online, stop your main server. They should land in xLimbo with a welcome message instead of being disconnected. Start it again: with server-check on, they're sent back on their own once it's up; otherwise run `/join`.
+With a player online, stop your main server. They should land in xLimbo with a welcome message instead of being disconnected. Start it again: with server-check on, they're sent back on their own once it's up; otherwise run `/join`. With the Velocity companion, they're sent back on their own either way, to the server they were on.
 
 ## Securing the proxy
 

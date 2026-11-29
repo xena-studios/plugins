@@ -12,12 +12,18 @@ import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.common.text.Placeholder
 import kotlin.concurrent.Volatile
 
+/** Where [Texts.send] sends: the server's players ([LimboServer]), or the proxy's. */
+public interface MessageSink {
+    /** Sends [message] to online [player]. Any thread. */
+    public fun send(player: PlayerRef, message: Component)
+}
+
 /**
  * xLimbo's messages, drawn for each reader in their language from the lang files, built again on
  * every reload ([translations]). A player's language is their client's, as the family's player
  * cache has it; the console reads `default-language`.
  */
-public class Texts(private val languages: LanguageSource, private val server: LimboServer) {
+public class Texts(private val languages: LanguageSource, private val server: MessageSink) {
     @Volatile
     private var loaded: Translations? = null
 

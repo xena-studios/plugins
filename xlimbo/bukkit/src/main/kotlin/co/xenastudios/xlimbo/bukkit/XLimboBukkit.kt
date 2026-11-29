@@ -39,6 +39,7 @@ import org.bukkit.plugin.java.JavaPlugin
  *   enabled once the worlds are there (`/reload confirm`, a plugin manager) starts at once.
  * - `config.yml` is read as it starts; the limbo world itself is made on the first tick, once
  *   the server's own are loaded. The lang files follow on an async task.
+ * - `xena:xlimbo` to its companion on Velocity, when the network has one ([co.xenastudios.xlimbo.ProxyLink]).
  * - xTeleport and xVanish, when they're enabled: sending players back with xTeleport's teleports
  *   and destinations (and giving it the `xlimbo` destination), and xVanish's say on who's hidden.
  * - The API's events as Bukkit events too, and the API in the services manager.
@@ -87,6 +88,9 @@ public class XLimboBukkit(private val plugin: JavaPlugin) : PluginEntry, Listene
             // -Dxena.debug.paste=false writes debug reports to the plugin's folder instead (boot tests do).
             paste = if (System.getProperty("xena.debug.paste") == "false") null else Mclogs,
             version = plugin.pluginMeta.version,
+            // xLimbo's companion on Velocity, if it's there: signed with the network's secret, which
+            // behind Velocity's modern forwarding is already here. Alone, it costs nothing.
+            channel = platform.proxyChannel(XLimboPlugin.PLUGIN_ID),
         )
         server.xlimbo = xlimbo
         this.platform = platform

@@ -1,0 +1,13 @@
+# xLimbo's companion on a proxy alone (scripts/boot-proxy.sh --checks): no limbo server yet, which
+# it says (the proxy here has only lobby), and /xlimboproxy with its admin subcommands answers.
+logged: xLimbo 3.0.0 on
+logged: The proxy has no server called limbo
+allow: The proxy has no server called limbo
+run: xlimboproxy
+expect: catching players for limbo, 0 waiting there.
+run: xlimboproxy status
+expect: The proxy has no server called limbo
+run: xlp reload
+expect: Reloaded xLimbo
+run: xlimboproxy debug
+expect: Debug report saved as

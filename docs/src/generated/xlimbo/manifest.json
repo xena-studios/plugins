@@ -22,9 +22,11 @@
       "id": "velocity",
       "name": "Velocity",
       "kind": "server",
-      "minVersion": "latest",
+      "minVersion": "3.4",
       "maxVersion": "latest",
-      "status": "planned"
+      "java": 21,
+      "status": "release",
+      "since": "3.0.0"
     }
   ],
   "commands": [
@@ -1931,6 +1933,84 @@
       "placeholders": [
         "player"
       ]
+    },
+    {
+      "key": "proxy.caught",
+      "english": "<prefix><highlight><server></highlight> went down, so you're waiting in limbo. You'll be sent back as soon as it's up.",
+      "comment": [
+        "On the proxy: to a player it sent to limbo instead of disconnecting them. <server> is the server they were on, or joining. Blank for none."
+      ],
+      "placeholders": [
+        "server"
+      ]
+    },
+    {
+      "key": "proxy.info",
+      "english": "<prefix>xLimbo <highlight><version></highlight> on <platform>: catching players for <highlight><limbo></highlight>, <count> waiting there. <gray>/xlimboproxy status | reload | debug",
+      "comment": [
+        "/xlimboproxy on its own, on the proxy."
+      ],
+      "placeholders": [
+        "version",
+        "platform",
+        "limbo",
+        "count"
+      ]
+    },
+    {
+      "key": "proxy.status.limbo",
+      "english": "<prefix>Limbo server <highlight><limbo></highlight>: <count> waiting. Servers they go back to:",
+      "comment": [
+        "/xlimboproxy status, first."
+      ],
+      "placeholders": [
+        "limbo",
+        "count"
+      ]
+    },
+    {
+      "key": "proxy.status.no-limbo",
+      "english": "<prefix><error>The proxy has no server called <highlight><limbo></highlight>,</error> so nobody is caught: set limbo-server to xLimbo's server as the proxy's config names it.",
+      "comment": [
+        "/xlimboproxy status, and the console as the proxy starts, when limbo-server isn't one of the proxy's servers."
+      ],
+      "placeholders": [
+        "limbo"
+      ]
+    },
+    {
+      "key": "proxy.status.up",
+      "english": " <highlight><server></highlight> <success>up</success>, <count> waiting for it",
+      "comment": [],
+      "placeholders": [
+        "server",
+        "count"
+      ]
+    },
+    {
+      "key": "proxy.status.down",
+      "english": " <highlight><server></highlight> <error>down</error>, <count> waiting for it",
+      "comment": [
+        "A server that didn't answer, or hasn't been asked yet."
+      ],
+      "placeholders": [
+        "server",
+        "count"
+      ]
+    },
+    {
+      "key": "proxy.status.main",
+      "english": "<gray>Players with no server of their own go to <highlight><server></highlight>, the limbo server's main-server.",
+      "comment": [],
+      "placeholders": [
+        "server"
+      ]
+    },
+    {
+      "key": "proxy.status.no-main",
+      "english": "<gray>The limbo server hasn't said its main-server yet; it does as players arrive.",
+      "comment": [],
+      "placeholders": []
     }
   ],
   "events": [

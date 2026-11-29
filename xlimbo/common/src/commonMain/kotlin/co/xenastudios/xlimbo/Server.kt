@@ -13,7 +13,7 @@ import co.xenastudios.core.common.text.Component
  * The world itself (making it, its floor, keeping it as the config says, its protections) is the
  * adapter's: [sync] hands it the config, [listen] each switch that's on.
  */
-public interface LimboServer {
+public interface LimboServer : MessageSink {
     /** The players online now. Any thread. */
     public fun online(): List<PlayerRef>
 
@@ -30,7 +30,7 @@ public interface LimboServer {
     public fun hasPermission(player: PlayerRef, node: String): Boolean
 
     /** Sends [message] to online [player]. Any thread. */
-    public fun send(player: PlayerRef, message: Component)
+    override fun send(player: PlayerRef, message: Component)
 
     /** Shows [message] on online [player]'s action bar. */
     public fun actionBar(player: PlayerRef, message: Component)

@@ -276,7 +276,7 @@ for (const p of plugins) for (const page of STORE_PAGES) {
 // GitHub the SVGs.
 const BADGES = "https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges";
 type Style = "compact" | "cozy";
-type BadgeName = "modrinth" | "github" | "paper" | "purpur" | "folia" | "fabric" | "neoforge" | "velocity" | "docs";
+type BadgeName = "modrinth" | "github" | "paper" | "purpur" | "folia" | "fabric" | "velocity" | "docs";
 const ALT: Record<BadgeName, string> = {
   modrinth: "Available on Modrinth",
   github: "Available on GitHub",
@@ -284,7 +284,6 @@ const ALT: Record<BadgeName, string> = {
   purpur: "Runs on Purpur",
   folia: "Runs on Folia",
   fabric: "Runs on Fabric",
-  neoforge: "Runs on NeoForge",
   velocity: "Runs on Velocity",
   docs: "Read the Docs",
 };
@@ -299,9 +298,9 @@ function badgeRow(theme: string, style: Style, items: [BadgeName, string | null]
 // What a released plugin runs on, today's 1.x/2.x way: Paper, Purpur and Folia.
 const runsOnToday = (p: { folia: boolean }): [BadgeName, null][] => [["paper", null], ["purpur", null], ...(p.folia ? [["folia", null] as [BadgeName, null]] : [])];
 // A rewritten major's: from its manifest's released platforms (docs/src/generated/<id>/manifest.json),
-// the ones with a badge, most owners' first, four at most so the row stays at five with the docs.
-// Purpur runs every Paper plugin, so it fills a row that has room.
-const BADGE_ORDER: [BadgeName, string][] = [["paper", "paper"], ["folia", "folia"], ["fabric", "fabric"], ["neoforge", "neoforge"], ["purpur", "paper"], ["velocity", "velocity"]];
+// the ones the brand has a badge for (no NeoForge yet), most owners' first, four at most so the
+// row stays at five with the docs. Purpur runs every Paper plugin, so it fills a row that has room.
+const BADGE_ORDER: [BadgeName, string][] = [["paper", "paper"], ["folia", "folia"], ["fabric", "fabric"], ["purpur", "paper"], ["velocity", "velocity"]];
 function runsOnNext(id: string): [BadgeName, null][] {
   const file = path.join(DOCS, "src/generated", id, "manifest.json");
   if (!fs.existsSync(file)) throw new Error(`${id}: no src/generated/${id}/manifest.json for its store page's badges (./gradlew generateReference)`);

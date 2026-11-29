@@ -6,7 +6,7 @@
 <img alt="Runs on Paper" height="48" src="https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges/plugins/xplots/cozy/paper.png">
 <img alt="Runs on Folia" height="48" src="https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges/plugins/xplots/cozy/folia.png">
 <img alt="Runs on Fabric" height="48" src="https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges/plugins/xplots/cozy/fabric.png">
-<img alt="Runs on NeoForge" height="48" src="https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges/plugins/xplots/cozy/neoforge.png">
+<img alt="Runs on Purpur" height="48" src="https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges/plugins/xplots/cozy/purpur.png">
 <a href="https://plugins.xenastudios.co/xplots/"><img alt="Read the Docs" height="48" src="https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges/plugins/xplots/cozy/docs.png"></a>
 <!-- badges:end -->
 

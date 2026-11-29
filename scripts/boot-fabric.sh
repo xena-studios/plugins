@@ -22,9 +22,8 @@
 # scenarios run on Bukkit and Fabric; --fabric picks the Fabric side of the few that differ there
 # by design (client.js says which). --seed scripts/boot-seeds/client makes the client, Joiner, an operator: a
 # vanilla ops.json, which Fabric reads as Paper does. The server is offline-mode, and nothing
-# forwards from a proxy. Minecraft 1.20.1 keeps no client language on Fabric (FabricLanguages),
-# so players there read the family's default-language, English: on 1.20.1 every client step gets
-# --fixed-language, and client.js expects English where it would expect the client's German.
+# forwards from a proxy. On 1.20.1, which keeps no client language, the core's players mixin
+# reads it (FabricLanguages), so client steps there check German as on every other line.
 # Mineflayer joins up to 26.1, so a client step can't join 26.3 yet (decisions/2026-11-27-real-
 # clients-on-fabric.md): run client steps on 1.20.1 and 1.21.11.
 #
@@ -163,7 +162,6 @@ bots_ready() {
 client() {
   local out="$base/client.log" args="$1 --fabric"
   bots_ready
-  [[ $version != 1.20.1 ]] || args+=" --fixed-language"
   # Word splitting is the point: $args is the step's arguments.
   # shellcheck disable=SC2086
   if ! node "$bots/client.js" "$port" $args >"$out" 2>&1; then

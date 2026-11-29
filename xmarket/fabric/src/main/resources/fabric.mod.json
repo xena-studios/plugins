@@ -20,6 +20,7 @@
   "suggests": {
     "xmoney": "*"
   },
+  "mixins": ["xmarket-players.mixins.json"],
   "depends": {
     "fabricloader": "${loader}",
     "minecraft": "${minecraft}",

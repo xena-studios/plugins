@@ -17,7 +17,7 @@
       { "adapter": "kotlin", "value": "co.xenastudios.xlimits.fabric.XLimitsMod" }
     ]
   },
-  "mixins": ["xlimits-world.mixins.json"],
+  "mixins": ["xlimits-players.mixins.json", "xlimits-world.mixins.json"],
   "depends": {
     "fabricloader": "${loader}",
     "minecraft": "${minecraft}",

@@ -77,10 +77,19 @@ kotlin {
 // (its remapJar, through tiny-remapper's mixin support), never through a refmap: the mod
 // relocates them first (xena.fabric-mod), which a refmap's class names wouldn't follow. Their
 // config, xena-world.mixins.json, is written with this line's Java for its compatibility level.
+//
+// The players mixin (mixin/players, xena-players.mixins.json, which every mod lists) is for
+// 1.20.1 only, the line that keeps no client language (ClientLanguages): newer lines leave its
+// class out and ship the config with no mixins.
+val clientLanguageMixin = sc.current.parsed < "1.20.2"
+if (!clientLanguageMixin) sourceSets.main { java.exclude("co/xenastudios/core/fabric/mixin/players/**") }
 tasks.processResources {
     val java = "JAVA_" + minOf(requiredJava.majorVersion.toInt(), 21)
+    val mixins = if (clientLanguageMixin) "\"ClientLanguageMixin\"" else ""
     inputs.property("java", java)
+    inputs.property("playersMixins", mixins)
     filesMatching("xena-world.mixins.json") { expand("java" to java) }
+    filesMatching("xena-players.mixins.json") { expand("java" to java, "mixins" to mixins) }
 }
 
 // Not a mod, so nothing to run: a server runs xSample on it, `:sandbox:<version>:runServer`.

@@ -17,7 +17,7 @@
       { "adapter": "kotlin", "value": "co.xenastudios.xrewind.fabric.XRewindMod" }
     ]
   },
-  "mixins": ["xrewind-world.mixins.json"],
+  "mixins": ["xrewind-players.mixins.json", "xrewind-world.mixins.json"],
   "depends": {
     "fabricloader": "${loader}",
     "minecraft": "${minecraft}",

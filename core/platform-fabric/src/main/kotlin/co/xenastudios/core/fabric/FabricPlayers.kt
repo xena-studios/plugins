@@ -78,16 +78,17 @@ public class FabricOnlinePlayers(private val server: () -> MinecraftServer?) : O
  * [co.xenastudios.core.common.i18n.LanguageSource]).
  *
  * Minecraft 1.20.1 doesn't keep the client's language after reading its options packet (1.20.2
- * started to), and reaching that packet would take a mixin, so on 1.20.1 every player reads the
- * family's `default-language`.
+ * started to), so there a mixin records it as the packet arrives ([ClientLanguages]), which needs
+ * the mod's `fabric.mod.json` to list `<id>-players.mixins.json`. The client sends it just after
+ * joining, so on 1.20.1 a player's first few seconds read the family's `default-language`.
  */
 public object FabricLanguages {
-    /** [player]'s client locale, or `null` where Minecraft doesn't keep it (1.20.1). */
+    /** [player]'s client locale, or `null` before their client said (1.20.1). */
     public fun clientLocale(player: ServerPlayer): String? =
         //? if client_information {
         player.clientInformation().language()
         //?} else
-        //null
+        //ClientLanguages.of(player)
 }
 
 /**

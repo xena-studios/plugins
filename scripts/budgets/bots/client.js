@@ -59,8 +59,9 @@
 // The same scenarios run on Fabric (scripts/boot-fabric.sh's "client:" step, which adds --fabric):
 // a check that differs there by design takes Fabric's side, as each says (xUtilities' /back,
 // xSample's English-only sandbox). --fixed-language is for a server that keeps no client
-// language (Fabric on 1.20.1, which boot-fabric.sh passes it for): Joiner reads English there, so
-// each reply expected in German is expected in English, and changes of language aren't checked.
+// language (none of ours now: Fabric on 1.20.1 reads it through the core's players mixin): Joiner
+// reads English there, so each reply expected in German is expected in English, and changes of
+// language aren't checked.
 //
 // And on Sponge (scripts/boot-sponge.sh's "client:" step, which adds --sponge): Sponge's checks
 // take Fabric's side where Sponge has the same design (no teleport event for xUtilities' /back,
@@ -100,7 +101,7 @@ const onMinestom = process.argv.includes('--minestom')
 // (5 seconds): a change shows within one of those, plus a margin for a slow tick. Sponge's player
 // cache compares them every 5 seconds too (the client-settings event changed shape between API lines).
 const languageChange = onFabric || onSponge ? 7000 : 2000
-// The server reads no client language (Fabric on 1.20.1): Joiner reads the default, English.
+// The server reads no client language: Joiner reads the default, English.
 const fixedLanguage = process.argv.includes('--fixed-language')
 // What Joiner, whose client is in German, should read: the German, or with --fixed-language the
 // English every player reads there.

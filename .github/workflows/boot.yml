@@ -353,10 +353,11 @@ jobs:
       # assemble shrinks each jar with R8 (build/r8/); checkJarBudget fails one over its line in
       # gradle/jar-budgets.txt.
       - run: >-
-          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble :zchat:hytale:assemble
+          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble :zchat:hytale:assemble :xbans:hytale:assemble
           :core:core-testing:sample:hytale:checkJarBudget
           :xutilities:hytale:checkJarBudget
           :zchat:hytale:checkJarBudget
+          :xbans:hytale:checkJarBudget
       - uses: actions/upload-artifact@v7
         with:
           name: hytale-jars
@@ -365,6 +366,7 @@ jobs:
             core/core-testing/sample/hytale/build/r8/XSample-Hytale.jar
             xutilities/hytale/build/r8/xUtilities-Hytale.jar
             zchat/hytale/build/r8/zChat-Hytale.jar
+            xbans/hytale/build/r8/xBans-Hytale.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -2198,6 +2200,15 @@ jobs:
         run: |
           scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
             --checks zchat/hytale/boot-checks.txt zchat/hytale/build/r8/zChat-Hytale.jar
+      - name: boot xBans
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks xbans/hytale/boot-checks.txt xbans/hytale/build/r8/xBans-Hytale.jar
+          # Beside zChat: its mute seam.
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks xbans/hytale/zchat-checks.txt xbans/hytale/build/r8/xBans-Hytale.jar zchat/hytale/build/r8/zChat-Hytale.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

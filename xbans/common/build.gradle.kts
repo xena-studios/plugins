@@ -81,6 +81,7 @@ xenaReference {
     platform("sponge", "Sponge", "1.16.5", java = 8, since = "2.0.0")
     // Minestom, as a library its server's program starts: from its last 1.21.11 build, on Java 25.
     platform("minestom", "Minestom", "1.21.11", java = 25, since = "2.0.0", kind = "library")
+    // Hytale (experimental, not yet tried in-game): its server from the 0.7.7 release, on Java 25.
+    platform("hytale", "Hytale (experimental)", "0.7.7", java = 25, since = "2.0.0")
     platform("pumpkin", "Pumpkin", "latest", status = "planned")
-    platform("hytale", "Hytale", "latest", status = "planned")
 }

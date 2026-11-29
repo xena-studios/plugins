@@ -212,21 +212,21 @@ check "xTeleport's Fabric mod (platform-fabric's build)" xteleport/fabric/src/ma
 check "xTeleport's Minestom library" xteleport/minestom/src/main/kotlin/co/xenastudios/xteleport/minestom/MinestomTeleportServer.kt \
   $'tasks=:build :xteleport:api:build :xteleport:bukkit:build :xteleport:common:build :xteleport:minestom:build :xteleport:sponge:build\nchecks=\nboot=minestom'
 check "xBans' common code" xbans/common/src/commonMain/kotlin/co/xenastudios/xbans/Punisher.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
 check "xBans' API" xbans/api/src/commonMain/kotlin/co/xenastudios/xbans/api/XBansApi.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom hytale'
 check "xBans' Bukkit adapter" xbans/bukkit/src/main/kotlin/co/xenastudios/xbans/bukkit/Guards.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit'
 check "xBans' real-client checks" xbans/bukkit/client-checks.txt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=bukkit'
 check "xBans' Fabric mod (platform-fabric's build)" xbans/fabric/src/main/kotlin/co/xenastudios/xbans/fabric/XBansMod.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=fabric'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=fabric'
 check "xBans' Velocity door" xbans/velocity/src/main/kotlin/co/xenastudios/xbans/velocity/XBansVelocity.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=proxy'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=proxy'
 check "xBans' Minestom library" xbans/minestom/src/main/kotlin/co/xenastudios/xbans/minestom/XBansMinestom.kt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=minestom'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=minestom'
 check "xBans' network test" xbans/bungee/network-checks.txt \
-  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=proxy'
+  $'tasks=:build :xbans:api:build :xbans:bukkit:build :xbans:bungee:build :xbans:common:build :xbans:hytale:build :xbans:minestom:build :xbans:sponge:build :xbans:velocity:build\nchecks=\nboot=proxy'
 check "xBackup's engine" xbackup/common/src/jvmMain/kotlin/co/xenastudios/xbackup/JvmEngine.kt \
   $'tasks=:build :xbackup:api:build :xbackup:bukkit:build :xbackup:common:build :xbackup:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xBackup's API" xbackup/api/src/commonMain/kotlin/co/xenastudios/xbackup/api/XBackupApi.kt \

@@ -1,0 +1,22 @@
+---
+title: Hytale
+description: "xBans on a Hytale server (experimental, not yet tried in-game): bans at the door, mutes in chat, and what Hytale doesn't let a plugin do."
+sidebar:
+  order: 10
+---
+
+:::caution[Experimental, not yet tried in-game]
+xBans' Hytale build boots on Hytale's server in our tests and every command works from the console, but no one has joined a server with it yet: there's no Hytale client we can run in tests. Someone with the game tries it before it's released. Tell us what you find on [GitHub](https://github.com/xena-studios/plugins/issues).
+:::
+
+xBans for Hytale is one jar for Hytale's server, built against its newest release (0.7.7) and checked nightly against its newest pre-release. Put `xBans-Hytale.jar` in the server's `mods/` folder and restart. Its files and its SQLite database are in `mods/XenaStudios_xBans/`, and the settings every Xena plugin shares in `mods/xena/`; Hytale ships no database driver, so the one xBans needs is downloaded once into `mods/xena/libraries/`. Hytale is in early access and changes between releases, so an update to Hytale can need an update to xBans.
+
+## What works on Hytale
+
+Bans, temporary bans, IP bans, mutes, warnings, kicks, history, appeals, the ban list, the database (SQLite or MySQL, shared across servers) and the importers for Essentials, LiteBans and AdvancedBan files.
+
+- **The door:** a banned player is refused at Hytale's connection setup, before they're in a world, with xBans' ban screen as the reason; just after a start it waits up to 10 seconds for the bans to be read.
+- **Mutes** stop chat, first among plugins, and [zChat](/zchat/)'s `/msg` and `/reply` when zChat is on the server too.
+- **Players who never joined** are named by uuid (`/ban 0d5b8a1e-... reason`): Hytale has no uuid for a name, as players bring their own.
+- **Not on Hytale:** `mutes.blocked-commands` (Hytale tells plugins nothing before a player's command runs) and `/xbans import vanilla` (Minecraft's ban lists).
+- **No update notices and no bStats** on Hytale yet.

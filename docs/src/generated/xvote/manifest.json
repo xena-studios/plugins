@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xvote",
     "name": "xVote",
-    "version": "unspecified",
+    "version": "2.0.0",
     "description": "Votes in. Rewards out."
   },
   "platforms": [

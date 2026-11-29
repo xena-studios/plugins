@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xrewind",
     "name": "xRewind",
-    "version": "unspecified",
+    "version": "2.0.0",
     "description": "Every change, logged. Any of it, undone."
   },
   "platforms": [

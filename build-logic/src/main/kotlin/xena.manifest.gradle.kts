@@ -38,7 +38,11 @@ val xenaManifest = tasks.register<JavaExec>("xenaManifest") {
     group = "documentation"
     description = "Writes the plugin's reference manifest and its JSON Schema."
     mainClass = "co.xenastudios.core.common.manifest.ManifestMain"
-    val version = project.version.toString()
+    // A rewritten plugin's common/ has no version of its own: the plugin's is its bukkit/ build's,
+    // which every rewritten plugin has (xLimbo's too), as its jar and release take it.
+    val version = project.version.toString().takeIf { it != "unspecified" }
+        ?: project.parent?.childProjects?.get("bukkit")?.version?.toString()?.takeIf { it != "unspecified" }
+        ?: "unspecified"
     val source = reference.source
     val platforms = reference.platforms
     val outDir = out

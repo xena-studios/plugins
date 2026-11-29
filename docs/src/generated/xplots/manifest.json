@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xplots",
     "name": "xPlots",
-    "version": "unspecified",
+    "version": "2.0.0",
     "description": "Rentable plots, set up in a minute."
   },
   "platforms": [

@@ -1,0 +1,6 @@
+# A real client on Minestom (scripts/boot-minestom.sh --checks, with --seed scripts/boot-seeds/client
+# so the client is an operator: the test server reads vanilla's ops.json), after boot-checks.txt:
+# scripts/budgets/bots/client.js joins in German, runs and completes xSample's commands, chats
+# through the core's chat bridge, and switches to English. xSample's Minestom library ships no
+# lang/ files, so its replies are English. Only on Minestom's 1.21.11 build: mineflayer can't join 26.x.
+client:

@@ -8,7 +8,7 @@
 // each check, then CLIENT PASS and exits 0, or CLIENT FAIL and exits 1.
 //
 //   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xplots|xstats|xstats-family|xstats-network] [--zchat] [--xmoney]
-//     [--version 1.21.11] [--forge xena:xsample] [--vote-port 8192] [--vote-token <token>] [--fabric] [--sponge] [--fixed-language]
+//     [--version 1.21.11] [--forge xena:xsample] [--vote-port 8192] [--vote-token <token>] [--fabric] [--sponge] [--minestom] [--fixed-language]
 //
 // --plugin picks whose commands it checks: xSample's (the default), xUtilities' (/fly,
 // /heal and /back, a teleport and its way back, and /gamemode's completion), or zChat's (a
@@ -65,6 +65,11 @@
 // take Fabric's side where Sponge has the same design (no teleport event for xUtilities' /back,
 // languages compared every 5 seconds), and their own where it differs, as each says.
 //
+// And on Minestom (scripts/boot-minestom.sh's "client:" step, which adds --minestom), in the test
+// server (core/platform-minestom/server): a flat floor of stone, Joiner an operator through its
+// ops.json, and only the vanilla commands it provides (/tp, /kill, /stop). Its checks take
+// Sponge's side where Minestom has the same design, as each says.
+//
 // The Minecraft version is the server's own (mineflayer asks it first), so one script runs
 // from Spigot 1.8.8 to the newest version mineflayer speaks; --version sets it instead, for a
 // proxy, which speaks every version and answers a ping with the newest. --forge sends a plugin
@@ -87,6 +92,8 @@ const voteToken = option('--vote-token', '')
 const onFabric = process.argv.includes('--fabric')
 // The server is Sponge (scripts/boot-sponge.sh passes it).
 const onSponge = process.argv.includes('--sponge')
+// The server is Minestom's test server (scripts/boot-minestom.sh passes it).
+const onMinestom = process.argv.includes('--minestom')
 // How long a client's change of language takes to reach the server's messages. Fabric API has no
 // event for it, so the core compares the players' languages every FabricFamily.LANGUAGE_CHECK
 // (5 seconds): a change shows within one of those, plus a margin for a slow tick. Sponge's player
@@ -692,9 +699,9 @@ async function run () {
   const sub = await completions('/xsample ')
   check('tab completion of subcommands', ['give', 'reload', 'debug'].every((s) => sub.includes(s)), `/xsample  completed to ${JSON.stringify(sub)}`)
   // A core message, drawn in the client's language: German. xSample's Fabric sandbox ships no
-  // lang/ files (core/platform-fabric/sandbox's XSampleMod), nor does its Sponge plugin
-  // (XSampleSponge), so there it's English.
-  await command('/xsample debug', onFabric || onSponge || fixedLanguage ? 'Checking xSample' : 'Prüfe', "a reply in the client's language (German)")
+  // lang/ files (core/platform-fabric/sandbox's XSampleMod), nor do its Sponge plugin
+  // (XSampleSponge) and Minestom library (XSampleMinestom), so there it's English.
+  await command('/xsample debug', onFabric || onSponge || onMinestom || fixedLanguage ? 'Checking xSample' : 'Prüfe', "a reply in the client's language (German)")
   // The client switches to English: the next reply follows.
   if (!fixedLanguage) {
     bot.setSettings({ locale: 'en_us' })

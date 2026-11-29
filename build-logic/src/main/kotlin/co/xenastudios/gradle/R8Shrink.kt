@@ -37,7 +37,8 @@ import org.gradle.process.ExecOperations
  * - `plugin.yml`'s and `paper-plugin.yml`'s `main` (and Paper's `bootstrapper` and `loader`),
  *   which the server makes by name;
  * - every entry point in `fabric.mod.json` (`main`, `server`, `client` and the rest),
- *   `velocity-plugin.json`'s `main`, and each `entrypoint` in `META-INF/sponge_plugins.json`;
+ *   `velocity-plugin.json`'s `main`, each `entrypoint` in `META-INF/sponge_plugins.json`, and a
+ *   Minestom library's entry class (`META-INF/xena/minestom-entry.txt`);
  * - every service in `META-INF/services/`, and the interface it's for;
  * - the core's api types the plugin's own API exposes ([exposedCoreApi]), which keep their names
  *   and members like the API itself (common.pro keeps the API but not the relocated core's);
@@ -253,6 +254,12 @@ abstract class R8Shrink @Inject constructor(private val exec: ExecOperations) : 
                     val main = (entry as? Map<*, *>)?.get("entrypoint") ?: continue
                     append("# sponge_plugins.json entrypoint\n-keep class $main { <init>(...); }\n")
                 }
+            }
+
+            // A Minestom library's entry class, which the server's program calls by name
+            // (XUtilitiesMinestom.start()): its name and public members, and its companion's.
+            text("META-INF/xena/minestom-entry.txt")?.trim()?.takeIf { it.isNotEmpty() }?.let { entry ->
+                append("# minestom-entry.txt\n-keep class $entry { public *; }\n-keep class $entry\$Companion { public *; }\n")
             }
 
             zip.entries().asSequence().filter { it.name.startsWith("META-INF/services/") && !it.isDirectory }.forEach { entry ->

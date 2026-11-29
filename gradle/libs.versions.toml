@@ -82,6 +82,14 @@ bungeecord-api = "1.21-R0.4"
 # away (xena.sponge-plugin's checkApiNewest). From Sponge's repository (settings.gradle.kts).
 spongeapi = "8.2.0"
 spongeapi-newest = "17.0.0"
+# Minestom, compile-only (core/platform-minestom and the plugins' minestom/ libraries): the server
+# owner's program brings it. A build per Minecraft version, Java 25 class files; the floor is the
+# last build for 1.21.11, the newest Minecraft a real client (mineflayer) joins, which every
+# library compiles against, and the newest build, which the shrunk jars are checked against for
+# anything it took away (xena.minestom-library's checkApiNewest;
+# decisions/2026-11-28-platform-minestom.md).
+minestom = "2026.05.17-1.21.11"
+minestom-newest = "2026.10.07-26.2"
 # Brigadier's API, which core-jvm's BrigadierTree builds on: Minecraft's own on Fabric,
 # Velocity's fork of it there. Compile-only, Mojang's, the release Minecraft 1.20.1 (Fabric's
 # oldest line) ships, so nothing newer is called.
@@ -134,7 +142,12 @@ bungeecord-api = { module = "net.md-5:bungeecord-api", version.ref = "bungeecord
 brigadier = { module = "com.mojang:brigadier", version.ref = "brigadier" }
 spongeapi = { module = "org.spongepowered:spongeapi", version.ref = "spongeapi" }
 spongeapi-newest = { module = "org.spongepowered:spongeapi", version.ref = "spongeapi-newest" }
+minestom = { module = "net.minestom:minestom", version.ref = "minestom" }
+minestom-newest = { module = "net.minestom:minestom", version.ref = "minestom-newest" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+# The Minestom test server's log (core/platform-minestom/server): Minestom logs through SLF4J and
+# leaves the binding to the program.
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
 bstats-velocity = { module = "org.bstats:bstats-velocity", version.ref = "bstats" }
 bstats-bungeecord = { module = "org.bstats:bstats-bungeecord", version.ref = "bstats" }
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }

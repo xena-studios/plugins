@@ -101,6 +101,9 @@ include("core:platform-bukkit")
 include("core:platform-velocity", "core:platform-bungee")
 // The rewrite's platform on Sponge, API 8 (1.16.5) on: one jar for every API line.
 include("core:platform-sponge")
+// The rewrite's platform on Minestom: each plugin a library the server's own program starts, and the
+// small server program its boot tests run (scripts/boot-minestom.sh).
+include("core:platform-minestom", "core:platform-minestom:server")
 // A sample plugin on the rewrite's core, never released: its tests run its commands on the
 // fake platform, and its reference manifest is the one the docs' components are checked with.
 include("core:core-testing:sample")
@@ -112,6 +115,8 @@ include("core:core-testing:sample:bukkit")
 include("core:core-testing:sample:velocity", "core:core-testing:sample:bungee")
 // xSample as a Sponge plugin on platform-sponge, for the Sponge boot tests.
 include("core:core-testing:sample:sponge")
+// xSample as a Minestom library on platform-minestom, for the Minestom boot tests.
+include("core:core-testing:sample:minestom")
 // xTwin, a second plugin on its own relocated core, booted beside xSample in the family test.
 include("core:core-testing:twin", "core:core-testing:twin:bukkit")
 // JMH benchmarks for the core's hot paths, with budgets: never shipped.

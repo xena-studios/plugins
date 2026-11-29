@@ -1,0 +1,43 @@
+# What scripts/boot-minestom.sh checks in the Minestom test server with xStats, from the console:
+# the Sponge checks (xstats/sponge/boot-checks.txt) on Minestom. The database opens with the SQLite
+# driver xStats fetches (the test server has none). Minestom keeps no statistics, so Minecraft's
+# stats read nothing, as the console says; the import finds no world/ in the working folder. A board
+# is a text display in the instance named world; the real client sees it (client-checks.txt).
+logged: xstats - xStats 2.0.0 on Minestom
+logged: Stats ready: 0 players in the SQLite database stats.db.
+logged: Minestom keeps no statistics, so Minecraft's own stats read nothing here
+logged: so there's no history to import.
+run: xstats info
+expect: xStats 2.0.0 on
+run: xstats reload
+expect: Reloaded xStats
+run: xstats status
+expect: not checked here
+run: xstats save
+expect: Saved 0 players
+run: leaderboard kills
+expect: Nobody's on this leaderboard yet.
+run: lb kills monthly
+expect: Nobody's on this leaderboard yet.
+run: leaderboard jumps daily
+expect: is only counted all time.
+run: leaderboard nothing
+expect: There's no stat called
+run: stats Steve
+expect: has never played here.
+run: xstats web test
+expect: Web test passed
+run: xstats web export
+expect: Exported the website
+run: xstats import
+expect: there's no history to import.
+run: xstats board add playtime all world 0.5 43 0.5
+expect: Placed board 1
+run: xstats board list
+expect: playtime, all at world 0 43 0
+run: xstats board remove 1
+expect: Removed board 1.
+run: xstats board add playtime all nowhere 0.5 43 0.5
+expect: There's no world called nowhere.
+run: xstats debug
+expect: Debug report saved as

@@ -1201,13 +1201,34 @@ async function jumps (times) {
   }
 }
 
+// Waits up to ms for test() to hold; whether it did.
+async function waitFor (test, ms) {
+  for (let waited = 0; waited < ms; waited += 200) {
+    if (test()) return true
+    await sleep(200)
+  }
+  return test()
+}
+
 // xStats as a player uses it, replies drawn from its lang/de.yml: their stats, a save that reads the
 // jumps Minecraft counted, the leaderboard with them on it, and /stats private there and back.
 async function xstats () {
   await command('/stats', de('Statistiken von', "'s stats"), '/stats answers in German')
-  await jumps(3)
-  await command('/xstats save', de('Gespeichert', 'Saved'), '/xstats save reads the jumps')
-  await command('/leaderboard jumps', `${username}`, "/leaderboard jumps has the player on it")
+  if (onMinestom) {
+    // Minestom keeps no statistics, so no jumps: xStats' own sessions count Joiner's join, and a
+    // board in the world is a text display Joiner sees above them, then gone once removed.
+    await command('/xstats save', de('Gespeichert', 'Saved'), '/xstats save reads the session')
+    await command('/leaderboard sessions', `${username}`, '/leaderboard sessions has the player on it')
+    const board = () => Object.values(bot.entities).some((e) => e.name === 'text_display' && e.position.distanceTo(bot.entity.position) < 5)
+    await command('/xstats board add sessions all', de('Tafel 1 aufgestellt', 'Placed board 1'), '/xstats board add places one where Joiner stands')
+    check('Joiner sees the board, a text display', await waitFor(board, 10000), `entities ${JSON.stringify(Object.values(bot.entities).map((e) => e.name))}`)
+    await command('/xstats board remove 1', de('Tafel 1 entfernt', 'Removed board 1'), '/xstats board remove takes it down')
+    check('the board is gone', await waitFor(() => !board(), 5000), 'the text display is still there')
+  } else {
+    await jumps(3)
+    await command('/xstats save', de('Gespeichert', 'Saved'), '/xstats save reads the jumps')
+    await command('/leaderboard jumps', `${username}`, "/leaderboard jumps has the player on it")
+  }
   await command('/stats private', de('verborgen', 'hidden'), '/stats private hides them from the website')
   await command('/stats private', de('wieder', 'again'), '/stats private shows them again')
   finish()
@@ -1227,6 +1248,8 @@ async function xstatsFamily () {
   bot.chat(`/tp ${username} ~ ~ ~20`)
   await sleep(1500)
   await command('/home base', de('Willkommen in base.', 'Welcome to base.'), '/home teleports through xTeleport')
+  // On Minestom there's no xMarket nor xRewind (vanilla mechanics): zChat, xTeleport and xBans.
+  if (onMinestom) return xstatsFamilyEnd(friend, [['zchat_messages', username], ['xteleport_teleports', username], ['xbans_punishments', 'Friend']])
   await command(`/eco give ${username} 1000`, username, '/eco gives Joiner money through xMoney')
   await command('/shop buy stone 64', de('Gekauft: 64× Stone für $64.00.', 'Bought 64× Stone for $64.00.'), 'a purchase through xMarket')
   await sleep(500)
@@ -1250,12 +1273,17 @@ async function xstatsFamily () {
     await sleep(1500)
     await command(`/xr rollback u:${username} t:1h r:10`, de('Zurückgesetzt', 'Rolled back'), 'a rollback through xRewind')
   }
+  await xstatsFamilyEnd(friend, [['zchat_messages', username], ['xteleport_teleports', username], ['xmarket_bought', username],
+    ['xmarket_sold', username], ['xrewind_rollbacks', username], ['xbans_punishments', 'Friend']])
+}
+
+// Joiner kicks Friend through xBans, xStats saves, and each stat's leaderboard has whom it counted.
+async function xstatsFamilyEnd (friend, counted) {
   bot.chat('/kick Friend counted by xstats')
   check('a kick through xBans takes Friend off', await friend.until(() => friend.kicked != null), `kicked: ${friend.kicked}`)
   await sleep(1000)
   await command('/xstats save', de('Gespeichert', 'Saved'), '/xstats save writes what the hooks counted')
-  for (const [stat, who] of [['zchat_messages', username], ['xteleport_teleports', username], ['xmarket_bought', username],
-    ['xmarket_sold', username], ['xrewind_rollbacks', username], ['xbans_punishments', 'Friend']]) {
+  for (const [stat, who] of counted) {
     await command(`/leaderboard ${stat}`, `1. ${who}`, `xStats counted ${stat} for ${who}`)
   }
   finish()

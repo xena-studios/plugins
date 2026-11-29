@@ -17,7 +17,7 @@
       { "adapter": "kotlin", "value": "co.xenastudios.xplots.fabric.XPlotsMod" }
     ]
   },
-  "mixins": ["xplots-world.mixins.json"],
+  "mixins": ["xplots-players.mixins.json", "xplots-world.mixins.json"],
   "depends": {
     "fabricloader": "${loader}",
     "minecraft": "${minecraft}",

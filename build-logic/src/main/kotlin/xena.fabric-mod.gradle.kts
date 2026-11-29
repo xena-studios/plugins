@@ -65,12 +65,18 @@ val jar = tasks.named<Jar>("jar") {
     // Each library's own manifest and module files; ours win.
     exclude("META-INF/MANIFEST.MF", "META-INF/*.kotlin_module", "META-INF/maven/**", "META-INF/versions/**")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    // The world hooks' mixin config, as the mod's own (its name and package are the mod's, as the
-    // relocation below makes the mixins'), or nothing when the mod doesn't use them.
+    // The mixin configs, as the mod's own (their names and packages are the mod's, as the
+    // relocation below makes the mixins'); the world hooks' only when the mod uses them.
     val id = mod.id
     val hooks = mod.worldHooks
     inputs.property("worldHooks", hooks)
     eachFile {
+        // The players mixin, every mod's (its fabric.mod.json lists <id>-players.mixins.json):
+        // each player's client language on 1.20.1 (core/platform-fabric's ClientLanguages).
+        if (path == "xena-players.mixins.json") {
+            path = "${id.get()}-players.mixins.json"
+            filter { line -> line.replace("\"co.xenastudios.core.", "\"co.xenastudios.${id.get()}.core.") }
+        }
         if (path == "xena-world.mixins.json") {
             if (!hooks.get()) {
                 exclude()

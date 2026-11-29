@@ -45,7 +45,7 @@ One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included,
 | **Minestom** | It has no shared economy service, so your program and other libraries reach the economy through xMoney's own [API](/xmoney/developer-api/). |
 | **Hytale** (experimental) | It has no shared economy service either: other plugins reach the economy through xMoney's own [API](/xmoney/developer-api/), with xMoney as a dependency in their manifest. See [Hytale](/xmoney/hytale/). |
 | **Placeholders** | `%xmoney_balance%` and the rest with [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) on Bukkit; `<balance>` in [zChat](/zchat/)'s formats everywhere. |
-| **Each player's own language** | Bukkit from 1.8.8 (Spigot), Fabric from 1.20.2, NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale. On CraftBukkit before 1.12 and Fabric 1.20.1, players read `default-language`. |
+| **Each player's own language** | Bukkit from 1.8.8 (Spigot), Fabric, NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale. On CraftBukkit before 1.12, players read `default-language`; on Fabric 1.20.1, for their first moments after joining. |
 
 Vault also carries two other APIs, for permissions and chat prefixes. They're in xMoney too, so permissions plugins such as LuckPerms hook them as before. On a server with neither a permissions plugin nor Vault.jar, xMoney answers Vault's permission questions from the server's own permissions, as Vault did.
 

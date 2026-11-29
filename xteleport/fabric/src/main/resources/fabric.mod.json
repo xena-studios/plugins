@@ -17,6 +17,7 @@
       { "adapter": "kotlin", "value": "co.xenastudios.xteleport.fabric.XTeleportMod" }
     ]
   },
+  "mixins": ["xteleport-players.mixins.json"],
   "depends": {
     "fabricloader": "${loader}",
     "minecraft": "${minecraft}",

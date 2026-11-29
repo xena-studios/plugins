@@ -63,6 +63,9 @@ public class FabricFamily internal constructor(private val platform: FabricPlatf
             players.joined(player.ref, player.scoreboardName, FabricLanguages.clientLocale(player))
         }
         ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> players.left(handler.player.ref) }
+        // 1.20.1 keeps no client language: the players mixin gives it as the client sends it.
+        //? if !client_information
+        //ClientLanguages.listen { recordLanguage(it) }
         platform.scheduler.every(Where.Global, LANGUAGE_CHECK) {
             val server = platform.server ?: return@every
             for (player in server.playerList.players) recordLanguage(player)

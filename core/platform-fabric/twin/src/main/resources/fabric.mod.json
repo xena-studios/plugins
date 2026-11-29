@@ -11,6 +11,7 @@
       { "adapter": "kotlin", "value": "co.xenastudios.xtwin.fabric.XTwinMod" }
     ]
   },
+  "mixins": ["xtwin-players.mixins.json"],
   "depends": {
     "fabricloader": "${loader}",
     "minecraft": "${minecraft}",

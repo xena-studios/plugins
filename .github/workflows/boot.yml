@@ -1313,7 +1313,7 @@ jobs:
       # Each plugin alone, its console checks and a clean stop; on a `client` cell also real
       # clients (scripts/budgets/bots/client.js, as on Bukkit, with --fabric), Joiner an operator
       # through the seeded ops.json, with the plugins each scenario needs beside it. On 1.20.1,
-      # where Minecraft keeps no client language, they read English (boot-fabric.sh's header).
+      # where Minecraft keeps no client language, the core's players mixin reads it.
       - name: boot xSample
         env:
           JAVA: ${{ steps.java.outputs.path }}

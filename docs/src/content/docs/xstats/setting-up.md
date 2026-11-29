@@ -73,7 +73,7 @@ Players with `xstats.leaderboard.exclude` are left out of every leaderboard, suc
 
 ## Boards in the world
 
-`/xstats board add <stat> [daily|weekly|monthly|all]` places a leaderboard just above where you stand: a text display, no hologram plugin needed, on Paper, Folia and Spigot 1.19.4 and newer, on Fabric, and on Sponge 1.19.4 and newer. It's updated at every save. `/xstats board list` lists them with their ids, and `/xstats board remove <id>` takes one down. From the console, add the world and coordinates: `/xstats board add kills monthly world 0.5 80 0.5`. On Fabric and Sponge a world is its dimension: `overworld`, `the_nether`, `the_end`, or a mod's own id.
+`/xstats board add <stat> [daily|weekly|monthly|all]` places a leaderboard just above where you stand: a text display, no hologram plugin needed, on Paper, Folia and Spigot 1.19.4 and newer, on Fabric, NeoForge and Forge, and on Sponge 1.19.4 and newer. It's updated at every save. `/xstats board list` lists them with their ids, and `/xstats board remove <id>` takes one down. From the console, add the world and coordinates: `/xstats board add kills monthly world 0.5 80 0.5`. On Fabric, NeoForge, Forge and Sponge a world is its dimension: `overworld`, `the_nether`, `the_end`, or a mod's own id.
 
 How many places each shows is `leaderboards.boards.lines`; the title, each line and the text when nobody's on it yet are `boards.*` in [`lang/`](/xstats/messages/). Boards aren't saved with the world: each appears when its chunk loads, so one removed while its chunk was unloaded never leaves anything behind.
 

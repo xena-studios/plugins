@@ -1557,6 +1557,12 @@ jobs:
           scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
             --checks xmarket/neoforge/boot-checks.txt "${args[@]}" \
             "$libs"/xmarket-"$LOADER"-*+"$VERSION".jar
+      - name: boot xStats
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-neoforge.sh --loader "$LOADER" --version "$VERSION" --java "$JAVA" \
+            --checks xstats/neoforge/boot-checks.txt core/platform-neoforge/build/libs/xstats-"$LOADER"-*+"$VERSION".jar
       - name: family test
         if: matrix.cell.family
         env:

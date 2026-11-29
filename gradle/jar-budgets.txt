@@ -343,3 +343,9 @@
 # On Sponge, 1155 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xstats:sponge 1270
+# On NeoForge and Forge 1.20.1, 793 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
+# Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
+:core:platform-neoforge:xstats:1.20.1-forge 855
+:core:platform-neoforge:xstats:1.21.1 855
+:core:platform-neoforge:xstats:1.21.11 855
+:core:platform-neoforge:xstats:26.3 855

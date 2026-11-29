@@ -113,6 +113,13 @@ public class Features(
     public val teleportEvents: Boolean = true,
     /** What `/enderchest` would need here (Minestom keeps no Ender Chests), or `null` if it works. */
     public val enderChest: String? = null,
+    /**
+     * The commands this server hasn't the idea of, by name (`feed`), each with what it lacks, in
+     * English (`hunger`): Hytale has no hunger, no Ender Chests, no survival mode. Each is still
+     * there, with its aliases and permission, and says only that it isn't on this server; its
+     * config stays as it is, for a server that has it.
+     */
+    public val absent: Map<String, String> = emptyMap(),
 )
 
 /** Where `/back` hears about players moving. Called on the player's thread. */

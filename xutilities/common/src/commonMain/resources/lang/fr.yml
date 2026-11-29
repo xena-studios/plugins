@@ -108,6 +108,7 @@ menu.unavailable: "<prefix><error>/<command> ne peut pas ouvrir son menu sur ce 
 trash.title: "Poubelle"
 trash.opened: ""
 unavailable: "<prefix><error>/<command> n'est pas disponible sur ce serveur : il faut <needs>."
+absent: "<prefix><error>/<command> n'existe pas sur ce serveur : il n'a pas de <what>."
 translation:
   name: "Français"
   machine-drafted: true

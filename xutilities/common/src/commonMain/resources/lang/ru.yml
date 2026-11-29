@@ -108,6 +108,7 @@ menu.unavailable: "<prefix><error>/<command> не может открыть ме
 trash.title: "Мусорка"
 trash.opened: ""
 unavailable: "<prefix><error>/<command> недоступна на этом сервере: нужно <needs>."
+absent: "<prefix><error>/<command> нет на этом сервере: здесь нет <what>."
 translation:
   name: "Русский"
   machine-drafted: true

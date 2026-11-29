@@ -108,6 +108,7 @@ menu.unavailable: "<prefix><error>/<command> no puede abrir su menú en este ser
 trash.title: "Papelera"
 trash.opened: ""
 unavailable: "<prefix><error>/<command> no está disponible en este servidor: necesita <needs>."
+absent: "<prefix><error>/<command> no existe en este servidor: no tiene <what>."
 translation:
   name: "Español"
   machine-drafted: true

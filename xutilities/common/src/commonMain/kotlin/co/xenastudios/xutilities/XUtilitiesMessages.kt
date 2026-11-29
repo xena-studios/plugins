@@ -137,6 +137,11 @@ public object XUtilitiesMessages : MessageBundle() {
         "A command this server can't do, such as /ping before 1.17 on Spigot. <needs> is in English.",
         placeholders = listOf("command", "needs"),
     )
+    public val absent: MessageKey = message(
+        "absent", "<prefix><error>/<command> isn't on this server: it has no <what>.",
+        "A command whose idea this server hasn't, such as /feed on Hytale, which has no hunger. <what> is in English.",
+        placeholders = listOf("command", "what"),
+    )
 
     /** Every message the lang files hold: the core's, then xUtilities' own. */
     public val catalog: MessageCatalog = MessageCatalog.of(CoreMessages, this)

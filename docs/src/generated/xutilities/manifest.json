@@ -3615,6 +3615,17 @@
         "command",
         "needs"
       ]
+    },
+    {
+      "key": "absent",
+      "english": "<prefix><error>/<command> isn't on this server: it has no <what>.",
+      "comment": [
+        "A command whose idea this server hasn't, such as /feed on Hytale, which has no hunger. <what> is in English."
+      ],
+      "placeholders": [
+        "command",
+        "what"
+      ]
     }
   ],
   "events": [

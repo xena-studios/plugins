@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xbans",
     "name": "xBans",
-    "version": "unspecified",
+    "version": "2.0.0",
     "description": "Bans, mutes and warnings. Nothing slips through."
   },
   "platforms": [

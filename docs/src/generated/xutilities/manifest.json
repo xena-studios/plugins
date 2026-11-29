@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xutilities",
     "name": "xUtilities",
-    "version": "unspecified",
+    "version": "3.0.0",
     "description": "Every command you need. None you don't."
   },
   "platforms": [

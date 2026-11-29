@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xbackup",
     "name": "xBackup",
-    "version": "unspecified",
+    "version": "2.0.0",
     "description": "Backups that never stall the server: deduplicated, checked, copied off-site, restored safely."
   },
   "platforms": [

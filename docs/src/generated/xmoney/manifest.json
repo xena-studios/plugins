@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xmoney",
     "name": "xMoney",
-    "version": "unspecified",
+    "version": "2.0.0",
     "description": "The economy, and Vault, in one plugin."
   },
   "platforms": [

@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xlimbo",
     "name": "xLimbo",
-    "version": "unspecified",
+    "version": "3.0.0",
     "description": "Never drop a player again."
   },
   "platforms": [

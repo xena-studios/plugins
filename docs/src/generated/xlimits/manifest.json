@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xlimits",
     "name": "xLimits",
-    "version": "unspecified",
+    "version": "1.0.0",
     "description": "Farm, entity and redstone limits."
   },
   "platforms": [

@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xvanish",
     "name": "xVanish",
-    "version": "unspecified",
+    "version": "1.0.0",
     "description": "Vanish for staff."
   },
   "platforms": [

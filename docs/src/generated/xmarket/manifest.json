@@ -4,7 +4,7 @@
   "plugin": {
     "id": "xmarket",
     "name": "xMarket",
-    "version": "unspecified",
+    "version": "1.0.0",
     "description": "A server shop, with sell and worth."
   },
   "platforms": [

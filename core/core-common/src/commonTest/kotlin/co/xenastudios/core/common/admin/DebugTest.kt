@@ -30,6 +30,9 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class DebugTest {
+    private companion object {
+        const val SHARE = "Uploading is off (debug.paste). To share the report, paste its text at mclo.gs or attach the file."
+    }
 
     private val platform = FakePlatform()
     private val errors = RecentErrors(platform.log, platform.clock, capacity = 2)
@@ -53,7 +56,7 @@ class DebugTest {
         }
     }
 
-    private fun debug(paste: PasteService? = this.paste, checks: List<HealthCheck>? = null) = Debug(
+    private fun debug(paste: PasteService? = this.paste, checks: List<HealthCheck>? = null, uploads: Boolean = true) = Debug(
         platform, "xTest 1.2.0",
         checks ?: listOf(
             HealthChecks.database(platform) { database },
@@ -65,6 +68,7 @@ class DebugTest {
         about = { mapOf("Java" to "21.0.5") },
         errors = errors,
         paste = paste,
+        uploads = { uploads },
     )
 
     private fun run(debug: Debug): List<String> {
@@ -131,9 +135,18 @@ class DebugTest {
                 "✘ silent: it didn't answer within 10s",
                 "✘ throwing: it threw IllegalStateException: oops",
                 "» Debug report saved as debug/debug-2026-01-01T00-00-10Z.txt in the plugin's folder.",
+                SHARE,
             ),
             replies,
         )
+    }
+
+    @Test
+    fun withUploadsOffTheReportIsWrittenAndTheReplySaysHowToShareIt() {
+        val replies = run(debug(checks = emptyList(), uploads = false))
+        assertEquals(emptyList(), uploaded, "nothing uploaded")
+        assertEquals(listOf("» Debug report saved as debug/debug-2026-01-01T00-00-00Z.txt in the plugin's folder.", SHARE), replies.takeLast(2))
+        assertTrue(platform.storage.readText(StoragePath.of("debug/debug-2026-01-01T00-00-00Z.txt")).getOrNull()!!.startsWith("xTest 1.2.0 debug report"))
     }
 
     @Test

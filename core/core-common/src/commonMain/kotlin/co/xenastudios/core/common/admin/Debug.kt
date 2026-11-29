@@ -6,6 +6,7 @@ import co.xenastudios.core.api.onSettled
 import co.xenastudios.core.api.pendingOf
 import co.xenastudios.core.api.resolve
 import co.xenastudios.core.common.Outcome
+import co.xenastudios.core.common.family.Family
 import co.xenastudios.core.common.isFatal
 import co.xenastudios.core.common.locked
 import co.xenastudios.core.common.platform.Platform
@@ -56,7 +57,8 @@ public sealed interface DebugResult {
  * `/<plugin> debug`: runs the plugin's health [checks], then writes a report for support with
  * the versions, the platform, the checks, the [errors] kept lately and the config [files] with
  * their secrets removed ([Secrets]), and uploads it to [paste], or writes it to `debug/` in
- * the plugin's folder when there's no paste service or the upload fails.
+ * the plugin's folder when there's no paste service, uploads are off (`debug.paste: false` in
+ * the family's config) or the upload fails.
  *
  * Nothing waits on a server thread: the checks answer through [Pending]s, a check that hasn't
  * answered after [timeout] fails, and the report is read, written and uploaded on an async
@@ -75,6 +77,8 @@ public class Debug(
     /** Where to upload; `null` to always write a file instead. */
     private val paste: PasteService? = null,
     private val timeout: Duration = 10.seconds,
+    /** Whether to upload, asked as each report is published: the family's `debug.paste` by default. */
+    private val uploads: () -> Boolean = { Family.debugPaste },
 ) {
     /** Runs every check at once, and gives their results in the checks' order once all have answered. */
     public fun check(): Pending<List<Health>> {
@@ -137,10 +141,11 @@ public class Debug(
 
     /**
      * Uploads [report], or writes it to `debug/` in the plugin's folder when there's no paste
-     * service or the upload fails. Call it on an async task.
+     * service, the family's `debug.paste` is off ([Family.debugPaste]) or the upload fails. Call
+     * it on an async task.
      */
     public fun publish(report: String): Pending<DebugResult> {
-        val service = paste ?: return pendingOf(save(report, null))
+        val service = paste?.takeIf { uploads() } ?: return pendingOf(save(report, null))
         val done = newPending<DebugResult>()
         val upload = try {
             service.upload(report)

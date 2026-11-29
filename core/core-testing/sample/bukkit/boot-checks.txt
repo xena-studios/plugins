@@ -19,3 +19,4 @@ run: xsample debug
 expect: Threads: tasks run where they should
 expect: Dependencies: Vault, PlaceholderAPI not installed
 expect: Debug report saved as debug/debug-
+expect: Uploading is off (debug.paste). To share the report

@@ -144,6 +144,7 @@ class XSampleAdminTest {
                 "✔ Threads: tasks run where they should (Folia's regions).",
                 "✔ Modules: 1 on.",
                 "» Debug report saved as debug/debug-2026-01-01T00-00-00.050Z.txt in the plugin's folder.",
+                "Uploading is off (debug.paste). To share the report, paste its text at mclo.gs or attach the file.",
             ),
             console.replies,
         )

@@ -69,6 +69,23 @@ class FamilyTest {
     }
 
     @Test
+    fun debugPasteFollowsTheFamilysFileOnEveryLoad() {
+        val server = FakeFamily()
+        val family = server.family()
+        try {
+            family.load()
+            val text = server.folder.readText(Family.FILE).ok()!!
+            assertTrue("debug:\n" in text && "  paste: true\n" in text, text)
+            assertTrue(Family.debugPaste)
+            server.folder.writeText(Family.FILE, text.replace("  paste: true", "  paste: false"))
+            family.load()
+            assertFalse(Family.debugPaste)
+        } finally {
+            Family.debugPaste = true
+        }
+    }
+
+    @Test
     fun aPluginTakesTheFamilysLookUnlessItSetsItsOwn() {
         val server = FakeFamily()
         val family = server.family()

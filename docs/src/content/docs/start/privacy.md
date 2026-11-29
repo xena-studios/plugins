@@ -37,6 +37,17 @@ xRewind keeps what it logs (who changed which blocks, and when, where they joine
 
 xBans keeps punishments, players' names and the IP addresses they joined from in your own database, and nothing of it leaves your server. IPs can be stored as salted hashes, or not at all: see [xBans' privacy page](/xbans/privacy/).
 
+## Debug reports
+
+`/<plugin> debug` (such as `/xbans debug`) uploads a report to [mclo.gs](https://mclo.gs) only when an admin runs it, and gives its link to share when asking for help. The report has the plugin's and server's versions, its health checks, its recent warnings and errors, and its config with passwords and tokens removed; mclo.gs keeps it for 90 days. To never upload, set this in `plugins/Xena/config.yml` (`config/xena/config.yml` on Fabric, NeoForge, Forge, Sponge and Minestom) for every Xena plugin at once; it applies to each plugin from its next start or reload:
+
+```yaml
+debug:
+  paste: false
+```
+
+Then `debug` writes the report to `debug/` in the plugin's folder instead, and says how to share it yourself. `-Dxena.debug.paste=false` on the server's command line does the same.
+
 ## xStats' website
 
 xStats' website is off until you turn it on. Once it is, anyone who can reach its port sees what you chose to show: the stats with `website: true`, players' names, when they first joined and were last seen, and their places on leaderboards. Players who run `/stats private` are left off it entirely. xStats never stores an IP address: the rate limit counts each visitor's requests in memory for a minute, and nothing about visitors is written anywhere.

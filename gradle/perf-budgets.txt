@@ -32,3 +32,10 @@ metaspace-mb 1.5
 # Our classes' instances after the load against before it: the larger of the two allowances.
 heap-growth-percent 10
 heap-growth-mb 0.5
+
+# Startup on Fabric (scripts/budgets/fabric-startup.sh, the newest line): CPU time on the main
+# thread (the mods' entrypoints) and the server thread (what they queue for its start) in stacks
+# through the mod's packages, from the JVM's start to 2 s after the server is up, median of the
+# timed boots. Placeholders until CI measures them.
+fabric-startup-first-ms 150
+fabric-startup-ms 100

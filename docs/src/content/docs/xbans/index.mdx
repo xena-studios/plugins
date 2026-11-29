@@ -1,6 +1,6 @@
 ---
 title: xBans
-description: "xBans: free, open-source bans, mutes, warnings and kicks for Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge, Velocity and BungeeCord, checked from memory, enforced network-wide at the proxy, with templates, staff limits, alts and IP bans."
+description: "xBans: free, open-source bans, mutes, warnings and kicks for Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge, Minestom, Velocity and BungeeCord, checked from memory, enforced network-wide at the proxy, with templates, staff limits, alts and IP bans."
 sidebar:
   label: Overview
   order: 0
@@ -31,7 +31,7 @@ Replace the jar and restart: your punishments, history and IP records are read a
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1 (server-side only: players install nothing), one jar for Sponge from API 8 (1.16.5) to the newest, and a jar each for Velocity and BungeeCord.
+One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1 (server-side only: players install nothing), one jar for Sponge from API 8 (1.16.5) to the newest, and a jar each for Velocity and BungeeCord. On Minestom it's a [library](/xbans/minestom/) your server's program starts in one line.
 
 <Reference plugin="xbans" show="platforms" />
 
@@ -41,6 +41,7 @@ One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included,
 | **Spigot and CraftBukkit** | The same checks through Bukkit's events. Anvils say what's typed from 1.11, so a mute blocks renames from then on. |
 | **Fabric, NeoForge and Forge** | A banned player is refused at login, and a mute blocks chat, Minecraft's `/me` and `/say`, and [zChat](/zchat/)'s `/msg` and `/reply`. Minecraft has no event before other commands run (its own `/msg` among them), nor for signs, books or anvils, so the rest of `mutes` applies on Bukkit. |
 | **Sponge** | A banned player is refused at Sponge's login, before they're in the world, and a mute blocks chat, Minecraft's `/me` and `/say`, and [zChat](/zchat/)'s `/msg` and `/reply`. A login in the seconds after a start, before the bans are read, is turned away with the starting screen. |
+| **Minestom** | A banned player is refused at Minestom's pre-login, before they're in the game, and a mute blocks chat, the commands in `mutes.blocked-commands` (by any of their names), and [zChat](/zchat/)'s `/msg` and `/reply`. Minestom has no signs, books or anvils of its own. See [Minestom](/xbans/minestom/). |
 | **Velocity and BungeeCord** | xBans on the proxy, sharing the servers' MySQL database, turns banned players away before they reach a server and keeps them off the servers they're banned on. See [Networks](/xbans/networks/). |
 | **zChat** | [zChat](/zchat/) reads xBans' mutes, so a muted player can't chat or `/msg` through it either, on every server of a network. |
 

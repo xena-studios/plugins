@@ -26,8 +26,9 @@ import kotlin.system.exitProcess
 //   "world" for the plugins (the `xena:world` tag, MinestomWorlds.name's, so places in it last).
 // - Operators: the names in ops.json in the working folder (vanilla's file, which
 //   scripts/boot-seeds/client seeds) get permission level 4, as vanilla's operators have.
-// - The console: each line on standard input is a command, run as Minestom's console sender;
-//   replies are logged. An unknown one logs "Unknown command".
+// - The console: each line on standard input is a command, run as Minestom's console sender on
+//   the next tick (as a player's runs on theirs); replies are logged. "Done" is logged on the first
+//   tick, once the plugins' first-tick work has run. An unknown one logs "Unknown command".
 // - Vanilla's commands the real clients' scenarios use, where no plugin took the name: /stop,
 //   /tp <player> <x> <y> <z> (each may be ~ or ~<offset>) and /kill [player], operators only.
 // - The plugins: every jar on the class path with a META-INF/xena/minestom-entry.txt names its
@@ -67,8 +68,11 @@ fun main(args: Array<String>) {
 
     vanilla()
     server.start("0.0.0.0", port)
-    log.info("Done: Minestom ${MinecraftServer.getBrandName()} on port $port with ${entries.size} Xena plugin(s)")
-    console()
+    // Once the server ticks, so the plugins' work scheduled for the first tick has run.
+    MinecraftServer.getSchedulerManager().scheduleNextTick {
+        log.info("Done: Minestom ${MinecraftServer.getBrandName()} on port $port with ${entries.size} Xena plugin(s)")
+        console()
+    }
 }
 
 // Reads commands from standard input until it ends; "stop" stops the server.
@@ -78,7 +82,9 @@ private fun console() {
         while (true) {
             val line = readlnOrNull()?.trim() ?: break
             if (line.isEmpty()) continue
-            MinecraftServer.getCommandManager().execute(console, line)
+            // On the server's tick, as a player's command runs: Minestom's command map isn't safe
+            // to read from this thread while a plugin's reload registers commands on the tick.
+            MinecraftServer.getSchedulerManager().scheduleNextTick { MinecraftServer.getCommandManager().execute(console, line) }
         }
     }, "Console")
     thread.isDaemon = true

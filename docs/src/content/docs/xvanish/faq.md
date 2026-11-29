@@ -15,4 +15,6 @@ sidebar:
 
 **Can staff see vanished players on Sponge?** Not in the world or the tab list: SpongeAPI hides a player from every viewer or none, with no way to show them to some. Staff still get the notices, `/vanish list` and everything else.
 
+**And on Minestom?** Yes: Minestom shows each player's entity to whom its viewable rule allows, so xVanish hides a vanished player from each viewer who mayn't see them, as on Bukkit. See [Minestom](/xvanish/minestom/).
+
 **Does it use a database?** Not on a single server: `vanished.txt` holds who stays vanished. Only network mode uses one.

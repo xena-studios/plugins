@@ -1,0 +1,33 @@
+---
+title: Minestom
+description: "xVanish on a Minestom server: add the library to your server's build, start it in one line, and what vanishing hides there."
+sidebar:
+  order: 9
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So xVanish for Minestom is a library on Maven Central, `co.xenastudios.xvanish:xvanish-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="xvanish" />
+
+Call `XVanishMinestom.start()` after `MinecraftServer.init()` and before `server.start(...)`. It stops with the server; `XVanishMinestom.stop()` stops it sooner. Its files, `vanished.txt` among them, are in `config/xvanish/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `XVanishMinestom.start(Path.of("data"))` puts them under another folder.
+
+**Permissions:** Minestom has none of its own. Give every Xena plugin one hook, through any of them: `XVanishMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`), so `/vanish` and `xvanish.see` are theirs. The console always is.
+
+**Network mode** works as on every platform: with `network.enabled` on and `storage` pointing at a MySQL or MariaDB database every server shares, who's vanished follows players between servers, Minestom or not (see [Configuration](/xvanish/configuration/)). xVanish has no proxy side, so nothing else is needed. Minestom ships no database driver, so MySQL's is downloaded once into `config/xena/libraries/` and checked against its pinned hash, unless your program already has a MySQL connector on its class path, which is used first.
+
+## What's hidden on Minestom
+
+- **The world and the tab list, per viewer.** Each player's entity is shown to whom its viewable rule allows (`Entity.updateViewableRule`), and xVanish sets that rule on every player as they join: a vanished player is despawned for everyone who mayn't see them, and spawned again as they show. Their tab list entry is taken off those players' lists. So staff with `xvanish.see` see vanished players whose level is at most their own, as on Bukkit. A viewable rule your program sets on a player is replaced by xVanish's.
+- **Messages:** Minestom sends no join, quit or advancement messages of its own, so xVanish's fake ones (as you vanish and show, `/vanish login` and `logout`) are the only ones; a vanished player's death message is left out.
+- **While vanished:** invulnerable, chat held back (the first message waits to be said again), flight, night vision and the boss bar.
+- **The family:** zChat leaves vanished players out of mentions, `/msg` and completions when your program starts it too ([zChat on Minestom](/zchat/minestom/)); xTeleport's `/tpa` and xStats' lists read who's vanished from the family's player cache.
+
+## Not on Minestom
+
+- **Vanilla's mechanics:** Minestom runs none of them, so the switches for the server list's count and sample, mob targeting, pickup, physical blocks, sculk, projectiles, raids, silent containers, collisions, sleeping, spawning and the locator bar do nothing there. Your program owns those, and can ask xVanish's [API](/xvanish/developer-api/) who's vanished.
+- **`/xvanish import`:** SuperVanish and PremiumVanish are Bukkit plugins, so there's nothing of theirs to import on Minestom, as on Fabric and Sponge.
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

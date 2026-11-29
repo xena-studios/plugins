@@ -236,20 +236,22 @@ check "xBackup's family checks" xbackup/bukkit/family-checks.txt \
 check "xBackup's Fabric mod (platform-fabric's build)" xbackup/fabric/src/main/kotlin/co/xenastudios/xbackup/fabric/FabricPause.kt \
   $'checks=\nboot=fabric'
 check "xVanish's common code" xvanish/common/src/commonMain/kotlin/co/xenastudios/xvanish/XVanishPlugin.kt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:sponge:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
 check "xVanish's API" xvanish/api/src/commonMain/kotlin/co/xenastudios/xvanish/api/XVanishApi.kt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:sponge:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=bukkit fabric neoforge proxy sponge minestom'
 check "xVanish's Bukkit adapter" xvanish/bukkit/src/main/kotlin/co/xenastudios/xvanish/bukkit/Listeners.kt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:sponge:build\nchecks=\nboot=bukkit proxy'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=bukkit proxy'
 check "xVanish's real-client checks" xvanish/bukkit/client-checks.txt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:sponge:build\nchecks=\nboot=bukkit proxy'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=bukkit proxy'
 # Its network test is behind the proxies, though it has no proxy side.
 check "xVanish's Sponge plugin" xvanish/sponge/src/main/kotlin/co/xenastudios/xvanish/sponge/SpongeVanishServer.kt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:sponge:build\nchecks=\nboot=sponge'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=sponge'
+check "xVanish's Minestom library" xvanish/minestom/src/main/kotlin/co/xenastudios/xvanish/minestom/MinestomVanishServer.kt \
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=minestom'
 check "xVanish's network test" xvanish/bukkit/network-checks.txt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:sponge:build\nchecks=\nboot=bukkit proxy'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=bukkit proxy'
 check "xVanish's Fabric mod (platform-fabric's build)" xvanish/fabric/src/main/kotlin/co/xenastudios/xvanish/fabric/FabricVanishServer.kt \
-  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:sponge:build\nchecks=\nboot=fabric'
+  $'tasks=:build :xvanish:api:build :xvanish:bukkit:build :xvanish:common:build :xvanish:minestom:build :xvanish:sponge:build\nchecks=\nboot=fabric'
 check "xMarket's common code" xmarket/common/src/commonMain/kotlin/co/xenastudios/xmarket/Trades.kt \
   $'tasks=:build :xmarket:api:build :xmarket:bukkit:build :xmarket:common:build :xmarket:sponge:build\nchecks=\nboot=bukkit fabric neoforge sponge'
 check "xMarket's API" xmarket/api/src/commonMain/kotlin/co/xenastudios/xmarket/api/XMarketApi.kt \

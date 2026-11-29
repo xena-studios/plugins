@@ -303,13 +303,14 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what Minestom's
       # floor or newest build lacks unchecked.
       - run: >-
-          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble :zchat:minestom:assemble :xbans:minestom:assemble :xmoney:minestom:assemble :xteleport:minestom:assemble
+          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble :zchat:minestom:assemble :xbans:minestom:assemble :xmoney:minestom:assemble :xteleport:minestom:assemble :xvanish:minestom:assemble
           :core:core-testing:sample:minestom:checkJarBudget :core:core-testing:sample:minestom:checkApiFloor :core:core-testing:sample:minestom:checkApiNewest
           :xutilities:minestom:checkJarBudget :xutilities:minestom:checkApiFloor :xutilities:minestom:checkApiNewest
           :zchat:minestom:checkJarBudget :zchat:minestom:checkApiFloor :zchat:minestom:checkApiNewest
           :xbans:minestom:checkJarBudget :xbans:minestom:checkApiFloor :xbans:minestom:checkApiNewest
           :xmoney:minestom:checkJarBudget :xmoney:minestom:checkApiFloor :xmoney:minestom:checkApiNewest
           :xteleport:minestom:checkJarBudget :xteleport:minestom:checkApiFloor :xteleport:minestom:checkApiNewest
+          :xvanish:minestom:checkJarBudget :xvanish:minestom:checkApiFloor :xvanish:minestom:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
           name: minestom-jars
@@ -324,6 +325,7 @@ jobs:
             xbans/minestom/build/r8/xBans-Minestom.jar
             xmoney/minestom/build/r8/xMoney-Minestom.jar
             xteleport/minestom/build/r8/xTeleport-Minestom.jar
+            xvanish/minestom/build/r8/xVanish-Minestom.jar
             core/platform-minestom/server/build/servers/
           if-no-files-found: error
 
@@ -2092,6 +2094,18 @@ jobs:
           [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --seed xteleport/fabric/xmoney-seed --checks xteleport/minestom/xmoney-client-checks.txt xmoney/minestom/build/r8/xMoney-Minestom.jar)
           scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
             --checks xteleport/minestom/boot-checks.txt "${args[@]}" xteleport/minestom/build/r8/xTeleport-Minestom.jar
+      # xVanish, hidden per viewer (Minestom's viewable rule and the tab list's packets); with a real
+      # client, zChat's and xTeleport's libraries beside it (xvanish/minestom/client-checks.txt).
+      - name: boot xVanish
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xvanish/minestom/client-checks.txt
+            zchat/minestom/build/r8/zChat-Minestom.jar xteleport/minestom/build/r8/xTeleport-Minestom.jar)
+          scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
+            --checks xvanish/minestom/boot-checks.txt "${args[@]}" xvanish/minestom/build/r8/xVanish-Minestom.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

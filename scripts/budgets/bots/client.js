@@ -162,8 +162,8 @@ async function xutilities () {
   await command('/heal', de('geheilt', 'healed'), '/heal answers the player in German')
   const modes = await completions('/gamemode ')
   check('tab completion of /gamemode', ['survival', 'creative'].every((m) => modes.includes(m)), `/gamemode  completed to ${JSON.stringify(modes)}`)
-  if (onFabric || onSponge) {
-    // Fabric has no teleport event (and on Sponge, xUtilities doesn't listen to its move event), so /back remembers deaths there, not vanilla's /tp (the
+  if (onFabric || onSponge || onMinestom) {
+    // Fabric has no teleport event (and on Sponge, xUtilities doesn't listen to its move event; Minestom has none), so /back remembers deaths there, not vanilla's /tp (the
     // docs' platform table): away with /tp, die there, respawn, and /back returns to the spot.
     // 100 blocks: a respawn lands anywhere within the spawn radius (10 by default) of the world's
     // spawn, so the death spot has to be well beyond that for "respawned away" to mean something.

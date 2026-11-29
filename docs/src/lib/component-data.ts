@@ -174,7 +174,42 @@ export function installData(plugin: string) {
     download: servedLink(`/${plugin}/download/`),
     platforms: m.platforms
       .filter((p) => p.status === "release")
-      .map((p) => ({ id: p.id, name: p.name, versions: versionsOf(p, "or"), java: p.java ?? null, ...steps(p) })),
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        versions: versionsOf(p, "or"),
+        java: p.java ?? null,
+        ...steps(p),
+        // A library (Minestom) isn't a jar in a folder: its page has the build lines.
+        library: p.kind === "library" ? { setup: servedLink(`/${plugin}/${p.id}/`), coordinates: libraryCoordinates(m.plugin.id, p.id, m.plugin.version) } : null,
+      })),
+  };
+}
+
+/** A plugin's library on Maven Central for a library platform: `co.xenastudios.xutilities:xutilities-minestom:3.0.0`. */
+export const libraryCoordinates = (plugin: string, platform: string, version: string) => `co.xenastudios.${plugin}:${plugin}-${platform}:${version}`;
+
+/**
+ * The build lines and the start line for a plugin's Minestom library (<MinestomSetup plugin />),
+ * from its manifest: its coordinates at the manifest's version, the Minestom build it starts
+ * from, and its entry class (`co.xenastudios.<id>.minestom.<Name>Minestom`, xena.minestom-library).
+ */
+export function minestomSetup(plugin: string) {
+  const m = requireManifest(plugin, "MinestomSetup");
+  const platform = m.platforms.find((p) => p.id === "minestom" && p.kind === "library");
+  if (!platform) throw new Error(`MinestomSetup: ${m.plugin.name}'s manifest has no minestom library platform`);
+  const id = m.plugin.id;
+  const version = m.plugin.version;
+  const entry = `${m.plugin.name.charAt(0).toUpperCase()}${m.plugin.name.slice(1)}Minestom`;
+  return {
+    entry,
+    entryClass: `co.xenastudios.${id}.minestom.${entry}`,
+    minecraft: platform.minVersion,
+    java: platform.java ?? 25,
+    gradle: `dependencies {\n    implementation("${libraryCoordinates(id, "minestom", version)}")\n}`,
+    groovy: `dependencies {\n    implementation '${libraryCoordinates(id, "minestom", version)}'\n}`,
+    maven: `<dependency>\n    <groupId>co.xenastudios.${id}</groupId>\n    <artifactId>${id}-minestom</artifactId>\n    <version>${version}</version>\n</dependency>`,
+    start: `import co.xenastudios.${id}.minestom.${entry};\n\nMinecraftServer server = MinecraftServer.init();\n// ... your instances and listeners ...\n${entry}.start();\nserver.start("0.0.0.0", 25565);`,
   };
 }
 export type InstallData = ReturnType<typeof installData>;

@@ -11,6 +11,10 @@ import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 //   co.xenastudios.<plugin>:<plugin>-api         the API, with the core's api types it exposes,
 //                                                relocated as the jar has them (PlayerRef, EventBus...)
 //   co.xenastudios.<plugin>:<plugin>-api-bukkit  its Bukkit events (co.xenastudios.<plugin>.api.bukkit)
+//   co.xenastudios.<plugin>:<plugin>-minestom    the plugin as a Minestom library, when it has a minestom/
+//                                                module: its shipped jar, whose POM names the stdlib and
+//                                                the YAML parser, Minestom left to the program
+//                                                (decisions/2026-11-28-platform-minestom.md)
 //
 // Each one's classes are the shipped Bukkit jar's own (shrinkJar), so a caller compiles against
 // exactly what links at runtime; sources and Dokka's javadoc beside each, from the same relocated
@@ -175,15 +179,51 @@ fun MavenPom.common(name: Provider<String>, about: Provider<String>) {
     }
     issueManagement { system = "GitHub"; url = "https://github.com/xena-studios/plugins/issues" }
 }
-fun MavenPom.dependsOn(vararg coordinates: Triple<String, String, String>) = withXml {
+fun MavenPom.dependsOn(vararg coordinates: Triple<String, String, String>, provided: List<Triple<String, String, String>> = emptyList()) = withXml {
     val deps = asNode().appendNode("dependencies")
-    coordinates.forEach { (group, artifact, version) ->
+    fun add(coordinate: Triple<String, String, String>, scope: String) {
+        val (group, artifact, version) = coordinate
         deps.appendNode("dependency").apply {
-            appendNode("groupId", group); appendNode("artifactId", artifact); appendNode("version", version); appendNode("scope", "compile")
+            appendNode("groupId", group); appendNode("artifactId", artifact); appendNode("version", version); appendNode("scope", scope)
         }
     }
+    coordinates.forEach { add(it, "compile") }
+    provided.forEach { add(it, "provided") }
 }
 val kotlinVersion = versionCatalogs.named("libs").findVersion("kotlin").get().requiredVersion
+
+// --- The Minestom library, when the plugin has one ---
+
+val minestomPath = ":$id:minestom"
+val hasMinestom = rootProject.findProject(minestomPath) != null
+if (hasMinestom) evaluationDependsOn(minestomPath)
+// The shipped jar's bytes, under a name of this project's (a publication can't name another
+// project's output before it's built, with the configuration cache).
+val minestomJar = if (hasMinestom) {
+    val shippedMinestom = project(minestomPath).tasks.named<R8Shrink>("shrinkJar").flatMap { it.outputJar }
+    tasks.register<Jar>("minestomJar") {
+        description = "$id-minestom: the shipped Minestom library, $id/minestom's shrinkJar."
+        reproducible()
+        archiveFileName = "$id-minestom.jar"
+        val zips = archives
+        from(shippedMinestom.map { zips.zipTree(it) })
+        // Its manifest, as R8 wrote it.
+        manifest.attributes("Automatic-Module-Name" to "co.xenastudios.$id.minestom")
+    }
+} else {
+    null
+}
+val minestomSourcesJar = if (hasMinestom) {
+    tasks.register<Jar>("minestomSourcesJar") {
+        reproducible()
+        archiveFileName = "$id-minestom-sources.jar"
+        // The API's sources, which the library carries, and its entry and adapter.
+        from(apiSources)
+        from(root.dir("$id/minestom/src/main/kotlin"))
+    }
+} else {
+    null
+}
 
 // The version and the release folder are the build script's, set after this convention is applied.
 afterEvaluate {
@@ -201,6 +241,30 @@ publishing {
                 common(release.displayName.map { "$it API" }, release.displayName.map { apiProject.description ?: "$it's developer API." })
                 // Kotlin's stdlib, which every Xena plugin downloads at runtime, for its types (Uuid, functions).
                 dependsOn(Triple("org.jetbrains.kotlin", "kotlin-stdlib", kotlinVersion))
+            }
+        }
+        if (minestomJar != null && minestomSourcesJar != null) {
+            register<MavenPublication>("minestom") {
+                groupId = "co.xenastudios.$id"
+                artifactId = "$id-minestom"
+                version = apiVersion
+                artifact(minestomJar)
+                artifact(minestomSourcesJar) { classifier = "sources" }
+                artifact(javadocJar) { classifier = "javadoc" }
+                pom {
+                    // Said outright: worked out from the shrunk jar, it would read another project's task.
+                    packaging = "jar"
+                    common(
+                        release.displayName.map { "$it for Minestom" },
+                        release.displayName.map { "$it as a library a Minestom server's program starts in a line, with its API inside. Minestom is the program's own." },
+                    )
+                    val catalog = versionCatalogs.named("libs")
+                    dependsOn(
+                        Triple("org.jetbrains.kotlin", "kotlin-stdlib", kotlinVersion),
+                        Triple("it.krzeminski", "snakeyaml-engine-kmp-jvm", catalog.findVersion("snakeyaml-engine-kmp").get().requiredVersion),
+                        provided = listOf(Triple("net.minestom", "minestom", catalog.findVersion("minestom").get().requiredVersion)),
+                    )
+                }
             }
         }
         register<MavenPublication>("apiBukkit") {

@@ -1,0 +1,22 @@
+---
+title: Hytale
+description: "xVanish on a Hytale server (experimental, not yet tried in-game): Hytale's own per-viewer hiding, silent joins, and what Hytale has nothing for."
+sidebar:
+  order: 10
+---
+
+:::caution[Experimental, not yet tried in-game]
+xVanish's Hytale build boots on Hytale's server in our tests and every command works from the console, but no one has joined a server with it yet: there's no Hytale client we can run in tests. Someone with the game tries it before it's released. Tell us what you find on [GitHub](https://github.com/xena-studios/plugins/issues).
+:::
+
+xVanish for Hytale is one jar for Hytale's server, built against its newest release (0.7.7) and checked nightly against its newest pre-release. Put `xVanish-Hytale.jar` in the server's `mods/` folder and restart. Its files are in `mods/XenaStudios_xVanish/` (who's vanished in `vanished.txt` there, or network mode's database), and the settings every Xena plugin shares in `mods/xena/`. Hytale is in early access and changes between releases, so an update to Hytale can need an update to xVanish.
+
+## What works on Hytale
+
+`/vanish` and its forms, levels, `xvanish.see`, `/vanish list`, the staff notices, network mode, and the family's plugins ([zChat](/zchat/) leaves vanished players out of mentions and `/msg` when it's on the server too).
+
+- **Hiding** is Hytale's own, for each viewer: a vanished player's entity isn't sent to those who mayn't see them, and they're off their player list. Staff who may see vanished players still do.
+- **Joins and leaves** of a vanished player aren't broadcast; they're hidden as they first enter a world, before anyone's told.
+- **A vanished player** takes no damage, their public chat is held back as `chat` settings say, and they can fly.
+- **Not on Hytale:** the server list, night vision, collisions, mobs targeting them, pickups, sleeping, spawning, the boss bar and the rest of the switches Hytale has nothing for; each is simply off here.
+- **No update notices and no bStats** on Hytale yet.

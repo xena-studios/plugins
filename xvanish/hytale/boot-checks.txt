@@ -1,0 +1,17 @@
+# What scripts/boot-hytale.sh checks on Hytale's server with xVanish, from the console. No database:
+# a single server keeps who's vanished in mods/XenaStudios_xVanish/vanished.txt. No client can join
+# (no headless Hytale client): hiding itself needs a person with the game before a release.
+logged: [xVanish|P] xVanish 1.0.0 on Hytale
+run: xvanish info
+expect: xVanish 1.0.0 on
+run: vanish list
+expect: Nobody is vanished.
+run: vanish
+expect: Only players can use this command.
+run: vanish on Nobody
+expect: No player called Nobody is online.
+run: xvanish reload
+expect: Reloaded xVanish
+run: xvanish debug
+expect: Modules:
+expect: Debug report saved as debug/debug-

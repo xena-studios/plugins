@@ -1,6 +1,6 @@
 ---
 title: xVanish
-description: "xVanish: vanish for staff on Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge and Minestom. Hidden from players, the tab list, the server list and every Xena plugin, with levels, silent containers and no repeating tasks."
+description: "xVanish: vanish for staff on Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge and Minestom, and Hytale (experimental). Hidden from players, the tab list, the server list and every Xena plugin, with levels, silent containers and no repeating tasks."
 sidebar:
   label: Overview
   order: 0
@@ -27,7 +27,7 @@ xVanish hides staff from players everywhere a player could notice them, keeps th
 
 ## Where it runs
 
-One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1, server-side only (players install nothing), and one jar for Sponge from API 8 (1.16.5) to the newest. On Minestom it's a [library](/xvanish/minestom/) your server's program starts in one line.
+One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included, a jar per Minecraft line on Fabric, NeoForge and Forge 1.20.1, server-side only (players install nothing), and one jar for Sponge from API 8 (1.16.5) to the newest. On Minestom it's a [library](/xvanish/minestom/) your server's program starts in one line. On [Hytale](/xvanish/hytale/) (experimental, not yet tried in-game) it's one jar for Hytale's server.
 
 <Reference plugin="xvanish" show="platforms" />
 
@@ -38,6 +38,7 @@ One jar for every Bukkit-family server from 1.8.8 to the newest, Folia included,
 | **Fabric, NeoForge and Forge 1.20.1** | Hidden from other players' tab list and world, join, quit, death and advancement messages left out, invulnerable, chat held back, flight, night vision, the boss bar and the locator bar. Fabric has no events for the rest (the server list, targeting, pickup, physical blocks, sculk, raids, silent containers, collisions, sleeping and spawning), so those switches do nothing there. Showing a player again re-sends their own chunks once. |
 | **Sponge** | **Hidden from everyone, staff included:** SpongeAPI can only hide a player from every viewer at once (its `VANISH_STATE`), so staff who may see vanished players (`xvanish.see`, the levels) don't see them in the world or the tab list there. `/vanish list`, the staff notices, the fake join and quit messages and the family's plugins work as everywhere; real join, quit, death and advancement messages are left out, a vanished player is invulnerable and their chat is held back, with flight, night vision and the boss bar. Sponge's vanish itself keeps mobs off them and their collisions out. The server list, pickup, physical blocks, sculk, raids, silent containers, sleeping, spawning and the locator bar aren't handled there. |
 | **Minestom** | Hidden from each player who mayn't see them, in the world and the tab list, so staff with `xvanish.see` (and the levels) still see them, as on Bukkit; death messages left out, invulnerable, chat held back, flight, night vision and the boss bar. Minestom sends no join, quit or advancement messages of its own. It runs none of vanilla's mechanics, so the server list, targeting, pickup, physical blocks, sculk, projectiles, raids, silent containers, collisions, sleeping, spawning and the locator bar don't apply there. See [Minestom](/xvanish/minestom/). |
+| **Hytale** (experimental) | Hidden through Hytale's own per-viewer hiding, so staff who may see vanished players still do, and off the player list. Joins and leaves are silent, a vanished player is invulnerable, their chat is held back, and they can fly. Hytale has nothing for the server list, night vision, collisions, mobs, pickups, sleeping, the boss bar or the rest. See [Hytale](/xvanish/hytale/). |
 | **Placeholders** | `%xvanish_vanished%` and the rest with [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) on Bukkit. |
 
 ## How it works

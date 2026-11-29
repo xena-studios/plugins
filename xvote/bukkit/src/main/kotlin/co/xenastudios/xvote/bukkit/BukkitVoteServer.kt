@@ -49,13 +49,18 @@ internal class BukkitVoteServer(private val platform: BukkitPlatform, private va
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = player.online(server)?.hasPermission(node) ?: false
 
+    // At once when already on the global thread (the main thread, where a reward is paid in its
+    // player's task, which found them online): scheduled, it ran a tick later, after a player who
+    // left in that tick was gone. On Folia the player's region isn't the global thread: scheduled.
     override fun dispatch(line: String) {
-        platform.scheduler.run(Where.Global) { _ ->
-            try {
-                server.dispatchCommand(server.consoleSender, line)
-            } catch (e: Exception) {
-                log.warn("A reward's command failed: $line ($e)")
-            }
+        if (platform.scheduler.owns(Where.Global)) process(line) else platform.scheduler.run(Where.Global) { _ -> process(line) }
+    }
+
+    private fun process(line: String) {
+        try {
+            server.dispatchCommand(server.consoleSender, line)
+        } catch (e: Exception) {
+            log.warn("A reward's command failed: $line ($e)")
         }
     }
 

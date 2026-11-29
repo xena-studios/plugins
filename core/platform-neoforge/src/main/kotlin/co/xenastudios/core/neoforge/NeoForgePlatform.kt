@@ -221,8 +221,8 @@ public class NeoForgePlatform(
      * [translations]. The running version is the mod's own, from its `neoforge.mods.toml`. Call
      * the checker's `apply` on every reload; it stops with the server.
      *
-     * bStats has no NeoForge platform (bstats.org lists Bukkit, BungeeCord, Sponge and Velocity),
-     * so NeoForge has no `metrics`.
+     * bStats has no NeoForge platform (bstats.org has Bukkit, BungeeCord, Velocity, Sponge and
+     * Hytale), so NeoForge, and Forge 1.20.1 with it, has no `metrics`.
      */
     public fun checkUpdates(
         project: String,

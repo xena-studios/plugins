@@ -172,8 +172,9 @@ public class BukkitPlatform private constructor(
     }
 
     /**
-     * Turns bStats on for the plugin under its bStats [serviceId] (bstats.org's plugin id), on
-     * Bukkit only: bStats has no Fabric platform. The plugin's jar carries bstats-bukkit,
+     * Turns bStats on for the plugin under its bStats [serviceId] (bstats.org's plugin id). The
+     * proxies, Sponge and Hytale have their own `metrics`; Fabric, NeoForge and Minestom none, as
+     * bStats has no platform for them. The plugin's jar carries bstats-bukkit,
      * relocated into its own package; owners turn bStats off for every plugin at once in
      * `plugins/bStats/config.yml`, which bStats reads itself. Never with `-Dxena.offline=true`.
      * It starts on the next tick, after the server's startup (bStats first sends after minutes,

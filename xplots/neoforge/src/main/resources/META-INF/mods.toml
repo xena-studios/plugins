@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+
+[[mods]]
+modId = "xplots"
+version = "${version}"
+displayName = "xPlots"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xplots/"
+description = "Rentable plots, set up in a minute, protected by regions of its own. Server-side: players install nothing."
+
+[[dependencies.xplots]]
+modId = "forge"
+mandatory = true
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xplots]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xplots]]
+modId = "kotlinforforge"
+mandatory = true
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

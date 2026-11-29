@@ -1,0 +1,77 @@
+# What scripts/boot-neoforge.sh checks on each Minecraft line with xPlots, from the console: the
+# database opened off the server thread, a field made from a typed selection with its signs, staff's
+# commands, and xPlots' own regions through the world hooks' mixins: TNT lit in a plot breaks
+# nothing there, until the field allows explosions. NeoForge's and Forge's worlds are named by their dimension.
+logged: xPlots 2.0.0 on
+logged: with xPlots' own regions
+logged: Loaded 0 fields with 0 plots from the SQLite database plots.db.
+run: xplots info
+expect: xPlots 2.0.0 on
+
+run: forceload add 192 192 223 223
+expect: Marked
+run: fill 196 64 196 215 64 208 minecraft:dirt
+expect: filled
+run: fill 196 65 196 215 72 208 minecraft:air
+expect: filled
+run: xplots select minecraft:overworld 200 64 200 211 70 204
+expect: Selected
+run: xplots field create boot size:5 path:2
+expect: = 2 plots of
+run: xplots confirm
+expect: Made field boot
+run: execute if block 200 65 205 #minecraft:standing_signs run say SIGN PLACED
+expect: SIGN PLACED
+
+# TNT in plot 1 breaks nothing in the field; the reloads give it the ticks it needs.
+run: fill 201 65 201 203 67 203 minecraft:oak_planks
+expect: Successfully filled
+run: summon minecraft:tnt 202 68 202 {fuse:0,Fuse:0}
+expect: Summoned new
+run: xplots reload
+expect: Reloaded xPlots
+run: xplots reload
+expect: Reloaded xPlots
+run: execute unless entity @e[type=minecraft:tnt] run say TNT FIRED
+expect: TNT FIRED
+run: execute if block 202 67 202 minecraft:oak_planks run say PLANKS KEPT
+expect: PLANKS KEPT
+
+# A field that allows explosions lets them break its blocks.
+run: xplots field set boot explosions allow
+expect: Set boot's explosions to allow
+run: summon minecraft:tnt 202 68 202 {fuse:0,Fuse:0}
+expect: Summoned new
+run: xplots reload
+expect: Reloaded xPlots
+run: xplots reload
+expect: Reloaded xPlots
+run: execute if block 202 67 202 minecraft:air run say PLANKS BLOWN UP
+expect: PLANKS BLOWN UP
+run: execute if block 200 65 205 #minecraft:standing_signs run say SIGN KEPT
+expect: SIGN KEPT
+
+run: xplots field set boot price 250
+expect: Set boot's price to 250
+run: xplots field info boot
+expect: mob-griefing: deny
+run: xplots plot info boot-2
+expect: free.
+run: xplots plot setowner boot-1 Steve
+expect: has never played here.
+
+# Reloading keeps every plot.
+run: xplots reload
+expect: Reloaded xPlots
+run: xplots field list
+expect: 0 of 2 rented
+run: xplots debug
+expect: debug
+
+# Deleting asks first, then takes the signs down.
+run: xplots field delete boot
+expect: Delete boot
+run: xplots confirm
+expect: Deleted boot
+run: execute if block 200 65 205 minecraft:air run say SIGN GONE
+expect: SIGN GONE

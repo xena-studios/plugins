@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/xena-studios/plugins/issues"
+
+# The core's world hooks (xena.neoforge-mod's worldHooks).
+[[mixins]]
+config = "xplots-world.mixins.json"
+
+[[mods]]
+modId = "xplots"
+version = "${version}"
+displayName = "xPlots"
+authors = "Xena Studios"
+displayURL = "https://plugins.xenastudios.co/xplots/"
+description = "Rentable plots, set up in a minute, protected by regions of its own. Server-side: players install nothing."
+
+[[dependencies.xplots]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loader}"
+ordering = "NONE"
+side = "SERVER"
+
+[[dependencies.xplots]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "SERVER"
+
+# The Kotlin stdlib.
+[[dependencies.xplots]]
+modId = "kotlinforforge"
+type = "required"
+versionRange = "${kff}"
+ordering = "NONE"
+side = "SERVER"

@@ -23,7 +23,7 @@ The grid is centred in your selection, and whatever is left over at the edges be
 
 A field can have its own: `/xplots field set box sign-position middle`, or `sign-rotation diagonal`. Its signs move as soon as you set it. After changing the config's, run `/xplots field signs box` to move a field's signs to match; that also undoes signs moved by hand.
 
-From the console, select by typing the corners: `/xplots select world 0 64 0 40 70 30` (on Fabric, `minecraft:overworld`). With WorldEdit installed, `/xplots select` on its own takes your WorldEdit selection.
+From the console, select by typing the corners: `/xplots select world 0 64 0 40 70 30` (on Fabric, NeoForge and Forge, `minecraft:overworld`). With WorldEdit installed, `/xplots select` on its own takes your WorldEdit selection.
 
 ## What's protected
 
@@ -37,7 +37,7 @@ Those are the field's flags, `explosions`, `fire`, `fluids`, `pistons` and `mob-
 /xplots field set arena explosions allow
 ```
 
-`default` puts it back to the config's. Plot signs are kept whatever a field allows. On Fabric these flags are all the regions a field has; see [Install](/xplots/install/#protection) for the little Fabric can't stop.
+`default` puts it back to the config's. Plot signs are kept whatever a field allows. On Fabric, NeoForge and Forge these flags are all the regions a field has; see [Install](/xplots/install/#protection) for the little Fabric can't stop.
 
 PvP isn't touched: keep using whatever you control it with.
 

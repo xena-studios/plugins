@@ -324,6 +324,12 @@
 # xTeleport, xRewind, xVanish, WorldGuard and WorldEdit, ten Bukkit events, and seven translations.
 # 1.x ran only on Paper 1.21.11+, with the old core. Line: size + about 9%.
 :xplots:bukkit 940
+# On Fabric, 799 KiB on 1.20.1 and 1.21.11 and 814 KiB on 26.3, shrunk, its core relocated
+# (xena.fabric-mod), for the same reason with the world hooks' mixins and xPlots' own regions in
+# place of WorldGuard (decisions/2026-11-28-xplots-own-regions.md); lines size + about 8%.
+:core:platform-fabric:xplots:1.20.1 865
+:core:platform-fabric:xplots:1.21.11 865
+:core:platform-fabric:xplots:26.3 880
 # On Fabric, 686-701 KiB, shrunk before Loom remaps it, its core relocated and the world hooks'
 # mixins carried as they are (xena.fabric-mod); lines size + about 10%.
 :core:platform-fabric:xrewind:1.20.1 755

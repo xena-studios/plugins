@@ -4,6 +4,7 @@ import co.xenastudios.core.bukkit.ref
 import co.xenastudios.xplots.Protection
 import co.xenastudios.xplots.XPlotsPlugin
 import co.xenastudios.xplots.model.Field
+import co.xenastudios.xplots.model.Flags
 import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
@@ -220,7 +221,7 @@ internal object Listeners {
 
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
         fun onHangingBreakOther(event: HangingBreakEvent) {
-            if (event.cause == HangingBreakEvent.RemoveCause.EXPLOSION && inField(event.entity.location.block)) event.isCancelled = true
+            if (event.cause == HangingBreakEvent.RemoveCause.EXPLOSION && stops(Flags.EXPLOSIONS, event.entity.location.block)) event.isCancelled = true
         }
 
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -249,11 +250,13 @@ internal object Listeners {
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
         fun onBlockExplode(event: BlockExplodeEvent) = filter(event.blockList())
 
-        // Explosions don't break anything in a field.
+        // Explosions don't break anything in a field (unless it allows them) or any sign.
         private fun filter(blocks: MutableList<Block>) {
             if (blocks.isEmpty() || !protection.hasFields(blocks[0].world.name)) return
-            blocks.removeIf { inField(it) }
+            blocks.removeIf { stops(Flags.EXPLOSIONS, it) }
         }
+
+        private fun stops(flag: Int, block: Block): Boolean = protection.stops(flag, block.world.name, block.x, block.y, block.z)
 
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
         fun onPistonExtend(event: BlockPistonExtendEvent) {
@@ -267,18 +270,21 @@ internal object Listeners {
 
         private fun pistonCrosses(piston: Block, moved: List<Block>, direction: BlockFace): Boolean {
             if (!protection.hasFields(piston.world.name)) return false
-            if (crosses(protection, piston, piston.getRelative(direction))) return true
-            return moved.any { crosses(protection, piston, it) || crosses(protection, piston, it.getRelative(direction)) }
+            if (stopsSpread(Flags.PISTONS, piston, piston.getRelative(direction))) return true
+            return moved.any { stopsSpread(Flags.PISTONS, piston, it) || stopsSpread(Flags.PISTONS, piston, it.getRelative(direction)) }
         }
+
+        private fun stopsSpread(flag: Int, from: Block, to: Block): Boolean =
+            protection.stopsSpread(flag, from.world.name, from.x, from.y, from.z, to.world.name, to.x, to.y, to.z)
 
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
         fun onFlow(event: BlockFromToEvent) {
-            if (crosses(protection, event.block, event.toBlock)) event.isCancelled = true
+            if (stopsSpread(Flags.FLUIDS, event.block, event.toBlock)) event.isCancelled = true
         }
 
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
         fun onSpread(event: BlockSpreadEvent) {
-            if (event.source.type == Material.FIRE && crosses(protection, event.source, event.block)) event.isCancelled = true
+            if (event.source.type == Material.FIRE && stopsSpread(Flags.FIRE, event.source, event.block)) event.isCancelled = true
         }
 
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -286,6 +292,11 @@ internal object Listeners {
             val block = event.block
             if (!inField(block)) return
             val source = event.ignitingBlock
+            if (protection.isSign(block.world.name, block.x, block.y, block.z)) {
+                event.isCancelled = true
+                return
+            }
+            if (xplots.isReady && protection.allows(block.world.name, block.x, block.z, Flags.FIRE)) return
             if (source == null || crosses(protection, source, block) || at(block) === Field.PATH) event.isCancelled = true
         }
 
@@ -295,7 +306,7 @@ internal object Listeners {
             if (player != null) return check(event, player, event.block)
             val source = event.ignitingBlock
             // Lightning, fireballs and the like start no fires in a field.
-            if (if (source != null) crosses(protection, source, event.block) else inField(event.block)) event.isCancelled = true
+            if (if (source != null) stopsSpread(Flags.FIRE, source, event.block) else stops(Flags.FIRE, event.block)) event.isCancelled = true
         }
 
         @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -304,6 +315,7 @@ internal object Listeners {
             val entity = event.entity
             if (entity is Player) return check(event, entity, block)
             if (!inField(block)) return
+            if (!stops(Flags.MOB_GRIEFING, block)) return
             val plot = at(block)
             // Falling sand and gravel landing in their own plot are part of building there (Paper knows where they fell from).
             if (entity is FallingBlock && plot != null && plot !== Field.PATH && server.paths.fallingOrigin) {

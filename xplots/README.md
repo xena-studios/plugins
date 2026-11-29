@@ -9,12 +9,12 @@
 <a href="https://plugins.xenastudios.co/xplots/"><img alt="Read the Docs" height="32" src="https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges/plugins/xplots/compact/docs.svg"></a>
 <!-- badges:end -->
 
-xPlots rents small plots to players for in-game money on Paper: select the whole area, say the plot size, confirm, and every plot and its sign is made for you.
+xPlots rents small plots to players for in-game money on Paper, Folia, Spigot and Fabric: select the whole area, say the plot size, confirm, and every plot and its sign is made for you.
 
 - **Every feature free.** No premium version, no early-access builds, nothing behind a Patreon.
 - **Setup in a minute.** One selection becomes a grid of plots with paths between them, previewed in particles before anything changes. Signs go up on their own.
 - **Plots come back clean.** Each plot is saved when it's made and put back when its rent runs out, a few milliseconds per tick.
-- **No region per plot.** xPlots protects its own plots. With WorldGuard installed, it adds one region per field so a world-wide `build deny` doesn't block them.
+- **No region per plot.** xPlots protects its own plots, with flags for what explosions, fire, fluids, pistons and mobs may do in a field. With WorldGuard installed, it adds one region per field so a world-wide `build deny` doesn't block them; on Fabric its own regions are all a field needs.
 - **Vault or an item.** Rent is paid through Vault's economy, or with an item such as a box server's Coin.
 - **You won't feel it running.** Finding a block's plot is arithmetic on the grid, the same for ten plots or ten thousand. There's one timer for the next lease to end and a once-a-minute check of signs in loaded chunks. Nothing else repeats.
 - **Every change applies on reload**, everything but storage. No restarts.
@@ -32,6 +32,8 @@ From the repo root (setup, tests and pull requests are in [CONTRIBUTING.md](../C
 ./gradlew :xplots:bukkit:runServer                             # a Paper server with the jar, in xplots/bukkit/run/
 xplots/bukkit/boot.sh paper 26.3 --worldguard --java <JDK 25>  # the boot checks on a real server, WorldGuard beside it
 xplots/bukkit/boot.sh paper 1.21.11 --family                   # beside xMoney, xTeleport, xRewind and xVanish
+./gradlew -p core/platform-fabric :xplots:26.3:build collect      # the Fabric mod for one line, in core/platform-fabric/build/libs
+scripts/boot-fabric.sh --version 1.21.11 --checks xplots/fabric/boot-checks.txt core/platform-fabric/build/libs/xplots-fabric-*+1.21.11.jar
 ./gradlew :xplots:api:updateKotlinAbi                          # after a deliberate API change
 ./gradlew :xplots:common:updateXenaManifest                    # after changing a command, setting or message: the docs' reference
 ```
@@ -44,6 +46,8 @@ common/             all of xPlots' logic, Kotlin Multiplatform (no java.*): the 
                     deflate, and the bridges to xMoney's, xTeleport's, xRewind's and xVanish's APIs
 bukkit/             the adapter for Paper, Folia, Spigot and CraftBukkit 1.13+: protection's listeners, blocks,
                     signs, items, WorldGuard's regions and WorldEdit's selection (called by name), Vault
+fabric/             the server-side Fabric mod (1.20.1, 1.21.11, 26.3), a branch of core/platform-fabric's build:
+                    xPlots' own regions through the core's world hooks, Fabric API's events, blocks, signs, items
 CHANGELOG.md        one section per release; the release workflow publishes it
 modrinth.md         the Modrinth project page, published when it changes on main
 ```

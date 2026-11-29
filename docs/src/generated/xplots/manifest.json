@@ -45,7 +45,8 @@
       "minVersion": "1.20.1",
       "maxVersion": "latest",
       "java": 17,
-      "status": "planned"
+      "status": "release",
+      "since": "2.0.0"
     },
     {
       "id": "neoforge",
@@ -374,7 +375,12 @@
                     "abandon-refund",
                     "sign-position",
                     "sign-rotation",
-                    "auto-renew"
+                    "auto-renew",
+                    "explosions",
+                    "fire",
+                    "fluids",
+                    "pistons",
+                    "mob-griefing"
                   ]
                 },
                 {
@@ -1813,6 +1819,90 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "path": "protection",
+        "type": "section",
+        "comment": [
+          "2.0: what the world may do in a field, besides its players. deny, 1.x's, keeps it out;",
+          "allow leaves it to the world and the server's own rules. A field can change one with",
+          "/xplots field set <field> <flag> allow|deny. Plot signs are always kept. On Fabric,",
+          "NeoForge and Forge, where there's no WorldGuard, this is all the protection fields need."
+        ],
+        "choices": [],
+        "entries": [
+          {
+            "path": "protection.explosions",
+            "type": "enum",
+            "comment": [
+              "Explosions break blocks, item frames and paintings in fields."
+            ],
+            "default": "deny",
+            "defaultText": "\"deny\"",
+            "choices": [
+              "allow",
+              "deny"
+            ],
+            "entries": []
+          },
+          {
+            "path": "protection.fire",
+            "type": "enum",
+            "comment": [
+              "Fire burns across a plot's edge, and on the paths. Within one plot, it always may."
+            ],
+            "default": "deny",
+            "defaultText": "\"deny\"",
+            "choices": [
+              "allow",
+              "deny"
+            ],
+            "entries": []
+          },
+          {
+            "path": "protection.fluids",
+            "type": "enum",
+            "comment": [
+              "Water and lava flow across a plot's edge."
+            ],
+            "default": "deny",
+            "defaultText": "\"deny\"",
+            "choices": [
+              "allow",
+              "deny"
+            ],
+            "entries": []
+          },
+          {
+            "path": "protection.pistons",
+            "type": "enum",
+            "comment": [
+              "Pistons push and pull blocks across a plot's edge."
+            ],
+            "default": "deny",
+            "defaultText": "\"deny\"",
+            "choices": [
+              "allow",
+              "deny"
+            ],
+            "entries": []
+          },
+          {
+            "path": "protection.mob-griefing",
+            "type": "enum",
+            "comment": [
+              "Mobs change blocks in fields: endermen, ravagers, withers, silverfish, mobs trampling",
+              "farmland. Creepers are explosions."
+            ],
+            "default": "deny",
+            "defaultText": "\"deny\"",
+            "choices": [
+              "allow",
+              "deny"
+            ],
+            "entries": []
           }
         ]
       },

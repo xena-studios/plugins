@@ -10,7 +10,9 @@ import co.xenastudios.xplots.api.PriceModifier
 import co.xenastudios.xplots.api.RegionBackend
 import co.xenastudios.xplots.api.RentKind
 import co.xenastudios.xplots.model.Box
+import co.xenastudios.xplots.config.XPlotsConfig
 import co.xenastudios.xplots.model.Field
+import co.xenastudios.xplots.model.Flags
 import co.xenastudios.xplots.model.Plot
 import co.xenastudios.xplots.model.info
 import kotlin.concurrent.Volatile
@@ -76,6 +78,47 @@ public class Protection internal constructor(private val plugin: XPlotsPlugin) {
         val target = at(toWorld, toX, toY, toZ) ?: return false
         val source = if (world == toWorld) at(world, fromX, fromY, fromZ) else null
         return source !== target
+    }
+
+    @Volatile
+    private var flagsOf: Pair<co.xenastudios.core.common.config.Config, Int>? = null
+
+    /** The flags the config's `protection` allows, as [Flags]' bits. */
+    public val defaults: Int
+        get() {
+            val config = plugin.config
+            val cached = flagsOf
+            if (cached != null && cached.first === config) return cached.second
+            return XPlotsConfig.protection.allowed(config).also { flagsOf = config to it }
+        }
+
+    /** Whether the field at [x] [z] lets the world do [flag] ([Flags]); outside every field, yes; until the plots are read, no. */
+    public fun allows(world: String, x: Int, z: Int, flag: Int): Boolean {
+        if (!plugin.isReady) return false
+        val field = plugin.plots.fieldAt(world, x, z) ?: return true
+        return field.allows(flag, defaults)
+    }
+
+    /**
+     * Whether xPlots stops a change the world makes at a block for [flag] (an explosion's, a
+     * mob's): one in a field that doesn't allow it, or to a plot's sign.
+     */
+    public fun stops(flag: Int, world: String, x: Int, y: Int, z: Int): Boolean {
+        if (!plugin.isReady) return true
+        if (isSign(world, x, y, z)) return true
+        if (at(world, x, y, z) == null) return false
+        return !allows(world, x, z, flag)
+    }
+
+    /**
+     * Whether xPlots stops a change spreading from one block to another for [flag] (fire, a
+     * fluid, a piston): one that [crosses] a plot's edge into a field that doesn't allow it, or
+     * touches a sign.
+     */
+    public fun stopsSpread(flag: Int, world: String, fromX: Int, fromY: Int, fromZ: Int, toWorld: String, toX: Int, toY: Int, toZ: Int): Boolean {
+        if (!crosses(world, fromX, fromY, fromZ, toWorld, toX, toY, toZ)) return false
+        if (!plugin.isReady || isSign(toWorld, toX, toY, toZ)) return true
+        return !allows(toWorld, toX, toZ, flag)
     }
 
     /** Tells [player] on the action bar that they can't, at most once every 1.5 seconds. */

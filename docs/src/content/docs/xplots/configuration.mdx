@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-The config is `plugins/xPlots/config.yml`, written on first start. Apply changes with `/xplots reload`; only `storage` needs a restart. A bad value falls back to its default with a warning in the console; xPlots never stops over config. Every message, the signs' four lines and the menus' titles, names and lore are in `lang/`: see [Messages](/xplots/messages/).
+The config is `plugins/xPlots/config.yml` (`config/xplots/config.yml` on Fabric), written on first start. Apply changes with `/xplots reload`; only `storage` needs a restart. A bad value falls back to its default with a warning in the console; xPlots never stops over config. Every message, the signs' four lines and the menus' titles, names and lore are in `lang/`: see [Messages](/xplots/messages/).
 
 | Section | What it's for |
 | --- | --- |
@@ -17,6 +17,7 @@ The config is `plugins/xPlots/config.yml`, written on first start. Apply changes
 | `max-plots` | How many plots a player may rent at once; `xplots.limit.<n>` raises it. |
 | `signs` | Which sign is placed and where, and when a sign shows its "running out" lines: see [Where signs go](/xplots/setting-up/#where-signs-go). What they say is in `lang/` (`signs.free`, `signs.rented`, `signs.expiring`). |
 | `menus` | Each menu button's item. Their names and lore are in `lang/` (`menus.*`). |
+| `protection` | 2.0: what the world may do in fields (explosions, fire, fluids, pistons, mobs), unless a field changes it: see [Protection](#protection). |
 | `teleport-warmup` | Seconds to stand still before `/plots home` and `/plots warp`. |
 | `reset-ms-per-tick` | How long putting plots back may work each tick. |
 | `storage` | Where plots are kept: SQLite in the plugin's folder (`plots.db`), MySQL/MariaDB, or the family's shared database. |
@@ -27,6 +28,10 @@ The config is `plugins/xPlots/config.yml`, written on first start. Apply changes
 `type: economy` (1.x's `vault` means the same, and still works) takes rent through the server's economy: [xMoney](/xmoney/)'s API when xMoney is installed, so each payment is in its ledger with the plot ("xPlots: rent for box-12"), or any economy plugin through Vault (EssentialsX, CMI). Until one is installed, plots can't be rented and the console says why when someone tries. A field whose price is 0 is free either way.
 
 `type: item` takes an item from the player's inventory instead. It matches `material`, and `name` (as players see it, without colours) and `custom-model-data` (1.14 on) when they're set, so a box server's Coin item works as it is. Amounts are whole items, rounded up. `singular` and `plural` are how amounts are written: "1 Coin", "5 Coins". Rent paid in an item can't renew on its own.
+
+## Protection
+
+Each flag is `deny`, 1.x's protection, or `allow`, which leaves that to the world and the server's own rules. `explosions`: explosions break blocks, item frames and paintings in fields. `fire`: fire burns across a plot's edge and on the paths (within one plot it always may). `fluids` and `pistons`: water, lava and pistons reach across a plot's edge. `mob-griefing`: endermen, ravagers, withers, silverfish and trampling mobs change blocks in fields. A field changes one with `/xplots field set <field> <flag> allow|deny`, and `/xplots field info` shows each. Plot signs are always kept.
 
 ## Storage
 

@@ -256,7 +256,7 @@ if [[ $all == false ]]; then
               */hytale/*) bootHytale=true ;;
               *.md) ;;
               *)
-                # A plugin with no fabric/ (xLimbo 3, xPlots 2.0) has nothing to boot on Fabric.
+                # A plugin with no fabric/ (xLimbo 3) has nothing to boot on Fabric.
                 bootBukkit=true
                 [[ ! -d $top/fabric ]] || bootFabric=true
                 [[ ! -d $top/neoforge ]] || bootNeoforge=true

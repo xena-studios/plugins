@@ -1,6 +1,6 @@
 ---
 title: xPlots
-description: "xPlots: free rentable plots for Paper, Folia and Spigot from 1.13: select an area and it becomes a grid of plots with signs, rented through xMoney, Vault or an item, renewed on their own, with WorldGuard beside it."
+description: "xPlots: free rentable plots for Paper, Folia and Spigot from 1.13 and Fabric: select an area and it becomes a grid of plots with signs, rented through xMoney, Vault or an item, renewed on their own, protected by regions of its own or with WorldGuard beside it."
 sidebar:
   label: Overview
   order: 0
@@ -13,7 +13,7 @@ Current version: **2.0.0**
 xPlots rents small plots to players for in-game money, the box-server staple. Instead of a region and a sign for every plot made by hand, you select the whole area, say how big each plot is, and confirm: every plot and every sign is made for you.
 
 - **Every feature free.** No premium version, no early-access builds, nothing behind a Patreon.
-- **On every server you run.** One jar for Paper, Folia, Spigot and CraftBukkit from 1.13 to the newest. WorldGuard and WorldEdit are used when they're there, never needed.
+- **On every server you run.** One jar for Paper, Folia, Spigot and CraftBukkit from 1.13 to the newest, and one for each Fabric line. Its fields are its own regions, with flags for what the world may do in them; WorldGuard and WorldEdit are used when they're there, never needed.
 - **Setup in a minute.** One selection becomes a grid of plots with paths between them, outlined in particles before anything changes. Signs go up on their own. See [Setting up](/xplots/setting-up/).
 - **Plots come back clean.** Each plot is saved when it's made and put back when its rent runs out, a few milliseconds per tick.
 - **Rent that renews itself.** With `auto-renew`, a plot renews from its owner's balance an hour before it runs out, online or not, charged once even across a crash.
@@ -38,7 +38,8 @@ Replace the jar and restart: your fields, plots, rents and saved blocks are read
 | **Paper** | Everything. Chunks load off the server thread to save and put back plots, held with a ticket while they're worked on; teleports don't block. |
 | **Folia** | Everything, each sign and each plot's reset on the thread of its own region. WorldGuard doesn't run on Folia, so xPlots protects its fields alone there, as it always does: a field's region is only for a world-wide `build deny`. |
 | **Spigot and CraftBukkit** | Everything, from 1.13 (block data's first version). Chunks load on the server thread. Signs can't be edited once placed before 1.20, so there's no wax to add. |
-| **Fabric and NeoForge** | Later, with xPlots' own regions in place of WorldGuard's (the plugin's logic is already the same on every platform). |
+| **Fabric** | Everything but WorldGuard, WorldEdit, Vault and PlaceholderAPI, which are Bukkit's: a server-side mod on 1.20.1, 1.21.11 and 26.3, with Fabric API and fabric-language-kotlin. Fields are xPlots' own regions, kept by the core's world hooks: see [Install](/xplots/install/#protection) for what they keep out. Rent through xMoney, or an item. Select with the wand or by typing the corners; worlds are named by their dimension (`minecraft:overworld`). |
+| **NeoForge** | Later. |
 
 ## How it works
 

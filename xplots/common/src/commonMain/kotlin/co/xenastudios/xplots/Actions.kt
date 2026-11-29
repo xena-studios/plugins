@@ -13,6 +13,7 @@ import co.xenastudios.xplots.api.EndReason
 import co.xenastudios.xplots.config.XPlotsConfig
 import co.xenastudios.xplots.model.Facing
 import co.xenastudios.xplots.model.Field
+import co.xenastudios.xplots.model.Flags
 import co.xenastudios.xplots.model.Layout
 import co.xenastudios.xplots.model.Plot
 import co.xenastudios.xplots.model.SignPlacement
@@ -323,7 +324,7 @@ internal class Actions(private val plugin: XPlotsPlugin) {
             "sign-position" to SignPlacement.name(placement.position),
             "sign-rotation" to SignPlacement.name(placement.rotation),
             "auto-renew" to s.autoRenew.toString(),
-        )
+        ) + Flags.KEYS.map { key -> key to Flags.shown(if (field.allows(Flags.bit(key), plugin.protection.defaults)) Flags.bit(key) else 0, Flags.bit(key)) }
         val own = texts.word(source.player, XPlotsMessages.own)
         for ((key, value) in rows) reply(source, XPlotsMessages.settingLine, "key" to key, "value" to value, "own" to (if (key in field.overrides) own else ""))
         reply(source, XPlotsMessages.warpLine, "warp" to texts.word(source.player, if (field.warp == null) XPlotsMessages.noMembers else XPlotsMessages.warpSetWord))

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "xplots",
+  "version": "${version}",
+  "name": "xPlots",
+  "description": "Rentable plots, set up in a minute, protected by regions of its own. Server-side: players install nothing.",
+  "authors": ["Xena Studios"],
+  "contact": {
+    "homepage": "https://plugins.xenastudios.co/xplots/",
+    "sources": "https://github.com/xena-studios/plugins",
+    "issues": "https://github.com/xena-studios/plugins/issues"
+  },
+  "license": "GPL-3.0-only",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      { "adapter": "kotlin", "value": "co.xenastudios.xplots.fabric.XPlotsMod" }
+    ]
+  },
+  "mixins": ["xplots-world.mixins.json"],
+  "depends": {
+    "fabricloader": "${loader}",
+    "minecraft": "${minecraft}",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=${flk}"
+  }
+}

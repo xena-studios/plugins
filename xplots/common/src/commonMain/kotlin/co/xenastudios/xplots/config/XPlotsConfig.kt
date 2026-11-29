@@ -46,6 +46,9 @@ public object XPlotsConfig : ConfigSchema(
     public val signs: Signs = Signs(this)
     public val menus: Menus = Menus(this)
 
+    /** 2.0: `protection:` what the world may do in fields ([co.xenastudios.xplots.model.Flags]). */
+    public val protection: Protection = Protection(this)
+
     public val teleportWarmup: ConfigKey<Int> = int(
         "teleport-warmup", 3,
         "Seconds to stand still before /plots home and /plots warp teleport. xplots.warmup.bypass",
@@ -159,6 +162,39 @@ public object XPlotsConfig : ConfigSchema(
         )
 
         public fun placement(config: Config): SignPlacement = SignPlacement(config[position], config[rotation])
+    }
+
+    /** `allow` or `deny`: one of a field's flags. */
+    public enum class Rule { ALLOW, DENY }
+
+    /** `protection:` the flags every field has, unless it changes one with `/xplots field set`. */
+    public class Protection(parent: ConfigGroup) : ConfigSection(
+        parent, "protection",
+        "2.0: what the world may do in a field, besides its players. deny, 1.x's, keeps it out;",
+        "allow leaves it to the world and the server's own rules. A field can change one with",
+        "/xplots field set <field> <flag> allow|deny. Plot signs are always kept. On Fabric,",
+        "NeoForge and Forge, where there's no WorldGuard, this is all the protection fields need.",
+    ) {
+        public val explosions: ConfigKey<Rule> = enum("explosions", Rule.DENY, Rule.entries, "Explosions break blocks, item frames and paintings in fields.")
+        public val fire: ConfigKey<Rule> = enum("fire", Rule.DENY, Rule.entries, "Fire burns across a plot's edge, and on the paths. Within one plot, it always may.")
+        public val fluids: ConfigKey<Rule> = enum("fluids", Rule.DENY, Rule.entries, "Water and lava flow across a plot's edge.")
+        public val pistons: ConfigKey<Rule> = enum("pistons", Rule.DENY, Rule.entries, "Pistons push and pull blocks across a plot's edge.")
+        public val mobGriefing: ConfigKey<Rule> = enum(
+            "mob-griefing", Rule.DENY, Rule.entries,
+            "Mobs change blocks in fields: endermen, ravagers, withers, silverfish, mobs trampling",
+            "farmland. Creepers are explosions.",
+        )
+
+        /** The flags allowed, as [co.xenastudios.xplots.model.Flags]' bits. */
+        public fun allowed(config: Config): Int {
+            var bits = 0
+            if (config[explosions] == Rule.ALLOW) bits = bits or co.xenastudios.xplots.model.Flags.EXPLOSIONS
+            if (config[fire] == Rule.ALLOW) bits = bits or co.xenastudios.xplots.model.Flags.FIRE
+            if (config[fluids] == Rule.ALLOW) bits = bits or co.xenastudios.xplots.model.Flags.FLUIDS
+            if (config[pistons] == Rule.ALLOW) bits = bits or co.xenastudios.xplots.model.Flags.PISTONS
+            if (config[mobGriefing] == Rule.ALLOW) bits = bits or co.xenastudios.xplots.model.Flags.MOB_GRIEFING
+            return bits
+        }
     }
 
     /** A menu button's item: `menus.<menu>.<button>.material`. Its name and lore are in lang/. */

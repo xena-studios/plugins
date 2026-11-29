@@ -26,3 +26,4 @@ The first release: farm, entity and redstone limits on **Paper, Folia, Spigot an
 - **Switching:** `/xlimits import farmcontrol` and `insights`.
 - **For other plugins:** a developer API with counts, limits, limit providers and events (`LimitReachedEvent`, cancellable to allow, `FarmSlowedEvent`, `FarmRestoredEvent`, `ProfileChangedEvent`), also as Bukkit events.
 - `/xlimits reload`, `debug` and `import`.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Bukkit; turn them off in `plugins/bStats/config.yml`. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.

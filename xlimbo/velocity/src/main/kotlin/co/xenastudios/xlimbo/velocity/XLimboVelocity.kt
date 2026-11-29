@@ -102,6 +102,8 @@ public class XLimboVelocity(private val bootstrap: VelocityBootstrap) : PluginEn
             platform.scheduler.run(Where.Global) { _ -> xlimbo.apply(loaded) }
         }
         xlimbo.updates = platform.checkUpdates(XLimboPlugin.PLUGIN_ID, xlimbo.admin.updates, XLimboProxyConfig.updates.settings(config.config)) { xlimbo.texts.translations }
+        // bStats: bstats.org/plugin/velocity/xLimbo/35784.
+        platform.metrics(35784)
         return xlimbo
     }
 

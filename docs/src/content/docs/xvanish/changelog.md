@@ -29,3 +29,4 @@ The first release: vanish for staff on **Paper, Folia, Spigot and CraftBukkit fr
 - **For other plugins:** the `vanished` metadata, PlaceholderAPI's `%xvanish_vanished%`, `%xvanish_online%`, `%xvanish_count%` and `%xvanish_level%`, and a developer API with events.
 - **Switching:** `/xvanish import supervanish` and `premiumvanish`, and their `sv.*` and `pv.*` permissions honoured on request, their layered `sv.use.level<n>` and `sv.see.level<n>` among them.
 - `/xvanish reload`, `debug` and `forget`.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Bukkit, Sponge and Hytale, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.

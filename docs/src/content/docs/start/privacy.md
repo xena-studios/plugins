@@ -59,7 +59,7 @@ The numbers are public on bStats, one page per plugin and platform:
 | xLimits | [35756](https://bstats.org/plugin/bukkit/xLimits/35756) | | | | |
 | xRewind | [35410](https://bstats.org/plugin/bukkit/xRewind/35410) | | | | |
 | xPlots | [35419](https://bstats.org/plugin/bukkit/xPlots/35419) | | | | |
-| xLimbo | [34867](https://bstats.org/plugin/bukkit/xLimbo/34867) | | | | |
+| xLimbo | [34867](https://bstats.org/plugin/bukkit/xLimbo/34867) | | [35784](https://bstats.org/plugin/velocity/xLimbo/35784) | | |
 
 xRewind keeps what it logs (who changed which blocks, and when, where they joined and quit) in your own database, and nothing of it leaves your server. Chat and command logging are off unless you turn them on, and history older than 30 days is deleted unless you keep it longer (`purge.keep-days`).
 

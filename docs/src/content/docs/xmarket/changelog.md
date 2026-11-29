@@ -28,3 +28,4 @@ The first release: a server shop on **Paper, Folia, Spigot and CraftBukkit from 
 - **Imports:** `/xmarket import economyshopgui`, `shopguiplus` and `essentials` (worth.yml), with `--dry-run` first.
 - **`/xmarket reload`, `debug`, `import` and `forget <player>`.**
 - **For developers:** `XMarket.api()`: prices from memory, purchases and sales with every rule applied, price modifiers and price providers, and the shop's events (`ShopBuyEvent`, `ShopSellEvent`, `ShopBoughtEvent`, `ShopSoldEvent`), on Bukkit also as Bukkit events.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Bukkit and Sponge, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.

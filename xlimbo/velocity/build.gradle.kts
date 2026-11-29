@@ -39,7 +39,10 @@ dependencies {
         isTransitive = false
         capabilities { requireFeature("velocity") }
     }
-    // No bStats: xLimbo has no Velocity service id. Downloaded by the shim into plugins/Xena/libraries/ and added with Velocity's
+    // bStats, relocated below: bStats refuses to run in its own package.
+    shade(libs.bstats.velocity)
+    compileOnly(libs.bstats.velocity)
+    // Downloaded by the shim into plugins/Xena/libraries/ and added with Velocity's
     // addToClasspath, never shaded. No database: the companion keeps nothing.
     fetched(libs.kotlin.stdlib) { isTransitive = false }
     fetched(libs.snakeyaml.engine.kmp.jvm) {
@@ -58,6 +61,7 @@ tasks.shadowJar {
     archiveFileName = "xLimbo-Velocity.jar"
     configurations = listOf(shadeClasspath.get())
     relocate("co.xenastudios.core", "co.xenastudios.xlimbo.core")
+    relocate("org.bstats", "co.xenastudios.xlimbo.bstats")
     exclude("META-INF/*.kotlin_module", "META-INF/maven/**")
 }
 

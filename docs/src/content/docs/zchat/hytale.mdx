@@ -1,0 +1,22 @@
+---
+title: Hytale
+description: "zChat on a Hytale server (experimental, not yet tried in-game): what carries over from Minecraft, and what doesn't."
+sidebar:
+  order: 10
+---
+
+:::caution[Experimental, not yet tried in-game]
+zChat's Hytale build boots on Hytale's server in our tests, every command answers from the console, and its chat handling is tested against Hytale's own chat event, but no one has joined a server with it yet: there's no Hytale client we can run in tests. Someone with the game tries it before it's released. Tell us what you find on [GitHub](https://github.com/xena-studios/plugins/issues).
+:::
+
+zChat for Hytale is one jar for Hytale's server, built against its newest release (0.7.7) and checked nightly against its newest pre-release. Put `zChat-Hytale.jar` in the server's `mods/` folder and restart. Its files are in `mods/XenaStudios_zChat/`, and the settings every Xena plugin shares in `mods/xena/`. Hytale is in early access and changes between releases, so an update to Hytale can need an update to zChat.
+
+## What works on Hytale
+
+Chat formats per group, the filter, anti-spam and anti-repeat, mentions, `/msg`, `/reply`, `/socialspy`, `/mutechat`, `/clearchat`, `/togglechat`, `/filter` and the admin commands, as on every other server. zChat hears chat through Hytale's own chat event: a message nothing changes goes out as Hytale sends it; one zChat formats, censors or keeps from someone goes out as zChat draws it, to each player and the console.
+
+- **Who sees whom:** a player Hytale hides from another (as a vanish plugin does) isn't mentioned to them and can't be messaged by them, as on Bukkit.
+- **Names:** Hytale has no display names, so `<name>` and `<displayname>` are both the player's username.
+- **Not on Hytale:** network chat (no proxy of ours runs in front of Hytale) and `%placeholders%` (no placeholder plugin; other plugins can still give formats tags through the [API](/zchat/developer-api/#placeholders)).
+- **Sounds:** the defaults are Minecraft's, which Hytale hasn't, so they play nothing. Give a mention or message sound a Hytale sound event's id (such as `SFX_Sleep_Success`) to hear one.
+- **No update notices and no bStats** on Hytale yet.

@@ -1,0 +1,10 @@
+{
+  "Group": "XenaStudios",
+  "Name": "zChat",
+  "Version": "${version}",
+  "Description": "Chat formats, private messages, mentions, a filter and chat moderation, for Hytale. Experimental: not yet tried in-game.",
+  "Authors": [{ "Name": "Xena Studios", "Url": "https://plugins.xenastudios.co/" }],
+  "Website": "https://plugins.xenastudios.co/zchat/",
+  "Main": "co.xenastudios.zchat.hytale.ZChatHytale",
+  "ServerVersion": "*"
+}

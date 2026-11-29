@@ -351,9 +351,10 @@ jobs:
       # assemble shrinks each jar with R8 (build/r8/); checkJarBudget fails one over its line in
       # gradle/jar-budgets.txt.
       - run: >-
-          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble
+          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble :zchat:hytale:assemble
           :core:core-testing:sample:hytale:checkJarBudget
           :xutilities:hytale:checkJarBudget
+          :zchat:hytale:checkJarBudget
       - uses: actions/upload-artifact@v7
         with:
           name: hytale-jars
@@ -361,6 +362,7 @@ jobs:
           path: |
             core/core-testing/sample/hytale/build/r8/XSample-Hytale.jar
             xutilities/hytale/build/r8/xUtilities-Hytale.jar
+            zchat/hytale/build/r8/zChat-Hytale.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -2158,6 +2160,12 @@ jobs:
         run: |
           scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
             --checks xutilities/hytale/boot-checks.txt xutilities/hytale/build/r8/xUtilities-Hytale.jar
+      - name: boot zChat
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks zchat/hytale/boot-checks.txt zchat/hytale/build/r8/zChat-Hytale.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

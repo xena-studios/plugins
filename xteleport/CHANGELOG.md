@@ -4,7 +4,7 @@
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, homes, warps and spawn as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1**, **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), and **Minestom** (its 1.21.11 builds to 26.2) as a library on Maven Central, `co.xenastudios.xteleport:xteleport-minestom`, that a server's program starts in one line, with xTeleport's messages in eight languages. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, homes, warps and spawn as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1**, **Sponge from API 8 (1.16.5) to API 21 (26.3)**, one jar (server-side: players install nothing), and **Minestom** (its 1.21.11 builds to 26.2) as a library on Maven Central, `co.xenastudios.xteleport:xteleport-minestom`, that a server's program starts in one line, and on **Hytale** (experimental, not yet tried in-game), with xTeleport's messages in eight languages. Keep the 1.0.1 jar to go back to.
 
 ### Upgrading from 1.x
 
@@ -25,6 +25,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 
 ### Added
 
+- **Hytale** (experimental, not yet tried in-game: no one has joined a server with it yet), one jar for Hytale's server from its 0.7.7 release: homes, warps, the spawn, `/tpa` and the other requests, `/rtp` (each spot's column loaded through the world's chunk store), warm-ups that a hit cancels, the respawn at home or spawn, costs through xMoney, and the database. Not there: the warm-up's countdown (it's in the action bar, which Hytale hasn't), `/rtp`'s blocked biomes (Hytale's aren't Minecraft's), the world border (none a plugin reads: `/rtp`'s radius is the limit) and beds. `world` in the config is Hytale's default world. See [Hytale](https://plugins.xenastudios.co/xteleport/hytale/).
 - **Spigot, CraftBukkit and Fabric**, from 1.8.8 and 1.20.1, beside Paper and Folia. Where the server can't load a chunk in the background (Spigot, CraftBukkit), xTeleport loads them on the server thread, at most one not yet loaded a tick, so a crowd typing `/rtp` can't stall it.
 - **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1**, a jar per line, with Kotlin for Forge: xTeleport works there as on Fabric.
 - **Minestom**, as a library (`XTeleportMinestom.start()`): homes, TPA, warps, spawn, `/rtp` over whatever the program's instances generate, warmups, cooldowns and costs through xMoney's library. Worlds are the program's instances, by the name it gives them; Minestom has no beds or respawn anchors, so `/home bed` and bed respawns find none.

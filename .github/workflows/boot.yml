@@ -355,12 +355,13 @@ jobs:
       # assemble shrinks each jar with R8 (build/r8/); checkJarBudget fails one over its line in
       # gradle/jar-budgets.txt.
       - run: >-
-          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble :zchat:hytale:assemble :xbans:hytale:assemble :xmoney:hytale:assemble
+          ./gradlew :core:core-testing:sample:hytale:assemble :xutilities:hytale:assemble :zchat:hytale:assemble :xbans:hytale:assemble :xmoney:hytale:assemble :xteleport:hytale:assemble
           :core:core-testing:sample:hytale:checkJarBudget
           :xutilities:hytale:checkJarBudget
           :zchat:hytale:checkJarBudget
           :xbans:hytale:checkJarBudget
           :xmoney:hytale:checkJarBudget
+          :xteleport:hytale:checkJarBudget
       - uses: actions/upload-artifact@v7
         with:
           name: hytale-jars
@@ -371,6 +372,7 @@ jobs:
             zchat/hytale/build/r8/zChat-Hytale.jar
             xbans/hytale/build/r8/xBans-Hytale.jar
             xmoney/hytale/build/r8/xMoney-Hytale.jar
+            xteleport/hytale/build/r8/xTeleport-Hytale.jar
           if-no-files-found: error
 
   # platform-fabric's own build (DECISIONS.md: a build of its own, which the root build and the
@@ -2247,6 +2249,12 @@ jobs:
         run: |
           scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" --seed xmoney/hytale/import-seed \
             --checks xmoney/hytale/boot-checks.txt xmoney/hytale/build/r8/xMoney-Hytale.jar
+      - name: boot xTeleport
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+        run: |
+          scripts/boot-hytale.sh --version "$VERSION" --java "$JAVA" \
+            --checks xteleport/hytale/boot-checks.txt xteleport/hytale/build/r8/xTeleport-Hytale.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

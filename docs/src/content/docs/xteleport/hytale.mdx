@@ -1,0 +1,23 @@
+---
+title: Hytale
+description: "xTeleport on a Hytale server (experimental, not yet tried in-game): homes, warps, /tpa and /rtp, and what differs from Minecraft."
+sidebar:
+  order: 10
+---
+
+:::caution[Experimental, not yet tried in-game]
+xTeleport's Hytale build boots on Hytale's server in our tests, every command works from the console and `/rtp` searches a real world, but no one has joined a server with it yet: there's no Hytale client we can run in tests. Someone with the game tries it before it's released. Tell us what you find on [GitHub](https://github.com/xena-studios/plugins/issues).
+:::
+
+xTeleport for Hytale is one jar for Hytale's server, built against its newest release (0.7.7) and checked nightly against its newest pre-release. Put `xTeleport-Hytale.jar` in the server's `mods/` folder and restart. Its files and its SQLite database `xteleport.db` are in `mods/XenaStudios_xTeleport/`, and the settings every Xena plugin shares in `mods/xena/`; Hytale ships no database driver, so SQLite's (or MySQL's) is downloaded once into `mods/xena/libraries/`. Hytale is in early access and changes between releases, so an update to Hytale can need an update to xTeleport.
+
+## What works on Hytale
+
+Homes, warps, the spawn, `/tpa`, `/tpahere` and the other requests, `/back`, `/rtp`, warm-ups and cooldowns, costs through [xMoney](/xmoney/) when xMoney is on the server too, and the database (SQLite, or MySQL shared across servers).
+
+- **Worlds** are Hytale's, by name. `world`, the name the config gives the main world, is Hytale's default world (`default` on a new server) unless one is called `world`; add other worlds under `rtp.worlds` by their names. A world's spawn is the first of its spawn points.
+- **`/rtp`** loads each spot's column through the world's chunk store, generating what isn't there (`only-generated` asks for loaded columns only), and reads its blocks on the world's thread: a solid block to stand on, nothing that hurts, no fluid over the head. Hytale's worlds are 320 blocks high.
+- **Warm-ups** stop when the player moves or is hurt, as everywhere, but there's **no countdown**: it's shown in the action bar, which Hytale hasn't.
+- **Respawning** at a home or the spawn (`respawn` settings) happens just after Hytale's own respawn.
+- **Not on Hytale:** `/rtp`'s `blocked-biomes` (Hytale's biomes aren't Minecraft's), the world border (there's none a plugin reads, so `/rtp`'s radius is the limit), beds as homes or spawns, and the EssentialsX import (a Bukkit plugin's homes and warps are in Minecraft's worlds).
+- **No update notices and no bStats** on Hytale yet.

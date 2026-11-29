@@ -1,0 +1,25 @@
+# What scripts/boot-hytale.sh checks on Hytale's server with xTeleport, from the console. Worlds are
+# Hytale's, by name; the config's "world" is Hytale's default world ("default" here). A real /rtp
+# search: each candidate's column loaded section by section through the world's chunk store (the
+# boot's world is the Void generator's, so there's nothing to stand on) and read on its thread.
+# No client can join (no headless Hytale client): homes, warps, /tpa and the warm-ups need a person
+# with the game before a release.
+logged: [xTeleport|P] xTeleport 2.0.0 on Hytale
+logged: Loaded 0 warps from the SQLite database xteleport.db.
+run: xteleport info
+expect: xTeleport 2.0.0 on
+run: xteleport rtpcheck world 2
+expect: No safe spot in default in 2 searches
+run: xteleport rtpcheck nowhere
+expect: can't send anyone to nowhere
+run: warps
+expect: There are no warps yet.
+run: homes
+expect: Only players can use this command.
+run: spawn
+expect: Only players can use this command.
+run: xteleport reload
+expect: Reloaded xTeleport
+run: xteleport debug
+expect: Database: the SQLite database xteleport.db answered in
+expect: Debug report saved as debug/debug-

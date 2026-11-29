@@ -182,6 +182,10 @@
 # On Sponge, 1010 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xteleport:sponge 1140
+# xTeleport on Hytale (experimental, decisions/2026-11-29-xteleport-on-hytale.md): its core, the
+# stdlib and the YAML parser inside, as on Sponge, since Hytale has no library loader. 983 KiB shrunk;
+# over the 500 KiB target for that reason. Size + about 10%.
+:xteleport:hytale 1080
 # On NeoForge and Forge 1.20.1, 640 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
 # Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
 :core:platform-neoforge:xteleport:1.20.1-forge 695

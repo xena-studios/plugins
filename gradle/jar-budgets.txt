@@ -287,6 +287,10 @@
 :core:platform-neoforge:xvote:1.21.1 745
 :core:platform-neoforge:xvote:1.21.11 745
 :core:platform-neoforge:xvote:26.3 745
+# As a Minestom library (decisions/2026-11-28-platform-minestom.md), 665 KiB shrunk: its core inside,
+# the stdlib and the YAML parser its Maven dependencies. Over the 500 KiB target as on every platform,
+# for the plugin's own size (decisions/2026-11-27-xvote-2.md). Size + about 10%.
+:xvote:minestom 730
 
 # xBackup 2.0 (M11), shrunk: 856 KiB on Bukkit, over 1.x's 483 KiB and the 500 KiB target, with the
 # reason recorded in decisions/2026-11-27-xbackup-2.md. Of its 781 KiB of compressed entries: 347

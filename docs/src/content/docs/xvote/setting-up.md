@@ -9,7 +9,7 @@ sidebar:
 
 Server lists send votes to xVote's receiver, on port **8192** by default. It isn't your Minecraft port, and it has to be reachable from the internet.
 
-1. Start the server once (on a network, the proxy: see [Networks](/xvote/networks/)). xVote makes its keys in `plugins/xVote/rsa/` (`config/xvote/rsa/` on Fabric, NeoForge and Forge, `plugins/xvote/rsa/` on Velocity) and a token in `plugins/xVote/tokens.yml`, and the console says `Listening for votes on 0.0.0.0:8192`. If NuVotifier was installed, its keys, tokens and port are taken over instead.
+1. Start the server once (on a network, the proxy: see [Networks](/xvote/networks/)). xVote makes its keys in `plugins/xVote/rsa/` (`config/xvote/rsa/` on Fabric, NeoForge, Forge, Sponge and Minestom, `plugins/xvote/rsa/` on Velocity) and a token in `plugins/xVote/tokens.yml`, and the console says `Listening for votes on 0.0.0.0:8192`. If NuVotifier was installed, its keys, tokens and port are taken over instead.
 2. Open the port in your firewall, or ask your host for it (see [One port](#your-host-gives-you-one-port) below).
 3. On each list's page for your server, fill in its Votifier settings:
    - **Address:** your server's address, without the Minecraft port.

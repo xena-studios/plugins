@@ -22,7 +22,7 @@ On a network, xVote runs on the proxy and on every server, all sharing one MySQL
 - **Never twice.** Each vote is taken by one server in the database (`UPDATE ... WHERE claim IS NULL`) before it's paid, so two servers can't both pay it, however they race. A player who leaves before their reward reaches them gives the vote back, for the next server they're on.
 - **The vote party** counts the network's votes; when it starts, every server rewards its own players.
 
-A Fabric, NeoForge or Forge server on a network works through the database alone (the proxy layer has no end on them yet): its players are paid within `network.check-every` seconds.
+A Fabric, NeoForge, Forge, Sponge or Minestom server on a network works through the database alone (the proxy layer has no end on them yet): its players are paid within `network.check-every` seconds.
 
 ## Without xVote on the proxy
 

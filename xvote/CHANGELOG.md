@@ -4,11 +4,12 @@
 
 Not released yet: 2.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release). Until then 1.0.1 is the release, and 1.x gets its fixes.
 
-The rewrite: the same commands, permissions, settings, votes, keys and tokens as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1**, **Sponge from API 8 (1.16.5) to API 21 (26.3)** (server-side: players install nothing), and **Velocity and BungeeCord**, with xVote's messages in eight languages. Keep the 1.0.1 jar to go back to.
+The rewrite: the same commands, permissions, settings, votes, keys and tokens as 1.0.1, now on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3**, **Forge 1.20.1**, **Sponge from API 8 (1.16.5) to API 21 (26.3)** (server-side: players install nothing), **Minestom** (its 1.21.11 builds to 26.2) as a library on Maven Central, `co.xenastudios.xvote:xvote-minestom`, that a server's program starts in one line, and **Velocity and BungeeCord**, with xVote's messages in eight languages. Keep the 1.0.1 jar to go back to.
 
 ### New
 
 - **Sponge**, API 8 (SpongeVanilla 1.16.5) on, one jar for every API line, with its own Votifier receiver: rewards through Minecraft's `/give` and `/playsound`, money through xMoney. Behind a proxy, votes reach a Sponge server through the database's change feed, as on Fabric.
+- **Minestom**, as a library (`XVoteMinestom.start()`), with its own Votifier receiver: items straight into the player's inventory (what doesn't fit waits for `/vote claim`), sounds by key, money through xMoney's library, reward commands through the program's own commands (Minestom has no `/give` or `/playsound`). Behind a proxy, votes reach it through the database's change feed, as on Fabric and Sponge.
 - **One receiver for the whole network, on the proxy.** With xVote on Velocity or BungeeCord sharing the servers' MySQL database, every list sends to the proxy; each vote is paid at once on the server the player is on, or on the first server they join. Never twice, however the servers race. See [Networks](https://plugins.xenastudios.co/xvote/networks/).
 - **NuVotifier on the proxy works too**: its `proxy` forwarding as it is, and its plugin-message forwarding with `receiver.nuvotifier-channel`.
 - **Money through xMoney**, recorded in `/eco history` as xVote's vote reward; Vault's economy as before when xMoney isn't there.

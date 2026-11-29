@@ -600,6 +600,12 @@ async function xvote () {
   const from = heard.length
   await vote(username, 'PlanetMinecraft.com', 'a vote for a player online is taken')
   check("Joiner's vote is paid at once", await hear('Thanks for voting', from, 10000) != null, `heard ${JSON.stringify(heard.slice(from)).slice(0, 400)}`)
+  if (onMinestom) {
+    // Minestom has no /give: the reward's diamond goes straight into the inventory.
+    const diamond = () => bot.inventory.items().some((i) => i.name === 'diamond')
+    for (let i = 0; i < 50 && !diamond(); i++) await sleep(100)
+    check("the vote's diamond is in Joiner's inventory", diamond(), `items ${JSON.stringify(bot.inventory.items().map((i) => i.name))}`)
+  }
   await command('/vote', de('Stimme für den Server ab', 'Vote for the server'), '/vote answers in German')
   if (withXMoney) await command('/balance', '25', "the vote's money reward, paid through xMoney")
   finish()

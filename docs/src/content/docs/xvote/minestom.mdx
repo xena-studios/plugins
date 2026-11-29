@@ -1,0 +1,34 @@
+---
+title: Minestom
+description: "xVote on a Minestom server: add the library to your server's build, start it in one line, and what works without vanilla's mechanics."
+sidebar:
+  order: 9
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So xVote for Minestom is a library on Maven Central, `co.xenastudios.xvote:xvote-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="xvote" />
+
+Call `XVoteMinestom.start()` after `MinecraftServer.init()` and before `server.start(...)`. It stops with the server, saving what's queued; `XVoteMinestom.stop()` stops it sooner. Its files, its SQLite database, its keys (`rsa/`) and tokens (`tokens.yml`) are in `config/xvote/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `XVoteMinestom.start(Path.of("data"))` puts them under another folder. The database driver (SQLite's, or MySQL's) is downloaded once into `config/xena/libraries/`, unless your program already has it on its class path.
+
+xVote runs its own Votifier receiver (v1 and v2), on port 8192 unless `receiver.port` says otherwise: open that port to the vote lists, as in [Setting up](/xvote/setting-up/).
+
+## Permissions
+
+Minestom has none of its own. Give every Xena plugin one hook, through any of them: `XVoteMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`). The console always is.
+
+## What works on Minestom
+
+Everything that isn't vanilla's: the receiver, test votes, rewards per site, streaks, milestones, the vote party, reminders, the leaderboards, votes held for players who haven't joined yet and paid as they do, and the imports.
+
+- **Items** go straight into the player's inventory, written as `/give` writes them (`diamond 3`, components too: `diamond_sword[enchantments={sharpness:5}] 1`), read by Minestom's own item argument. What doesn't fit waits for `/vote claim`.
+- **Sounds** are sent by their key; the client plays what it knows, so a typo plays nothing.
+- **Money** through [xMoney](/xmoney/)'s library when your program starts it too, recorded in its ledger as xVote's vote reward.
+- **Reward commands** run as the console through your program's command manager. Minestom has no commands of its own, no `/give`, `/playsound` or `/say`, so a reward command runs only if your program or another library has it.
+- **Behind a proxy**, votes the proxy receives reach the server through the database the network shares (`network.enabled`), paid within `network.check-every` seconds, as on Fabric and Sponge: Minestom has no end of the proxy layer yet. See [Networks](/xvote/networks/).
+- **The imports** read `plugins/` in your program's working folder: copy a Bukkit server's `plugins/Votifier/`, `plugins/SuperbVote/` or `plugins/VotingPlugin/` there to bring their keys and votes.
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

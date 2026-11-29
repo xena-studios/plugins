@@ -15,7 +15,9 @@
 //   - takes " (unreleased)" and the "Not released yet" note off each changelog's section;
 //   - deletes "unreleased" from each plugin's line in docs/src/data/versions.json, the switch
 //     that serves the new major at /<plugin>/ (docs/README.md, Unreleased rewrites);
-//   - renames a new plugin's modrinth.draft.md to modrinth.md, its store page from then on;
+//   - moves each plugin's store page for the new major over modrinth.md, which the Store pages
+//     workflow then publishes: a released plugin's modrinth.next.md, a new plugin's
+//     modrinth.draft.md (scripts/store-pages.ts);
 //   - adds the release to docs/src/data/releases/<plugin>.json, the download picker's list:
 //     every jar with its size and SHA-256, as CI built it: from a Release dry run on main
 //     (gh workflow run release.yml -f tags=all, then --from-run <its id>, which downloads its
@@ -58,6 +60,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { storePageSwitch } from "./store-pages.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DOCS = path.join(ROOT, "docs/src/content/docs");
@@ -563,11 +566,9 @@ function planTogether(id: string): Together | string[] {
     if (!old) return [`${VERSIONS}: can't find ${id}'s line with "unreleased" on one line`];
     edits.push({ file: VERSIONS, old, new: old.replace(/,\s*"unreleased":\s*\{[^}]*\}/, "") });
   }
-  const renames: [string, string][] = [];
-  if (fs.existsSync(path.join(ROOT, id, "modrinth.draft.md"))) {
-    if (fs.existsSync(path.join(ROOT, id, "modrinth.md"))) return [`${id} has both modrinth.draft.md and modrinth.md`];
-    renames.push([`${id}/modrinth.draft.md`, `${id}/modrinth.md`]);
-  }
+  const page = storePageSwitch(id, (file) => fs.existsSync(path.join(ROOT, file)));
+  if (page.problems.length) return page.problems;
+  const renames: [string, string][] = page.move ? [page.move] : [];
   return { id, name: plugin.name, version, edits, renames };
 }
 
@@ -630,7 +631,8 @@ function together(args: string[], options: { dryRun: boolean; push: boolean; sit
       if (!text.includes(e.old)) fail(`${e.file} changed while releasing`);
       fs.writeFileSync(full, text.replace(e.old, () => e.new));
     }
-    for (const [from, to] of p.renames) git("mv", from, to);
+    // -f: a released plugin's next page replaces its last major's.
+    for (const [from, to] of p.renames) git("mv", "-f", from, to);
     fs.mkdirSync(path.join(ROOT, RELEASES), { recursive: true });
     fs.writeFileSync(path.join(ROOT, RELEASES, `${p.id}.json`), withEntry(p.id, entries.get(p.id)!));
   }
@@ -639,7 +641,8 @@ function together(args: string[], options: { dryRun: boolean; push: boolean; sit
   git("add", "-A");
   git("commit", "--quiet", "-m", title);
   console.log(`\ncommitted ${git("rev-parse", "--short", "HEAD")} on ${branch}`);
-  const newPlugins = plans.filter((p) => p.renames.length).map((p) => p.name);
+  const pages = plans.filter((p) => p.renames.length);
+  const pageMoves = pages.map((p) => `\`${p.renames[0]![0]}\``);
   if (!options.push) {
     console.log("--no-push: not pushed, and no pull request opened");
     return;
@@ -651,9 +654,11 @@ function together(args: string[], options: { dryRun: boolean; push: boolean; sit
     "- Each changelog's section loses `(unreleased)` and its note.",
     `- Each plugin's line in \`${VERSIONS}\` loses \`unreleased\`, so \`/<plugin>/\` is the new major.`,
     `- \`${RELEASES}/<plugin>.json\` gets the release for the download picker, with every jar's size and SHA-256. The Release workflow's dry run on this pull request builds every jar again and fails if one differs.`,
-    ...(newPlugins.length ? [`- ${list(newPlugins)}: \`modrinth.draft.md\` is now \`modrinth.md\`, which the Store pages workflow publishes once this is merged.`] : []),
+    ...(pages.length ? [`- The new majors' store pages, ${list(pageMoves)}, are now each plugin's \`modrinth.md\`, which the Store pages workflow publishes to Modrinth and Hangar once this is merged.`] : []),
     "",
-    "Before merging: each plugin's brand catalog entry is updated for its platforms, and a new plugin's has `released: false` taken off (CONTRIBUTING.md, A plugin's first release).",
+    "Before merging: each plugin's brand catalog entry is updated for its platforms, and a new plugin's has `released: false` taken off (CONTRIBUTING.md, A plugin's first release); and the brand release this needs is out, so `brand@1` has the badges and banners the pages link.",
+    "",
+    "The store pages don't reach CurseForge, whose upload API can't edit a description: once this is merged, paste each `<plugin>/curseforge-<bukkit|mods|hytale>.md` into its project's description in CurseForge's author console.",
     "",
     "Once this is merged and main's Plugins workflow has passed on the merge commit, release it:",
     "",

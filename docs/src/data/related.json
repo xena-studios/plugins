@@ -44,5 +44,17 @@
   "xbackup": {
     "xrewind": "Its SQLite database is copied by SQLite itself, so a backup never holds a half-written block log.",
     "xplots": "Its SQLite database and every plot's saved state, backed up with the rest of the server."
+  },
+  "xvanish": {
+    "zchat": "Mentions and `/msg` that leave vanished staff out, so nobody pings or messages them by accident.",
+    "xbans": "Bans, mutes and warnings for whoever your hidden staff catch."
+  },
+  "xmarket": {
+    "xmoney": "The economy behind the shop, with every purchase and sale a line in its ledger.",
+    "xstats": "Items bought from and sold to the market as stats, on leaderboards and your stats website."
+  },
+  "xlimits": {
+    "xrewind": "\"Who built this\" in xLimits' alerts: the player who placed the farm, from xRewind's history.",
+    "xbackup": "Backups of the whole server, so a farm gone wrong is never more than an hour old."
   }
 }

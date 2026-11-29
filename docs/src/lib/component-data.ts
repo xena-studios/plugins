@@ -145,7 +145,7 @@ export function installData(plugin: string) {
       case "fabric":
         return {
           folder: "mods/",
-          needs: "Fabric Loader and Fabric Language Kotlin, which gives the mod Kotlin. Fabric jars are one per Minecraft line, so pick the one for your version.",
+          needs: "Fabric Loader, Fabric API and Fabric Language Kotlin, which gives the mod Kotlin. Fabric jars are one per Minecraft line, so pick the one for your version.",
           restart: "Start the server.",
         };
       case "sponge":

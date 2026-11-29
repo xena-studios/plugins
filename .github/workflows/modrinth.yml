@@ -4,9 +4,10 @@ name: Store pages
 # when it changes on main, or every page when run by hand. Releases publish it too.
 # Hangar is skipped for a plugin with no Hangar project yet (its xenaRelease hangarId). A
 # page goes through the plugin's release project's releaseStorePage (xena.release), which
-# checks it against both stores' limits first; a new
-# plugin's page is modrinth.draft.md, which nothing publishes, until its release pull request
-# renames it.
+# checks it against both stores' limits first. The page for a major that isn't out yet waits
+# in a file this never publishes (the path filter and the glob below match modrinth.md alone):
+# a released plugin's modrinth.next.md, a new plugin's modrinth.draft.md. Its release pull
+# request moves it over modrinth.md (scripts/store-pages.ts), and merging that publishes it.
 on:
   push:
     branches: [main]

@@ -35,8 +35,9 @@ import java.util.function.Supplier
  * typed short gets our usage line too, not "Unknown or incomplete command".
  *
  * Its callbacks are Java's functional interfaces, so one object of a platform's may be several
- * of them (Paper's is, to load one class). Generic over the server's command source [S], so it's tested on the JVM with plain Brigadier:
- * platform-fabric gives it Minecraft's, platform-velocity Velocity's. Brigadier is the server's
+ * of them (Paper's is, to load one class). Generic over the server's command source [S], so
+ * it's tested on the JVM with plain Brigadier: platform-fabric gives it Minecraft's,
+ * platform-velocity Velocity's. Brigadier is the server's
  * (Minecraft's, or Velocity's fork of it, which keeps Mojang's API), never shipped.
  */
 public class BrigadierTree<S>(

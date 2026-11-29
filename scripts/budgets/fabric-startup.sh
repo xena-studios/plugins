@@ -163,7 +163,12 @@ boot() {
   grep -qF "Done (" "$log" || broken "the server wasn't up within 300 s"
   sleep 2
   if [[ -n $samples ]]; then
-    "$asprof" stop -f "$samples" "$pid" >"$samples.log" 2>&1 || broken "async-profiler failed: $(tail -3 "$samples.log")"
+    # Attaching can fail once while the JVM is busy (seen on macOS); the agent keeps sampling meanwhile.
+    for ((i = 0; i < 3; i++)); do
+      "$asprof" stop -f "$samples" "$pid" >"$samples.log" 2>&1 && break
+      sleep 1
+    done
+    [[ -s $samples ]] || broken "async-profiler failed: $(tail -3 "$samples.log")"
   fi
   echo stop >&3
   for ((i = 0; i < 240; i++)); do

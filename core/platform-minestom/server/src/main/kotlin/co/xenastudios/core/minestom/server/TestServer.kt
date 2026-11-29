@@ -45,7 +45,11 @@ fun main(args: Array<String>) {
     val port = args.firstOrNull()?.toIntOrNull() ?: 25565
     val server = MinecraftServer.init(Auth.Offline())
     val world = MinecraftServer.getInstanceManager().createInstanceContainer()
-    world.setGenerator { unit -> unit.modifier().fillHeight(unit.absoluteStart().blockY(), 41, Block.STONE) }
+    // From the bottom of the instance's dimension (the overworld's, y -64): fillHeight keeps to each
+    // unit. Not through unit.absoluteStart(), which returns a Point on the 1.21.11 builds and a
+    // BlockVec on 26.x, so a call compiled against one doesn't link on the other.
+    val bottom = world.cachedDimensionType.minY()
+    world.setGenerator { unit -> unit.modifier().fillHeight(bottom, 41, Block.STONE) }
     world.setTag(WORLD_TAG, "world")
     val spawn = Pos(0.5, 41.0, 0.5)
     val operators = operators(File("ops.json"))

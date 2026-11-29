@@ -11,7 +11,8 @@
 // - Asides: :::note, :::tip, :::caution and :::danger, each with an optional [title].
 // - Data: <Reference plugin show />, <InstallTabs plugin />, <DownloadPicker plugin />,
 //   <Downloads plugin /> and <Languages /> get a `data` prop worked out here, in Node (src/lib/component-data.ts),
-//   and <Reference show="config"> the default config.yml under its table.
+//   and <Reference show="config"> the default config.yml under its table. <MinestomSetup plugin />
+//   becomes the code blocks a Minestom server's build and program need for the plugin's library.
 // - `class` on HTML in MDX becomes React's `className`.
 import fs from "node:fs";
 import path from "node:path";
@@ -23,7 +24,7 @@ import type { MdxJsxAttribute, MdxJsxFlowElement, MdxJsxTextElement } from "mdas
 import type { MdxjsEsm } from "mdast-util-mdxjs-esm";
 import { SKIP, visit } from "unist-util-visit";
 import type { VFile } from "vfile";
-import { allDownloadsData, downloadsData, installData, languagesData, pickerData, referenceConfigFile, referenceData } from "../lib/component-data.ts";
+import { allDownloadsData, downloadsData, installData, languagesData, minestomSetup, pickerData, referenceConfigFile, referenceData } from "../lib/component-data.ts";
 
 const SRC = path.resolve(import.meta.dirname, "..");
 const STARLIGHT = path.join(SRC, "components/starlight.tsx");
@@ -177,6 +178,20 @@ async function components(tree: Root, file: VFile, raw: Map<string, string>) {
           }
         }
         return;
+      }
+      case "MinestomSetup": {
+        if (!plugin) throw new Error(`${where(file, el)}: <MinestomSetup> needs plugin`);
+        if (node.type !== "mdxJsxFlowElement" || !parent || typeof index !== "number") return;
+        const setup = minestomSetup(plugin);
+        const block = (lang: string, title: string, value: string): Code => ({ type: "code", lang, meta: `title=${JSON.stringify(title)}`, value });
+        const blocks = [
+          block("kotlin", "build.gradle.kts", setup.gradle),
+          block("groovy", "build.gradle", setup.groovy),
+          block("xml", "pom.xml", setup.maven),
+          block("java", "Main.java", setup.start),
+        ];
+        parent.children.splice(index, 1, ...(blocks as never[]));
+        return [SKIP, index + blocks.length] as const;
       }
       case "InstallTabs":
         if (!plugin) throw new Error(`${where(file, el)}: <InstallTabs> needs plugin`);

@@ -255,6 +255,7 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
                     playerOnly()
                     val target = optional("player", PlayerArgument(players, others(c.enderchest)), "Whose Ender Chest, if not yours.")
                     executes { ctx ->
+                        server.features.enderChest?.let { fail(ctx, XUtilitiesMessages.unavailable, "command" to "enderchest", "needs" to it) }
                         val viewer = ctx.player
                         val owner = target(ctx, target, others(c.enderchest))
                         val sound = config[c.enderchest.sound]

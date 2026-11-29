@@ -56,6 +56,7 @@ function overviewHeader(plugin: DocsPlugin, catalogPlugin: (typeof catalog.plugi
     const shipping = manifest.platforms.filter((p) => p.status === "release");
     const servers = shipping.filter((p) => p.kind === "server");
     const proxies = shipping.filter((p) => p.kind === "proxy");
+    const libraries = shipping.filter((p) => p.kind === "library");
     const java = Math.min(...shipping.flatMap((p) => (p.java ? [p.java] : [])));
     const from = (ps: typeof shipping) => {
       const mins = [...new Set(ps.map((p) => p.minVersion).filter((v) => v !== "latest"))];
@@ -66,6 +67,7 @@ function overviewHeader(plugin: DocsPlugin, catalogPlugin: (typeof catalog.plugi
       `Version ${manifest.plugin.version}`,
       ...(servers.length ? [`${names(servers)}${from(servers)}`] : []),
       ...(proxies.length ? [names(proxies)] : []),
+      ...(libraries.length ? [`${names(libraries)} as a library`] : []),
       ...(Number.isFinite(java) ? [`Java ${java}+`] : []),
       `Jar under ${catalogPlugin.jarBudgetKb} KB`,
       ...(catalogPlugin.api ? ["Developer API"] : []),

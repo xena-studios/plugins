@@ -1,0 +1,6 @@
+# A real client on Minestom (scripts/boot-minestom.sh --checks, with --seed scripts/boot-seeds/client
+# so the client is an operator), after boot-checks.txt: scripts/budgets/bots/client.js joins in
+# German, runs /fly and /heal, completes /gamemode, then switches to English. Minestom has no
+# teleport event, so /back is checked after a death, as on Fabric and Sponge: the test server's
+# /tp and /kill, and a respawn at its spawn. Only on Minestom's 1.21.11 build: mineflayer can't join 26.x.
+client: --plugin xutilities

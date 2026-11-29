@@ -291,8 +291,9 @@ jobs:
       # gradle/jar-budgets.txt, and checkApiFloor and checkApiNewest one calling what Minestom's
       # floor or newest build lacks unchecked.
       - run: >-
-          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble
+          ./gradlew :core:platform-minestom:server:installServers :core:core-testing:sample:minestom:assemble :xutilities:minestom:assemble
           :core:core-testing:sample:minestom:checkJarBudget :core:core-testing:sample:minestom:checkApiFloor :core:core-testing:sample:minestom:checkApiNewest
+          :xutilities:minestom:checkJarBudget :xutilities:minestom:checkApiFloor :xutilities:minestom:checkApiNewest
       - uses: actions/upload-artifact@v7
         with:
           name: minestom-jars
@@ -302,6 +303,7 @@ jobs:
           path: |
             settings.gradle.kts
             core/core-testing/sample/minestom/build/r8/XSample-Minestom.jar
+            xutilities/minestom/build/r8/xUtilities-Minestom.jar
             core/platform-minestom/server/build/servers/
           if-no-files-found: error
 
@@ -1974,6 +1976,15 @@ jobs:
           [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks core/core-testing/sample/minestom/client-checks.txt)
           scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
             --checks core/core-testing/sample/minestom/boot-checks.txt "${args[@]}" core/core-testing/sample/minestom/build/r8/XSample-Minestom.jar
+      - name: boot xUtilities
+        env:
+          JAVA: ${{ steps.java.outputs.path }}
+          CLIENT: ${{ matrix.cell.client }}
+        run: |
+          args=()
+          [[ $CLIENT != true ]] || args+=(--seed scripts/boot-seeds/client --checks xutilities/minestom/client-checks.txt)
+          scripts/boot-minestom.sh --version "$VERSION" --java "$JAVA" \
+            --checks xutilities/minestom/boot-checks.txt "${args[@]}" xutilities/minestom/build/r8/xUtilities-Minestom.jar
       - if: always()
         uses: actions/upload-artifact@v7
         with:

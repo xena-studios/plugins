@@ -1,0 +1,29 @@
+---
+title: Minestom
+description: "xUtilities on a Minestom server: add the library to your server's build, start it in one line, and what works without vanilla's mechanics."
+sidebar:
+  order: 9
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So xUtilities for Minestom is a library on Maven Central, `co.xenastudios.xutilities:xutilities-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="xutilities" />
+
+Call `XUtilitiesMinestom.start()` after `MinecraftServer.init()`, once your instances are made, and before `server.start(...)`. It stops with the server; `XUtilitiesMinestom.stop()` stops it sooner. Its files are in `config/xutilities/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `XUtilitiesMinestom.start(Path.of("data"))` puts them under another folder.
+
+## Worlds and permissions
+
+- **Name your instances** so places in them last: `instance.setTag(Tag.String("xena:world"), "world")`, once, as you make it; every Xena plugin reads the same tag. An unnamed instance is known by the UUID Minestom gives it, which is new each start, so `/back` to one only works until the server stops.
+- **Permissions:** Minestom has none of its own. Give every Xena plugin one hook, through any of them: `XUtilitiesMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`). The console always is.
+
+## What works on Minestom
+
+Everything that doesn't need vanilla's mechanics: `/gamemode` and its shortcuts, `/fly`, `/speed`, `/setrotation`, `/ping`, `/heal` and `/feed`, `/repair`, `/clear`, `/top`, `/back`, `/trash`, the link commands and the admin commands.
+
+- **Not on Minestom:** `/enderchest` (Minestom keeps no Ender Chests) and the workstation menus (`/anvil`, `/craft`, `/grinder`, `/loom`, `/smith`, `/stonecutter`, `/cartography`): their windows open, but the logic behind them is vanilla's, which Minestom doesn't have. Each says so when used.
+- **`/back`** remembers deaths, xUtilities' own teleports and those other plugins report through the API, as on Fabric and Sponge: Minestom has no event for a teleport.
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

@@ -111,6 +111,8 @@ public class Features(
      * own teleports and other mods' through the API.
      */
     public val teleportEvents: Boolean = true,
+    /** What `/enderchest` would need here (Minestom keeps no Ender Chests), or `null` if it works. */
+    public val enderChest: String? = null,
 )
 
 /** Where `/back` hears about players moving. Called on the player's thread. */

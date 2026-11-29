@@ -2,7 +2,9 @@ package co.xenastudios.core.hytale
 
 import co.xenastudios.core.api.event.Event
 import co.xenastudios.core.api.event.EventBus
+import co.xenastudios.core.api.event.EventPriority
 import co.xenastudios.core.api.event.EventType
+import co.xenastudios.core.common.chat.ChatBridge
 import co.xenastudios.core.common.command.CommandSource
 import co.xenastudios.core.common.event.SimpleEventBus
 import co.xenastudios.core.common.i18n.LanguageTag
@@ -43,6 +45,7 @@ import java.util.zip.ZipFile
  * - **Events:** players joining and leaving, the server booting and stopping, on [events].
  * - **Commands and permissions:** [commands], our own bridge to Hytale's commands, and
  *   [permissions] through Hytale's permission providers.
+ * - **Chat:** [chat], the chat bridge, through Hytale's `PlayerChatEvent` ([HytaleChat]).
  * - **Text:** Hytale's [com.hypixel.hytale.server.core.Message] ([HytaleRenderer]), sent to
  *   players and the console alike.
  * - **Files:** the plugin's data folder, `mods/<Group>_<Name>/` (`mods/XenaStudios_xSample/`),
@@ -142,6 +145,14 @@ public class HytalePlatform(
     private fun stop() {
         if (stopping.compareAndSet(false, true)) fire(ServerStoppingEvent.TYPE) { ServerStoppingEvent() }
     }
+
+    /**
+     * Starts hearing chat for the plugin at [priority] among other plugins ([HytaleChat]);
+     * nothing listens until this is called. [co.xenastudios.core.common.chat.ChatBridge.close]
+     * stops it.
+     */
+    @JvmOverloads
+    public fun chat(priority: EventPriority = EventPriority.NORMAL): ChatBridge = HytaleChat(this, priority, log)
 
     /**
      * The client locale a command source reads in, for the admin subcommands' replies

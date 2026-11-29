@@ -26,6 +26,8 @@ import com.hypixel.hytale.server.core.plugin.PluginManager
 import com.hypixel.hytale.server.core.universe.Universe
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * xStats as a Hytale plugin (experimental, not yet tried in-game): the shared plugin on
@@ -72,7 +74,16 @@ public class XStatsHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
         var hooks: FamilyHooks? = null
         platform.events.subscribe(ServerStartedEvent.TYPE) {
             xstats.ready.thenAccept { open ->
-                if (open == true) platform.scheduler.run(Where.Global) { hooks = FamilyHooks(xstats, Family).also { it.hookAll() } }
+                if (open != true) return@thenAccept
+                // A family plugin's API is on once its own database is open, which can be after
+                // xStats': Hytale says nothing then, so they're looked for again every few seconds
+                // for a minute (one already hooked is skipped).
+                val found = FamilyHooks(xstats, Family).also { hooks = it }
+                var tries = HOOK_TRIES
+                platform.scheduler.run(Where.Global, period = HOOK_EVERY) { task ->
+                    found.hookAll()
+                    if (--tries <= 0) task.cancel()
+                }
             }
         }
         // No update checker and no bStats on Hytale yet (platform-hytale).
@@ -87,6 +98,11 @@ public class XStatsHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
             }
         }
         platform.log.info("xStats ${xstats.version} on ${platform.name}")
+    }
+
+    private companion object {
+        val HOOK_EVERY: Duration = 5.seconds
+        const val HOOK_TRIES: Int = 12
     }
 
     /** No main world folder of Minecraft's stats files on Hytale. */

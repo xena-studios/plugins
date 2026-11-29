@@ -10,6 +10,9 @@ decided for every Hytale build ([2026-11-29-xutilities-on-hytale.md](2026-11-29-
   each by its own class loader, which `FamilyHooks` reads their API through; xStats names them
   optional dependencies so Hytale loads them first. Booted beside xMoney, xBans, xTeleport and
   zChat: all four hooked, and the five plugins together log no warning.
+  A family plugin's API is on only once its own database is open, which can be after xStats',
+  and Hytale fires nothing then (CI's first boot showed xBans and xTeleport missed), so xStats
+  looks for them again every 5 seconds for a minute after it's ready; one already hooked is skipped.
 - **Not on Hytale, documented:** Minecraft's stat counters (`vanilla` is `null`: Hytale keeps none
   a plugin reads, so the default config's Minecraft stats stay empty and the docs say to remove
   them), boards (`boards` is `null`: no text displays; the shared reply names Minecraft's

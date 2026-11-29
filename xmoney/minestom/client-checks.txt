@@ -1,0 +1,7 @@
+# Two real clients on Minestom with zChat beside xMoney (scripts/boot-minestom.sh with zChat's
+# library, --seed xmoney/fabric/zchat-seed, the same config/ paths, and --seed scripts/boot-seeds/client
+# so Joiner is an operator), after boot-checks.txt: /eco and /balance in German, Joiner paying Friend
+# with /pay, an overdraft refused, /baltop, and Joiner's chat line in zChat's format carrying their
+# balance. Only on Minestom's 1.21.11 build: mineflayer can't join 26.x.
+client: --plugin xmoney --zchat
+logged: Gave zChat's chat formats <balance>, <balance_raw>, <balance_short>.

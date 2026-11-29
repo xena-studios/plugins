@@ -7,7 +7,7 @@ sidebar:
 
 import Reference from "../../../components/reference/Reference.astro";
 
-xMoney's API is the same on Paper, Folia, Spigot, Fabric, NeoForge and Forge: players are by UUID, amounts are exact, and everything says how it runs: from memory at once on any thread, or a `CompletableFuture`. Get it with `XMoney.api()` once xMoney is enabled (add it to your plugin's `depend`, or `softdepend` and check `XMoney.isEnabled()` first). On Bukkit it's also in the services manager, as `XMoneyApi`.
+xMoney's API is the same on Paper, Folia, Spigot, Fabric, NeoForge, Forge, Sponge and Minestom: players are by UUID, amounts are exact, and everything says how it runs: from memory at once on any thread, or a `CompletableFuture`. Get it with `XMoney.api()` once xMoney is enabled (add it to your plugin's `depend`, or `softdepend` and check `XMoney.isEnabled()` first). On Bukkit it's also in the services manager, as `XMoneyApi`. On [Minestom](/xmoney/minestom/), which has no economy service of its own, it's the only way in: `xmoney-minestom` carries the API's classes, so call `XMoney.api()` once `XMoneyMinestom.start()` has run.
 
 Vault, VaultUnlocked and (on Fabric, NeoForge, Forge and Sponge) the Common Economy API stay the universal way in, and xMoney answers them all. Use this API for what they can't say: why money moved (`/eco history` shows "xVote: vote reward" rather than an unnamed change), a result that says why a payment was refused, the top list, and a say over every payment.
 

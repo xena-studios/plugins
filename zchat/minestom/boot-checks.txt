@@ -1,0 +1,49 @@
+# What scripts/boot-minestom.sh checks in the Minestom test server with zChat, from the console:
+# every command, answered by the core's dispatcher and drawn from lang/en.yml.
+logged: zchat - zChat 4.0.0 on Minestom
+run: zchat info
+expect: zChat 4.0.0 on
+
+# Minestom has no /msg of its own: these are ours.
+run: msg Nobody hi
+expect: No player called Nobody is online.
+run: tell Nobody hi
+expect: No player called Nobody is online.
+run: reply hi
+expect: You have nobody to reply to.
+
+run: mutechat
+expect: Chat has been muted by CONSOLE.
+run: mutechat
+expect: Chat has been unmuted by CONSOLE.
+run: clearchat
+expect: Chat was cleared by CONSOLE.
+run: togglechat
+expect: Only players can use this command.
+run: socialspy
+expect: Only players can use this command.
+
+# /filter saves to config.yml and applies at once.
+run: filter add bootcheck*
+expect: Added bootcheck* to the filter.
+run: filter test say bootchecks now
+expect: That would show as: say ********** now
+run: filter remove bootcheck*
+expect: Removed bootcheck* from the filter.
+run: filter test say bootchecks now
+expect: That passes the filter.
+run: filter list
+expect: Filtered words (2): badword1, badword2
+
+# Reloading rebuilds the commands while the server runs: the rebuilt ones answer.
+run: zc reload
+expect: Reloaded zChat: 1 module on.
+run: msg Nobody hi
+expect: No player called Nobody is online.
+run: clearchat
+expect: Chat was cleared by CONSOLE.
+
+# The health checks, and the report written to debug/ (boot-minestom.sh turns the upload off).
+run: zchat debug
+expect: Threads: tasks run where they should
+expect: Debug report saved as

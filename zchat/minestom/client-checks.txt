@@ -1,0 +1,6 @@
+# Two real clients on Minestom (scripts/boot-minestom.sh --checks, with --seed scripts/boot-seeds/client
+# so Joiner is an operator), after boot-checks.txt: scripts/budgets/bots/client.js, Joiner in
+# German and Friend, chat through the platform's chat bridge: the format, the filter, a mention and
+# its ping, /msg and /reply, and /togglechat in German. Only on Minestom's 1.21.11 build:
+# mineflayer can't join 26.x.
+client: --plugin zchat

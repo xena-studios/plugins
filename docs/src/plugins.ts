@@ -130,6 +130,15 @@ export function servedLink(href: string): string {
   return served === match[1] ? href : `/${served}/${match[2] ?? ""}`;
 }
 
+/**
+ * A link to a plugin's API reference (/api/<id>/...) as written on a new major's pages, pointed
+ * at /api/<id>/next/, where it's built hidden until <id> is released (src/apiDocs.ts).
+ */
+export function servedApiLink(href: string): string {
+  const match = /^\/api\/([^/?#]+)\/(.*)$/.exec(href);
+  return match && isUnreleased(match[1]!) && !match[2]!.startsWith("next/") ? `/api/${match[1]}/next/${match[2]}` : href;
+}
+
 /** The plugin a page (by its Starlight id, such as "xutilities/commands") belongs to. */
 export const pluginOf = (routeId: string) =>
   [...docsPlugins].sort((a, b) => b.id.length - a.id.length).find((p) => routeId === p.id || routeId.startsWith(`${p.id}/`));

@@ -16,11 +16,12 @@ pnpm build        # check, prerender every page to dist/client, then postbuild (
 pnpm preview      # serve dist/client as Cloudflare does: _headers, _redirects, 404.html
 pnpm brand:sync   # copy the brand assets in from a checkout of xena-studios/brand
 pnpm catalog      # rebuild every list of the plugins from the brand catalog
+pnpm api          # the API reference: Dokka's HTML for every rewritten plugin, by Gradle (needs a JDK), into dokka/
 ```
 
 `pnpm catalog:check` changes nothing, and fails if a list is out of date. The config and scripts are TypeScript, checked by `tsc`; the scripts run on Node directly, which strips their types.
 
-`pnpm build` fails on: a type error; a manifest that doesn't match `manifest.schema.json`, or a releases file that doesn't match its schema; a broken internal link or `#fragment` on any built page; an inline script the CSP wouldn't allow; and a page over the page-weight budget. `scripts/postbuild.ts` runs those checks after Vite and also writes the redirects, the sitemap, the search index and the CSP's script hashes.
+`pnpm build` fails on: a type error; a manifest that doesn't match `manifest.schema.json`, or a releases file that doesn't match its schema; a broken internal link or `#fragment` on any built page; an inline script or event handler the CSP wouldn't allow; and a page over the page-weight budget. With `XENA_API_DOCS=require` (the Docs workflow), it also fails when a plugin's API reference wasn't built. `scripts/postbuild.ts` runs those checks after Vite and also writes the redirects, the sitemap, the search index and the CSP's script hashes.
 
 ## Layout
 
@@ -39,13 +40,16 @@ src/
   mdx/starlight.ts   reads Starlight's Markdown: asides, <Code>, its components' imports, and each data component's data
   lib/               on the server: the pages (source.ts), what each page shows around its content (page.ts), the data components' data
   plugins.ts         every plugin with pages, which major a page describes, and where an unreleased rewrite's pages are served
+  apiDocs.ts         which plugins have an API reference, and where it's served
   links.ts           points the links on an unreleased rewrite's pages where they're served
   redirects.ts       redirects for an old major's pages when a rewrite ships
   routeData.ts       each page's sidebar, previous and next, accent and whether it's a reading page
   styles/            the brand's tokens (tokens.css), the game GUI (gui.css), the docs (theme.css, components.css) and the home page (home.css)
   assets/            logos, plugin icons and the horizon, synced from the brand repo
+dokka/               the API reference pnpm api wrote, one folder per plugin (not committed)
 public/
   accents/           each plugin's accent colour, inlined on its own pages (pnpm catalog)
+  api/dokka.js       opens and closes the API reference's navigation (its own handlers are inline, which the CSP blocks)
   _headers           security headers; the build fills in the CSP's script hashes
   og.png             the link preview
   robots.txt         lets every crawler in, and points to the sitemap
@@ -53,6 +57,7 @@ public/
 scripts/
   catalog.ts         pnpm catalog
   sync-brand.ts      pnpm brand:sync
+  api.ts             pnpm api
   postbuild.ts       runs after vite build
   serve.ts           pnpm preview
 ```
@@ -74,7 +79,7 @@ A rewritten plugin's docs are built from its code. Its Gradle build writes `src/
 - **Install:** `<InstallTabs plugin="..." />`, a tab per platform the manifest releases on.
 - **Download:** `<DownloadPicker plugin="..." />`, from the manifest's platforms and `src/data/releases/<plugin>.json` (each jar's platforms and Minecraft versions, and the stores that carry it; its shape is in `src/lib/data.ts`). Before the page is interactive it's the full list; then two menus pick the one jar. A jar for a platform the manifest doesn't release on fails the build.
 - **Languages and support:** `/start/languages/` is built from each rewritten plugin's `lang/*.yml` against its manifest (translated, machine-drafted or reviewed); `/start/versions/` is the support policy.
-- **API reference:** `/api/<plugin>/` says where each API is documented until Dokka's pages for each rewritten plugin's latest API replace it (the plan is in the decision).
+- **API reference:** Dokka's HTML for each rewritten plugin's latest API (its `api/` and the `-api-bukkit` events, from the sources the javadoc jars use), at `/api/<plugin>/` once the plugin is released, replacing the page `src/routes/api/` renders there, which says where the API is documented meanwhile. Link it from a plugin's pages as `/api/<plugin>/`. `pnpm api` builds it into `dokka/` and `pnpm build` copies it in (`src/apiDocs.ts`), turning Dokka's inline scripts and handlers into files the CSP allows. Without `dokka/`, a local build keeps the pages it renders and puts a placeholder where a hidden reference goes. Its pages get their links and fragments checked, stay out of search (Dokka has its own) and, but for each reference's first page, out of the sitemap, and are held to a page-weight budget of their own. Why, and the numbers: [decisions/2026-11-29-the-api-reference-on-the-site.md](../decisions/2026-11-29-the-api-reference-on-the-site.md).
 - **Versions:** when a plugin's rewrite is merged, move its current pages into `src/content/docs/<plugin>/v<old major>/`, write the new major's in `src/content/docs/<plugin>/`, and add it to `src/data/versions.json` as unreleased (below). Once it ships, `/<plugin>/` is the new major; the old one gets a sidebar of its own, a version switch under every title and a note that it's the old major, and each old page the new major doesn't have redirects from its old address (`src/redirects.ts`), so no link breaks.
 
 ### Unreleased rewrites
@@ -83,13 +88,14 @@ The rewrites are merged one by one but released together (ROADMAP.md, Release), 
 
 - `/<plugin>/` serves the old major's pages (the files in `v<old>/`), at the addresses they had, with the plugin's catalog entry (version, jar budget) as it was;
 - the new major's pages (the files in `<plugin>/`) are built at `/<plugin>/next/`, with every link checked, but hidden: out of the sidebar, search and the sitemap, `noindex`, and skipped by every other page's previous and next. Its download page says it isn't released yet;
+- its API reference is built at `/api/<plugin>/next/`, hidden the same way, and linked only from its hidden developer API page. `/api/<plugin>/` keeps saying where the last release's API is documented;
 - `pnpm catalog` writes the new major's changelog page from `<plugin>/CHANGELOG.md`, and the old major's from the same file without the new major's sections, so a fix release of the old major still shows.
 
-Write every page as it will be after the release: the new major's links as `/<plugin>/commands/`, the old major's as `/<plugin>/v<old>/commands/`. `src/plugins.ts` serves each file where it belongs (`servedId`) and `src/links.ts` rewrites the links on the plugin's pages to match, before the links validator checks them, so a broken link fails the build either way. Pages outside the plugin's folder (the start pages) link to `/<plugin>/...` and get the current release either way.
+Write every page as it will be after the release: the new major's links as `/<plugin>/commands/` (and `/api/<plugin>/` for its reference), the old major's as `/<plugin>/v<old>/commands/`. `src/plugins.ts` serves each file where it belongs (`servedId`) and `src/links.ts` rewrites the links on the plugin's pages to match, before the links validator checks them, so a broken link fails the build either way. Pages outside the plugin's folder (the start pages) link to `/<plugin>/...` and get the current release either way.
 
 **A new plugin's first major** (xVanish 1.0) has no old major to show meanwhile: its line is `{ "id": "xvanish", "name": "xVanish", "newest": 1, "older": [], "unreleased": {} }`, with no last release's facts. Nothing is served at `/<plugin>/` until it ships, and its pages, in `src/content/docs/<plugin>/`, are built at `/<plugin>/next/`, hidden, as a rewrite's are. It needs a `name` until its brand catalog entry is there, at its release.
 
-**The switch, in the release's pull request, is one line** (`node scripts/release.ts --together` makes the whole pull request, below): delete `"unreleased": {...}` from the plugin's line in `src/data/versions.json`, then run `pnpm catalog`, which brings the build's version and jar budget into the catalog. The rest of that pull request is the release's own: `src/data/releases/<plugin>.json` for the download picker (the build fails without it once the plugin is released), `(unreleased)` and its note off the changelog's heading, and the start pages' requirements.
+**The switch, in the release's pull request, is one line** (`node scripts/release.ts --together` makes the whole pull request, below): delete `"unreleased": {...}` from the plugin's line in `src/data/versions.json`, then run `pnpm catalog`, which brings the build's version and jar budget into the catalog. The API reference moves to `/api/<plugin>/` with it. The rest of that pull request is the release's own: `src/data/releases/<plugin>.json` for the download picker (the build fails without it once the plugin is released), `(unreleased)` and its note off the changelog's heading, and the start pages' requirements.
 
 ## Look
 
@@ -102,5 +108,6 @@ Logos, icons, the horizon, the favicon and the link preview come from [xena-stud
 Pushes to `main` that touch `docs/`, or a plugin's build files or changelog, build and deploy to Cloudflare ([`docs.yml`](../.github/workflows/docs.yml)). So do every release and a daily run, which keep the download pages current. Pull requests only build.
 
 - The build output is `dist/client` (`wrangler.jsonc`); `dist/server` is only what prerendered it, and is never deployed.
+- The API reference comes from the workflow's `api` job, which runs `pnpm api` only when what it's made from changed (its cache key) and hands `dokka/` to the build as an artifact, so a docs-only pull request doesn't wait for Gradle. With every plugin's, the site is about 6,400 files of Cloudflare's 20,000 a version, which is why it's each plugin's latest API only.
 - The `CLOUDFLARE_API_TOKEN` secret lives in the `docs` environment, which only `main` can use, and only the deploy step gets it.
 - **`public/.well-known/security.txt` expires on 2027-11-10.** Move the date a year out before then.

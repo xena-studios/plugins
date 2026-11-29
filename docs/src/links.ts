@@ -9,7 +9,7 @@ import type { Root } from "mdast";
 import type { MdxJsxAttribute } from "mdast-util-mdx-jsx";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
-import { isUnreleased, servedId, servedLink } from "./plugins.ts";
+import { isUnreleased, servedApiLink, servedId, servedLink } from "./plugins.ts";
 
 const DOCS = path.resolve(import.meta.dirname, "content/docs");
 
@@ -24,10 +24,13 @@ function unreleasedPage(file: string | undefined): string | undefined {
 
 // The changelog, which the stores get too, links the site in full, as it was when each section
 // was written: those links are rewritten only on the new major's pages, which read them as its own.
+// So are links to an API reference (/api/<id>/), which is the new major's: hidden at
+// /api/<id>/next/ until it ships.
 const SITE = "https://plugins.xenastudios.co";
-const rewriter = (full: boolean) => (href: string) => {
-  if (href.startsWith(`${SITE}/`)) return full ? SITE + servedLink(href.slice(SITE.length)) : href;
-  return servedLink(href);
+const rewriter = (next: boolean) => (href: string) => {
+  const api = (h: string) => (next ? servedApiLink(h) : h);
+  if (href.startsWith(`${SITE}/`)) return next ? SITE + api(servedLink(href.slice(SITE.length))) : href;
+  return api(servedLink(href));
 };
 
 /** Remark plugin: an unreleased plugin's links, pointed where its pages are served. */

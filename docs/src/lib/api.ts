@@ -1,7 +1,7 @@
-// The API reference pages (/api/ and /api/<plugin>/), on the server. Dokka's HTML for each
-// rewritten plugin's latest API will be copied over its page at build once the Gradle build
-// writes it (decisions/2026-11-27-the-site-on-fumadocs.md); until then each page says what's
-// there and where its API is documented now.
+// The API reference pages (/api/ and /api/<plugin>/), on the server. A released rewritten
+// plugin's /api/<plugin>/ is replaced at build by Dokka's HTML for its latest API (src/apiDocs.ts;
+// an unreleased one's is built hidden at /api/<plugin>/next/), so these pages say where each API is
+// documented meanwhile: the guide, and the last release's javadoc.
 import fs from "node:fs";
 import path from "node:path";
 import catalog from "../data/plugins.json" with { type: "json" };

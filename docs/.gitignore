@@ -1,3 +1,4 @@
 # Written by fumadocs-mdx (pnpm install, pnpm check, the build).
 .source/
 .tanstack/
+dokka/

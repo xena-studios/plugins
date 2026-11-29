@@ -13,4 +13,6 @@ sidebar:
 
 **What does Fabric miss?** Fabric has no events for the server list, mob targeting, pickup, pressure plates, sculk, raids, containers, collisions, sleeping or spawning, so those switches do nothing there. Hiding, the messages and the rest work.
 
+**Can staff see vanished players on Sponge?** Not in the world or the tab list: SpongeAPI hides a player from every viewer or none, with no way to show them to some. Staff still get the notices, `/vanish list` and everything else.
+
 **Does it use a database?** Not on a single server: `vanished.txt` holds who stays vanished. Only network mode uses one.

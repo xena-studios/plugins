@@ -4,7 +4,7 @@
 
 Not released yet: 1.0 ships with the other plugins' rewrites, once they've all run on our own servers (ROADMAP.md, Release).
 
-The first release: vanish for staff on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1** (server-side: players install nothing), in eight languages.
+The first release: vanish for staff on **Paper, Folia, Spigot and CraftBukkit from 1.8.8 to 26.3**, **Fabric 1.20.1, 1.21.11 and 26.3**, **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1** (server-side: players install nothing), and **Sponge from API 8 (SpongeVanilla 1.16.5)**, one jar for every API line, where a vanished player is hidden from everyone, staff included (SpongeAPI has no per-viewer hiding), in eight languages.
 
 ### Added
 

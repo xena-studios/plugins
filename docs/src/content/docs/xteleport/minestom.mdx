@@ -1,0 +1,34 @@
+---
+title: Minestom
+description: "xTeleport on a Minestom server: add the library to your server's build, start it in one line, name your instances, and what works without vanilla's mechanics."
+sidebar:
+  order: 9
+---
+
+import MinestomSetup from "../../../components/plugin/MinestomSetup.astro";
+
+Minestom has no plugin loader: your server is a program built on it. So xTeleport for Minestom is a library on Maven Central, `co.xenastudios.xteleport:xteleport-minestom`, that your program adds to its build and starts in one line. It's built for Minestom's 1.21.11 builds and newer, on Java 25, and brings the Kotlin standard library and its YAML parser with it as ordinary dependencies; Minestom itself is yours.
+
+## Add it to your build
+
+<MinestomSetup plugin="xteleport" />
+
+Call `XTeleportMinestom.start()` after `MinecraftServer.init()` and before `server.start(...)`. It stops with the server, saving what's queued; `XTeleportMinestom.stop()` stops it sooner. Its files and its SQLite database are in `config/xteleport/`, and the settings every Xena plugin shares in `config/xena/`, in your program's working folder; `XTeleportMinestom.start(Path.of("data"))` puts them under another folder. The database driver (SQLite's, or MySQL's) is downloaded once into `config/xena/libraries/`, unless your program already has it on its class path.
+
+## Name your instances
+
+Worlds are your program's instances. Homes, warps and the spawn are kept by their world's name, so name each instance once, as you make it: `MinestomWorlds.name(instance, "lobby")`. That name is what `/rtp lobby` and the config's world settings use, and places in it are found again after a restart, in the instance you name the same. An instance you don't name goes by its UUID, which Minestom makes anew each start, so places in it last only until the server stops.
+
+## Permissions
+
+Minestom has none of its own. Give every Xena plugin one hook, through any of them: `XTeleportMinestom.permissions((player, node) -> ...)`, answering `true`, `false` or `null` for "no answer", such as a bridge to your own ranks or LuckPerms. Where the hook has no answer, or there's none, each permission's default applies by whether the player is an operator: a player is one at Minestom's permission level 2 or more (`player.setPermissionLevel(4)`). The console always is. Home limits (`xteleport.homes.<n>`) are read through the same hook.
+
+## What works on Minestom
+
+Homes, TPA, warps, the spawn, `/rtp`, warmups, cooldowns and costs, through [xMoney](/xmoney/)'s library when your program starts it too.
+
+- **`/rtp`** searches whatever your instances generate: each spot's chunk is loaded through the instance (made by its generator, or with `only-generated` only taken from its chunk loader) and read on the server thread, with Minestom's block registry telling solid, liquid and full blocks apart. Minestom keeps a chunk until told, so one `/rtp` loaded and nobody came near is unloaded again a minute later. An instance with no generator has nothing to stand on, so `/rtp` finds nothing there.
+- **The spawn:** set it with `/setspawn`. Until then `/spawn` goes where your program respawns the instance's players (`Player.setRespawnPoint`), else above 0, 0, on top of the ground. Joining players are sent to it just after they join, with `spawn.on-first-join` for players no Xena plugin has seen before.
+- **No beds or respawn anchors:** Minestom has none of vanilla's, so `/home bed` finds none and every respawn counts as one without a bed.
+- **No import:** EssentialsX is a Bukkit plugin.
+- **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

@@ -1,0 +1,6 @@
+# Two real clients on Minestom with xMoney beside xTeleport (scripts/boot-minestom.sh with xMoney's
+# library, --seed xteleport/fabric/xmoney-seed, so /spawn costs 5, and --seed scripts/boot-seeds/client,
+# so Joiner is an operator), after boot-checks.txt: a home set and gone back to, Friend's /tpa
+# accepted and Friend arriving after the warmup, an /rtp over the flat stone instance, and Friend
+# paying for /spawn through xMoney. Only on Minestom's 1.21.11 build: mineflayer can't join 26.x.
+client: --plugin xteleport --xmoney

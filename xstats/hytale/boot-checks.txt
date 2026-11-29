@@ -1,0 +1,35 @@
+# What scripts/boot-hytale.sh checks on Hytale's server with xStats, from the console: the
+# Bukkit checks (xstats/bukkit/boot-checks.txt) on Hytale. The database opens with the SQLite driver
+# xStats downloads (Hytale ships none). No boards (Hytale has no text displays a plugin places) and
+# no Minecraft stats; no client can join (no headless Hytale client).
+logged: [xStats|P] xStats 2.0.0 on Hytale
+logged: Stats ready: 0 players in the SQLite database stats.db.
+run: xstats info
+expect: xStats 2.0.0 on
+run: xstats reload
+expect: Reloaded xStats
+run: xstats status
+expect: not checked here
+run: xstats save
+expect: Saved 0 players
+run: leaderboard kills
+expect: Nobody's on this leaderboard yet.
+run: lb kills monthly
+expect: Nobody's on this leaderboard yet.
+run: leaderboard jumps daily
+expect: is only counted all time.
+run: leaderboard nothing
+expect: There's no stat called
+run: stats Steve
+expect: has never played here.
+run: xstats web test
+expect: Web test passed
+run: xstats web export
+expect: Exported the website
+# No Minecraft stats files on Hytale, and no text displays for boards.
+run: xstats import
+expect: There's no world to import from yet.
+run: xstats board add top
+expect: Boards in the world are text displays, which this server doesn't have
+run: xstats debug
+expect: Debug report saved as

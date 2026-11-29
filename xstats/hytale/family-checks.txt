@@ -1,0 +1,7 @@
+# With xMoney, xBans, xTeleport and zChat beside it (optional dependencies in xStats' manifest, so
+# Hytale loads them first): xStats finds each by Hytale's plugin manager and keeps their stats.
+logged: [xStats|P] xStats 2.0.0 on Hytale
+logged: Keeping xMoney's stats: xmoney_balance, xmoney_earned.
+logged: Keeping xBans' stats: xbans_punishments.
+logged: Keeping xTeleport's stats: xteleport_teleports.
+logged: Keeping zChat's stats: zchat_messages.

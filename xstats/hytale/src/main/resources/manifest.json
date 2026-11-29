@@ -1,0 +1,11 @@
+{
+  "Group": "XenaStudios",
+  "Name": "xStats",
+  "Version": "${version}",
+  "Description": "Player stats and leaderboards: playtime, sessions and the Xena plugins' stats, for Hytale. Experimental: not yet tried in-game.",
+  "Authors": [{ "Name": "Xena Studios", "Url": "https://plugins.xenastudios.co/" }],
+  "Website": "https://plugins.xenastudios.co/xstats/",
+  "Main": "co.xenastudios.xstats.hytale.XStatsHytale",
+  "ServerVersion": "*",
+  "OptionalDependencies": { "XenaStudios:xMoney": "*", "XenaStudios:xBans": "*", "XenaStudios:xTeleport": "*", "XenaStudios:zChat": "*" }
+}

@@ -134,6 +134,9 @@ xenaRelease {
     // hangar.papermc.io/xena-studios/xBackup, voxel.shop/product/10717: 1.x's.
     hangarId = "xBackup"
     voxelId = 10717
+    // CurseForge (decisions/2026-11-29-curseforge-projects.md): its projects, by id.
+    curseForgeBukkitId = 1841087
+    curseForgeModsId = 1841099
     jar("bukkit") {
         platform = ReleasePlatform.BUKKIT
         file = tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }

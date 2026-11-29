@@ -108,6 +108,7 @@ menu.unavailable: "<prefix><error>/<command> não consegue abrir o menu neste se
 trash.title: "Lixeira"
 trash.opened: ""
 unavailable: "<prefix><error>/<command> não está disponível neste servidor: precisa de <needs>."
+absent: "<prefix><error>/<command> não existe neste servidor: ele não tem <what>."
 translation:
   name: "Português (Brasil)"
   machine-drafted: true

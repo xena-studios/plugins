@@ -108,6 +108,7 @@ menu.unavailable: "<prefix><error>/<command> 无法在此服务器上打开菜�
 trash.title: "垃圾桶"
 trash.opened: ""
 unavailable: "<prefix><error>/<command> 在此服务器上不可用：需要 <needs>。"
+absent: "<prefix><error>此服务器上没有 /<command>：这里没有 <what>。"
 translation:
   name: "简体中文"
   machine-drafted: true

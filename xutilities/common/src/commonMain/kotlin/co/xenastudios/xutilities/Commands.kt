@@ -64,6 +64,7 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
         val perms = XUtilitiesPermissions(plugin.admin.permissions)
         val problems = ArrayList<String>()
         val c = XUtilitiesConfig.commands
+        val absent = server.features.absent
 
         fun permission(section: CommandSection, default: PermissionDefault = PermissionDefault.OP): Permission? =
             perms.of(config[section.permission], "Use /${section.command}.", default)
@@ -76,7 +77,7 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
             Mode(GameMode.CREATIVE, c.creative, XUtilitiesMessages.creativeSelf, XUtilitiesMessages.creativeOthers, XUtilitiesMessages.modeCreative),
             Mode(GameMode.ADVENTURE, c.adventure, XUtilitiesMessages.adventureSelf, XUtilitiesMessages.adventureOthers, XUtilitiesMessages.modeAdventure),
             Mode(GameMode.SPECTATOR, c.spectator, XUtilitiesMessages.spectatorSelf, XUtilitiesMessages.spectatorOthers, XUtilitiesMessages.modeSpectator),
-        ).filter { config[it.section.enabled] }
+        ).filter { config[it.section.enabled] && it.section.command !in absent }
 
         // Every label a root takes, for the link commands' clash check.
         val taken = HashSet<String>()
@@ -115,6 +116,13 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
                 executes { ctx -> info(ctx) }
                 literal("info", "Shows xUtilities' version and how many commands are on.") { executes { ctx -> info(ctx) } }
                 mount(plugin.admin)
+            }
+
+            // The commands this server hasn't the idea of, first: each says so, whatever is typed
+            // after it, and [claim] keeps its real one out.
+            for (section in c.all) {
+                val what = absent[section.command] ?: continue
+                if (config[section.enabled]) absent(section, what, permission(section, if (section == c.ping) PermissionDefault.EVERYONE else PermissionDefault.OP), config[section.aliases])
             }
 
             for (mode in modes) {
@@ -332,6 +340,8 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
 
     private fun claim(name: String, aliases: List<String>): List<String>? {
         val b = building!!
+        // Already there, as the stand-in [absent] made.
+        if (name in server.features.absent && name in b.taken) return null
         if (name in b.taken) {
             b.problems += "/$name is also another of xUtilities' commands' alias, so it's skipped. Remove that alias."
             return null
@@ -342,6 +352,17 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
         b.taken += name
         b.taken += distinct
         return distinct
+    }
+
+    // A command this server hasn't the idea of ([Features.absent]): there, with its aliases and
+    // permission, so typing it says it isn't on this server rather than that it's unknown.
+    private fun CommandTreeBuilder.absent(section: CommandSection, what: String, permission: Permission?, aliases: List<String>) {
+        val distinct = claim(section.command, aliases) ?: return
+        val command = section.command
+        root(command, "Not on this server: it has no $what.", permission, distinct) {
+            optional("anything", ArgumentTypes.text, "Whatever is typed: the command isn't on this server.")
+            executes { ctx -> fail(ctx, XUtilitiesMessages.absent, "command" to command, "what" to what) }
+        }
     }
 
     private fun info(ctx: CommandContext) {

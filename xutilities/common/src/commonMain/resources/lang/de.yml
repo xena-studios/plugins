@@ -108,6 +108,7 @@ menu.unavailable: "<prefix><error>/<command> kann sein Menü auf diesem Server n
 trash.title: "Mülleimer"
 trash.opened: ""
 unavailable: "<prefix><error>/<command> ist auf diesem Server nicht verfügbar: dafür braucht es <needs>."
+absent: "<prefix><error>/<command> gibt es auf diesem Server nicht: er hat kein(e) <what>."
 translation:
   name: "Deutsch"
   machine-drafted: true

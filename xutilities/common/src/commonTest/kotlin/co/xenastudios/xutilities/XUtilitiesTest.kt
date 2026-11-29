@@ -187,6 +187,38 @@ class XUtilitiesTest {
     }
 
     @Test
+    fun commandsAServerHasNoIdeaOfSaySo() {
+        // As on Hytale: no hunger, no Ender Chests, no survival or spectator mode.
+        server.features = Features(absent = mapOf("feed" to "hunger", "enderchest" to "Ender Chests", "survival" to "survival mode", "spectator" to "spectator mode"))
+        platform.scheduler.runAs(Where.Global) { run(console, "xutilities reload") }
+        platform.scheduler.tick()
+
+        run(admin, "feed")
+        assertEquals("» /feed isn't on this server: it has no hunger.", admin.replies.last())
+        run(admin, "feed steve and more")
+        assertEquals("» /feed isn't on this server: it has no hunger.", admin.replies.last())
+        assertEquals(3, stevePlayer.food)
+        run(admin, "ec")
+        assertEquals("» /enderchest isn't on this server: it has no Ender Chests.", admin.replies.last())
+        assertNull(adminPlayer.opened)
+        // By its aliases too, and still behind its permission.
+        run(admin, "gms")
+        assertEquals("» /survival isn't on this server: it has no survival mode.", admin.replies.last())
+        assertEquals(GameMode.SURVIVAL, adminPlayer.mode)
+        run(steve, "feed")
+        assertEquals("» You don't have permission to do that.", steve.replies.last())
+        // /gamemode offers only the modes there are.
+        assertEquals(listOf("creative", "adventure"), plugin.dispatcher.suggest(admin, "gamemode "))
+        run(admin, "gamemode 3")
+        assertEquals(GameMode.SURVIVAL, adminPlayer.mode)
+        run(admin, "gmc")
+        assertEquals(GameMode.CREATIVE, adminPlayer.mode)
+        // Every other command is as it was.
+        run(admin, "heal")
+        assertEquals("» You've been healed.", adminPlayer.messages.last())
+    }
+
+    @Test
     fun healDoesNothingForTheDead() {
         stevePlayer.dead = true
         run(admin, "heal steve")

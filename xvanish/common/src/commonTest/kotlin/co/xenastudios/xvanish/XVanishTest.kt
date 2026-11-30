@@ -263,8 +263,28 @@ abstract class XVanishCases(byDefault: Boolean) {
         assertNotNull(effects)
         assertTrue(effects.fly)
         assertEquals("You are vanished", effects.bossBar?.plain())
+        assertEquals(BossBarColor.PURPLE, effects.bossBarColor)
+        assertEquals(BossBarStyle.PROGRESS, effects.bossBarStyle)
+        assertEquals(1f, effects.bossBarProgress)
         run(staff, "vanish")
         assertTrue(staff.player!! !in server.effects)
+    }
+
+    @Test
+    fun theBossBarsLookComesFromTheConfig() {
+        run(staff, "vanish")
+        reconfigure("while-vanished:\n  boss-bar-color: red\n  boss-bar-style: notched-10\n  boss-bar-progress: 0.25\n")
+        val effects = server.effects[staff.player!!]
+        assertNotNull(effects)
+        assertEquals(BossBarColor.RED, effects.bossBarColor)
+        assertEquals(BossBarStyle.NOTCHED_10, effects.bossBarStyle)
+        assertEquals(0.25f, effects.bossBarProgress)
+        // A bad value falls back to its default.
+        reconfigure("while-vanished:\n  boss-bar-color: orange\n  boss-bar-progress: 2\n")
+        val fallen = server.effects[staff.player!!]
+        assertNotNull(fallen)
+        assertEquals(BossBarColor.PURPLE, fallen.bossBarColor)
+        assertEquals(1f, fallen.bossBarProgress)
     }
 
     @Test

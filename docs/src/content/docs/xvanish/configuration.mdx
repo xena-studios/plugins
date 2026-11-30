@@ -18,4 +18,8 @@ Several servers can share who's vanished: set `network.enabled: true` on each, a
 - **Levels cross servers:** staff see a player vanished on another server only if their level is high enough, as on the same server.
 - **`/xvanish forget`** forgets a player on every server, not only the one it ran on. `/xvanish import` adds the imported players to the network too, and turning network mode on adds what each server's `vanished.txt` already lists.
 
+## The boss bar
+
+With `while-vanished.boss-bar` on, a vanished player sees a boss bar saying so; its words are `boss-bar` in `lang/` (blank for none), and its look is in the config: `boss-bar-color` (pink, blue, red, green, yellow, purple or white), `boss-bar-style` (`progress` for one bar, or `notched-6`, `notched-10`, `notched-12` or `notched-20`) and `boss-bar-progress` (how full it is, 0.0 to 1.0). A change shows on `/xvanish reload`, for those vanished at the time too. Boss bars need Minecraft 1.9 on Bukkit; Fabric, NeoForge, Forge, Sponge and Minestom all have them, and Hytale has none a plugin can show.
+
 <Reference plugin="xvanish" show="config" />

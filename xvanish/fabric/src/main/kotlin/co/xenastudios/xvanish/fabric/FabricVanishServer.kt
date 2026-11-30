@@ -235,10 +235,13 @@ internal class FabricVanishServer(private val platform: FabricPlatform) : Vanish
             val bar = effects.bossBar?.let { title ->
                 //? if overlay_message {
                 // 26.1 gave a boss bar its uuid (the constant marks the 26.1 line).
-                ServerBossEvent(UUID.randomUUID(), MinecraftRenderer.draw(title), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS)
+                ServerBossEvent(UUID.randomUUID(), MinecraftRenderer.draw(title), BossEvent.BossBarColor.valueOf(effects.bossBarColor.name), BossEvent.BossBarOverlay.valueOf(effects.bossBarStyle.name))
                 //?} else
-                //ServerBossEvent(MinecraftRenderer.draw(title), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS)
-            }?.also { it.addPlayer(p) }
+                //ServerBossEvent(MinecraftRenderer.draw(title), BossEvent.BossBarColor.valueOf(effects.bossBarColor.name), BossEvent.BossBarOverlay.valueOf(effects.bossBarStyle.name))
+            }?.also {
+                it.progress = effects.bossBarProgress
+                it.addPlayer(p)
+            }
             var locator: Double? = null
             //? if identifier {
             // 1.21.6 on: the locator bar; the constant marks the 1.21.11 line.

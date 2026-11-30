@@ -124,7 +124,11 @@ internal class BukkitVanishServer(private val plugin: JavaPlugin, private val pl
         if (paths.nineOn && effects.noCollisions) co.xenastudios.xvanish.bukkit.modern.collidable(p, false)
         if (paths.paper && effects.noSpawning) co.xenastudios.xvanish.bukkit.modern.affectsSpawning(p, false)
         val locator = if (paths.locator && effects.offLocatorBar) co.xenastudios.xvanish.bukkit.modern.locatorRange(p, 0.0) else null
-        val bar = effects.bossBar?.takeIf { paths.nineOn }?.let { co.xenastudios.xvanish.bukkit.modern.bossBar(server, p, platform.text.legacy.draw(it)) }
+        val bar = effects.bossBar?.takeIf { paths.nineOn }?.let {
+            co.xenastudios.xvanish.bukkit.modern.bossBar(
+                server, p, platform.text.legacy.draw(it), effects.bossBarColor.ordinal, effects.bossBarStyle.ordinal, effects.bossBarProgress.toDouble(),
+            )
+        }
         applied[ref] = Applied(couldFly, vision, bar, locator)
     }
 

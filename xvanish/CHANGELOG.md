@@ -13,7 +13,7 @@ The first release: vanish for staff on **Paper, Folia, Spigot and CraftBukkit fr
 - **Hidden everywhere a player could notice:** the world and the tab list (Bukkit's `hidePlayer`, so other plugins' `canSee` is false), join and quit messages with fake ones as you vanish and show, the server list's count and sample, the locator bar, death and advancement messages, sleeping and mob spawning.
 - **No trace:** mobs don't target, no pickup, no pressure plates, tripwires, farmland or turtle eggs, no sculk, no collisions, projectiles pass through, no raids. Each one a switch.
 - **Silent containers:** a read-only copy of a chest, barrel or shulker box, with no lid moving and no sound; sneak to open it as usual.
-- **While vanished:** flight, invulnerability and no hunger, optional night vision, and a boss bar saying you're vanished.
+- **While vanished:** flight, invulnerability and no hunger, optional night vision, and a boss bar saying you're vanished, its colour, style and progress set in the config (`while-vanished.boss-bar-color`, `boss-bar-style`, `boss-bar-progress`).
 - **Levels:** `xvanish.see` and `xvanish.level.<n>`; with xBans, its staff see level 1.
 - **Stays on** through relogs, restarts and crashes (`vanished.txt`); `xvanish.join` joins vanished every time.
 - **A held-back first chat message** while vanished, sent when said again.

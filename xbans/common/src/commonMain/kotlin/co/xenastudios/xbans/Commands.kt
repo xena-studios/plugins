@@ -28,6 +28,9 @@ import co.xenastudios.xbans.config.XBansConfig
 public class XBansPermissions internal constructor(private val admin: PermissionSet) : PermissionSet(XBansPlugin.PLUGIN_ID) {
     public val scope: Permission = permission("scope", "Choose the server a punishment applies on (server:<name>).")
     public val extraSilent: Permission = permission("extrasilent", "Punish with -S: only the console is told.")
+    public val reasonColor: Permission = permission(
+        "reason.color", "Keep colour codes (&c) and tags (<red>) in the reasons you type; without it they're taken out.", PermissionDefault.NOBODY,
+    )
     public val notifyBroadcast: Permission = permission("notify.broadcast", "Hear punishments announced.", PermissionDefault.EVERYONE)
     public val notifySilent: Permission = permission("notify.silent", "Hear silent punishments (-s).")
     public val notifyBannedJoin: Permission = permission("notify.banned-join", "Hear when a banned player tries to join.")

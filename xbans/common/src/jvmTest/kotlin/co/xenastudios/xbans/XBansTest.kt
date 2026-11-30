@@ -129,6 +129,33 @@ class XBansTest {
     }
 
     @Test
+    fun aMuteBlocksACommandWithItsFirstArguments() {
+        h.reload("mutes:\n  blocked-commands: [msg, \"team chat\", \"/party c\"]\n")
+        assertTrue(h.plugin.blocksCommand("/team chat hi"))
+        assertTrue(h.plugin.blocksCommand("/minecraft:team CHAT hi"), "namespaced, any case")
+        assertTrue(h.plugin.blocksCommand("/party c"))
+        assertTrue(!h.plugin.blocksCommand("/team list"))
+        assertTrue(!h.plugin.blocksCommand("/team"))
+        assertTrue(!h.plugin.blocksCommand("/party chat"), "c is a word of its own, not the start of one")
+        assertTrue(h.plugin.blocksCommand("/emsg Bob hi"), "a one-word entry still blocks every alias")
+    }
+
+    @Test
+    fun typedReasonsLoseTheirCodesUnlessTheSenderMayColourThem() {
+        server.join("Mod", "203.0.113.30", "xbans.ban", "xbans.unban")
+        server.join("Admin", "203.0.113.31", "xbans.ban", "xbans.reason.color")
+        val mod = server.source("Mod")
+        h.run("ban Steve &chacking <bold>badly", mod) { ban(steve) != null }
+        assertEquals("hacking badly", ban(steve)!!.punishment.reason)
+        h.run("unban Steve &aappealed", mod) { ban(steve) == null }
+        h.run("ban Alex &chacking", server.source("Admin")) { ban(alex) != null }
+        assertEquals("<red>hacking", ban(alex)!!.punishment.reason)
+        // Through the API with an offline staff member: their permission can't be read, so taken out.
+        val made = h.platform.await(h.plugin.punish(PunishRequest.of(PunishmentType.WARN, steve, "<red>spam").withStaff(FakeBansServer.ref("Gone"), "Gone")))
+        assertEquals("spam", made.punishment!!.reason)
+    }
+
+    @Test
     fun theThirdWarningRunsItsAction() {
         repeat(3) { h.run("warn Steve 1d number $it") }
         h.platform.until("the action") { server.dispatched.isNotEmpty() }

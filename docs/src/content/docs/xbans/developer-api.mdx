@@ -44,6 +44,8 @@ xbans.pardon(player, PunishmentType.MUTE, null, "Discord", "Appeal accepted");
 
 A punishment made through the API is made the way staff commands make one: it replaces one it outlasts and is refused over one that already covers it, `PunishEvent` comes first, then it's saved, enforced (the player kicked or told, at once on the proxy too) and announced, on every server of a network. None of the staff limits apply, so your plugin decides who may punish whom. `PunishResult` says how it ended: `DONE` with the punishment, `REFUSED` with why (in English), `CANCELLED` (a listener cancelled it) or `FAILED` (the database, say). `pardon` lifts the player's ban or mute on every scope, or their newest warning; it's `REFUSED` if there's nothing to lift.
 
+A reason keeps its colour codes and tags (the codes saved as tags: `&c` as `<red>`) when the request names no staff member, or one online with `xbans.reason.color`. A staff member without it, or offline (their permissions can't be read), has them taken out, as [commands](/xbans/commands/#flags) do. `Punishment.getReason()` is that markup.
+
 ## History and alts
 
 ```java

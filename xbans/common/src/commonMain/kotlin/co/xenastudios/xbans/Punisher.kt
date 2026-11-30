@@ -140,8 +140,23 @@ public class Punisher internal constructor(private val plugin: XBansPlugin) {
     /** Checks, stores and applies a punishment. */
     public fun punish(request: Request): Pending<Done> {
         val result = newPending<Done>()
-        punish(request, true, result)
+        val reason = Reasons.clean(request.reason, mayColour(request.sender, request.staff))
+        punish(if (reason == request.reason) request else request.with(request.length, reason, request.ipBased, request.silent, request.templateLength), true, result)
         return result
+    }
+
+    /**
+     * Whether a reason keeps its colours (xbans.reason.color). The console, command blocks and the
+     * API without a staff member keep them; a player, or the API's staff member, needs the node
+     * (an offline staff member's can't be read, so theirs are taken out). On the command's thread.
+     */
+    private fun mayColour(sender: CommandSource?, staff: PlayerRef?): Boolean {
+        val node = plugin.permissions.reasonColor.node
+        return when {
+            sender != null -> sender.player == null || sender.hasPermission(node)
+            staff == null -> true
+            else -> plugin.server.isOnline(staff) && plugin.server.hasPermission(staff, node)
+        }
     }
 
     // first: false when trying again after a conflict, which has already asked PunishEvent's listeners.
@@ -397,7 +412,12 @@ public class Punisher internal constructor(private val plugin: XBansPlugin) {
     // ---- revoking ----
 
     /** Revokes what [request] names. Refused when there's nothing to revoke, or nothing the sender may lift. */
-    public fun revoke(request: Revoke): Pending<Done> {
+    public fun revoke(typed: Revoke): Pending<Done> {
+        val reason = Reasons.clean(typed.reason, mayColour(typed.sender, typed.staff))
+        val request = if (reason == typed.reason) typed else Revoke(
+            typed.type, typed.target, typed.targetName, typed.ip, typed.id, typed.scope, reason, typed.silent, typed.extraSilent,
+            typed.staff, typed.staffName, typed.power, typed.sender,
+        )
         val result = newPending<Done>()
         val backend = plugin.backend ?: return pendingOf(Done.NotReady)
         candidates(backend, request).onSettled { read, error ->

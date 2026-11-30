@@ -947,6 +947,14 @@
       "builtIn": false
     },
     {
+      "node": "xbans.reason.color",
+      "description": "Keep colour codes (&c) and tags (<red>) in the reasons you type; without it they're taken out.",
+      "default": "nobody",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
       "node": "xbans.notify.broadcast",
       "description": "Hear punishments announced.",
       "default": "everyone",
@@ -2347,7 +2355,9 @@
             "type": "list<string>",
             "comment": [
               "Commands a muted player can't use. Aliases and namespaced forms (/essentials:msg) are",
-              "blocked too. On Fabric, Minecraft's /me and /say, and zChat's /msg and /reply."
+              "blocked too. More than one word blocks the command only with those first arguments:",
+              "\"team chat\" blocks /team chat, not /team list. On Fabric, Minecraft's /me and /say, and",
+              "zChat's /msg and /reply."
             ],
             "default": [
               "msg",

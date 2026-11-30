@@ -221,6 +221,11 @@ public class BukkitCommands internal constructor(
             return try {
                 paper.listen()
                 paper
+            } catch (e: IllegalStateException) {
+                // Paper takes the handler only while a plugin enables; a plugin that starts later
+                // (xLimbo, on the first world load) keeps Bukkit's commands, which work the same.
+                log.info("${plugin.name}'s commands are Bukkit commands: it started after Paper takes command handlers (${e.message})")
+                null
             } catch (e: Exception) {
                 log.warn("Couldn't register ${plugin.name}'s commands with Paper's Brigadier, so they're Bukkit commands: $e")
                 null

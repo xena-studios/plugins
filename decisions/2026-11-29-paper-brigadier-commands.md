@@ -10,7 +10,8 @@ Velocity already registered the core's tree as Brigadier nodes (`BrigadierTree`)
   and our suggestions, as on Fabric. Running one still hands the line to the core's dispatcher.
 - **Picked once, at startup** (`BukkitCommands.create`): the event's classes are looked up by
   name, and `-Dxena.commands.brigadier=false` keeps Paper on the command map. Spigot,
-  CraftBukkit and Paper before 1.20.6 keep today's path, unchanged; `PaperCommands` loads only on
+  CraftBukkit and Paper before 1.20.6 keep today's path, unchanged, as does a plugin that starts
+  after its enable (xLimbo, on the first world load), which Paper no longer takes handlers from; `PaperCommands` loads only on
   the new one. `platform.commands` stays a `BukkitCommands`, so no plugin changes.
 - **One way in, as on Fabric:** Paper's event (at startup, and on `/minecraft:reload` with a
   fresh dispatcher) and a plugin's own reload both take this plugin's nodes off the dispatcher

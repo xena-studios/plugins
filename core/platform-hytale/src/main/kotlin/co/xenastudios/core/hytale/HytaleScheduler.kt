@@ -145,8 +145,9 @@ public class HytaleScheduler(
                 is Where.At -> {
                     val world = worlds.named(where.location.world.name)
                     if (world == null) {
-                        cancelled = true
+                        // Warned before it's marked cancelled, so whoever sees it cancelled sees the warning.
                         log.warn("The world ${where.location.world.name} isn't loaded, so a task for a place in it was dropped")
+                        cancelled = true
                     } else {
                         world.execute { runOnce() }
                     }

@@ -125,7 +125,7 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: NeoSkript
           path: dist

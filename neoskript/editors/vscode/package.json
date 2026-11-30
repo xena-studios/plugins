@@ -44,11 +44,11 @@
     "package": "node scripts/build.mjs && vsce package --no-dependencies"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
-    "@types/vscode": "1.90.0",
-    "@vscode/vsce": "4.1.0",
+    "@types/node": "26.6.11",
+    "@types/vscode": "1.146.0",
+    "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",
     "typescript": "7.0.2",
-    "vscode-languageclient": "11.0.0"
+    "vscode-languageclient": "11.0.1"
   }
 }

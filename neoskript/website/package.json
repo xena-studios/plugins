@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/parser.mjs && node scripts/syntax-links.mjs && astro build && node scripts/headers.mjs && node scripts/skill.mjs",
@@ -19,12 +19,12 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.42.10",
+    "@astrojs/starlight": "^0.43.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "astro": "^7.4.8",
-    "monaco-editor": "0.57.0"
+    "monaco-editor": "0.58.0"
   },
   "devDependencies": {
     "starlight-links-validator": "^0.27.0",

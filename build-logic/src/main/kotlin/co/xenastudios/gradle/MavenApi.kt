@@ -4,6 +4,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -18,6 +19,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
+import javax.inject.Inject
 import org.objectweb.asm.ClassReader
 import java.io.File
 import java.util.zip.ZipFile
@@ -310,6 +312,36 @@ abstract class ApiJarCheck : DefaultTask() {
             throw GradleException("${jar.get().asFile.name} has PlayerRef but not PlayerRefs, the Java helpers the API pages point to (xena/r8/common.pro)")
         }
         marker.get().asFile.apply { parentFile.mkdirs(); writeText("ok\n") }
+    }
+}
+
+/**
+ * Empties the release's Maven bundle folder (`<release>/maven`) before releaseMavenBundle
+ * publishes into it, so a rerun never ships a stale file.
+ *
+ * Not a `Delete` task on purpose. A `Delete` declares its folder as something it destroys, and
+ * when several `releaseAssemble` tasks are on one command line (the Release workflow's build job)
+ * Gradle orders each destroyer after every task of the earlier command-line tasks. The shared
+ * tasks that only the Maven bundle needs (`:core:platform-minestom`'s, through minestomJar) count
+ * as the first command-line task's, but they can only start inside a later plugin's
+ * releaseMavenBundle finalizer. So the second plugin's clean waited for them, they waited for a
+ * later plugin's releaseAssemble, and that waited for the second plugin: Gradle stopped with
+ * "Unable to make progress running work". Whether it happened depended on the order the
+ * projects were named in, which is why some dry runs passed. The folder is this plugin's
+ * alone (`release/<plugin>/maven`), and only this plugin's publish tasks, which run after this
+ * one, write there, so nothing needs the destroyer ordering.
+ */
+@DisableCachingByDefault(because = "Deletes a folder")
+abstract class MavenBundleClean : DefaultTask() {
+    @get:Internal
+    abstract val bundleDir: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun clean() {
+        files.delete { delete(bundleDir) }
     }
 }
 

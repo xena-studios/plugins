@@ -385,7 +385,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.fabric != '[]'
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    # Every mod of every line from scratch, when a change misses the build cache (the version
+    # catalog, build-logic), takes 23-29 minutes on a busy day: 30 cancelled such builds near their end.
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -421,7 +423,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.neoforge != '[]'
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    # Every mod of every line from scratch, when a change misses the build cache (the version
+    # catalog, build-logic), takes 23-29 minutes on a busy day: 30 cancelled such builds near their end.
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:

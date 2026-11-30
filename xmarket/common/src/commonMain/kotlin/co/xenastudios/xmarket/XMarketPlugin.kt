@@ -49,14 +49,13 @@ import co.xenastudios.xmarket.api.TradeKind
 import co.xenastudios.xmarket.api.XMarket
 import co.xenastudios.xmarket.api.XMarketApi
 import co.xenastudios.xmarket.config.XMarketConfig
-import co.xenastudios.xmarket.price.Audit
 import co.xenastudios.xmarket.price.Category
 import co.xenastudios.xmarket.price.Currency
 import co.xenastudios.xmarket.price.Entry
 import co.xenastudios.xmarket.price.ItemSpec
 import co.xenastudios.xmarket.price.PriceList
-import co.xenastudios.xmarket.price.RecipeBook
 import co.xenastudios.xmarket.store.Store
+import co.xenastudios.xmarket.store.StoreTables
 import kotlin.concurrent.Volatile
 
 /** What the plugin's config files said when last read: the config, the lang files, and the problems found. */
@@ -133,9 +132,17 @@ public class XMarketPlugin(
     public var ready: Boolean = false
         private set
 
+    // The open database; its Store, the queries, made the first time a trade, a limit or a
+    // command needs them (a server nobody trades on never loads them).
     @Volatile
-    public var store: Store? = null
-        private set
+    private var db: Database? = null
+
+    @Volatile
+    private var madeStore: Store? = null
+
+    /** History and limits, once the database is open; `null` before then, without one, and once stopped. */
+    public val store: Store?
+        get() = madeStore ?: db?.let { d -> locked(this) { madeStore ?: (if (db === d) Store(d).also { madeStore = it } else null) } }
 
     @Volatile
     public var failure: String? = null
@@ -235,12 +242,11 @@ public class XMarketPlugin(
             is Outcome.Ok -> result.value
             is Outcome.Err -> return fail(result.error)
         }
-        db.migrate(Store.MIGRATIONS).onSettled { value, error ->
+        db.migrate(StoreTables.MIGRATIONS).onSettled { value, error ->
             if (value !is Outcome.Ok) return@onSettled fail("couldn't bring ${db.description}'s tables up to date: ${(value as? Outcome.Err)?.error ?: error}")
-            val s = Store(db)
-            store = s
+            this.db = db
             madeLimits?.let { l ->
-                l.store = s
+                l.store = store
                 l.load(Limits.SERVER)
                 for (player in server.online()) l.load(player)
             }
@@ -269,10 +275,9 @@ public class XMarketPlugin(
         modules.clear()
         registrar?.clear()
         permissionRegistrar?.sync(emptyList())
-        val s = store ?: return pendingOf(Unit)
-        store = null
+        val d = locked(this) { db.also { db = null; madeStore = null } } ?: return pendingOf(Unit)
         madeLimits?.store = null
-        return s.close()
+        return d.close()
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -382,44 +387,11 @@ public class XMarketPlugin(
     }
 
     /** `/shop audit`'s findings: off the server's threads, it reads the recipes. */
-    public fun audit(): AuditReport {
-        val list = prices
-        val known = try {
-            server.knownItems()
-        } catch (e: Exception) {
-            emptySet()
-        }
-        val unobtainable = files.resource("xmarket/unobtainable.txt")?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() && !it.startsWith("#") }?.map { ItemKey.namespaced(it) }?.toSet().orEmpty()
-        val missing = known.filter { it !in list.ids && it !in unobtainable && !it.endsWith("_spawn_egg") && it != "minecraft:air" }.sorted()
-        val buy = HashMap<String, Money>()
-        val sell = HashMap<String, Money>()
-        for (p in list.all()) {
-            if (p.entry.commands.isNotEmpty() || p.entry.item.data != null || p.currency !is Currency.Money) continue
-            val per = p.entry.amount.toLong()
-            p.entry.buy?.let { b -> buy[p.entry.item.key] = minOf(buy[p.entry.item.key] ?: b.divide(per, true), b.divide(per, true)) }
-            p.entry.sell?.let { s -> sell[p.entry.item.key] = maxOf(sell[p.entry.item.key] ?: s.divide(per, false), s.divide(per, false)) }
-        }
-        val book = files.resource("xmarket/recipes.txt")?.let(RecipeBook::parse) ?: RecipeBook(emptyList())
-        return AuditReport(missing, Audit.loops(buy, sell, book))
-    }
+    public fun audit(): AuditReport = ShopEdits.audit(this, files)
 
     /** Writes [categories] (each a whole file), then the price list from them; [done] on [source]'s thread, or a message why not. */
     internal fun save(categories: List<Category>, source: CommandSource, done: () -> Unit) {
-        platform.scheduler.run(Where.Async) {
-            var error: Pair<String, String>? = null
-            for (c in categories) {
-                val e = files.save(c)
-                if (e != null) {
-                    error = c.id to e
-                    break
-                }
-            }
-            if (error == null) for (c in categories) replace(c)
-            platform.scheduler.now(source.player?.let { Where.on(it) } ?: Where.Global) {
-                val e = error
-                if (e == null) done() else texts.reply(source, XMarketMessages.editNotSaved, "category" to e.first, "reason" to e.second)
-            }
-        }
+        ShopEdits.save(this, files, categories, source, done)
     }
 
     /** Puts [category] in the price list in memory, in its old place or after the rest: an import's or an edit's, once its file is written. */

@@ -14,6 +14,7 @@ import co.xenastudios.xmarket.config.XMarketConfig
 import co.xenastudios.xmarket.price.Category
 import co.xenastudios.xmarket.price.Currency
 import co.xenastudios.xmarket.price.ShopFiles
+import co.xenastudios.xmarket.price.ShopWriter
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -119,7 +120,7 @@ public class JvmFiles(
 
     override fun save(category: Category): String? = try {
         NioFiles.createDirectories(shops)
-        write(shops.resolve("${category.id}.yml"), ShopFiles.write(category, HEADER))
+        write(shops.resolve("${category.id}.yml"), ShopWriter.write(category, HEADER))
         null
     } catch (e: Exception) {
         e.toString()

@@ -10,6 +10,7 @@ import co.xenastudios.xmarket.api.TradeKind
 import co.xenastudios.xmarket.price.Category
 import co.xenastudios.xmarket.price.Currency
 import co.xenastudios.xmarket.price.ShopFiles
+import co.xenastudios.xmarket.price.ShopWriter
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -66,8 +67,8 @@ class FilesTest {
         assertEquals("ever", c.entry("vip")!!.limits.single().period.word)
         assertTrue(c.entry("sword")!!.item.data!!.contains("DIAMOND_SWORD"))
         assertTrue(c.entry("sword")!!.limits.single().server)
-        val again = ShopFiles.read("ranks", (JvmYaml.read(ShopFiles.write(c, listOf("a header"))) as Outcome.Ok).value).category!!
-        assertEquals(ShopFiles.write(c), ShopFiles.write(again))
+        val again = ShopFiles.read("ranks", (JvmYaml.read(ShopWriter.write(c, listOf("a header"))) as Outcome.Ok).value).category!!
+        assertEquals(ShopWriter.write(c), ShopWriter.write(again))
     }
 
     @Test

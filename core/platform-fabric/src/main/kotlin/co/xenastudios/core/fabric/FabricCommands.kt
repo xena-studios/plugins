@@ -52,6 +52,8 @@ public class FabricCommands(
         wrap = ::source,
         dispatcher = { dispatcher ?: error("The plugin's commands ran after it was disabled") },
         feedback = { this.feedback },
+        // Any word, so a target selector (`@a`) reaches our parser; a word to the client.
+        word = AnyWord.type(),
     )
 
     init {
@@ -81,6 +83,13 @@ public class FabricCommands(
 
     /** Our view of a Minecraft command source, for code that runs commands its own way. */
     public fun source(stack: CommandSourceStack): CommandSource = FabricCommandSource(stack, permissions)
+
+    /**
+     * The Minecraft command source behind [source], one of ours from a command: for what only
+     * Minecraft's can do, such as reading a target selector (`@a[distance=..10]`) as the player,
+     * console or command block that ran the command. `null` for a source made otherwise.
+     */
+    public fun minecraft(source: CommandSource): CommandSourceStack? = (source as? FabricCommandSource)?.stack
 
     private fun register(brigadier: BrigadierDispatcher<CommandSourceStack>, dispatcher: CommandDispatcher): List<String> {
         val warnings = ArrayList<String>()
@@ -118,7 +127,7 @@ public class FabricCommands(
 
 /** A Minecraft command source as the core's [CommandSource]. */
 internal class FabricCommandSource(
-    private val stack: CommandSourceStack,
+    val stack: CommandSourceStack,
     private val permissions: FabricPermissions,
 ) : CommandSource {
     override val name: String get() = stack.textName

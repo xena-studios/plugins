@@ -6,6 +6,10 @@ expect: Only players can use this command.
 # An argument our parser refuses, with our usage line.
 run: xsample give Nobody 5
 expect: No player called Nobody is online.
+# A target selector reaches our parser too (an argument's type reads any word on the server,
+# Brigadier's word to clients); the sample reads it as a name.
+run: xsample give @a[distance=..10] 5
+expect: No player called @a[distance=..10] is online.
 # The admin reload: on the global thread's next tick, so the tick scheduler ran it.
 run: xsample reload
 expect: Reloaded xSample: 2 modules on.

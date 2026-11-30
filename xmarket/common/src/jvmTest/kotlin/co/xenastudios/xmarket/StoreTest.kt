@@ -8,6 +8,7 @@ import co.xenastudios.core.jvm.db.Drivers
 import co.xenastudios.core.jvm.db.JdbcDatabase
 import co.xenastudios.core.testing.RecordingLog
 import co.xenastudios.xmarket.store.Store
+import co.xenastudios.xmarket.store.StoreTables
 import java.nio.file.Files
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -23,7 +24,7 @@ class StoreTest {
     private val steve = PlayerRef.parseOrNull("8667ba71-b85a-4004-af54-457a9734eed7")!!
 
     init {
-        database.migrate(Store.MIGRATIONS).await()
+        database.migrate(StoreTables.MIGRATIONS).await()
     }
 
     @AfterTest

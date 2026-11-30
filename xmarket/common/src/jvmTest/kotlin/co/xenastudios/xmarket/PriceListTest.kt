@@ -2,7 +2,7 @@ package co.xenastudios.xmarket
 
 import co.xenastudios.xmarket.api.Money
 import co.xenastudios.xmarket.price.Audit
-import co.xenastudios.xmarket.price.ShopFiles
+import co.xenastudios.xmarket.price.ShopWriter
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +30,7 @@ class PriceListTest {
         for (category in result.categories) {
             val file = shops.resolve("${category.id}.yml")
             wanted += file.fileName.toString()
-            val text = ShopFiles.write(category, JvmFiles.HEADER)
+            val text = ShopWriter.write(category, JvmFiles.HEADER)
             if (PriceSources.update) {
                 Files.write(file, text.toByteArray())
                 continue

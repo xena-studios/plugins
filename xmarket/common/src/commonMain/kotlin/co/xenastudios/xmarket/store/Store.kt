@@ -5,8 +5,6 @@ import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.common.Outcome
 import co.xenastudios.core.common.db.Database
 import co.xenastudios.core.common.db.DbError
-import co.xenastudios.core.common.db.Dialect
-import co.xenastudios.core.common.db.Migration
 import co.xenastudios.core.common.db.Row
 import co.xenastudios.core.common.db.Sql
 import co.xenastudios.core.common.db.SqlValue
@@ -16,6 +14,7 @@ import co.xenastudios.core.common.db.SqlValue
  * `/shop stats`), and `limits`, how much of each limited entry each player (or the whole server,
  * as `*`) has had in the current period. Every write goes to the database's one writer, in order,
  * off the server's threads; reads too. A [Pending] here never fails: an error is an [Outcome.Err].
+ * The tables are made by [StoreTables.MIGRATIONS].
  */
 public class Store(private val db: Database) {
     private val sql: Sql = db.sql
@@ -133,28 +132,6 @@ public class Store(private val db: Database) {
     public fun close(): Pending<Unit> = db.close()
 
     private fun text(value: String): SqlValue = SqlValue.Text(value)
-
-    public companion object {
-        public val MIGRATIONS: List<Migration> = listOf(
-            Migration(1, "trades and limits") { sql ->
-                val engine = if (sql.dialect is Dialect.Sqlite) "" else " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-                val id = if (sql.dialect is Dialect.Sqlite) "id INTEGER PRIMARY KEY AUTOINCREMENT" else "id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY"
-                listOf(
-                    sql.raw(
-                        "CREATE TABLE IF NOT EXISTS {p}trades ($id, at BIGINT NOT NULL, player CHAR(36) NOT NULL, kind INT NOT NULL," +
-                            " category VARCHAR(64) NOT NULL, entry VARCHAR(128) NOT NULL, item VARCHAR(255) NOT NULL, amount INT NOT NULL," +
-                            " currency VARCHAR(128) NOT NULL, total BIGINT NOT NULL, server VARCHAR(64) NOT NULL DEFAULT '')$engine",
-                    ),
-                    sql.raw("CREATE INDEX {p}trades_player ON {p}trades (player, at)"),
-                    sql.raw("CREATE INDEX {p}trades_at ON {p}trades (at)"),
-                    sql.raw(
-                        "CREATE TABLE IF NOT EXISTS {p}limits (holder CHAR(36) NOT NULL, entry VARCHAR(200) NOT NULL, period BIGINT NOT NULL," +
-                            " amount INT NOT NULL, PRIMARY KEY (holder, entry))$engine",
-                    ),
-                )
-            },
-        )
-    }
 }
 
 // A column by name, as the query selected it: SUM() of no rows is NULL, so 0.

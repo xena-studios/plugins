@@ -14,6 +14,9 @@
 -keep,allowobfuscation class co.xenastudios.xmarket.FileImports { *; }
 -keep,allowobfuscation class co.xenastudios.xmarket.price.Audit { *; }
 -keep,allowobfuscation class co.xenastudios.xmarket.price.Pricing { *; }
+-keep,allowobfuscation class co.xenastudios.xmarket.ShopEdits { *; }
+-keep,allowobfuscation class co.xenastudios.xmarket.price.ShopWriter { *; }
+-keep,allowobfuscation class co.xenastudios.xmarket.store.Store { *; }
 -keep,allowobfuscation class co.xenastudios.xmarket.bukkit.modern.** { *; }
 -keep,allowobfuscation class co.xenastudios.xmarket.bukkit.LegacyPotions { *; }
 -keep,allowobfuscation class co.xenastudios.xmarket.bukkit.VaultMoney { *; }

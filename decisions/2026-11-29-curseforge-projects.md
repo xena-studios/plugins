@@ -12,10 +12,9 @@ signed in and asked for them to be made now, so CurseForge's review is behind us
   - GPLv3;
   - third-party distribution allowed;
   - comments off.
-- **Descriptions:**
-  - The Bukkit projects take today's Modrinth page (`<plugin>/modrinth.md`) without its badge row.
-  - The mod and Hytale projects take a short page: banner, tagline, summary and what the platform needs, with links to the docs, issues and source.
-  - CurseForge's upload API can't edit descriptions, so the release PR's store-page switch doesn't reach them. At the release, update each description by hand, or in the author console, to the new major.
+- **Descriptions:** each project's is `<plugin>/curseforge-<bukkit|mods|hytale>.md` (written for the new majors in #374),
+  set on all 34 projects through the console on 2026-11-29. CurseForge's upload API can't edit descriptions, so the release
+  doesn't reach them: when one of those files changes, paste it into the project's Description tab (Markdown).
 - **Names:** a CurseForge name must be unique within a game.
   - **Bukkit:** the plugin's name, or "<name> by Xena Studios" where another project already has it: xUtilities, zChat, xVote and xVanish.
   - **Mods:** "<name> for Fabric & NeoForge"; the jars include Forge 1.20.1 too, as the summary says.

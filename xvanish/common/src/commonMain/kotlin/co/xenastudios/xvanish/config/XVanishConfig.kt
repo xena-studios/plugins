@@ -8,6 +8,8 @@ import co.xenastudios.core.common.family.MessagesSection
 import co.xenastudios.core.common.family.NetworkSection
 import co.xenastudios.core.common.family.StorageSection
 import co.xenastudios.core.common.update.UpdatesSection
+import co.xenastudios.xvanish.BossBarColor
+import co.xenastudios.xvanish.BossBarStyle
 
 /**
  * xVanish's `config.yml`, version 1. Every switch applies on `/xvanish reload`; a switch that's
@@ -119,6 +121,20 @@ public object XVanishConfig : ConfigSchema(
         public val bossBar: ConfigKey<Boolean> = boolean(
             "boss-bar", true,
             "A boss bar saying they're vanished (lang/: boss-bar). Minecraft 1.9 on.",
+        )
+        public val bossBarColor: ConfigKey<BossBarColor> = enum(
+            "boss-bar-color", BossBarColor.PURPLE, BossBarColor.entries,
+            "The boss bar's colour: pink, blue, red, green, yellow, purple or white.",
+        )
+        public val bossBarStyle: ConfigKey<BossBarStyle> = enum(
+            "boss-bar-style", BossBarStyle.PROGRESS, BossBarStyle.entries,
+            "The boss bar's style: progress (one bar), or notched-6, notched-10, notched-12 or",
+            "notched-20 (that many segments).",
+        )
+        public val bossBarProgress: ConfigKey<Double> = double(
+            "boss-bar-progress", 1.0,
+            "How full the boss bar is, from 0.0 (empty) to 1.0 (full).",
+            min = 0.0, max = 1.0,
         )
     }
 

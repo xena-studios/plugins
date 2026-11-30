@@ -144,7 +144,7 @@ internal class SpongeVanishServer(private val platform: SpongePlatform) : Vanish
             val current = p.get(Keys.POTION_EFFECTS).orElse(emptyList())
             val vision = effects.nightVision && current.none { it.type() == PotionEffectTypes.NIGHT_VISION.get() }
             if (vision) p.offer(Keys.POTION_EFFECTS, current + nightVision())
-            val bar = effects.bossBar?.let { title -> BossBar.bossBar(AdventureRenderer.draw(title), 1f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS) }
+            val bar = effects.bossBar?.let { title -> BossBar.bossBar(AdventureRenderer.draw(title), effects.bossBarProgress, BossBar.Color.valueOf(effects.bossBarColor.name), BossBar.Overlay.valueOf(effects.bossBarStyle.name)) }
             bar?.let(p::showBossBar)
             applied[p.uniqueId()] = Applied(couldFly, vision, bar)
         }

@@ -544,8 +544,22 @@ async function xvanish () {
   const listed = (f) => Object.keys(f.bot.players).includes(username)
   const inWorld = (f) => Object.values(f.bot.entities).some((e) => e.type === 'player' && e.username === username)
   check('Friend sees Joiner before', listed(friend) && inWorld(friend), `listed ${listed(friend)}, in the world ${inWorld(friend)}`)
+  // xVanish's boss bar (Minecraft 1.9 on), drawn as the config's while-vanished.boss-bar-* say:
+  // purple, one bar, full, by default.
+  const bossBars = bot.registry.version['>=']('1.9')
+  let bossBar = null
+  bot.on('bossBarCreated', (b) => { bossBar = b })
+  bot.on('bossBarDeleted', (b) => { if (bossBar?.entityUUID === b.entityUUID) bossBar = null })
   let from = friend.heard.length
   await command('/vanish', de('Du bist unsichtbar.', "You're vanished."), '/vanish answers in German')
+  if (bossBars) {
+    for (let i = 0; i < 50 && bossBar == null; i++) await sleep(100)
+    check('a vanished player gets a boss bar', bossBar != null, 'none came')
+    const look = bossBar && { title: String(bossBar.title), color: bossBar.color, dividers: bossBar.dividers, health: bossBar.health }
+    check("it's in their language, purple, one bar and full (the config's defaults)",
+      look?.title === de('Du bist unsichtbar', 'You are vanished') && look.color === 'purple' && look.dividers === 0 && Math.abs(look.health - 1) < 0.001,
+      JSON.stringify(look))
+  }
   check('Friend hears a fake quit', await friend.hears(`${username} left the game`, from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
   check('Joiner is gone from Friend\'s tab list', await friend.until(() => !listed(friend), 5000), 'still listed')
   check('and from Friend\'s world', await friend.until(() => !inWorld(friend), 5000), 'still in the world')
@@ -578,6 +592,10 @@ async function xvanish () {
   from = friend.heard.length
   await command('/vanish', de('wieder sichtbar', 'visible'), '/vanish again shows Joiner')
   check('Friend hears a fake join', await friend.hears(`${username} joined the game`, from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
+  if (bossBars) {
+    for (let i = 0; i < 50 && bossBar != null; i++) await sleep(100)
+    check('the boss bar goes as they show again', bossBar == null, 'still there')
+  }
   check('Joiner is back in Friend\'s tab list and world', await friend.until(() => listed(friend) && inWorld(friend), 5000), `listed ${listed(friend)}, in the world ${inWorld(friend)}`)
   // Minestom hides per viewer: staff (Joiner, with xvanish.see) still see a vanished player.
   // Sponge hides from everyone; Bukkit's and Fabric's staff are checked in their own scenarios.

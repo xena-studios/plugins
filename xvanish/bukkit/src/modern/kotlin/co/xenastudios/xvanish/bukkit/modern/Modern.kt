@@ -41,9 +41,15 @@ internal fun collidable(player: Player, collidable: Boolean) {
     player.isCollidable = collidable
 }
 
-/** 1.9 on: a boss bar for [player] alone, with [title] as `§` text. */
-internal fun bossBar(server: Server, player: Player, title: String): Any =
-    server.createBossBar(title, BarColor.PURPLE, BarStyle.SOLID).also { it.addPlayer(player) }
+/**
+ * 1.9 on: a boss bar for [player] alone, with [title] as `§` text, [color] and [style] by
+ * position in Bukkit's enums (the same order as xVanish's), [progress] from 0 to 1.
+ */
+internal fun bossBar(server: Server, player: Player, title: String, color: Int, style: Int, progress: Double): Any =
+    server.createBossBar(title, BarColor.values()[color], BarStyle.values()[style]).also {
+        it.progress = progress
+        it.addPlayer(player)
+    }
 
 internal fun removeBossBar(bar: Any) {
     (bar as BossBar).removeAll()

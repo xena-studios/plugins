@@ -804,6 +804,56 @@
             "defaultText": "true",
             "choices": [],
             "entries": []
+          },
+          {
+            "path": "while-vanished.boss-bar-color",
+            "type": "enum",
+            "comment": [
+              "The boss bar's colour: pink, blue, red, green, yellow, purple or white."
+            ],
+            "default": "purple",
+            "defaultText": "\"purple\"",
+            "choices": [
+              "pink",
+              "blue",
+              "red",
+              "green",
+              "yellow",
+              "purple",
+              "white"
+            ],
+            "entries": []
+          },
+          {
+            "path": "while-vanished.boss-bar-style",
+            "type": "enum",
+            "comment": [
+              "The boss bar's style: progress (one bar), or notched-6, notched-10, notched-12 or",
+              "notched-20 (that many segments)."
+            ],
+            "default": "progress",
+            "defaultText": "\"progress\"",
+            "choices": [
+              "progress",
+              "notched-6",
+              "notched-10",
+              "notched-12",
+              "notched-20"
+            ],
+            "entries": []
+          },
+          {
+            "path": "while-vanished.boss-bar-progress",
+            "type": "number",
+            "comment": [
+              "How full the boss bar is, from 0.0 (empty) to 1.0 (full)."
+            ],
+            "default": 1,
+            "defaultText": "1",
+            "choices": [],
+            "min": 0,
+            "max": 1,
+            "entries": []
           }
         ]
       },

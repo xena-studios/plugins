@@ -463,6 +463,7 @@ public class XVanishPlugin(
             fly = c[w.fly], nightVision = c[w.nightVision], noCollisions = c[XVanishConfig.noTrace.collisions], ignoreSleep = c[h.sleeping],
             noSpawning = c[h.mobSpawning], offLocatorBar = c[h.locatorBar],
             bossBar = if (c[w.bossBar]) texts.render(player, XVanishMessages.bossBar)?.takeIf { it.plain().isNotBlank() } else null,
+            bossBarColor = c[w.bossBarColor], bossBarStyle = c[w.bossBarStyle], bossBarProgress = c[w.bossBarProgress].toFloat(),
         )
     }
 

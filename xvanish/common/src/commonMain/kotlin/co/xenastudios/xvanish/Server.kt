@@ -94,7 +94,25 @@ public class Effects(
     public val offLocatorBar: Boolean,
     /** The boss bar's title in the player's language, or `null` for none. */
     public val bossBar: Component?,
+    /** The boss bar's colour (`while-vanished.boss-bar-color`). */
+    public val bossBarColor: BossBarColor = BossBarColor.PURPLE,
+    /** The boss bar's style (`while-vanished.boss-bar-style`). */
+    public val bossBarStyle: BossBarStyle = BossBarStyle.PROGRESS,
+    /** How full the boss bar is, from 0 to 1 (`while-vanished.boss-bar-progress`). */
+    public val bossBarProgress: Float = 1f,
 )
+
+/**
+ * A boss bar's colour. The same names, in the same order, as Minecraft's, Bukkit's and
+ * Adventure's, so an adapter maps one by name or by position.
+ */
+public enum class BossBarColor { PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE }
+
+/**
+ * A boss bar's style: one bar, or that many segments. In the same order as Minecraft's and
+ * Adventure's overlays (`NOTCHED_6`, ...) and Bukkit's styles (`SOLID`, `SEGMENTED_6`, ...).
+ */
+public enum class BossBarStyle { PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20 }
 
 /** What the adapters' listeners ask, from memory, on whichever thread their event is on. */
 public interface VanishView {

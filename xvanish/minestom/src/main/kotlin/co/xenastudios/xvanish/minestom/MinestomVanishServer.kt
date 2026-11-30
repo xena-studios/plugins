@@ -164,7 +164,7 @@ internal class MinestomVanishServer(private val platform: MinestomPlatform) : Va
             val vision = effects.nightVision && !p.hasEffect(PotionEffect.NIGHT_VISION)
             // No particles, no icon (no flags), for as long as the player stays vanished.
             if (vision) p.addEffect(Potion(PotionEffect.NIGHT_VISION, 0, Potion.INFINITE_DURATION, 0))
-            val bar = effects.bossBar?.let { BossBar.bossBar(MinestomRenderer.draw(it), 1f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS) }
+            val bar = effects.bossBar?.let { BossBar.bossBar(MinestomRenderer.draw(it), effects.bossBarProgress, BossBar.Color.valueOf(effects.bossBarColor.name), BossBar.Overlay.valueOf(effects.bossBarStyle.name)) }
             bar?.let(p::showBossBar)
             applied[p.uuid] = Applied(couldFly, vision, bar)
         }

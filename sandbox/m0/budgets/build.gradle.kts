@@ -29,7 +29,7 @@ dependencies {
     bukkitLib("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
     bukkitLib("org.jetbrains:annotations:13.0")
     cloudLib("org.incendo:cloud-paper:2.0.1")
-    cloudLib("net.kyori:adventure-text-minimessage:4.26.1")
+    cloudLib("net.kyori:adventure-text-minimessage:5.2.0")
     cloudLib("net.kyori:adventure-platform-bukkit:4.4.1")
     cloudLib("net.md-5:bungeecord-chat:1.16-R0.4") { isTransitive = false }
     spongeLib("org.spongepowered:spongeapi:17.0.0")

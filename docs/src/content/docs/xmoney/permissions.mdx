@@ -9,4 +9,6 @@ import Reference from "../../../components/reference/Reference.astro";
 
 `/balance`, `/pay` and `/baltop` are everyone's (a blank `permission` in the [config](/xmoney/configuration/)); seeing someone else's balance needs `xmoney.balance.others`. `/eco` needs `xmoney.eco` and the part's own (`xmoney.eco.give`, `.take`, `.set`, `.reset`, `.history`). Rename any command's in the config, or set one blank (`""`) to let everyone use it. On Fabric, LuckPerms and other permission mods answer through fabric-permissions-api, and on NeoForge and Forge through their permission API; without one, operators (level 2) have the operator permissions.
 
+`xmoney.baltop.exempt` leaves a player off `/baltop` and the top placeholders (see [Leaving players off /baltop](/xmoney/configuration/#leaving-players-off-baltop)). Nobody has it until it's given, operators included.
+
 <Reference plugin="xmoney" show="permissions" />

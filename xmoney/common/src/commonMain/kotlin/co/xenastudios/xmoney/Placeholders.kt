@@ -39,7 +39,7 @@ public class Placeholders(private val plugin: XMoneyPlugin) {
         val rest = name.removePrefix("top_")
         val rank = rest.substringBefore('_').toIntOrNull()?.takeIf { it in 1..100 } ?: return null
         val field = rest.substringAfter('_', "")
-        val entry = plugin.ledger?.accounts?.top(rank, 1)?.firstOrNull()
+        val entry = plugin.ranked()?.top(rank, 1)?.firstOrNull()
         return when {
             field == "name" -> entry?.account?.name ?: ""
             field.startsWith("balance") -> shown(format, field.removePrefix("balance"), entry?.balance ?: 0)

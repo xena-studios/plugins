@@ -25,6 +25,11 @@ public class Accounts {
     // max-balance can't overflow it.
     private var totalWhole = 0L
     private var totalPart = 0L
+    // What the players left off the top list hold, in units, under totals: a few accounts.
+    private var exemptUnits = 0L
+
+    /** Who's left off the top list, kept by `Exemptions`: an account added later is checked against it. */
+    internal val exemptIds = concurrentMap<PlayerRef, Unit>()
 
     /** The account, or `null`. Any thread. */
     public operator fun get(id: PlayerRef): Account? = byId[id]
@@ -70,16 +75,19 @@ public class Accounts {
                 }
             }
         }
+        // Under the names lock, as Exemptions changes who's left off: either it sees this account, or this sees it.
+        if (account.player && account.id in exemptIds) account.exempt = true
         byId[account.id] = account
         if (account.player) {
-            ranking.add(account.balance, account.id)
-            addTotal(account.balance)
+            if (!account.exempt) ranking.add(account.balance, account.id)
+            addTotal(account.balance, account.exempt)
         }
     }
 
-    private fun addTotal(units: Long) = locked(totals) {
+    private fun addTotal(units: Long, exempt: Boolean) = locked(totals) {
         totalWhole += units / Amount.ONE
         totalPart += units % Amount.ONE
+        if (exempt) exemptUnits += units
     }
 
     /** Sets a balance. Only under the account's lock. */
@@ -88,10 +96,41 @@ public class Accounts {
         if (before == balance) return
         account.balance = balance
         if (account.player && !account.gone) {
-            ranking.remove(before, account.id)
-            ranking.add(balance, account.id)
-            addTotal(balance - before)
+            if (!account.exempt) {
+                ranking.remove(before, account.id)
+                ranking.add(balance, account.id)
+            }
+            addTotal(balance - before, account.exempt)
         }
+    }
+
+    /**
+     * Takes [account] off the top list, or puts it back: `/baltop`'s exemptions. Its balance
+     * and the total don't change. Only under the account's lock.
+     */
+    internal fun exempt(account: Account, exempt: Boolean) {
+        if (account.exempt == exempt) return
+        account.exempt = exempt
+        if (!account.player || account.gone) return
+        if (exempt) ranking.remove(account.balance, account.id) else ranking.add(account.balance, account.id)
+        locked(totals) { exemptUnits += if (exempt) account.balance else -account.balance }
+    }
+
+    /** Who's [exemptIds] (under the names lock, so an account being added sees it), and the accounts there are of them now. */
+    internal fun exemptOnly(ids: Set<PlayerRef>): Pair<List<Account>, List<Account>> = locked(names) {
+        val off = ArrayList<Account>()
+        for (id in exemptIds.keys) {
+            if (id !in ids) {
+                exemptIds.remove(id)
+                byId[id]?.let { off += it }
+            }
+        }
+        val on = ArrayList<Account>()
+        for (id in ids) {
+            exemptIds[id] = Unit
+            byId[id]?.let { on += it }
+        }
+        on to off
     }
 
     /**
@@ -162,8 +201,8 @@ public class Accounts {
             if (name.isNotEmpty() && byName[key(name)] === account) byName.remove(key(name))
         }
         if (account.player && !account.gone) {
-            ranking.remove(account.balance, account.id)
-            addTotal(-account.balance)
+            if (!account.exempt) ranking.remove(account.balance, account.id)
+            addTotal(-account.balance, account.exempt)
         }
         account.gone = true
     }
@@ -183,15 +222,19 @@ public class Accounts {
         return out
     }
 
-    /** How many players are in the top list. */
+    /** How many players are in the top list: those left off it aren't. */
     public val ranked: Int get() = ranking.size
 
     /** How many accounts there are. */
     public val size: Int get() = byId.size
 
     /** Every player's balance added up, in units, or [Long.MAX_VALUE] if that's more than a long holds. */
-    public fun total(): Long = locked(totals) {
-        if (totalWhole > (Long.MAX_VALUE - maxOf(0, totalPart)) / Amount.ONE) Long.MAX_VALUE else totalWhole * Amount.ONE + totalPart
+    public fun total(): Long = total(true)
+
+    /** [total], or without the players left off the top list unless [withExempt]. */
+    public fun total(withExempt: Boolean): Long = locked(totals) {
+        val all = if (totalWhole > (Long.MAX_VALUE - maxOf(0, totalPart)) / Amount.ONE) Long.MAX_VALUE else totalWhole * Amount.ONE + totalPart
+        if (withExempt || all == Long.MAX_VALUE) all else maxOf(0, all - exemptUnits)
     }
 
     /** Every account, for imports and tests. Weakly consistent. */

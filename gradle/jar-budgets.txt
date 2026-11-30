@@ -153,11 +153,12 @@
 # VaultUnlocked's API 25 KiB, kept whole and unrelocated so plugins find it, their LGPL and GPL texts
 # 15 KiB, seven translations 17 KiB and bStats 9 KiB. Line: size + about 10%.
 :xmoney:bukkit 838
-# On Fabric, 605-635 KiB, shrunk before Loom remaps it, its core relocated (xena.fabric-mod): the same
-# core, ledger and commands without Vault's API, with its Common Economy API provider; lines size + 5%.
-:core:platform-fabric:xmoney:1.20.1 630
-:core:platform-fabric:xmoney:1.21.11 632
-:core:platform-fabric:xmoney:26.3 662
+# On Fabric, 629-658 KiB (2026-11-30, with /baltop's exemptions, #405), shrunk before Loom remaps it, its
+# core relocated (xena.fabric-mod): the same core, ledger and commands without Vault's API, with its
+# Common Economy API provider; lines size + 5%.
+:core:platform-fabric:xmoney:1.20.1 662
+:core:platform-fabric:xmoney:1.21.11 660
+:core:platform-fabric:xmoney:26.3 690
 # On Sponge, 986 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xmoney:sponge 1090

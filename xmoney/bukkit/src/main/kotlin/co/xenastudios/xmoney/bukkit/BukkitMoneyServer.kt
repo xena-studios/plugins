@@ -66,6 +66,8 @@ internal class BukkitMoneyServer(private val platform: BukkitPlatform, private v
 
     override fun cachedName(player: PlayerRef): String? = player.online(bukkit)?.name ?: cache[player]?.name
 
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = player.online(bukkit)?.hasPermission(node) == true
+
     /** Whether the caller is on one of the server's game threads (the main thread, or a Folia region's). */
     fun isServerThread(): Boolean = Bukkit.isPrimaryThread()
 }

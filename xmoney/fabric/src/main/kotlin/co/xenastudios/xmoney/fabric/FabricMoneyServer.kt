@@ -33,4 +33,6 @@ internal class FabricMoneyServer(private val platform: FabricPlatform, private v
     }
 
     override fun cachedName(player: PlayerRef): String? = platform.server?.player(player)?.scoreboardName ?: cache[player]?.name
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = platform.server?.player(player)?.let { platform.permissions.has(it, node) } == true
 }

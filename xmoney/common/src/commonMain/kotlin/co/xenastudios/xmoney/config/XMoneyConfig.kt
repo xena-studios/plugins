@@ -145,6 +145,17 @@ public object XMoneyConfig : ConfigSchema(
         "/baltop [page]: the richest players.",
     ) {
         public val perPage: ConfigKey<Int> = int("per-page", 10, min = 1, max = 50)
+        public val exempt: ConfigKey<List<String>> = stringList(
+            "exempt", emptyList(),
+            "Players left off /baltop, the top placeholders and the API's top list, by name or",
+            "uuid, whatever their permissions: for accounts that never join, such as old staff",
+            "or test accounts. Players with xmoney.baltop.exempt are left off too, remembered in",
+            "baltop-exempt.txt in this folder once they've joined with it.",
+        )
+        public val exemptInTotal: ConfigKey<Boolean> = boolean(
+            "exempt-in-total", true,
+            "Whether the total above /baltop still counts the money of the players left off it.",
+        )
     }
 
     /** `ledger:` */

@@ -324,6 +324,7 @@ public class XMoneyPlugin(
         val db = database ?: return pendingOf(Unit)
         database = null
         ledger = null
+        madeExemptions = null
         return db.close()
     }
 
@@ -341,6 +342,8 @@ public class XMoneyPlugin(
         warnings += registrar?.sync(dispatcher).orEmpty() + commands.warnings
         warnings.forEach(log::warn)
         problems = loaded.problems + warnings
+        // The config's list of players left off the top list may have changed.
+        madeExemptions?.apply()
         updates?.apply(updateSettings)
         return problems
     }
@@ -381,10 +384,33 @@ public class XMoneyPlugin(
 
     // ---- players ----
 
-    /** [player] joined as [name]: their account, made with the starting balance if it's their first time. */
+    /**
+     * [player] joined as [name]: their account, made with the starting balance if it's their
+     * first time, and whether they're left off the top list (`xmoney.baltop.exempt`) remembered.
+     * On their thread.
+     */
     public fun joined(player: PlayerRef, name: String) {
-        ledger?.open(player, name, compiled.start)
+        val ledger = ledger ?: return
+        ledger.open(player, name, compiled.start)
+        exemptions(ledger).joined(player, name, server.hasPermission(player, permissions.baltopExempt.node))
     }
+
+    // Made on first use, once the ledger runs: not as the server starts.
+    @Volatile
+    private var madeExemptions: Exemptions? = null
+
+    private fun exemptions(ledger: Ledger): Exemptions =
+        madeExemptions ?: locked(this) { madeExemptions ?: Exemptions(this, ledger.accounts).also { madeExemptions = it } }
+
+    /** The accounts, for a top list: who's left off it worked out first. `null` before the ledger runs. */
+    internal fun ranked(): co.xenastudios.xmoney.ledger.Accounts? {
+        val ledger = ledger ?: return null
+        exemptions(ledger)
+        return ledger.accounts
+    }
+
+    /** Who's remembered as left off the top list (`baltop-exempt.txt`), for tests and `/xmoney forget`. */
+    internal fun exemptionsOrNull(): Exemptions? = madeExemptions
 
     // ---- money, for the commands, Vault and the API ----
 

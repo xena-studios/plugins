@@ -27,7 +27,7 @@ dependencies {
     r8("com.android.tools:r8:9.5.33")
     bukkitLib("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT")
     bukkitLib("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
-    bukkitLib("org.jetbrains:annotations:13.0")
+    bukkitLib("org.jetbrains:annotations:26.1.0")
     cloudLib("org.incendo:cloud-paper:2.0.1")
     cloudLib("net.kyori:adventure-text-minimessage:4.26.1")
     cloudLib("net.kyori:adventure-platform-bukkit:4.4.1")

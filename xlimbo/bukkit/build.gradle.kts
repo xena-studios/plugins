@@ -132,6 +132,8 @@ xenaRelease {
     hangarId = "xLimbo"
     // voxel.shop/product/10709
     voxelId = 10709
+    // CurseForge (decisions/2026-11-29-curseforge-projects.md): its projects, by id.
+    curseForgeBukkitId = 1841090
     jar("bukkit") {
         platform = ReleasePlatform.PAPER
         file = tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }

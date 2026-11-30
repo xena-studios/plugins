@@ -158,8 +158,10 @@ xenaRelease {
     hangarId = "xTeleport"
     // voxel.shop/product/10712
     voxelId = 10712
-    // CurseForge: no projects yet (ROADMAP.md, the store table). Set curseForgeBukkitId and
-    // curseForgeModsId once they exist; until then the release skips CurseForge.
+    // CurseForge (decisions/2026-11-29-curseforge-projects.md): its projects, by id.
+    curseForgeBukkitId = 1841084
+    curseForgeModsId = 1841096
+    curseForgeHytaleId = 1841106
     jar("bukkit") {
         platform = ReleasePlatform.BUKKIT
         file = tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }
@@ -180,10 +182,9 @@ xenaRelease {
         minecraft("1.16.5")
         java = 8
     }
-    // To CurseForge's Hytale project once it exists: set curseForgeHytaleId = <its id> above. Until
-    // then a dry run prints the upload and a real release skips it. Its game version is the Hytale
+    // To CurseForge's Hytale project (curseForgeHytaleId above). Its game version is the Hytale
     // release the jar is built against (gradle/libs.versions.toml), as CurseForge's Hytale versions
-    // name it: check it with a dry run that has CURSEFORGE_TOKEN set before the first release.
+    // name it; the release's dry run looks it up with CURSEFORGE_TOKEN.
     jar("hytale") {
         platform = ReleasePlatform.HYTALE
         file = hytaleJar

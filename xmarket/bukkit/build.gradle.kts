@@ -150,7 +150,10 @@ xenaRelease {
     displayName = "xMarket"
     folia = true
     modrinthId = "xmarket"
-    // No Hangar, voxel.shop or CurseForge projects yet: a new plugin's are made before its first
+    // CurseForge (decisions/2026-11-29-curseforge-projects.md): its projects, by id.
+    curseForgeBukkitId = 1841160
+    curseForgeModsId = 1841163
+    // No Hangar or voxel.shop projects yet: a new plugin's are made before its first
     // release (CONTRIBUTING.md, Hangar and voxel.shop). Until their ids are here, the release skips them.
     jar("bukkit") {
         platform = ReleasePlatform.BUKKIT

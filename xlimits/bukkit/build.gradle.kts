@@ -142,9 +142,12 @@ xenaRelease {
     displayName = "xLimits"
     folia = true
     // A new plugin: its Modrinth slug, reserved as a draft (docs/src/data/modrinth.json once
-    // it's published). Hangar, voxel.shop and CurseForge have no project yet, so the release
+    // it's published). Hangar and voxel.shop have no project yet, so the release
     // skips them until their ids are set here.
     modrinthId = "xlimits"
+    // CurseForge (decisions/2026-11-29-curseforge-projects.md): its projects, by id.
+    curseForgeBukkitId = 1841161
+    curseForgeModsId = 1841164
     jar("bukkit") {
         platform = ReleasePlatform.BUKKIT
         file = tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }

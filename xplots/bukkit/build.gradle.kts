@@ -153,8 +153,9 @@ xenaRelease {
     hangarId = "xPlots"
     // voxel.shop/product/10711
     voxelId = 10711
-    // CurseForge: no projects yet (ROADMAP.md, the store table). Set curseForgeBukkitId and
-    // curseForgeModsId once they exist; until then the release skips CurseForge.
+    // CurseForge (decisions/2026-11-29-curseforge-projects.md): its projects, by id.
+    curseForgeBukkitId = 1841089
+    curseForgeModsId = 1841101
     jar("bukkit") {
         platform = ReleasePlatform.BUKKIT
         file = tasks.named<co.xenastudios.gradle.R8Shrink>("shrinkJar").flatMap { it.outputJar }

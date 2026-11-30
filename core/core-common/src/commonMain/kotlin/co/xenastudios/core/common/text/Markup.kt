@@ -20,6 +20,12 @@ import kotlin.concurrent.Volatile
  *   `<has_next>...</has_next>` for a part shown or not.
  *
  * Every tag closes with `</name>` or `</>`, or at the end. `\<` is a `<` that starts no tag.
+ *
+ * Text an owner writes (config and `lang/` files) is parsed with `legacy = true`, which also
+ * reads the `&` codes other plugins use, mixed freely with the tags: `&c` (`&0`-`&f`, a colour,
+ * which ends the `&` styles before it, as in Minecraft), `&l`, `&o`, `&n`, `&m`, `&k` (styles),
+ * `&r` (as `<reset>`), `&#RRGGBB` and `&x&R&R&G&G&B&B` (hex colours); `§` as well as `&`.
+ * `\&` is an `&` that starts no code. Text a player types is never parsed that way.
  * A tag it doesn't know stays as text, as in MiniMessage, so a typo shows up instead of
  * vanishing; so does a placeholder [render] isn't given, and a tag that would be open inside
  * more than 50 others (a placeholder there is still filled in, but can't hold a part shown or
@@ -64,7 +70,83 @@ public class Markup private constructor(
          * built-in ones. A tag of the caller's wins over a built-in one of the same name.
          */
         public fun parse(input: String, tags: Map<String, MarkupTag> = emptyMap()): Markup =
-            if (input.isEmpty()) EMPTY else Markup(input, Parser(tags).parse(input, 0))
+            parse(input, tags, legacy = false)
+
+        /**
+         * Parses [input] as [parse] does; with [legacy], also reading `&` colour codes (`&c`,
+         * `&l`, `&#RRGGBB`, `&x&R&R&G&G&B&B`), as an owner's config and `lang/` files are read.
+         * Never for text a player typed: there `&c` stays `&c`.
+         */
+        public fun parse(input: String, tags: Map<String, MarkupTag>, legacy: Boolean): Markup =
+            if (input.isEmpty()) EMPTY else Markup(input, Parser(tags, legacy).parse(input, 0))
+
+        /** Whether [text] has any `&` (or `§`) code that [parse] with `legacy` reads. */
+        public fun hasLegacyCodes(text: String): Boolean {
+            var i = text.indexOfAny(LEGACY_MARKS)
+            while (i >= 0) {
+                if (legacyCode(text, i) != null) return true
+                i = text.indexOfAny(LEGACY_MARKS, i + 1)
+            }
+            return false
+        }
+
+        private val LEGACY_MARKS = charArrayOf('&', '\u00A7')
+
+        // Minecraft's colour codes, 0 to f, by the names markup gives them.
+        private val LEGACY_COLORS = listOf(
+            "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray",
+            "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow", "white",
+        )
+
+        private fun hexDigit(c: Char): Int = when (c) {
+            in '0'..'9' -> c - '0'
+            in 'a'..'f' -> c - 'a' + 10
+            in 'A'..'F' -> c - 'A' + 10
+            else -> -1
+        }
+
+        /** The `&` code starting at [at] (an `&` or `§`), or `null` if none starts there. */
+        internal fun legacyCode(s: String, at: Int): LegacyCode? {
+            val mark = s[at]
+            if (mark != '&' && mark != '\u00A7' || at + 1 >= s.length) return null
+            val code = s[at + 1]
+            // &#RRGGBB
+            if (code == '#' && at + 8 <= s.length) {
+                var rgb = 0
+                for (k in at + 2 until at + 8) {
+                    val d = hexDigit(s[k])
+                    if (d < 0) return null
+                    rgb = rgb * 16 + d
+                }
+                return LegacyCode(8, LegacyCode.Kind.COLOR, TextColor(rgb), TextColor(rgb).hex())
+            }
+            // &x&R&R&G&G&B&B, Bukkit's own hex form
+            if ((code == 'x' || code == 'X') && at + 14 <= s.length) {
+                var rgb = 0
+                for (k in 0 until 6) {
+                    if (s[at + 2 + 2 * k] != mark) return null
+                    val d = hexDigit(s[at + 3 + 2 * k])
+                    if (d < 0) return null
+                    rgb = rgb * 16 + d
+                }
+                return LegacyCode(14, LegacyCode.Kind.COLOR, TextColor(rgb), TextColor(rgb).hex())
+            }
+            val digit = hexDigit(code)
+            if (digit >= 0) {
+                val name = LEGACY_COLORS[digit]
+                return LegacyCode(2, LegacyCode.Kind.COLOR, TextColor.NAMED.getValue(name), name)
+            }
+            val decoration = when (code) {
+                'k', 'K' -> "obfuscated"
+                'l', 'L' -> "bold"
+                'm', 'M' -> "strikethrough"
+                'n', 'N' -> "underlined"
+                'o', 'O' -> "italic"
+                'r', 'R' -> return LegacyCode(2, LegacyCode.Kind.RESET, null, "reset")
+                else -> return null
+            }
+            return LegacyCode(2, LegacyCode.Kind.DECORATION, null, decoration)
+        }
 
         /** [text] escaped so [parse] shows it as it is: a player's name or chat, say. */
         public fun escape(text: String): String {
@@ -219,7 +301,12 @@ public class Markup private constructor(
         }
     }
 
-    private class Parser(private val tags: Map<String, MarkupTag>) {
+    /** An `&` code: [length] characters, read as the tag [name]. */
+    internal class LegacyCode(val length: Int, val kind: Kind, val color: TextColor?, val name: String) {
+        enum class Kind { COLOR, DECORATION, RESET }
+    }
+
+    private class Parser(private val tags: Map<String, MarkupTag>, private val legacy: Boolean) {
 
         private class Frame(
             val kind: Kind,
@@ -229,6 +316,8 @@ public class Markup private constructor(
             val hover: List<Node>? = null,
             val colors: List<TextColor> = emptyList(),
             val raw: String = "",
+            // Opened by an `&` code, so the next colour code ends it.
+            val fromCode: Boolean = false,
         ) {
             val children = ArrayList<Node>()
         }
@@ -254,6 +343,40 @@ public class Markup private constructor(
                     text.append(input[i + 1])
                     i += 2
                     continue
+                }
+                if (legacy) {
+                    if (c == '\\' && i + 1 < input.length && (input[i + 1] == '&' || input[i + 1] == '\u00A7')) {
+                        text.append(input[i + 1])
+                        i += 2
+                        continue
+                    }
+                    val code = if (c == '&' || c == '\u00A7') legacyCode(input, i) else null
+                    if (code != null) {
+                        val raw = input.substring(i, i + code.length)
+                        i += code.length
+                        when (code.kind) {
+                            LegacyCode.Kind.RESET -> {
+                                flush()
+                                while (stack.size > 1) closeTop(stack, explicit = false)
+                            }
+                            LegacyCode.Kind.COLOR -> {
+                                flush()
+                                // A colour ends the `&` colour and styles before it, as in Minecraft:
+                                // `&l&c` is red, not bold. Only those right on top: a tag written
+                                // after them stays open.
+                                while (stack.size > 1 && stack.last().fromCode) closeTop(stack, explicit = false)
+                                if (stack.size > MAX_NESTING) text.append(raw)
+                                else stack.addLast(Frame(Kind.STYLE, code.name, Style(color = code.color), fromCode = true))
+                            }
+                            LegacyCode.Kind.DECORATION ->
+                                if (stack.size > MAX_NESTING) text.append(raw)
+                                else {
+                                    flush()
+                                    stack.addLast(Frame(Kind.STYLE, code.name, decoration(code.name, true)!!, fromCode = true))
+                                }
+                        }
+                        continue
+                    }
                 }
                 val end = if (c == '<') tagEnd(input, i + 1) else -1
                 if (end < 0) {

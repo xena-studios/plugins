@@ -22,6 +22,25 @@ Combine them freely. A clickable, underlined link with a tooltip, as xUtilities'
 message: "<prefix>Join our Discord: <click:open_url:'https://discord.gg/example'><hover:show_text:'<gray>Click to open'><highlight><underlined>discord.gg/example"
 ```
 
+## Colour codes
+
+Coming from another plugin? The `&` codes it took work too, in every config and `lang/` file, mixed freely with the tags:
+
+| You write | It's read as |
+| --- | --- |
+| `&0` to `&9`, `&a` to `&f` | the sixteen colours: `&c` is `<red>`, `&7` is `<gray>`, `&a` is `<green>` |
+| `&l` `&o` `&n` `&m` `&k` | `<bold>` `<italic>` `<underlined>` `<strikethrough>` `<obfuscated>` |
+| `&r` | `<reset>`: back to plain |
+| `&#B48CFF` or `&x&B&4&8&C&F&F` | `<#B48CFF>`, any hex colour |
+
+As in Minecraft, a colour code ends the `&` colour and styles before it: `&l&c` is red, not bold, so put the colour first (`&c&l`). Codes work in either case (`&C`), `§` works as well as `&`, and an `&` that starts no code (`Tom & Jerry`) is shown as it is. Write `\&c` to show `&c` itself (`\\&c` inside "double quotes", where YAML reads the backslash first).
+
+```yaml
+message: "&8[&#B48CFFShop&8] &7You bought <highlight><item></highlight> for &a<price>&7."
+```
+
+Codes are read only in what you write in the config and `lang/` files. What players type (chat, `/msg`, a ban's reason) and the placeholders filled in with it are never read as codes, so a player's `&c` stays `&c`.
+
 ## The theme
 
 Every plugin's config starts with a `theme`: the look its messages share.

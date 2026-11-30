@@ -40,7 +40,7 @@ public fun Texts.prefixed(language: Language, message: MessageKey, before: Messa
     if (text.isBlank()) return null
     val extra = t.text(before, language)
     val combined = if (text.startsWith(PREFIX)) PREFIX + extra + text.substring(PREFIX.length) else extra + text
-    val markup = co.xenastudios.core.common.text.Markup.parse(combined, t.theme.tags)
+    val markup = co.xenastudios.core.common.text.Markup.parse(combined, t.theme.tags, legacy = true)
     return t.theme.chat(markup.render(fill(placeholders, language)))
 }
 

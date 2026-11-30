@@ -58,12 +58,12 @@ public abstract class ConfigType<T : Any> {
         /** A length of time as [Durations] reads it (`30s`, `1h30m`), written exactly by [Durations.write]. */
         public val DURATION: ConfigType<Duration> = Builtin(K_DURATION, "duration", plain = false)
 
-        /** A message in our markup, parsed once with the theme's tags ([ConfigContext.markupTags]). */
+        /** A message in our markup, parsed once with the theme's tags ([ConfigContext.markupTags]), `&` codes read too. */
         public val MARKUP: ConfigType<Markup> = object : ConfigType<Markup>() {
             override val name: String get() = "markup"
             override fun empty(): Markup = Markup.EMPTY
             override fun decode(node: YamlNode, context: ConfigContext): Outcome<Markup, String> = when (node) {
-                is YamlNode.Scalar -> Outcome.Ok(Markup.parse(node.content, context.markupTags))
+                is YamlNode.Scalar -> Outcome.Ok(Markup.parse(node.content, context.markupTags, legacy = true))
                 else -> Outcome.Err(SINGLE)
             }
             override fun encode(value: Markup): YamlNode = YamlNode.Scalar(value.source)

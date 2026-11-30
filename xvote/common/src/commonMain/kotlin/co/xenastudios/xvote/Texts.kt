@@ -90,7 +90,7 @@ public class Texts(private val languages: LanguageSource, internal val server: V
     public fun owners(markup: String, placeholders: Map<String, Placeholder>): Component? {
         if (markup.isBlank()) return null
         val theme = translations.theme
-        return theme.chat(Markup.parse(markup, theme.tags).render(placeholders))
+        return theme.chat(Markup.parse(markup, theme.tags, legacy = true).render(placeholders))
     }
 
     private fun fill(placeholders: List<Pair<String, Any>>, language: Language): Map<String, Placeholder> {

@@ -15,6 +15,7 @@ The rewrite: the same commands, parameters, permissions, settings and history as
 - **`/xrewind debug`** writes a report to share when asking for help, and **`/xrewind forget <player>`** deletes a player's chat, commands, joins and quits: see [Privacy](https://plugins.xenastudios.co/xrewind/privacy/).
 - **Replies in each staff member's language**: English, German, Spanish, French, Brazilian Portuguese, Russian, Polish or Simplified Chinese.
 - **The CoreProtect import reads with a driver of its own** on a server that has none.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Upgrading from 1.x
 

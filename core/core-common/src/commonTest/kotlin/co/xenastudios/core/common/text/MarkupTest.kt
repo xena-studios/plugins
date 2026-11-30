@@ -342,4 +342,93 @@ class MarkupTest {
         val bold = Markup.parse("<b>".repeat(Markup.MAX_NESTING) + "x").render()
         assertEquals(listOf("x" to Style(bold = true)), bold.runs())
     }
+
+    private fun legacy(input: String, vararg placeholders: Pair<String, Placeholder>) =
+        Markup.parse(input, theme, legacy = true).render(*placeholders)
+
+    @Test
+    fun legacyCodesAreOnlyReadWhenAsked() {
+        // Text a player types is parsed without `legacy`: `&c` stays `&c`.
+        assertEquals(listOf("&cHi &#ff0000x" to Style.EMPTY), render("&cHi &#ff0000x").runs())
+        assertEquals(Style(color = red), legacy("&cHi").styleOf("Hi"))
+    }
+
+    @Test
+    fun readsEveryLegacyColourAndStyle() {
+        val names = listOf(
+            "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray",
+            "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow", "white",
+        )
+        for ((i, name) in names.withIndex()) {
+            val code = i.toString(16)
+            assertEquals(TextColor.NAMED[name], legacy("&${code}x").styleOf("x").color, "&$code")
+            assertEquals(TextColor.NAMED[name], legacy("&${code.uppercase()}x").styleOf("x").color, "&${code.uppercase()}")
+        }
+        assertEquals(Style(obfuscated = true), legacy("&kx").styleOf("x"))
+        assertEquals(Style(bold = true), legacy("&lx").styleOf("x"))
+        assertEquals(Style(strikethrough = true), legacy("&mx").styleOf("x"))
+        assertEquals(Style(underlined = true), legacy("&nx").styleOf("x"))
+        assertEquals(Style(italic = true), legacy("&ox").styleOf("x"))
+        assertEquals(Style(bold = true), legacy("&Lx").styleOf("x"))
+        assertEquals(Style(color = red), legacy("\u00A7cx").styleOf("x"))
+    }
+
+    @Test
+    fun readsLegacyHexColours() {
+        assertEquals(TextColor(0xB48CFF), legacy("&#B48CFFx").styleOf("x").color)
+        assertEquals(TextColor(0xB48CFF), legacy("&#b48cffx").styleOf("x").color)
+        assertEquals(TextColor(0xB48CFF), legacy("&x&B&4&8&C&F&Fx").styleOf("x").color)
+        assertEquals(TextColor(0xB48CFF), legacy("\u00A7x\u00A7B\u00A74\u00A78\u00A7C\u00A7F\u00A7Fx").styleOf("x").color)
+        // Not a whole code: left as it is.
+        assertEquals("&#B48Cx", legacy("&#B48Cx").plain())
+        // A short &x is no hex colour, though its &B and &4 are colours.
+        assertEquals("&xx", legacy("&x&B&4x").plain())
+        assertEquals("&#GGGGGGx", legacy("&#GGGGGGx").plain())
+    }
+
+    @Test
+    fun aLegacyColourEndsTheCodesBeforeIt() {
+        val c = legacy("&c&lBold red &aplain green &l&nbold underlined")
+        assertEquals(Style(color = red, bold = true), c.styleOf("Bold red "))
+        assertEquals(Style(color = TextColor.NAMED["green"]), c.styleOf("plain green "))
+        assertEquals(Style(color = TextColor.NAMED["green"], bold = true, underlined = true), c.styleOf("bold underlined"))
+        // &l&c is red only, as in Minecraft.
+        assertEquals(Style(color = red), legacy("&l&cx").styleOf("x"))
+        // &r ends everything.
+        assertEquals(Style.EMPTY, legacy("&c&lHi &rthere").styleOf("there"))
+    }
+
+    @Test
+    fun legacyCodesMixWithTags() {
+        val c = legacy("<prefix>&cRed <highlight>name</highlight> &#5EE08Agreen <bold>bold &cred bold</bold> red")
+        assertEquals("» Red name green bold red bold red", c.plain())
+        assertEquals(Style(color = red), c.styleOf("Red "))
+        assertEquals(Style(color = purple), c.styleOf("name"))
+        assertEquals(Style(color = green), c.styleOf("green "))
+        assertEquals(Style(color = green, bold = true), c.styleOf("bold "))
+        assertEquals(Style(color = red, bold = true), c.styleOf("red bold"))
+        // A tag written after a code stays open through the next code.
+        assertEquals(Style(color = green), c.styleOf(" red"))
+        // In a hover and around placeholders too.
+        val hover = legacy("<hover:show_text:'&aGo'>&chere").all().firstNotNullOf { it.style.hover }
+        assertEquals(Style(color = TextColor.NAMED["green"]), hover.styleOf("Go"))
+        val filled = legacy("&e<player> &7joined", "player" to text("Steve"))
+        assertEquals(Style(color = TextColor.NAMED["yellow"]), filled.styleOf("Steve"))
+        assertEquals(Style(color = gray), filled.styleOf("joined"))
+        val section = legacy("&7a<more>&a b</more>", "more" to Placeholder.section(true))
+        assertEquals(Style(color = TextColor.NAMED["green"]), section.styleOf(" b"))
+    }
+
+    @Test
+    fun legacyLeavesOtherAmpersandsAlone() {
+        assertEquals("Tom & Jerry &z &", legacy("Tom & Jerry &z &").plain())
+        assertEquals("&c is red", legacy("\\&c is red").plain())
+        assertEquals(Style.EMPTY, legacy("\\&cx").styleOf("&cx"))
+        // Past the nesting limit a code stays as text, and parsing never throws.
+        val deep = legacy("&l".repeat(Markup.MAX_NESTING + 5) + "x")
+        assertTrue(deep.plain().endsWith("&lx"))
+        assertTrue(Markup.hasLegacyCodes("hi &aGreen"))
+        assertTrue(Markup.hasLegacyCodes("&x&1&2&3&4&5&6x"))
+        assertTrue(!Markup.hasLegacyCodes("Tom & Jerry &z"))
+    }
 }

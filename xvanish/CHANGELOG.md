@@ -23,3 +23,4 @@ The first release: vanish for staff on **Paper, Folia, Spigot and CraftBukkit fr
 - **Switching:** `/xvanish import supervanish` and `premiumvanish`, and their `sv.*` and `pv.*` permissions honoured on request, their layered `sv.use.level<n>` and `sv.see.level<n>` among them.
 - `/xvanish reload`, `debug` and `forget`.
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Bukkit, Sponge and Hytale, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).

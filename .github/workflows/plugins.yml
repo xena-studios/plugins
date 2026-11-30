@@ -77,7 +77,7 @@ jobs:
       # Caches Gradle's dependencies, its build cache and, with the GRADLE_ENCRYPTION_KEY secret,
       # the configuration cache (encrypted, since it can hold the build's environment), saved
       # from main and read by pull requests. There's no remote build cache yet (DECISIONS.md).
-      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # Compiles, runs the tests, and fails any R8-shrunk jar over its size budget in

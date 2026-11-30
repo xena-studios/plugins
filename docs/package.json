@@ -2,7 +2,7 @@
   "name": "xena-plugin-docs",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.16.1",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "vite dev",
     "check": "fumadocs-mdx && tsc --noEmit",
@@ -37,16 +37,16 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
-    "@types/estree": "1.0.9",
+    "@types/estree": "1.0.11",
     "@types/estree-jsx": "1.0.5",
     "@types/hast": "3.0.5",
     "@types/mdast": "4.0.4",
     "@types/mdx": "2.0.14",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
-    "mdast-util-directive": "3.1.1",
+    "mdast-util-directive": "3.2.1",
     "mdast-util-mdx-jsx": "3.2.2",
     "mdast-util-mdxjs-esm": "2.0.1",
     "pagefind": "1.6.0",
@@ -54,6 +54,6 @@
     "typescript": "7.0.2",
     "vfile": "6.0.3",
     "vite": "8.4.0",
-    "wrangler": "4.152.0"
+    "wrangler": "4.168.0"
   }
 }

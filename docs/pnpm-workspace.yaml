@@ -13,4 +13,4 @@ minimumReleaseAgeExclude:
   - postcss@8.5.34
 
 overrides:
-  'undici@>=7.0.0 <7.30.1': 7.30.1
+  'undici@>=7.0.0 <7.30.1': 7.30.2

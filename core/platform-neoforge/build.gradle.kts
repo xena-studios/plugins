@@ -85,7 +85,7 @@ if (forge) {
         }
     }
     dependencies {
-        "annotationProcessor"("org.spongepowered:mixin:0.8.5:processor")
+        "annotationProcessor"("org.spongepowered:mixin:0.8.7:processor")
     }
     val mixin = extensions.getByType<net.neoforged.moddevgradle.legacyforge.dsl.MixinExtension>()
     mixin.add(sourceSets.main.get(), "xena-world.refmap.json")

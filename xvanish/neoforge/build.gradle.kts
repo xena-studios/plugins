@@ -36,7 +36,7 @@ if (forge) {
             content { includeGroup("org.spongepowered") }
         }
     }
-    dependencies { "annotationProcessor"("org.spongepowered:mixin:0.8.5:processor") }
+    dependencies { "annotationProcessor"("org.spongepowered:mixin:0.8.7:processor") }
     extensions.getByType<net.neoforged.moddevgradle.legacyforge.dsl.MixinExtension>().add(sourceSets.main.get(), "xvanish.refmap.json")
 }
 

@@ -58,7 +58,7 @@ pmd = "7.29.0"
 snakeyaml-engine-kmp = "5.0.0"
 # Reads each API's class files for its signature check (build-logic), as NeoSkript does.
 asm = "9.11.1"
-jetbrains-annotations = "26.0.2"
+jetbrains-annotations = "26.1.0"
 # The text APIs core-jvm draws messages to, compile-only: servers ship their own. Adventure
 # 4.7.0 is what Paper 1.16.5 bundles, the oldest Adventure the renderer meets, so nothing
 # newer can be called by accident. Spigot 1.8.8's bungeecord-chat (1.8-SNAPSHOT) is in no
@@ -95,7 +95,7 @@ hytale-server = "0.7.7"
 # oldest line) ships, so nothing newer is called.
 brigadier = "1.1.8"
 # What Velocity and Minecraft (1.18 on) log through, compile-only (core-jvm's Slf4jLog).
-slf4j = "2.0.17"
+slf4j = "2.0.20"
 # Shrinks the rewrite's jars (xena.r8), the version M0 proved on the spike jars. From Google's
 # Maven repository, which settings.gradle.kts lists for it alone.
 r8 = "9.5.33"

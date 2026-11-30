@@ -25,6 +25,7 @@ The rewrite: the same commands, permissions, settings, remotes and repository as
 - **The command-line restore runs on Java 8** and newer, and restores a Fabric, NeoForge or Forge server's backups too.
 - **A backup during a download or a save leaves the unfinished file out.** A library a plugin is still downloading (`*.part`) or a file being saved (`.<name>.<random>.tmp`) is never backed up, and a file that goes away or keeps changing while it's read is left out of that backup with a note in the console, keeping its copy from the last backup if there is one; the next backup reads it again. Before, it could be copied mid-write with a warning.
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Upgrading from 1.x
 

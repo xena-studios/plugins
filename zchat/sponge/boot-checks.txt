@@ -12,6 +12,10 @@ expect: No player called Nobody is online.
 run: reply hi
 expect: You have nobody to reply to.
 
+# The console may use selectors (Sponge's); with nobody online none match.
+run: msg @a[distance=..10] hi
+expect: No player called @a[distance=..10] is online.
+
 run: mutechat
 expect: Chat has been muted by CONSOLE.
 run: mutechat

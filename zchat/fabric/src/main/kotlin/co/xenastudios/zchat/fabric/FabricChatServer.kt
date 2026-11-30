@@ -1,12 +1,17 @@
 package co.xenastudios.zchat.fabric
 
 import co.xenastudios.core.api.PlayerRef
+import co.xenastudios.core.common.command.CommandSource
 import co.xenastudios.core.common.config.Sound
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.fabric.FabricPlatform
 import co.xenastudios.core.fabric.MinecraftRenderer
 import co.xenastudios.core.fabric.player
+import co.xenastudios.core.fabric.ref
 import co.xenastudios.zchat.ChatServer
+import com.mojang.brigadier.StringReader
+import com.mojang.brigadier.exceptions.CommandSyntaxException
+import net.minecraft.commands.arguments.selector.EntitySelectorParser
 import net.minecraft.core.Holder
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.server.level.ServerPlayer
@@ -51,5 +56,24 @@ internal class FabricChatServer(private val platform: FabricPlatform) : ChatServ
         val id = Identifier.tryParse(sound.name) ?: return
         val event = SoundEvent.createVariableRangeEvent(id)
         p.connection.send(ClientboundSoundPacket(Holder.direct(event), SoundSource.PLAYERS, p.x, p.y, p.z, sound.volume, sound.pitch, p.random.nextLong()))
+    }
+
+    // As Minecraft's /msg reads one: as the player, console or command block that ran the
+    // command, and allowed to use selectors, since zChat checked minecraft.command.selector
+    // (an operator's by default, or a permission mod's grant) before asking.
+    override fun select(source: CommandSource, selector: String): List<PlayerRef>? {
+        val stack = platform.commands.minecraft(source) ?: return null
+        val reader = StringReader(selector)
+        try {
+            val parsed = EntitySelectorParser(reader, true).parse()
+            require(!reader.canRead()) { "Unexpected text after the selector in $selector" }
+            //? if permission_sets {
+            val allowed = stack.withMaximumPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER)
+            //?} else
+            //val allowed = stack.withMaximumPermission(2)
+            return parsed.findPlayers(allowed).map { it.ref }
+        } catch (e: CommandSyntaxException) {
+            throw IllegalArgumentException(e.message, e)
+        }
     }
 }

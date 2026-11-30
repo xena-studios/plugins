@@ -1,15 +1,18 @@
 package co.xenastudios.zchat.sponge
 
 import co.xenastudios.core.api.PlayerRef
+import co.xenastudios.core.common.command.CommandSource
 import co.xenastudios.core.common.config.Sound
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.jvm.text.AdventureRenderer
 import co.xenastudios.core.sponge.SpongePlatform
 import co.xenastudios.core.sponge.SpongeText
 import co.xenastudios.core.sponge.player
+import co.xenastudios.core.sponge.ref
 import co.xenastudios.zchat.ChatServer
 import net.kyori.adventure.key.Key
 import org.spongepowered.api.Sponge
+import org.spongepowered.api.command.selector.Selector
 import org.spongepowered.api.data.Keys
 import org.spongepowered.api.entity.living.player.server.ServerPlayer
 import net.kyori.adventure.sound.Sound as AdventureSound
@@ -50,5 +53,17 @@ internal class SpongeChatServer(private val platform: SpongePlatform) : ChatServ
             return
         }
         p.playSound(AdventureSound.sound(key, AdventureSound.Source.PLAYER, sound.volume, sound.pitch))
+    }
+
+    // Sponge's selectors, read as whoever ran the command (Minecraft's own reading underneath).
+    override fun select(source: CommandSource, selector: String): List<PlayerRef>? {
+        val cause = platform.commands.cause(source) ?: return null
+        val parsed = Selector.parse(selector)
+        val found = try {
+            parsed.select(cause)
+        } catch (e: RuntimeException) {
+            throw IllegalArgumentException(e.message, e)
+        }
+        return found.filterIsInstance<ServerPlayer>().map { it.ref }
     }
 }

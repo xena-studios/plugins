@@ -7,13 +7,14 @@
 // and quit in the family's player cache, with the language) is xSample's PlatformCheck. Prints
 // each check, then CLIENT PASS and exits 0, or CLIENT FAIL and exits 1.
 //
-//   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xlimbo-network|xplots|xstats|xstats-family|xstats-network|xmarket-death] [--zchat] [--xmoney]
+//   node client.js <port> [--name Joiner] [--timeout 90] [--plugin xsample|xutilities|zchat|zchat-network|xmoney|xteleport|xbans|xbans-network|xvanish|xvanish-network|xvote|xvote-network|xmarket|xbackup|xrewind|xlimits|xlimbo|xlimbo-family|xlimbo-network|xplots|xstats|xstats-family|xstats-network|xmarket-death] [--zchat] [--xmoney] [--selectors]
 //     [--version 1.21.11] [--forge xena:xsample] [--vote-port 8192] [--vote-token <token>] [--fabric] [--sponge] [--minestom] [--fixed-language]
 //
 // --plugin picks whose commands it checks: xSample's (the default), xUtilities' (/fly,
 // /heal and /back, a teleport and its way back, and /gamemode's completion), or zChat's (a
 // second client, Friend, who isn't an operator: chat in zChat's format, the filter, a mention
-// with its sound, /msg and /reply between the two, and /togglechat in German), or zChat across a
+// with its sound, /msg and /reply between the two, with --selectors /msg to a target selector
+// from Joiner and "@a" read as a name from Friend, and /togglechat in German), or zChat across a
 // network (zchat-network: through a proxy with two servers, Friend moves to "game" with /server,
 // and chat, /msg and /reply cross between the two), or xMoney's (Friend again: /eco and /balance in
 // German, Joiner paying Friend with /pay and Friend hearing it, an overdraft refused, /baltop; with
@@ -92,6 +93,8 @@ const version = option('--version', false)
 const forge = option('--forge', null)
 const withZChat = process.argv.includes('--zchat')
 const withXMoney = process.argv.includes('--xmoney')
+// zChat's /msg takes target selectors there (Paper, Fabric, NeoForge, Forge, Sponge): --plugin zchat checks them.
+const withSelectors = process.argv.includes('--selectors')
 const votePort = Number(option('--vote-port', 8192))
 const voteToken = option('--vote-token', '')
 // The server is Fabric (scripts/boot-fabric.sh passes it): a few checks differ there by design.
@@ -264,6 +267,17 @@ async function zchat () {
   mine = heard.length
   friend.chat('/r got it')
   check('/reply answers the last message', await hear('Friend → You: got it', mine) != null, `heard ${JSON.stringify(heard.slice(mine))}`)
+  if (withSelectors) {
+    // A target selector, from an operator: brackets and all, it reaches zChat (on the mod
+    // platforms Brigadier's word would stop at "@") and names Friend.
+    from = friendHeard.length
+    await command('/msg @a[name=Friend,limit=1] by selector', 'You → Friend: by selector', '/msg takes a target selector from an operator')
+    check("a selector's /msg reaches the player it names", await friendHears(`${username} → You: by selector`, from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
+    // Not from a player who isn't one: "@a" is a name, and no one has it.
+    from = friendHeard.length
+    friend.chat('/msg @a to everyone')
+    check("a non-operator's \"@a\" is a name, not everyone", await friendHears('No player called @a is online.', from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
+  }
   // A reply from zChat's lang/de.yml.
   await command('/togglechat', de('ausgeblendet', 'hidden'), "/togglechat answers in the client's language (German)")
   await command('/togglechat', de('angezeigt', 'shown'), '/togglechat again shows chat')

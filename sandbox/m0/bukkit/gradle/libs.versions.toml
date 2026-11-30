@@ -2,7 +2,7 @@
 kotlin = "2.4.21"
 spigot-floor = "1.8.8-R0.1-SNAPSHOT"
 cloud-minecraft = "2.0.1"
-adventure = "4.26.1"
+adventure = "5.2.0"
 adventure-platform = "4.4.1"
 
 [libraries]

@@ -2,17 +2,25 @@ package co.xenastudios.core.bukkit
 
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.javaUuid
+import co.xenastudios.core.api.toPlayerRef
 import co.xenastudios.core.bukkit.modern.Glint
 import co.xenastudios.core.common.menu.Click
 import co.xenastudios.core.common.menu.DepositHandler
+import co.xenastudios.core.common.menu.Forms
 import co.xenastudios.core.common.menu.Icon
 import co.xenastudios.core.common.menu.Menu
 import co.xenastudios.core.common.menu.MenuStack
 import co.xenastudios.core.common.menu.MenuView
 import co.xenastudios.core.common.menu.Menus
 import co.xenastudios.core.common.platform.Log
+import co.xenastudios.core.common.scheduler.Scheduler
+import co.xenastudios.core.common.scheduler.Task
+import co.xenastudios.core.common.scheduler.Where
+import co.xenastudios.core.common.scheduler.later
 import co.xenastudios.core.common.text.Component
+import co.xenastudios.core.jvm.menu.BedrockForms
 import org.bukkit.Material
+import org.bukkit.OfflinePlayer
 import org.bukkit.Server
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.enchantments.Enchantment
@@ -26,15 +34,19 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryType
+import org.bukkit.event.player.AsyncPlayerChatEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.SkullMeta
 import org.bukkit.plugin.EventExecutor
 import org.bukkit.plugin.Plugin
+import java.lang.reflect.Method
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration
 
 /**
  * [Menus] on Bukkit, 1.8.8 to the newest Paper and Folia: each menu a chest inventory whose
@@ -53,12 +65,20 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * Never calls `InventoryView`, which became an interface in 1.21 and so can't be called from
  * code built against 1.8.8's API: the top inventory is the event's own, and the slot its raw one.
+ *
+ * A chat question ([ask]) is heard as Bukkit's `AsyncPlayerChatEvent` at the lowest priority,
+ * cancelled there with no one to send it to, before any other plugin's handler; Paper fires
+ * that before its own chat event, which then starts cancelled. A player's head ([Icon.head]) is
+ * Bukkit's own owner: the online player's profile, skin and all, or from 1.12.1 an offline
+ * player by UUID, which the server completes off its thread; before 1.12.1, only an online
+ * player's (by name, which the server has cached since they joined), so nothing is looked up.
  */
 public class BukkitMenus internal constructor(
     private val plugin: Plugin,
     private val text: BukkitText,
     private val version: BukkitServer,
     private val log: Log,
+    private val scheduler: Scheduler? = null,
 ) : Menus {
     private val server: Server = plugin.server
     private val views = ConcurrentHashMap<UUID, Open>()
@@ -77,6 +97,19 @@ public class BukkitMenus internal constructor(
 
     private val modern = version.atLeast(1, 13)
     private val glint = version.atLeast(1, 20, 5)
+
+    // SkullMeta.setOwningPlayer, from 1.12.1: by reflection, so the floor's API needn't have it.
+    private val owningPlayer: Method? by lazy {
+        if (!version.atLeast(1, 12, 1)) {
+            null
+        } else {
+            try {
+                SkullMeta::class.java.getMethod("setOwningPlayer", OfflinePlayer::class.java)
+            } catch (e: ReflectiveOperationException) {
+                null
+            }
+        }
+    }
 
     // One open menu or deposit: the inventory, its holder's.
     private inner class Open(val viewer: PlayerRef, val shown: Menu?, val deposit: DepositHandler?) : InventoryHolder, MenuView {
@@ -161,6 +194,8 @@ public class BukkitMenus internal constructor(
     override fun viewing(viewer: PlayerRef): MenuView? = views[viewer.javaUuid]?.takeIf { it.shown != null && it.open }
 
     override fun closeAll() {
+        for (asked in prompts.values) asked.timeout?.cancel()
+        prompts.clear()
         for (open in views.values.toList()) {
             val player = server.getPlayer(open.viewer.javaUuid)
             if (open.deposit != null) finish(open, online = player != null)
@@ -181,6 +216,7 @@ public class BukkitMenus internal constructor(
         val base = icon.data?.let(::read) ?: material(icon.item) ?: return null
         base.amount = icon.amount.coerceIn(1, 64)
         val meta = base.itemMeta ?: return base
+        icon.head?.let { head -> if (meta is SkullMeta) owner(meta, head) }
         icon.name?.let { meta.setDisplayName(RESET + text.legacy.draw(it)) }
         if (icon.lore.isNotEmpty()) meta.lore = icon.lore.map { RESET + text.legacy.draw(it) }
         if (icon.glow) glow(meta)
@@ -190,10 +226,67 @@ public class BukkitMenus internal constructor(
     }
 
     private fun material(id: String): ItemStack? {
-        if (!modern) return legacyItems?.invoke(id)
+        if (!modern) return legacyItems?.invoke(id) ?: legacy(id)
         val material = Material.matchMaterial(id) ?: return null
         return ItemStack(material)
     }
+
+    // Before 1.13, without a plugin's own names: the items the core's flows show by default
+    // (decisions/2026-11-30-menu-flows.md), and any item whose old name is its id's.
+    @Suppress("DEPRECATION")
+    private fun legacy(id: String): ItemStack? {
+        val name = id.substringAfter(':')
+        val (old, data) = LEGACY[name] ?: (name.uppercase() to 0)
+        val material = Material.matchMaterial(old) ?: return null
+        return ItemStack(material, 1, data.toShort())
+    }
+
+    // Whose head: an online player's own profile; from 1.12.1 an offline one by UUID.
+    @Suppress("DEPRECATION")
+    private fun owner(meta: SkullMeta, head: co.xenastudios.core.common.menu.Head) {
+        try {
+            val online = server.getPlayer(head.player.javaUuid)
+            val setter = owningPlayer
+            when {
+                setter != null -> setter.invoke(meta, online ?: server.getOfflinePlayer(head.player.javaUuid))
+                online != null -> meta.owner = online.name
+            }
+        } catch (e: Exception) {
+            // The default head, then.
+        }
+    }
+
+    // ---- chat questions ----
+
+    private class Asked(val answer: (String?) -> Unit) {
+        @Volatile
+        var timeout: Task? = null
+    }
+
+    private val prompts = ConcurrentHashMap<UUID, Asked>()
+
+    override fun ask(viewer: PlayerRef, timeout: Duration, answer: (String?) -> Unit): Boolean {
+        val scheduler = scheduler ?: return false
+        viewer.online(server) ?: return false
+        listen()
+        val asked = Asked(answer)
+        prompts.put(viewer.javaUuid, asked)?.timeout?.cancel()
+        asked.timeout = scheduler.later(Where.on(viewer), timeout) { if (prompts.remove(viewer.javaUuid, asked)) answer(null) }
+        return true
+    }
+
+    override fun stopAsking(viewer: PlayerRef) {
+        prompts.remove(viewer.javaUuid)?.timeout?.cancel()
+    }
+
+    @Volatile
+    private var foundForms: Any? = null
+
+    override val forms: Forms?
+        get() {
+            val found = foundForms ?: (BedrockForms.find(plugin.javaClass.classLoader) ?: NO_FORMS).also { foundForms = it }
+            return found as? Forms
+        }
 
     private fun read(data: String): ItemStack? = try {
         val yaml = YamlConfiguration()
@@ -234,6 +327,8 @@ public class BukkitMenus internal constructor(
             manager.registerEvent(InventoryCloseEvent::class.java, listener, EventPriority.MONITOR, Events(CLOSE), plugin)
             manager.registerEvent(PlayerDeathEvent::class.java, listener, EventPriority.LOWEST, Events(DEATH), plugin)
             manager.registerEvent(PlayerQuitEvent::class.java, listener, EventPriority.LOWEST, Events(QUIT), plugin)
+            // A question's answer: before any other plugin hears it.
+            manager.registerEvent(AsyncPlayerChatEvent::class.java, listener, EventPriority.LOWEST, Events(CHAT), plugin)
             listening = listener
         }
     }
@@ -295,6 +390,7 @@ public class BukkitMenus internal constructor(
                 DRAG -> drag(event as? InventoryDragEvent ?: return)
                 CLOSE -> close(event as? InventoryCloseEvent ?: return)
                 DEATH -> death(event as? PlayerDeathEvent ?: return)
+                CHAT -> chat(event as? AsyncPlayerChatEvent ?: return)
                 else -> quit(event as? PlayerQuitEvent ?: return)
             }
         }
@@ -336,8 +432,29 @@ public class BukkitMenus internal constructor(
     }
 
     private fun quit(event: PlayerQuitEvent) {
+        prompts.remove(event.player.uniqueId)?.let { asked ->
+            asked.timeout?.cancel()
+            asked.answer(null)
+        }
         val open = views[event.player.uniqueId] ?: return
         ended(open, online = false)
+    }
+
+    // The line a question waits for: out of chat, then answered on the player's thread.
+    private fun chat(event: AsyncPlayerChatEvent) {
+        val id = event.player.uniqueId
+        val asked = prompts.remove(id) ?: return
+        event.isCancelled = true
+        try {
+            event.recipients.clear()
+        } catch (e: UnsupportedOperationException) {
+            // Cancelled is enough.
+        }
+        asked.timeout?.cancel()
+        val line = event.message
+        val viewer = id.toPlayerRef()
+        val scheduler = scheduler ?: return
+        scheduler.run(Where.on(viewer)) { asked.answer(line) }
     }
 
     private companion object {
@@ -347,6 +464,26 @@ public class BukkitMenus internal constructor(
         const val CLOSE = 2
         const val DEATH = 3
         const val QUIT = 4
+        const val CHAT = 5
+
+        // What forms says where there are none: looked for once.
+        val NO_FORMS = Any()
+
+        // Old names and data values of the items the flows show by default, and their shades.
+        val LEGACY: Map<String, Pair<String, Int>> = mapOf(
+            "player_head" to ("SKULL_ITEM" to 3),
+            "gray_stained_glass_pane" to ("STAINED_GLASS_PANE" to 7),
+            "black_stained_glass_pane" to ("STAINED_GLASS_PANE" to 15),
+            "lime_wool" to ("WOOL" to 5),
+            "red_wool" to ("WOOL" to 14),
+            "gray_dye" to ("INK_SACK" to 8),
+            "lime_dye" to ("INK_SACK" to 10),
+            "red_dye" to ("INK_SACK" to 1),
+            "clock" to ("WATCH" to 0),
+            "oak_sign" to ("SIGN" to 0),
+            "writable_book" to ("BOOK_AND_QUILL" to 0),
+            "iron_sword" to ("IRON_SWORD" to 0),
+        )
 
         // Bukkit's reset code: drawn first, it keeps a name or lore line from the client's italics.
         const val RESET = "§r"

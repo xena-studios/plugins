@@ -37,6 +37,7 @@ import co.xenastudios.core.common.i18n.MessageKey
 import co.xenastudios.core.common.family.MessagesSection
 import co.xenastudios.core.common.manifest.EventInfo
 import co.xenastudios.core.common.manifest.PluginReference
+import co.xenastudios.core.common.menu.MenuMessages
 import co.xenastudios.core.common.module.Module
 import co.xenastudios.core.common.module.ModuleContext
 import co.xenastudios.core.common.module.ModuleSet
@@ -96,9 +97,15 @@ public object SampleMessages : MessageBundle() {
         placeholders = listOf("player", "amount"),
     )
     public val broke: MessageKey = message("sample.broke", "<prefix><error>You don't have <amount> coins.", placeholders = listOf("amount"))
+    public val giftAmount: MessageKey = message("sample.gift.amount", "<prefix>Type how many coins.", "The gift menu's question, when the amount is typed.")
+    public val gave: MessageKey = message(
+        "sample.gift.gave", "<prefix>Gave <highlight><player></highlight> <amount> coins.",
+        "After the gift menu's confirm.",
+        placeholders = listOf("player", "amount"),
+    )
 
-    /** Every message the sample's lang files hold: the core's, then its own. */
-    public val catalog: MessageCatalog = MessageCatalog.of(CoreMessages, this)
+    /** Every message the sample's lang files hold: the core's, its menus' (the gift menu), then its own. */
+    public val catalog: MessageCatalog = MessageCatalog.of(CoreMessages, MenuMessages, this)
 }
 
 /** A player is about to pay another: cancel it to stop the payment. */
@@ -151,6 +158,14 @@ public class XSample(
      * for the chat format; `null` where the platform has no chat, which turns the format off.
      */
     private val chat: (() -> ChatBridge)? = null,
+    /**
+     * Makes the gift menu's needs (`/xsample gift`), the first time it's opened, so nothing of
+     * the menus loads before; `null` where the platform has none, so `/xsample gift` says to use
+     * `/xsample give`.
+     */
+    private val menus: (() -> SampleMenus)? = null,
+    /** Whether a player has a permission now, which `give` checks again as a menu confirms; `null`: always. */
+    private val allowed: ((PlayerRef, String) -> Boolean)? = null,
 ) {
     private var config: Config = settings()
     private val coins = HashMap<PlayerRef, Int>()
@@ -216,6 +231,7 @@ public class XSample(
 
     /** Turns the plugin off, as the server stops: its modules, then its commands. */
     public fun disable() {
+        madeGifts?.closeAll()
         modules.clear()
         registrar?.clear()
     }
@@ -236,8 +252,15 @@ public class XSample(
                 val to = argument("player", ArgumentTypes.player(players), "Who gets them.")
                 val amount = argument("amount", ArgumentTypes.integer(min = 1, max = 1_000_000), "How many coins.")
                 executes { ctx ->
-                    add(ctx[to], ctx[amount])
+                    give(ctx.source.player, ctx[to], ctx[amount])?.let { ctx.fail(it) }
                     ctx.reply(Component.text("Gave ${ctx[amount]} coins."))
+                }
+            }
+            literal("gift", "Gives a player coins through a menu: the core's menu flows.", permission = SamplePermissions.give) {
+                playerOnly()
+                executes { ctx ->
+                    val gifts = gifts
+                    if (gifts == null) ctx.reply(Component.text("There are no menus here: use /xsample give <player> <amount>.")) else gifts.open(ctx.player)
                 }
             }
             mount(admin)
@@ -259,6 +282,22 @@ public class XSample(
         }
     }
 
+    /**
+     * Gives [amount] coins to [to], as [by] (`null`: the console): the one way both
+     * `/xsample give` and the gift menu do it, with the same checks. `null` once given, else why not.
+     */
+    public fun give(by: PlayerRef?, to: PlayerRef, amount: Int): Component? {
+        if (by != null && allowed?.invoke(by, SamplePermissions.give.node) == false) return Component.text("You can't give coins.")
+        if (amount !in 1..MAX_GIFT) return Component.text("Between 1 and $MAX_GIFT coins.")
+        add(to, amount)
+        return null
+    }
+
+    // The gift menu, made the first time it's opened.
+    private var madeGifts: GiftMenu? = null
+    private val gifts: GiftMenu?
+        get() = madeGifts ?: menus?.let { GiftMenu(this, it()).also { made -> madeGifts = made } }
+
     private fun add(player: PlayerRef, amount: Int) {
         val start = balance(player)
         withCoins { put(player, start + amount) }
@@ -269,6 +308,8 @@ public class XSample(
     private inline fun <T> withCoins(block: HashMap<PlayerRef, Int>.() -> T): T = coins.block()
 
     private fun reloadFiles(): List<String> {
+        // Open menus close on a reload: nothing picked before it is applied after.
+        madeGifts?.closeAll()
         config = settings()
         dispatcher = CommandDispatcher(commands(), platform.clock, platform.log)
         return syncCommands()
@@ -279,6 +320,10 @@ public class XSample(
         val warnings = registrar?.sync(dispatcher).orEmpty()
         warnings.forEach { platform.log.warn(it) }
         return warnings
+    }
+
+    private companion object {
+        const val MAX_GIFT = 1_000_000
     }
 
     private fun wantedModules(): Map<String, () -> Module> = buildMap {

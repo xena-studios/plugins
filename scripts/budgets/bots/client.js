@@ -770,6 +770,9 @@ async function run () {
     const args = argumentNames('pay')
     check("the client's command tree names /pay's argument", args?.includes('player'), `/pay's arguments in the tree: ${JSON.stringify(args)}`)
   }
+  // The core's menu flows: /xsample gift's player picker, amount and confirm (Bukkit's chest menus).
+  if (!onFabric && !onSponge && !onMinestom) await xsampleGift()
+  else await command('/xsample gift', 'There are no menus here', '/xsample gift says to use the command where there are no menus')
   // A core message, drawn in the client's language: German. xSample's Fabric sandbox ships no
   // lang/ files (core/platform-fabric/sandbox's XSampleMod), nor do its Sponge plugin
   // (XSampleSponge) and Minestom library (XSampleMinestom), so there it's English.
@@ -781,6 +784,67 @@ async function run () {
     await command('/xsample debug', 'Checking xSample', 'a reply in the language the client changed to (English)')
   }
   finish()
+}
+
+// xSample's gift menu, the core's menu flows (core/core-testing/sample's GiftMenu): Joiner, an
+// operator in German, picks themself from the player picker's heads, 10 coins, and confirms; then
+// again with an amount typed in chat, which goes to the menu and to no one's chat. The controls
+// are the core's words (lang/de.yml), the steps' titles xSample's English. 100 coins to start.
+async function xsampleGift () {
+  const title = (w) => JSON.stringify(w && w.title)
+  const opened = (ms = 8000) => new Promise((resolve) => {
+    const timer = setTimeout(() => { bot.removeListener('windowOpen', on); resolve(null) }, ms)
+    const on = (w) => { clearTimeout(timer); resolve(w) }
+    bot.once('windowOpen', on)
+  })
+  const click = async (slot) => {
+    try { await bot.clickWindow(slot, 0, 0) } catch (e) { /* the server's answer decides */ }
+  }
+  const named = (w, slot) => JSON.stringify(w && w.slots[slot] && (w.slots[slot].customName || w.slots[slot].displayName || w.slots[slot].name))
+  let next = opened()
+  bot.chat('/xsample gift')
+  let w = await next
+  check('/xsample gift opens the player picker', w != null && title(w).includes('Who gets them'), `window ${title(w)}`)
+  if (!w) return
+  const head = w.slots[9]
+  check("the picker shows Joiner's head", head != null && /head|skull/.test(head.name), `slot 9 ${head && head.name}`)
+  check('the controls are in German', named(w, 8).includes(de('Abbrechen', 'Cancel')), `cancel ${named(w, 8)}`)
+  next = opened()
+  await click(9)
+  w = await next
+  check('picking a player opens the amounts', w != null && title(w).includes('How many'), `window ${title(w)}`)
+  if (!w) return
+  next = opened()
+  await click(9)
+  w = await next
+  check('picking an amount opens the confirm', w != null && title(w).includes(`Gift for ${username}`), `window ${title(w)}`)
+  if (!w) return
+  let from = heard.length
+  await click(49)
+  check('confirming gives, as /xsample give does', await hear(de(`${username} hat 10 Münzen bekommen`, `Gave ${username} 10 coins`), from) != null, `heard ${JSON.stringify(heard.slice(from))}`)
+  await sleep(500)
+  // An amount typed in chat: kept out of chat, and read by the menu.
+  next = opened()
+  bot.chat('/xsample gift')
+  w = await next
+  if (!w) return check('/xsample gift opens again', false, 'no window')
+  next = opened()
+  await click(9)
+  w = await next
+  if (!w) return check('the amounts open again', false, 'no window')
+  from = heard.length
+  await click(49)
+  check('"type one" asks in chat, in German', await hear(de('Tippe, wie viele Münzen', 'Type how many coins'), from) != null, `heard ${JSON.stringify(heard.slice(from))}`)
+  next = opened()
+  bot.chat('25')
+  w = await next
+  check('the typed amount opens the confirm', w != null && title(w).includes(`Gift for ${username}`), `window ${title(w)}`)
+  check('the typed amount went to no one\'s chat', !heard.slice(from).some((l) => l.includes(`${username}: 25`)), `heard ${JSON.stringify(heard.slice(from))}`)
+  if (!w) return
+  from = heard.length
+  await click(49)
+  check('confirming the typed amount gives it', await hear(de(`${username} hat 25 Münzen bekommen`, `Gave ${username} 25 coins`), from) != null, `heard ${JSON.stringify(heard.slice(from))}`)
+  await command('/xsample', 'You have 135 coins', 'the two gifts are in the balance')
 }
 
 // xMarket as a player uses it, through its menus: Joiner (an operator, in German) is given money

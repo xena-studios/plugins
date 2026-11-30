@@ -23,8 +23,10 @@
 # the core's api (DECISIONS.md, "Smaller jars"). Never released, so no 1.x jar to stay under; the
 # line keeps the core's shrunk size from creeping. 443 KiB with the chat bridge, 471 KiB with the
 # proxy layer's server side (the channel, its frames and signing: "The proxy layer"); 527.5 KiB with
-# the world hooks, which its WorldCheck uses (a plugin that doesn't use them has none of them).
-:core:core-testing:sample:bukkit 580
+# the world hooks, which its WorldCheck uses (a plugin that doesn't use them has none of them);
+# 609 KiB with the gift menu, the core's menu flows and chest menus (decisions/2026-11-30-menu-flows.md:
+# about 46 KiB of the flows, steps, forms and Bukkit's menus), which only a plugin with menus carries.
+:core:core-testing:sample:bukkit 640
 # xTwin on Bukkit, the family test's second plugin: the same core with fewer of its parts.
 # 387 KiB shrunk, 400 KiB with its own bStats, 311 KiB as xSample's above. Never released.
 :core:core-testing:twin:bukkit 345

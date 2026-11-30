@@ -107,6 +107,8 @@ jazzer = "0.30.0"
 jmh = "1.37"
 
 [libraries]
+# Bedrock forms (core-jvm BedrockForms tests only; reached by reflection on servers).
+cumulus = { module = "org.geysermc.cumulus:cumulus", version = "1.1.2" }
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
 vaultunlocked-api = { module = "net.milkbowl.vault:VaultUnlockedAPI", version.ref = "vaultunlocked-api" }

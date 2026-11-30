@@ -59,7 +59,7 @@
   "commands": [
     {
       "path": "xsample",
-      "usage": "/xsample [give|reload|debug|forget]",
+      "usage": "/xsample [give|gift|reload|debug|forget]",
       "aliases": [
         "coins"
       ],
@@ -97,6 +97,19 @@
               "max": 1000000
             }
           ],
+          "executable": true,
+          "confirm": false,
+          "builtIn": false,
+          "subcommands": []
+        },
+        {
+          "path": "xsample gift",
+          "usage": "/xsample gift",
+          "aliases": [],
+          "description": "Gives a player coins through a menu: the core's menu flows.",
+          "permission": "xsample.give",
+          "playerOnly": true,
+          "arguments": [],
           "executable": true,
           "confirm": false,
           "builtIn": false,
@@ -203,7 +216,8 @@
       "default": "op",
       "children": {},
       "commands": [
-        "xsample give"
+        "xsample give",
+        "xsample gift"
       ],
       "builtIn": false
     },
@@ -1163,6 +1177,337 @@
       "placeholders": []
     },
     {
+      "key": "core.menu.back",
+      "english": "<highlight>« Back</highlight>",
+      "comment": [
+        "The control that goes back a step."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.cancel",
+      "english": "<error>Cancel</error>",
+      "comment": [
+        "The control that closes a menu and drops what was chosen."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.summary",
+      "english": "<highlight>So far</highlight>",
+      "comment": [
+        "The icon at the top of a flow's screens, listing what's chosen so far."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.summary.line",
+      "english": "<gray><step>:</gray> <choice>",
+      "comment": [
+        "One line of that list: a step's name and what was chosen."
+      ],
+      "placeholders": [
+        "step",
+        "choice"
+      ]
+    },
+    {
+      "key": "core.menu.summary.none",
+      "english": "<gray>Nothing yet.</gray>",
+      "comment": [
+        "That list, before anything is chosen."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.previous",
+      "english": "<highlight>« Page <page></highlight>",
+      "comment": [
+        "The control to the page before."
+      ],
+      "placeholders": [
+        "page"
+      ]
+    },
+    {
+      "key": "core.menu.next",
+      "english": "<highlight>Page <page> »</highlight>",
+      "comment": [
+        "The control to the next page."
+      ],
+      "placeholders": [
+        "page"
+      ]
+    },
+    {
+      "key": "core.menu.page-of",
+      "english": "<gray>Page <page> of <pages></gray>",
+      "comment": [
+        "Under the page controls."
+      ],
+      "placeholders": [
+        "page",
+        "pages"
+      ]
+    },
+    {
+      "key": "core.menu.search",
+      "english": "<highlight>Search</highlight>",
+      "comment": [
+        "The search control."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.search.hint",
+      "english": "<gray>Click, then type in chat.</gray>",
+      "comment": [
+        "Under the search control."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.search.active",
+      "english": "<highlight>Search: <query></highlight>",
+      "comment": [
+        "The search control while a search is on."
+      ],
+      "placeholders": [
+        "query"
+      ]
+    },
+    {
+      "key": "core.menu.search.clear",
+      "english": "<gray>Click to show everything again.</gray>",
+      "comment": [
+        "Under it."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.search.ask",
+      "english": "<prefix>Type what to look for in chat.",
+      "comment": [
+        "Sent when the search control is clicked."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.nothing",
+      "english": "<gray>Nothing here.</gray>",
+      "comment": [
+        "An empty list."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.no-match",
+      "english": "<gray>Nothing matches <query>.</gray>",
+      "comment": [
+        "A search that found nothing."
+      ],
+      "placeholders": [
+        "query"
+      ]
+    },
+    {
+      "key": "core.menu.typed",
+      "english": "<highlight>Type one</highlight>",
+      "comment": [
+        "The control to type a choice in chat instead of picking one."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.typed.hint",
+      "english": "<gray>Click, then type it in chat.</gray>",
+      "comment": [
+        "Under it."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.ask.hint",
+      "english": "<gray>Type <highlight><cancel></highlight> to go back. You have <seconds> seconds.</gray>",
+      "comment": [
+        "Sent after every question a menu asks in chat."
+      ],
+      "placeholders": [
+        "cancel",
+        "seconds"
+      ]
+    },
+    {
+      "key": "core.menu.cancel-word",
+      "english": "cancel",
+      "comment": [
+        "The word a player types to stop answering a question in chat. The English word always works too."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.timed-out",
+      "english": "<prefix><error>No answer in time, so the menu was closed.</error>",
+      "comment": [
+        "A question in chat not answered in time."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.refused",
+      "english": "<prefix><error><reason></error>",
+      "comment": [
+        "Why a choice or the confirm was refused."
+      ],
+      "placeholders": [
+        "reason"
+      ]
+    },
+    {
+      "key": "core.menu.confirm",
+      "english": "<success>Confirm</success>",
+      "comment": [
+        "The control that applies everything chosen."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.confirm.hint",
+      "english": "<gray>Click to apply everything listed.</gray>",
+      "comment": [
+        "Under it."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.confirm.refused",
+      "english": "<error>Can't be applied</error>",
+      "comment": [
+        "The confirm control, after the last confirm was refused."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.permanent",
+      "english": "Permanent",
+      "comment": [
+        "A duration with no end."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.over-limit",
+      "english": "Longer than your limit of <limit>",
+      "comment": [
+        "Why a duration can't be picked."
+      ],
+      "placeholders": [
+        "limit"
+      ]
+    },
+    {
+      "key": "core.menu.bad-duration",
+      "english": "<input> isn't a length of time, such as 30m, 7d or 1w 2d",
+      "comment": [
+        "A typed duration that can't be read."
+      ],
+      "placeholders": [
+        "input"
+      ]
+    },
+    {
+      "key": "core.menu.duration.ask",
+      "english": "<prefix>Type how long, such as 30m, 7d or 1w 2d.",
+      "comment": [
+        "Asked when a duration is typed."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.reason.ask",
+      "english": "<prefix>Type the reason.",
+      "comment": [
+        "Asked when a reason is typed."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.reason.needed",
+      "english": "A reason is needed",
+      "comment": [
+        "A blank reason where one is required."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.name.ask",
+      "english": "<prefix>Type the player's name.",
+      "comment": [
+        "Asked when a player's name is typed."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.name.typed",
+      "english": "<highlight>Someone else</highlight>",
+      "comment": [
+        "The player picker's control for a player who isn't online."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.name.hint",
+      "english": "<gray>Click, then type their name in chat.</gray>",
+      "comment": [
+        "Under it."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.name.unknown",
+      "english": "No player called <name> has played here",
+      "comment": [
+        "A typed name nobody has."
+      ],
+      "placeholders": [
+        "name"
+      ]
+    },
+    {
+      "key": "core.menu.player.online",
+      "english": "<success>Online</success>",
+      "comment": [
+        "Under an online player's head."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.unavailable",
+      "english": "<prefix>There are no menus here: use <highlight><command></highlight>.",
+      "comment": [
+        "A menu opened where the platform has none (proxies, Minestom, Hytale)."
+      ],
+      "placeholders": [
+        "command"
+      ]
+    },
+    {
+      "key": "core.menu.form.back",
+      "english": "Go back",
+      "comment": [
+        "On a Bedrock form: the switch that goes back a step."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "core.menu.form.or-type",
+      "english": "Or type one",
+      "comment": [
+        "On a Bedrock form: the text field beside a list, which wins when it isn't empty."
+      ],
+      "placeholders": []
+    },
+    {
       "key": "sample.paid",
       "english": "<prefix>You paid <highlight><player></highlight> <amount> coins.",
       "comment": [
@@ -1178,6 +1523,25 @@
       "english": "<prefix><error>You don't have <amount> coins.",
       "comment": [],
       "placeholders": [
+        "amount"
+      ]
+    },
+    {
+      "key": "sample.gift.amount",
+      "english": "<prefix>Type how many coins.",
+      "comment": [
+        "The gift menu's question, when the amount is typed."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "sample.gift.gave",
+      "english": "<prefix>Gave <highlight><player></highlight> <amount> coins.",
+      "comment": [
+        "After the gift menu's confirm."
+      ],
+      "placeholders": [
+        "player",
         "amount"
       ]
     }

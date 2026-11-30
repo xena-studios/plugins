@@ -61,4 +61,5 @@ org/bukkit/event/entity/EntityBreedEvent
 org/bukkit/event/entity/EntityChangeBlockEvent.getBlockData()Lorg/bukkit/block/data/BlockData;
 org/bukkit/event/entity/EntityPlaceEvent
 org/bukkit/event/player/PlayerLocaleChangeEvent
+org/bukkit/inventory/meta/ItemMeta.setEnchantmentGlintOverride(Ljava/lang/Boolean;)V
 org/bukkit/plugin/Plugin.getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;

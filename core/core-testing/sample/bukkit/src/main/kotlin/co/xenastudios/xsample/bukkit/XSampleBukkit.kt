@@ -10,6 +10,7 @@ import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.common.scheduler.now
 import co.xenastudios.core.jvm.i18n.LangFolder
 import co.xenastudios.core.loader.PluginEntry
+import co.xenastudios.core.api.javaUuid
 import co.xenastudios.core.api.toPlayerRef
 import co.xenastudios.core.sample.SampleMessages
 import co.xenastudios.core.sample.SampleNetwork
@@ -62,6 +63,9 @@ public class XSampleBukkit(private val plugin: JavaPlugin) : PluginEntry {
             adminText = AdminText { source, message, placeholders -> adminText.render(source, message, placeholders) },
             // The chat format: Paper's AsyncChatEvent, or Bukkit's AsyncPlayerChatEvent, picked as it starts.
             chat = { platform.chat() },
+            // The gift menu's pieces, made the first time /xsample gift opens: none at startup.
+            menus = { SampleMenusBukkit.make(platform, cache) { translations } },
+            allowed = { player, node -> plugin.server.getPlayer(player.javaUuid)?.hasPermission(node) == true },
         )
         this.platform = platform
         this.sample = sample

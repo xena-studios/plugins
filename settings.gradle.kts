@@ -37,6 +37,12 @@ dependencyResolutionManagement {
             metadataSources { artifact() }
             content { includeModule("org.nodejs", "node") }
         }
+        // Cumulus, the Bedrock forms Floodgate and Geyser send, for core-jvm's BedrockForms tests
+        // only: the core reaches it by reflection on a server, and ships none of it.
+        maven("https://repo.opencollab.dev/main/") {
+            name = "OpenCollab"
+            content { includeGroup("org.geysermc.cumulus") }
+        }
         // Mojang's Brigadier, which core-jvm's BrigadierTree compiles against (Fabric and Velocity
         // bring their own at runtime): only on Mojang's repository.
         maven("https://libraries.minecraft.net") {

@@ -16,7 +16,7 @@ vault-api = "1.7.1"
 placeholderapi = "2.12.3"
 worldguard = "7.0.12"
 worldedit = "7.3.0"
-griefprevention = "16.18.8"
+griefprevention = "18.0.0"
 # JDBC drivers Paper and Folia ship (the versions in Paper 26.3), so NeoSkript uses them without bundling any.
 # Only the tests depend on them.
 sqlite-jdbc = "3.49.1.0"

@@ -27,6 +27,8 @@ import co.xenastudios.xteleport.SpawnEvents
 import co.xenastudios.xteleport.TeleportServer
 import co.xenastudios.xteleport.WorldInfo
 import co.xenastudios.xteleport.XMoneyEconomy
+import co.xenastudios.xteleport.config.BarColor
+import co.xenastudios.xteleport.config.BarStyle
 import com.hypixel.hytale.component.ArchetypeChunk
 import com.hypixel.hytale.component.CommandBuffer
 import com.hypixel.hytale.component.Ref
@@ -75,6 +77,9 @@ internal class HytaleTeleportServer(private val platform: HytalePlatform) : Tele
     private var damage: ((PlayerRef) -> Unit)? = null
 
     @Volatile
+    private var pvp: ((PlayerRef, PlayerRef) -> Unit)? = null
+
+    @Volatile
     private var spawns: SpawnEvents? = null
 
     // Players connecting for the first time: the family's cache had never seen them.
@@ -94,9 +99,13 @@ internal class HytaleTeleportServer(private val platform: HytalePlatform) : Tele
         override fun getQuery(): Query<EntityStore> = HytalePlayer.getComponentType()
 
         override fun handle(index: Int, chunk: ArchetypeChunk<EntityStore>, store: Store<EntityStore>, buffer: CommandBuffer<EntityStore>, event: Damage) {
-            val listener = damage ?: return
             val player = chunk.getComponent(index, HytalePlayer.getComponentType()) ?: return
-            listener(player.ref)
+            damage?.invoke(player.ref)
+            // The player who hurt them: a projectile's source is its shooter.
+            val hit = pvp ?: return
+            val source = (event.source as? Damage.EntitySource)?.ref?.takeIf { it.isValid } ?: return
+            val by = store.getComponent(source, HytalePlayer.getComponentType()) ?: return
+            hit(player.ref, by.ref)
         }
     }
 
@@ -272,6 +281,28 @@ internal class HytaleTeleportServer(private val platform: HytalePlatform) : Tele
         return AutoCloseable { damage = null }
     }
 
+    override fun watchPvp(hit: (hurt: PlayerRef, by: PlayerRef) -> Unit): AutoCloseable {
+        pvp = hit
+        return AutoCloseable { pvp = null }
+    }
+
+    override fun lowestNumber(player: PlayerRef, prefix: String, candidates: IntArray): Int? {
+        if (online(player) == null) return null
+        fun has(node: String) = platform.permissions.has(player.javaUuid, node)
+        for (n in candidates) if (has("$prefix$n")) return n
+        return null
+    }
+
+    override fun meta(player: PlayerRef, key: String): String? = platform.meta.value(player, key)
+
+    // No combat mod or plugin here has an API to ask: an add-on's CombatHook, or the own tag (combat.own-tag).
+    override fun combatPlugins(): List<String> = emptyList()
+
+    override fun inCombat(player: PlayerRef): Boolean = false
+
+    // No boss bars a plugin can show on Hytale: the countdown stays as it is (none, with no action bar).
+    override fun bossBar(player: PlayerRef, title: Component, progress: Float, color: BarColor, style: BarStyle): TeleportServer.Bar? = null
+
     // xMoney's API, found as a cost is first needed: xMoney is an optional dependency in the
     // manifest, so Hytale lets xTeleport reach its classes.
     @Volatile
@@ -281,7 +312,7 @@ internal class HytaleTeleportServer(private val platform: HytalePlatform) : Tele
 
     internal companion object {
         /** No action bar, chunks through the world's own store, spawn as a teleport after joining. */
-        val FEATURES: Features = Features(actionBar = false, loading = "through the world's chunk store, read on the world's thread", spawnOnJoin = false)
+        val FEATURES: Features = Features(actionBar = false, loading = "through the world's chunk store, read on the world's thread", spawnOnJoin = false, bossBar = false)
 
         /** The main world's name in xTeleport's config, as Bukkit's is. */
         const val MAIN: String = "world"

@@ -134,7 +134,25 @@ public interface XTeleportApi {
      */
     public fun registerVisibility(owner: String, hook: VisibilityHook)
 
-    /** Takes away every destination, home provider and visibility check [owner] registered, as it disables. */
+    /**
+     * Adds a check of who's in combat (a combat plugin's tag): with `combat.enabled`, a player it
+     * says is in combat can't teleport, as with the combat plugins xTeleport hooks itself. On any
+     * platform.
+     *
+     * @since 2.0.0
+     */
+    public fun registerCombat(owner: String, hook: CombatHook)
+
+    /**
+     * Whether [player] is in combat as xTeleport sees it (a combat plugin's tag, a [CombatHook], or
+     * xTeleport's own tag), so their teleports are refused; `false` with `combat.enabled` off or
+     * `xteleport.combat.bypass`. On the player's thread.
+     *
+     * @since 2.0.0
+     */
+    public fun inCombat(player: PlayerRef): Boolean
+
+    /** Takes away every destination, home provider, visibility check and combat check [owner] registered, as it disables. */
     public fun unregisterAll(owner: String)
 }
 

@@ -78,13 +78,16 @@ public enum class TeleportResult {
     /** A listener cancelled [co.xenastudios.xteleport.api.event.PreTeleportEvent]. */
     BLOCKED,
 
+    /** The player is in combat ([XTeleportApi.inCombat]) and was told so. */
+    IN_COMBAT,
+
     /** The server refused it, the player left, or there was nowhere to go. */
     FAILED,
 }
 
 /**
- * How a teleport through the API behaves. [defaults] is xTeleport's warmup, no cooldown, no cost
- * and the safety check; each `with` method returns a copy with one thing changed:
+ * How a teleport through the API behaves. [defaults] is xTeleport's warmup, no cooldown, no cost,
+ * the safety check and the combat check; each `with` method returns a copy with one thing changed:
  *
  * ```java
  * TeleportOptions.defaults().withWarmup(0).withCost(25.0).withCooldown("arena", 60)
@@ -103,33 +106,39 @@ public class TeleportOptions @JvmOverloads constructor(
     public val cost: Double = 0.0,
     /** Whether an unsafe destination is refused ([TeleportResult.UNSAFE]). */
     public val checkSafe: Boolean = true,
+    /** Whether a player in combat is refused ([TeleportResult.IN_COMBAT]), as xTeleport's commands are. */
+    public val checkCombat: Boolean = true,
 ) {
     init {
         require(cooldownSeconds >= 0) { "cooldownSeconds can't be negative" }
         require(cost >= 0 && !cost.isNaN()) { "cost can't be negative" }
     }
 
-    public fun withWarmup(seconds: Int): TeleportOptions = TeleportOptions(seconds, cooldownKey, cooldownSeconds, cost, checkSafe)
+    public fun withWarmup(seconds: Int): TeleportOptions = TeleportOptions(seconds, cooldownKey, cooldownSeconds, cost, checkSafe, checkCombat)
 
-    public fun withCooldown(key: String, seconds: Int): TeleportOptions = TeleportOptions(warmupSeconds, key, seconds, cost, checkSafe)
+    public fun withCooldown(key: String, seconds: Int): TeleportOptions = TeleportOptions(warmupSeconds, key, seconds, cost, checkSafe, checkCombat)
 
-    public fun withCost(cost: Double): TeleportOptions = TeleportOptions(warmupSeconds, cooldownKey, cooldownSeconds, cost, checkSafe)
+    public fun withCost(cost: Double): TeleportOptions = TeleportOptions(warmupSeconds, cooldownKey, cooldownSeconds, cost, checkSafe, checkCombat)
 
-    public fun withCheckSafe(check: Boolean): TeleportOptions = TeleportOptions(warmupSeconds, cooldownKey, cooldownSeconds, cost, check)
+    public fun withCheckSafe(check: Boolean): TeleportOptions = TeleportOptions(warmupSeconds, cooldownKey, cooldownSeconds, cost, check, checkCombat)
 
-    override fun toString(): String = "TeleportOptions(warmup=$warmupSeconds, cooldown=$cooldownKey/$cooldownSeconds, cost=$cost, checkSafe=$checkSafe)"
+    /** A copy that does or doesn't refuse a player in combat. */
+    public fun withCheckCombat(check: Boolean): TeleportOptions = TeleportOptions(warmupSeconds, cooldownKey, cooldownSeconds, cost, checkSafe, check)
+
+    override fun toString(): String =
+        "TeleportOptions(warmup=$warmupSeconds, cooldown=$cooldownKey/$cooldownSeconds, cost=$cost, checkSafe=$checkSafe, checkCombat=$checkCombat)"
 
     public companion object {
         /** The config's warmup, no cooldown, free, checked for safety. */
         @JvmStatic
         public fun defaults(): TeleportOptions = DEFAULTS
 
-        /** No warmup, no cooldown, free, and checked for safety: for a plugin sending a player back. */
+        /** No warmup, no cooldown, free, checked for safety, and not refused in combat: for a plugin sending a player back. */
         @JvmStatic
         public fun immediate(): TeleportOptions = IMMEDIATE
 
         private val DEFAULTS = TeleportOptions()
-        private val IMMEDIATE = TeleportOptions(warmupSeconds = 0)
+        private val IMMEDIATE = TeleportOptions(warmupSeconds = 0, checkCombat = false)
     }
 }
 
@@ -185,6 +194,16 @@ public fun interface HomeProvider {
 public fun interface VisibilityHook {
     /** Whether [target] is hidden from [viewer]. From memory, on any thread. */
     public fun hidden(viewer: PlayerRef, target: PlayerRef): Boolean
+}
+
+/**
+ * Whether a player is in combat, as a combat plugin tags them ([XTeleportApi.registerCombat]).
+ *
+ * @since 2.0.0
+ */
+public fun interface CombatHook {
+    /** Whether [player] is in combat now. On the player's thread; from memory. */
+    public fun inCombat(player: PlayerRef): Boolean
 }
 
 /** The names xTeleport's API takes for homes and warps. @since 2.0.0 */

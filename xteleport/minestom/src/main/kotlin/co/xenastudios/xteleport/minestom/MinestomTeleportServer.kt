@@ -27,6 +27,8 @@ import co.xenastudios.xteleport.SpawnEvents
 import co.xenastudios.xteleport.TeleportServer
 import co.xenastudios.xteleport.WorldInfo
 import co.xenastudios.xteleport.XMoneyEconomy
+import co.xenastudios.xteleport.config.BarColor
+import co.xenastudios.xteleport.config.BarStyle
 import net.minestom.server.MinecraftServer
 import net.minestom.server.coordinate.Pos
 import net.minestom.server.entity.Player
@@ -58,10 +60,13 @@ import kotlin.time.Duration.Companion.minutes
  */
 internal class MinestomTeleportServer(private val platform: MinestomPlatform) : TeleportServer {
 
-    override val features: Features = Features(actionBar = true, loading = "through the instance's own chunk loading, read on the server thread", spawnOnJoin = false)
+    override val features: Features = Features(actionBar = true, loading = "through the instance's own chunk loading, read on the server thread", spawnOnJoin = false, bossBar = true)
 
     @Volatile
     private var damage: ((PlayerRef) -> Unit)? = null
+
+    @Volatile
+    private var pvp: ((PlayerRef, PlayerRef) -> Unit)? = null
 
     @Volatile
     private var spawns: SpawnEvents? = null
@@ -72,9 +77,12 @@ internal class MinestomTeleportServer(private val platform: MinestomPlatform) : 
     init {
         // Registered once on the plugin's event node, doing nothing while no one listens.
         platform.listen(EntityDamageEvent::class.java) { event ->
-            val listener = damage ?: return@listen
-            val entity = event.entity
-            if (entity is Player) listener(entity.ref)
+            val entity = event.entity as? Player ?: return@listen
+            damage?.invoke(entity.ref)
+            // The player who hurt them: an arrow's shooter is its attacker.
+            val by = event.damage.attacker
+            val hit = pvp
+            if (hit != null && by is Player) hit(entity.ref, by.ref)
         }
         platform.listen(AsyncPlayerConfigurationEvent::class.java) { event ->
             if (!event.isFirstConfig) return@listen
@@ -242,6 +250,44 @@ internal class MinestomTeleportServer(private val platform: MinestomPlatform) : 
     override fun watchDamage(hurt: (PlayerRef) -> Unit): AutoCloseable {
         damage = hurt
         return AutoCloseable { damage = null }
+    }
+
+    override fun watchPvp(hit: (hurt: PlayerRef, by: PlayerRef) -> Unit): AutoCloseable {
+        pvp = hit
+        return AutoCloseable { pvp = null }
+    }
+
+    override fun lowestNumber(player: PlayerRef, prefix: String, candidates: IntArray): Int? {
+        val p = onlinePlayer(player) ?: return null
+        fun has(node: String) = platform.permissions.has(p, node)
+        for (n in candidates) if (has("$prefix$n")) return n
+        return null
+    }
+
+    override fun meta(player: PlayerRef, key: String): String? = platform.meta.value(player, key)
+
+    // No combat mod or plugin here has an API to ask: an add-on's CombatHook, or the own tag (combat.own-tag).
+    override fun combatPlugins(): List<String> = emptyList()
+
+    override fun inCombat(player: PlayerRef): Boolean = false
+
+    override fun bossBar(player: PlayerRef, title: Component, progress: Float, color: BarColor, style: BarStyle): TeleportServer.Bar? {
+        val p = onlinePlayer(player) ?: return null
+        val bar = net.kyori.adventure.bossbar.BossBar.bossBar(
+            MinestomRenderer.draw(title), progress.coerceIn(0f, 1f),
+            net.kyori.adventure.bossbar.BossBar.Color.valueOf(color.name), net.kyori.adventure.bossbar.BossBar.Overlay.valueOf(style.name),
+        )
+        p.showBossBar(bar)
+        return object : TeleportServer.Bar {
+            override fun update(title: Component?, progress: Float) {
+                title?.let { bar.name(MinestomRenderer.draw(it)) }
+                bar.progress(progress.coerceIn(0f, 1f))
+            }
+
+            override fun hide() {
+                onlinePlayer(player)?.hideBossBar(bar)
+            }
+        }
     }
 
     // xMoney's API, found as a cost is first needed: every library is on the program's class path.

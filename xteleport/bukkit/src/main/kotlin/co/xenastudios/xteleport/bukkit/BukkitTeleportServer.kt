@@ -25,6 +25,8 @@ import co.xenastudios.xteleport.SpawnEvents
 import co.xenastudios.xteleport.TeleportServer
 import co.xenastudios.xteleport.WorldInfo
 import co.xenastudios.xteleport.XMoneyEconomy
+import co.xenastudios.xteleport.config.BarColor
+import co.xenastudios.xteleport.config.BarStyle
 import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.entity.Player
@@ -61,6 +63,7 @@ internal class BukkitTeleportServer(private val plugin: Plugin, private val plat
         actionBar = paths.adventureBar || paths.spigotBar,
         loading = if (paths.asyncChunks) "in the background (Paper)" else "on the server thread, one chunk a tick",
         spawnOnJoin = paths.asyncSpawn || paths.spigotSpawn,
+        bossBar = paths.bossBars,
     )
 
     private fun player(ref: PlayerRef): Player? = ref.online(bukkit)
@@ -94,6 +97,40 @@ internal class BukkitTeleportServer(private val plugin: Plugin, private val plat
             if (info.value && node.startsWith(NUMBERED)) best = maxOf(best, number(node.substring(NUMBERED.length)))
         }
         return best
+    }
+
+    // Bukkit lists a player's permissions, so any number counts, not only the candidates.
+    override fun lowestNumber(player: PlayerRef, prefix: String, candidates: IntArray): Int? {
+        val p = player(player) ?: return null
+        var best: Int? = null
+        for (info in p.effectivePermissions) {
+            val node = info.permission
+            if (!info.value || !node.startsWith(prefix)) continue
+            val suffix = node.substring(prefix.length)
+            if (suffix.isEmpty() || suffix.length > 6 || !suffix.all { it in '0'..'9' }) continue
+            val n = suffix.toInt()
+            if (best == null || n < best) best = n
+        }
+        return best
+    }
+
+    override fun meta(player: PlayerRef, key: String): String? = platform.meta.value(player, key)
+
+    // Made the first time a teleport asks: never as the server starts.
+    @Volatile
+    private var madeCombat: CombatPlugins? = null
+    private val combat: CombatPlugins
+        get() = madeCombat ?: synchronized(this) { madeCombat ?: CombatPlugins(bukkit) { platform.log.warn(it) }.also { madeCombat = it } }
+
+    override fun combatPlugins(): List<String> = combat.names()
+
+    override fun inCombat(player: PlayerRef): Boolean = player(player)?.let { combat.inCombat(it) } == true
+
+    override fun bossBar(player: PlayerRef, title: Component, progress: Float, color: BarColor, style: BarStyle): TeleportServer.Bar? {
+        if (!paths.bossBars) return null
+        val p = player(player) ?: return null
+        val text = platform.text.legacy
+        return co.xenastudios.xteleport.bukkit.modern.bossBar(bukkit, p, text.draw(title), color.ordinal, style.ordinal, progress) { text.draw(it) }
     }
 
     override fun location(player: PlayerRef): Location? = player(player)?.location?.takeIf { it.world != null }?.toCore()
@@ -325,6 +362,23 @@ internal class BukkitTeleportServer(private val plugin: Plugin, private val plat
         return AutoCloseable { HandlerList.unregisterAll(bukkitListener) }
     }
 
+    override fun watchPvp(hit: (hurt: PlayerRef, by: PlayerRef) -> Unit): AutoCloseable {
+        val bukkitListener = object : Listener {
+            @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+            fun onDamage(event: org.bukkit.event.entity.EntityDamageByEntityEvent) {
+                val hurt = event.entity as? Player ?: return
+                val by = when (val damager = event.damager) {
+                    is Player -> damager
+                    is org.bukkit.entity.Projectile -> damager.shooter as? Player
+                    else -> null
+                } ?: return
+                hit(hurt.ref, by.ref)
+            }
+        }
+        bukkit.pluginManager.registerEvents(bukkitListener, plugin)
+        return AutoCloseable { HandlerList.unregisterAll(bukkitListener) }
+    }
+
     // The economy, found as a cost is first needed, and again if its plugin goes away.
     @Volatile
     private var economy: Pair<Plugin, Economy>? = null
@@ -362,6 +416,7 @@ internal class BukkitTeleportServer(private val plugin: Plugin, private val plat
         val respawnReason: Boolean,
         val asyncSpawn: Boolean,
         val spigotSpawn: Boolean,
+        val bossBars: Boolean,
     ) {
         companion object {
             fun detect(server: BukkitServer): Paths {
@@ -407,6 +462,8 @@ internal class BukkitTeleportServer(private val plugin: Plugin, private val plat
                     respawnReason = has("org.bukkit.event.player.PlayerRespawnEvent", "getRespawnReason"),
                     asyncSpawn = exists("io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent"),
                     spigotSpawn = exists("org.spigotmc.event.player.PlayerSpawnLocationEvent"),
+                    // 1.9 on.
+                    bossBars = exists("org.bukkit.boss.BossBar"),
                 )
             }
         }

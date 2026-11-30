@@ -22,6 +22,8 @@ import co.xenastudios.xteleport.api.TeleportResult
 import co.xenastudios.xteleport.api.TeleportType
 import co.xenastudios.xteleport.api.event.PreTeleportEvent
 import co.xenastudios.xteleport.api.event.TeleportEvent
+import co.xenastudios.xteleport.TeleportServer
+import co.xenastudios.xteleport.config.Countdown
 import co.xenastudios.xteleport.config.Travel
 import co.xenastudios.xteleport.config.XTeleportConfig
 import co.xenastudios.xteleport.tpa.Cooldowns
@@ -30,7 +32,7 @@ import kotlin.time.Duration.Companion.milliseconds
 /**
  * One teleport's settings.
  *
- * @property warmup seconds to stand still, or -1 for the config's
+ * @property warmup seconds to stand still, or -1 for the config's (or the player's rank's)
  * @property payer who pays and has the cooldown, or `null` for the player teleporting: for
  *   `/tpahere` (and `/tpa`'s accept), whoever asked
  * @property arrived told to the player once they arrive, with [placeholders]
@@ -45,11 +47,15 @@ public class Trip(
     public val payer: PlayerRef? = null,
     public val arrived: MessageKey? = null,
     public val placeholders: Array<out Pair<String, Any>> = emptyArray(),
+    public val checkCombat: Boolean = true,
 ) {
-    public fun paidBy(who: PlayerRef): Trip = Trip(type, cooldownKey, cooldown, cost, warmup, checkSafe, who, arrived, placeholders)
+    public fun paidBy(who: PlayerRef): Trip = Trip(type, cooldownKey, cooldown, cost, warmup, checkSafe, who, arrived, placeholders, checkCombat)
 
     public fun saying(message: MessageKey, vararg placeholders: Pair<String, Any>): Trip =
-        Trip(type, cooldownKey, cooldown, cost, warmup, checkSafe, payer, message, placeholders)
+        Trip(type, cooldownKey, cooldown, cost, warmup, checkSafe, payer, message, placeholders, checkCombat)
+
+    /** Whether its cooldown and warmup are the config's, so ranks' meta values and numbered permissions can change them: a command's, not another plugin's. */
+    internal val ranked: Boolean get() = type != TeleportType.PLUGIN
 
     public companion object {
         /** A command's teleport, with its cooldown and cost. */
@@ -63,7 +69,7 @@ public class NoDestination(public val key: MessageKey) : RuntimeException(key.ke
 
 /**
  * Every teleport xTeleport makes, and the ones other plugins ask for through the API, in this
- * order: the payer's cooldown and cost checked, the warmup (moving cancels it, and damage if the
+ * order: whether the player is in combat ([Combat]), the payer's cooldown and cost checked, the warmup (moving cancels it, and damage if the
  * config says so), the destination worked out, its chunk loaded (in the background where the
  * server can), the safety check on the destination's own thread, [PreTeleportEvent], the cost
  * taken, then the teleport. A teleport that fails after paying is refunded. Every teleport's
@@ -76,6 +82,54 @@ public class Teleporter(private val plugin: XTeleportPlugin) {
 
     public val cooldowns: Cooldowns = Cooldowns { plugin.now() }
     public val warmups: Warmups = Warmups(plugin)
+
+    /**
+     * [player]'s warmup for [trip], in seconds: none with `xteleport.warmup.bypass`, the trip's own
+     * if it has one, else their rank's ([ranked]), else the config's.
+     */
+    public fun warmup(player: PlayerRef, trip: Trip): Int = when {
+        server.hasPermission(player, WARMUP_BYPASS) -> 0
+        trip.warmup >= 0 -> trip.warmup
+        else -> ranked(player, "warmup", trip.cooldownKey) ?: plugin.config[XTeleportConfig.teleports.warmup]
+    }
+
+    /** [payer]'s cooldown for [trip], in seconds: their rank's ([ranked]) for a command's, else the trip's own. */
+    public fun cooldown(payer: PlayerRef, trip: Trip): Int =
+        if (trip.cooldownKey.isEmpty() || !trip.ranked) trip.cooldown else ranked(payer, "cooldown", trip.cooldownKey) ?: trip.cooldown
+
+    /**
+     * [player]'s own number of seconds for [kind] (`warmup` or `cooldown`) on [command], from their
+     * permissions plugin, or `null` for the config's. In order: the meta values
+     * `xteleport-<kind>-<command>` and `xteleport-<kind>`, then the lowest of the numbered
+     * permissions `xteleport.<kind>.<command>.<n>`, then of `xteleport.<kind>.<n>`. A meta value
+     * that isn't a whole number of 0 or more counts as none.
+     */
+    public fun ranked(player: PlayerRef, kind: String, command: String): Int? {
+        if (command.isNotEmpty()) seconds(server.meta(player, "xteleport-$kind-$command"))?.let { return it }
+        seconds(server.meta(player, "xteleport-$kind"))?.let { return it }
+        if (command.isNotEmpty()) server.lowestNumber(player, "xteleport.$kind.$command.", SECONDS)?.let { return it }
+        return server.lowestNumber(player, "xteleport.$kind.", SECONDS)
+    }
+
+    private fun seconds(value: String?): Int? = value?.trim()?.toIntOrNull()?.takeIf { it in 0..MAX_SECONDS }
+
+    // Made the first time a teleport is checked, or as the own tag's listener starts.
+    @kotlin.concurrent.Volatile
+    private var madeCombat: Combat? = null
+
+    /** Who's in combat. */
+    public val combat: Combat get() = madeCombat ?: co.xenastudios.core.common.locked(this) { madeCombat ?: Combat(plugin).also { madeCombat = it } }
+
+    /** The combat checks made so far, if any: for what only needs them once they exist. */
+    internal val combatIfMade: Combat? get() = madeCombat
+
+    /** Whether [trip] is refused for [player] because they're in combat, telling them so. On their thread. */
+    private fun inCombat(player: PlayerRef, trip: Trip): Boolean {
+        if (!trip.checkCombat || !plugin.config[XTeleportConfig.combat.enabled]) return false
+        if (!combat.inCombat(player)) return false
+        texts.send(player, XTeleportMessages.inCombat)
+        return true
+    }
 
     // Every teleport not yet finished, so stopping can finish them.
     private val unfinished = concurrentMap<Pending<TeleportResult>, Boolean>()
@@ -100,10 +154,12 @@ public class Teleporter(private val plugin: XTeleportPlugin) {
         economy?.format(amount) ?: if (amount == kotlin.math.floor(amount) && amount < 1e15) amount.toLong().toString() else amount.toString()
 
     /**
-     * The checks that can say no before anything starts: the payer's cooldown and whether they can
-     * afford it, telling the payer why. On the player's thread. `null` if it can go ahead.
+     * The checks that can say no before anything starts: whether [player] is in combat (when
+     * they're the one [moving]), the payer's cooldown and whether they can afford it, telling them
+     * why. On the player's thread. `null` if it can go ahead.
      */
-    public fun precheck(player: PlayerRef, trip: Trip): TeleportResult? {
+    public fun precheck(player: PlayerRef, trip: Trip, moving: Boolean = true): TeleportResult? {
+        if (moving && inCombat(player, trip)) return TeleportResult.IN_COMBAT
         val payer = payer(trip, player)
         if (onCooldown(payer, trip.cooldownKey)) return TeleportResult.ON_COOLDOWN
         val cost = cost(trip, player)
@@ -156,7 +212,7 @@ public class Teleporter(private val plugin: XTeleportPlugin) {
         }
         unfinished[result] = true
         result.onSettled { _, _ -> unfinished.remove(result) }
-        val seconds = if (server.hasPermission(player, WARMUP_BYPASS)) 0 else if (trip.warmup >= 0) trip.warmup else plugin.config[XTeleportConfig.teleports.warmup]
+        val seconds = warmup(player, trip)
         if (seconds > 0) texts.send(player, XTeleportMessages.warmup, "seconds" to seconds)
         val journey = Journey(player, trip, destination, result)
         warmups.start(player, seconds, plugin.config[XTeleportConfig.teleports.cancelOnDamage], journey)
@@ -253,6 +309,11 @@ public class Teleporter(private val plugin: XTeleportPlugin) {
                 result.resolve(TeleportResult.FAILED)
                 return
             }
+            // Tagged during the warmup: refused now, before anything's paid.
+            if (inCombat(player, trip)) {
+                result.resolve(TeleportResult.IN_COMBAT)
+                return
+            }
             plugin.eventsReady()
             if (plugin.bus.hasListeners(PreTeleportEvent.TYPE)) {
                 val event = plugin.bus.fire(PreTeleportEvent.TYPE, PreTeleportEvent(player, to, trip.type))
@@ -309,7 +370,7 @@ public class Teleporter(private val plugin: XTeleportPlugin) {
 
         private fun arrived(moved: Boolean, from: Location?, to: Location, cost: Double, payer: PlayerRef, economy: Economy?) {
             if (moved) {
-                cooldowns.start(payer, trip.cooldownKey, trip.cooldown)
+                cooldowns.start(payer, trip.cooldownKey, cooldown(payer, trip))
                 trip.arrived?.let { texts.send(player, it, *trip.placeholders) }
                 if (from != null && plugin.bus.hasListeners(TeleportEvent.TYPE)) plugin.bus.fire(TeleportEvent.TYPE, TeleportEvent(player, from, to, trip.type))
                 result.resolve(TeleportResult.TELEPORTED)
@@ -329,13 +390,22 @@ public class Teleporter(private val plugin: XTeleportPlugin) {
         public const val WARMUP_BYPASS: String = "xteleport.warmup.bypass"
         public const val COOLDOWN_BYPASS: String = "xteleport.cooldown.bypass"
         public const val COST_BYPASS: String = "xteleport.cost.bypass"
+
+        /** The longest warmup or cooldown a rank's value may give: a day. */
+        public const val MAX_SECONDS: Int = 86_400
+
+        /**
+         * The numbers asked about, lowest first, where a permissions mod can only be asked about one
+         * node at a time (every platform but Bukkit, which lists a player's permissions).
+         */
+        public val SECONDS: IntArray = ((0..60).toList() + listOf(90, 120, 180, 240, 300, 600, 900, 1200, 1800, 3600, 7200, 21_600, 43_200, 86_400)).toIntArray()
     }
 }
 
 /**
  * Something that happens after standing still for a few seconds: moving half a block, or changing
  * worlds, cancels it, and so does taking damage when asked; the seconds left count down on the
- * action bar. Each waiting player is checked four times a second by a task on their own thread,
+ * action bar, or on a boss bar that empties as it goes (`teleports.countdown`). Each waiting player is checked four times a second by a task on their own thread,
  * which ends with the warmup; the damage listener is there only while a warmup it cancels is
  * running. 1.x's warmups, from today's core.
  */
@@ -372,7 +442,7 @@ public class Warmups(private val plugin: XTeleportPlugin) {
         val now = Running(player, then, start, seconds * CHECKS, cancelOnDamage)
         running[player] = now
         if (cancelOnDamage) watchDamage(true)
-        now.show(seconds)
+        now.begin(seconds)
         now.task = plugin.platform.scheduler.run(Where.on(player), delay = PERIOD, period = PERIOD, retired = { now.stop(Cancel.GONE) }, action = now)
         if (running[player] !== now) now.task?.cancel()
     }
@@ -411,6 +481,31 @@ public class Warmups(private val plugin: XTeleportPlugin) {
         @kotlin.concurrent.Volatile
         var task: Task? = null
 
+        private val total = checks
+
+        // How it counts down, from the config as it starts.
+        private var actionBar = false
+
+        @kotlin.concurrent.Volatile
+        private var bar: TeleportServer.Bar? = null
+
+        // On the player's thread, as it starts: the boss bar if it's wanted and the server has
+        // them, else the action bar (a server without boss bars keeps the action bar).
+        fun begin(seconds: Int) {
+            val config = plugin.config
+            val countdown = config[XTeleportConfig.teleports.countdown]
+            val wantsBar = countdown == Countdown.BOSS_BAR || countdown == Countdown.BOTH
+            if (wantsBar && plugin.server.features.bossBar) {
+                bar = nicely("boss bar") {
+                    plugin.texts.render(player, XTeleportMessages.countdownBossBar, "seconds" to seconds)?.let {
+                        plugin.server.bossBar(player, it, 1f, config[XTeleportConfig.teleports.bossBarColor], config[XTeleportConfig.teleports.bossBarStyle])
+                    }
+                }
+            }
+            actionBar = countdown == Countdown.ACTION_BAR || countdown == Countdown.BOTH || (wantsBar && !plugin.server.features.bossBar)
+            show(seconds)
+        }
+
         // On the player's thread, four times a second.
         override fun invoke(task: Task) {
             val now = plugin.server.location(player)
@@ -426,19 +521,32 @@ public class Warmups(private val plugin: XTeleportPlugin) {
                 if (end()) then.done()
             } else if (checks % CHECKS == 0) {
                 show(checks / CHECKS)
+            } else {
+                // The boss bar empties smoothly, four steps a second.
+                bar?.let { nicely("boss bar") { it.update(null, checks.toFloat() / total) } }
+            }
+        }
+
+        fun show(seconds: Int) {
+            bar?.let { shown ->
+                nicely("boss bar") {
+                    shown.update(plugin.texts.render(player, XTeleportMessages.countdownBossBar, "seconds" to seconds), checks.toFloat() / total)
+                }
+            }
+            if (!actionBar || !plugin.server.features.actionBar) return
+            nicely("countdown") {
+                plugin.texts.render(player, XTeleportMessages.countdown, "seconds" to seconds)?.let { plugin.server.actionBar(player, it) }
             }
         }
 
         // The countdown is a nicety: one that fails never stops the teleport.
-        fun show(seconds: Int) {
-            if (!plugin.server.features.actionBar) return
-            try {
-                plugin.texts.render(player, XTeleportMessages.countdown, "seconds" to seconds)?.let { plugin.server.actionBar(player, it) }
-            } catch (e: Throwable) {
-                // A server missing what its countdown needs (NoSuchMethodError) too: not a fatal error.
-                if (co.xenastudios.core.common.isFatal(e)) throw e
-                plugin.log.warn("Couldn't show the warmup's countdown: $e")
-            }
+        private inline fun <T> nicely(what: String, show: () -> T): T? = try {
+            show()
+        } catch (e: Throwable) {
+            // A server missing what its countdown needs (NoSuchMethodError) too: not a fatal error.
+            if (co.xenastudios.core.common.isFatal(e)) throw e
+            plugin.log.warn("Couldn't show the warmup's $what: $e")
+            null
         }
 
         fun stop(reason: Cancel) {
@@ -451,6 +559,10 @@ public class Warmups(private val plugin: XTeleportPlugin) {
             if (!removed) return false
             task?.cancel()
             if (cancelOnDamage) watchDamage(false)
+            bar?.let { shown ->
+                bar = null
+                nicely("boss bar") { shown.hide() }
+            }
             return true
         }
     }

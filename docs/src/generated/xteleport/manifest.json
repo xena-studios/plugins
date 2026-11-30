@@ -637,6 +637,14 @@
       "builtIn": false
     },
     {
+      "node": "xteleport.combat.bypass",
+      "description": "Teleport while in combat (combat: in config.yml).",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
       "node": "xteleport.homes.unlimited",
       "description": "Have any number of homes.",
       "default": "op",
@@ -1806,13 +1814,74 @@
             "path": "teleports.warmup",
             "type": "integer",
             "comment": [
-              "Seconds to stand still before teleporting. 0 teleports at once. xteleport.warmup.bypass skips it."
+              "Seconds to stand still before teleporting. 0 teleports at once. xteleport.warmup.bypass",
+              "skips it. Ranks can have their own, as can each command, from their permissions plugin:",
+              "the meta values xteleport-warmup and xteleport-warmup-<command> (LuckPerms:",
+              "/lp group vip meta set xteleport-warmup 2), or else the permissions",
+              "xteleport.warmup.<command>.<seconds> and xteleport.warmup.<seconds> (the lowest wins).",
+              "Commands' cooldowns likewise: xteleport-cooldown, xteleport-cooldown-<command>,",
+              "xteleport.cooldown.<command>.<seconds> and xteleport.cooldown.<seconds>."
             ],
             "default": 3,
             "defaultText": "3",
             "choices": [],
             "min": 0,
             "max": 60,
+            "entries": []
+          },
+          {
+            "path": "teleports.countdown",
+            "type": "enum",
+            "comment": [
+              "How the warmup counts down: action-bar (lang/: teleport.countdown), boss-bar (a bar that",
+              "empties as it counts, lang/: teleport.countdown-boss-bar), both, or none. Where the server",
+              "has no boss bars (Spigot before 1.9, Hytale), boss-bar shows the action bar instead."
+            ],
+            "default": "action-bar",
+            "defaultText": "\"action-bar\"",
+            "choices": [
+              "action-bar",
+              "boss-bar",
+              "both",
+              "none"
+            ],
+            "entries": []
+          },
+          {
+            "path": "teleports.boss-bar-color",
+            "type": "enum",
+            "comment": [
+              "The countdown boss bar's colour: pink, blue, red, green, yellow, purple or white."
+            ],
+            "default": "yellow",
+            "defaultText": "\"yellow\"",
+            "choices": [
+              "pink",
+              "blue",
+              "red",
+              "green",
+              "yellow",
+              "purple",
+              "white"
+            ],
+            "entries": []
+          },
+          {
+            "path": "teleports.boss-bar-style",
+            "type": "enum",
+            "comment": [
+              "The countdown boss bar's style: progress (one bar), or notched-6, notched-10, notched-12 or",
+              "notched-20 (that many segments)."
+            ],
+            "default": "progress",
+            "defaultText": "\"progress\"",
+            "choices": [
+              "progress",
+              "notched-6",
+              "notched-10",
+              "notched-12",
+              "notched-20"
+            ],
             "entries": []
           },
           {
@@ -2180,6 +2249,45 @@
             },
             "defaultText": "{world: {enabled: true, permission: \"\", center-on-spawn: true, center-x: 0, center-z: 0, min-radius: 300, max-radius: 5000, allow-main-island: false}, world_nether: {enabled: true, permission: \"\", center-on-spawn: true, center-x: 0, center-z: 0, min-radius: 100, max-radius: 1000, allow-main-island: false}, world_the_end: {enabled: true, permission: \"\", center-on-spawn: false, center-x: 0, center-z: 0, min-radius: 1100, max-radius: 4000, allow-main-island: false}}",
             "choices": [],
+            "entries": []
+          }
+        ]
+      },
+      {
+        "path": "combat",
+        "type": "section",
+        "comment": [
+          "Players in combat can't teleport: commands, menus, /rtp, accepting a /tpa, and other",
+          "plugins' teleports through xTeleport's API (unless they ask for an immediate one).",
+          "xteleport.combat.bypass skips it."
+        ],
+        "choices": [],
+        "entries": [
+          {
+            "path": "combat.enabled",
+            "type": "boolean",
+            "comment": [
+              "Refuse teleports while a combat plugin says the player is in combat: on Bukkit CombatLogX,",
+              "PvPManager, DeluxeCombat and CombatTagPlus, and anywhere a plugin that hooks xTeleport's API.",
+              "A warmup running as they're tagged is cancelled at its end."
+            ],
+            "default": true,
+            "defaultText": "true",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "combat.own-tag",
+            "type": "integer",
+            "comment": [
+              "With no combat plugin installed, xTeleport's own simple tag: seconds after hitting another",
+              "player or being hit by one (arrows too) that a player counts as in combat. 0 is off."
+            ],
+            "default": 0,
+            "defaultText": "0",
+            "choices": [],
+            "min": 0,
+            "max": 3600,
             "entries": []
           }
         ]
@@ -3053,6 +3161,24 @@
       "placeholders": [
         "seconds"
       ]
+    },
+    {
+      "key": "teleport.countdown-boss-bar",
+      "english": "Teleporting in <highlight><seconds></highlight>...",
+      "comment": [
+        "The boss bar's title during the warmup, with teleports.countdown: boss-bar or both."
+      ],
+      "placeholders": [
+        "seconds"
+      ]
+    },
+    {
+      "key": "teleport.in-combat",
+      "english": "<prefix><error>You can't teleport while you're in combat.",
+      "comment": [
+        "A player in combat tried to teleport (combat: in config.yml)."
+      ],
+      "placeholders": []
     },
     {
       "key": "teleport.moved-cancelled",

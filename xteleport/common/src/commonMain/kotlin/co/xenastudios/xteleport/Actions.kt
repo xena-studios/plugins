@@ -325,7 +325,8 @@ internal class Actions(private val plugin: XTeleportPlugin) {
             if (plugin.homes.tpaOff(target) && !server.hasPermission(sender, plugin.permissions.tptoggleBypass.node)) fail(ctx, XTeleportMessages.tpaNotTaking, "player" to targetName)
             if (plugin.requests.asked(target, sender, expireMillis())) fail(ctx, XTeleportMessages.tpaAlreadyAsked, "player" to targetName)
             // Whoever asks pays and has the cooldown, so check now that they could.
-            if (teleporter.precheck(sender, trip(here, sender).paidBy(sender)) != null) return
+            // With /tpahere the sender doesn't move, so their combat doesn't matter yet.
+            if (teleporter.precheck(sender, trip(here, sender).paidBy(sender), moving = !here) != null) return
             plugin.eventsReady()
             if (plugin.bus.hasListeners(TpaRequestEvent.TYPE) && plugin.bus.fire(TpaRequestEvent.TYPE, TpaRequestEvent(sender, target, here)).isCancelled) return
             val senderName = name(sender)

@@ -29,6 +29,33 @@ class FakeTeleportServer(private val scheduler: VirtualScheduler) : TeleportServ
     var players: PlayerEvents? = null
     var spawns: SpawnEvents? = null
     var damage: ((PlayerRef) -> Unit)? = null
+    var pvp: ((PlayerRef, PlayerRef) -> Unit)? = null
+
+    /** Each player's meta values, as a permissions plugin keeps them. */
+    val meta = HashMap<PlayerRef, MutableMap<String, String>>()
+
+    /** The combat plugins "installed", and who they say is in combat. */
+    val combatPlugins = ArrayList<String>()
+    val fighting = HashSet<PlayerRef>()
+
+    /** The boss bars shown: each one's titles, progress and whether it's hidden. */
+    val bossBars = ArrayList<FakeBar>()
+    var hasBossBars = true
+
+    class FakeBar(val player: PlayerRef, title: String, progress: Float, val color: co.xenastudios.xteleport.config.BarColor) : TeleportServer.Bar {
+        val titles = arrayListOf(title)
+        val progress = arrayListOf(progress)
+        var hidden = false
+
+        override fun update(title: Component?, progress: Float) {
+            title?.let { titles += it.plain() }
+            this.progress += progress
+        }
+
+        override fun hide() {
+            hidden = true
+        }
+    }
     val hiddenFrom = HashMap<PlayerRef, MutableSet<PlayerRef>>()
     val loads = ArrayList<Triple<String, Int, Int>>()
 
@@ -66,7 +93,7 @@ class FakeTeleportServer(private val scheduler: VirtualScheduler) : TeleportServ
         scheduler.move(player.uuid, to)
     }
 
-    override val features: Features = Features(actionBar = true, loading = "at once (tests)")
+    override val features: Features get() = Features(actionBar = true, loading = "at once (tests)", bossBar = hasBossBars)
 
     override fun isOnline(player: PlayerRef): Boolean = player in online
 
@@ -86,6 +113,23 @@ class FakeTeleportServer(private val scheduler: VirtualScheduler) : TeleportServ
 
     override fun homeNumbers(player: PlayerRef): Int =
         online[player]?.permissions?.mapNotNull { it.removePrefix("xteleport.homes.").toIntOrNull() }?.maxOrNull() ?: 0
+
+    override fun lowestNumber(player: PlayerRef, prefix: String, candidates: IntArray): Int? =
+        online[player]?.permissions?.filter { it.startsWith(prefix) }?.mapNotNull { it.removePrefix(prefix).toIntOrNull() }?.minOrNull()
+
+    override fun meta(player: PlayerRef, key: String): String? = if (player in online) meta[player]?.get(key) else null
+
+    override fun watchPvp(hit: (hurt: PlayerRef, by: PlayerRef) -> Unit): AutoCloseable {
+        pvp = hit
+        return AutoCloseable { pvp = null }
+    }
+
+    override fun combatPlugins(): List<String> = combatPlugins
+
+    override fun inCombat(player: PlayerRef): Boolean = player in fighting
+
+    override fun bossBar(player: PlayerRef, title: Component, progress: Float, color: co.xenastudios.xteleport.config.BarColor, style: co.xenastudios.xteleport.config.BarStyle): TeleportServer.Bar? =
+        FakeBar(player, title.plain(), progress, color).also { bossBars += it }
 
     override fun location(player: PlayerRef): Location? = where[player]
 

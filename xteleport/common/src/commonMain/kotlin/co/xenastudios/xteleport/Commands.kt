@@ -28,6 +28,7 @@ public class XTeleportPermissions internal constructor(private val admin: Permis
     public val warmupBypass: Permission = permission("warmup.bypass", "Teleport without waiting out the warmup.")
     public val cooldownBypass: Permission = permission("cooldown.bypass", "Teleport without the commands' cooldowns, /rtp's search cooldown included.")
     public val costBypass: Permission = permission("cost.bypass", "Teleport without paying the commands' costs.")
+    public val combatBypass: Permission = permission("combat.bypass", "Teleport while in combat (combat: in config.yml).")
     public val unlimitedHomes: Permission = permission("homes.unlimited", "Have any number of homes.")
     public val tptoggleBypass: Permission = permission("tptoggle.bypass", "Send teleport requests to players who turned them off.")
 

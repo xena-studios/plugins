@@ -5,6 +5,8 @@ import co.xenastudios.core.api.Pending
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.WorldRef
 import co.xenastudios.core.common.text.Component
+import co.xenastudios.xteleport.config.BarColor
+import co.xenastudios.xteleport.config.BarStyle
 
 /**
  * What xTeleport needs from the server, as each platform's adapter does it: the one thing its
@@ -39,6 +41,17 @@ public interface TeleportServer {
 
     /** The highest `<n>` of the `xteleport.homes.<n>` permissions online [player] has, or 0. */
     public fun homeNumbers(player: PlayerRef): Int
+
+    /**
+     * The lowest `<n>` of the `<prefix><n>` permissions online [player] has, or `null` if none:
+     * any whole number where the server lists a player's permissions (Bukkit), otherwise the first
+     * of [candidates] (in rising order) they have, as a permissions mod can only be asked about one
+     * node at a time. Any thread.
+     */
+    public fun lowestNumber(player: PlayerRef, prefix: String, candidates: IntArray): Int?
+
+    /** Online [player]'s meta value for [key] from their permissions plugin (the platform's [co.xenastudios.core.common.permission.PlayerMeta]), or `null`. Any thread. */
+    public fun meta(player: PlayerRef, key: String): String?
 
     /** Where online [player] is, or `null`. */
     public fun location(player: PlayerRef): Location?
@@ -88,6 +101,37 @@ public interface TeleportServer {
     /** Calls [hurt] (on the player's thread) each time a player takes damage, until the handle is closed: only while a warmup that damage cancels is running. */
     public fun watchDamage(hurt: (PlayerRef) -> Unit): AutoCloseable
 
+    /**
+     * Calls [hit] each time a player hurts another (with a projectile too), with the one hurt and
+     * the one who hurt them, until the handle is closed: only while `combat.own-tag` is on. On the
+     * hurt player's thread.
+     */
+    public fun watchPvp(hit: (hurt: PlayerRef, by: PlayerRef) -> Unit): AutoCloseable
+
+    /**
+     * The combat plugins here whose tags count ([inCombat]), by name; empty where there are none (or
+     * the platform has none to hook). Found the first time it's asked, never at startup.
+     */
+    public fun combatPlugins(): List<String>
+
+    /** Whether one of the [combatPlugins] says online [player] is in combat. On the player's thread. */
+    public fun inCombat(player: PlayerRef): Boolean
+
+    /**
+     * Shows [player] alone a boss bar, where the server has them ([Features.bossBar]), or `null` if
+     * it can't (or they've left). On the player's thread; the bar's methods on any.
+     */
+    public fun bossBar(player: PlayerRef, title: Component, progress: Float, color: BarColor, style: BarStyle): Bar?
+
+    /** A boss bar one player sees. */
+    public interface Bar {
+        /** Changes its title (when not `null`) and how full it is, from 0 to 1. */
+        public fun update(title: Component?, progress: Float)
+
+        /** Takes it away; it's done with. */
+        public fun hide()
+    }
+
     /** The economy teleport costs are taken through, found as a cost is first needed: xMoney's, or Vault's on Bukkit; `null` if there's none. */
     public fun economy(): Economy?
 }
@@ -100,6 +144,8 @@ public class Features(
     public val loading: String = "in the background",
     /** Whether a player can be placed at the spawn as they join, before they're in the world (Paper's spawn-location event); otherwise they're teleported just after. */
     public val spawnOnJoin: Boolean = true,
+    /** Whether [TeleportServer.bossBar] shows anything here (Spigot before 1.9 and Hytale have none). */
+    public val bossBar: Boolean = true,
 )
 
 /** What's known about a loaded world, read once per use from the server's own values. */

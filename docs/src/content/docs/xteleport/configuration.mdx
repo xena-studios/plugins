@@ -13,14 +13,56 @@ The config is `plugins/xTeleport/config.yml` (`config/xteleport/config.yml` on F
 | --- | --- |
 | `messages` | The language and the theme, `shared` with every Xena plugin unless set here. |
 | `commands` | Each command's switch, aliases and permission, and for the teleports their cooldown and cost. |
-| `teleports` | The warmup, whether damage cancels it, and the safe-arrival check. |
+| `teleports` | The warmup, how it counts down (action bar or boss bar), whether damage cancels it, and the safe-arrival check. |
 | `homes` | How many homes players may have, the default home's name, the bed home and `/homes`' page size. |
 | `tpa` | How long a request lasts. |
 | `warps` | Per-warp permissions and `/warps`' page size. |
 | `spawn` | Whether players arrive at the spawn when they first join, every join, and when they respawn. |
 | `rtp` | `/rtp`'s worlds, their radii, the attempts, the cooldowns and the limit on searches at once. |
+| `combat` | Whether players in combat can teleport, and xTeleport's own combat tag. |
 | `storage` | Where homes and warps are: SQLite, MySQL/MariaDB, or the family's shared database. |
 | `updates` | The update checker. |
+
+## Warmups and cooldowns by rank
+
+`teleports.warmup` and each command's `cooldown` are everyone's, unless a player's rank says otherwise. xTeleport asks the player's permissions plugin first for a **meta value**, then for a **numbered permission**, and uses the config only when neither is set:
+
+1. the meta value `xteleport-warmup-<command>`, then `xteleport-warmup` (and `xteleport-cooldown-<command>`, then `xteleport-cooldown`);
+2. the permissions `xteleport.warmup.<command>.<seconds>`, then `xteleport.warmup.<seconds>` (likewise `xteleport.cooldown.…`), where the lowest number a player has wins.
+
+`<command>` is the teleporting command's name: `home`, `tpa`, `tpahere`, `warp`, `spawn` or `rtp`. With LuckPerms:
+
+```
+/lp group default meta set xteleport-warmup 5
+/lp group vip meta set xteleport-warmup 2
+/lp group vip meta set xteleport-cooldown-rtp 60
+```
+
+A value that isn't a whole number from 0 to 86400 counts as none. `xteleport.warmup.bypass` and `xteleport.cooldown.bypass` still skip them altogether. A teleport another plugin asks for through the API keeps the warmup and cooldown it gives; one that asks for the config's warmup gets the player's rank's.
+
+Where the values come from on each platform:
+
+| Platform | Meta values | Numbered permissions |
+| --- | --- | --- |
+| Paper, Folia, Spigot | LuckPerms' meta, through its API | any number |
+| Fabric | fabric-permissions-api's options (LuckPerms and other permission mods), then LuckPerms' API | 0 to 60, 90, 120, 180, 240, 300, 600, 900, 1200, 1800, 3600, 7200, 21600, 43200, 86400 |
+| NeoForge, Forge 1.20.1 | LuckPerms' meta, through its API | as Fabric |
+| Sponge | Sponge's options (LuckPerms' meta under LuckPerms) | as Fabric |
+| Minestom, Hytale | LuckPerms' meta where a LuckPerms build runs beside the server | as Fabric |
+
+Without a permissions plugin, numbered permissions follow the usual defaults, so operators (who also have the bypasses) count as having every number.
+
+## Counting down
+
+`teleports.countdown` is how the warmup counts down: `action-bar` (as before), `boss-bar`, a bar that empties as it counts and goes when the warmup ends or is cancelled, `both`, or `none`. `boss-bar-color` and `boss-bar-style` set the bar's look, and its text is `teleport.countdown-boss-bar` in `lang/`. Spigot before 1.9 and Hytale have no boss bars, so there `boss-bar` shows the action bar's countdown instead (none on Hytale, which has no action bar either).
+
+## Combat
+
+With `combat.enabled` (on by default), a player in combat can't teleport: not with any command, not from a menu, not with `/rtp`, not by accepting a `/tpa` that would move them, and not through another plugin's teleport unless it asks for an immediate one (`TeleportOptions.immediate()`). They're told why. A player tagged during the warmup is refused at its end, before anything is paid. `xteleport.combat.bypass` skips it.
+
+Who's in combat is what a combat plugin says. On Paper, Folia and Spigot xTeleport asks **CombatLogX**, **PvPManager** (4.x, and the older API), **DeluxeCombat** and **CombatTagPlus** when they're installed, through each one's own API; nothing to set up, and none of them is needed. Any plugin can add its own tag through the [API](/xteleport/developer-api/#for-add-ons) (`registerCombat`), on every platform. `/xteleport debug` lists the combat plugins found.
+
+With no combat plugin installed (always the case on Fabric, NeoForge, Forge, Sponge, Minestom and Hytale, which have none xTeleport can ask), `combat.own-tag` turns on xTeleport's own simple tag: hitting another player, or being hit by one (arrows too), counts for that many seconds. It's `0`, off, by default, and its listener runs only while it's on.
 
 ## Costs
 

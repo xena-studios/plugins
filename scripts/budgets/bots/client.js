@@ -327,11 +327,17 @@ async function xmoney () {
 // xTeleport between two players: Joiner (an operator, in German, so no warmup or cooldown) sets a
 // home and goes back to it, accepts Friend's /tpa (Friend isn't one: a real warmup, then Friend
 // arrives beside Joiner), and /rtp's search sends Joiner somewhere new. With --xmoney, xMoney beside
-// it and /spawn costing 5: Friend is given 10, pays for /spawn, and has 5 left.
+// it and /spawn costing 5: Friend is given 10, pays for /spawn, and has 5 left; and with that seed's
+// config (teleports.countdown: both, combat.own-tag: 5), Friend's warmup shows a boss bar that goes
+// once they arrive (1.9 on), and Joiner hitting Friend stops Friend's /spawn (not on Minestom, whose
+// test server has no combat).
 async function xteleport () {
   const friend = mineflayer.createBot({ host: '127.0.0.1', port, username: 'Friend', auth: 'offline', version: false })
   const friendHeard = []
+  const friendBars = []
   friend.on('message', (msg) => friendHeard.push((msg.unsigned || msg).toString()))
+  friend.on('bossBarCreated', (bar) => friendBars.push(['created', String(bar.title ?? '')]))
+  friend.on('bossBarDeleted', (bar) => friendBars.push(['deleted', String(bar.title ?? '')]))
   friend.on('error', (e) => fail(`Friend's client error: ${e.message}`, true))
   await new Promise((resolve) => friend.once('spawn', resolve))
   await sleep(2000)
@@ -377,6 +383,28 @@ async function xteleport () {
   check('Friend arrives beside Joiner', await friendHears(`Teleported to ${username}.`, from, 15000), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
   await sleep(1000)
   check('Friend is where Joiner is', distance(friend.entity.position, bot.entity.position) < 2, `Friend at ${friend.entity.position}, Joiner at ${bot.entity.position}`)
+  if (withXMoney) {
+    const [major, minor] = String(friend.version).split('.').map(Number)
+    if (major > 1 || minor >= 9) {
+      check("Friend's warmup showed a boss bar", friendBars.some(([what]) => what === 'created'), `Friend's boss bars ${JSON.stringify(friendBars)}`)
+      check('the boss bar went once Friend arrived', friendBars.some(([what]) => what === 'deleted'), `Friend's boss bars ${JSON.stringify(friendBars)}`)
+    }
+    if (!onMinestom) {
+      // Joiner hits Friend: xTeleport's own tag (no combat plugin here) stops Friend teleporting.
+      const target = bot.players.Friend?.entity
+      check('Joiner sees Friend to hit', target != null, 'no Friend entity')
+      if (target) {
+        await bot.lookAt(target.position.offset(0, 1.5, 0))
+        bot.attack(target)
+        await sleep(500)
+        from = friendHeard.length
+        friend.chat('/spawn')
+        check("Friend, just hit, can't teleport", await friendHears("You can't teleport while you're in combat.", from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
+        // The tag lasts 5 seconds (the seed's combat.own-tag): over before /spawn below.
+        await sleep(5500)
+      }
+    }
+  }
   // /rtp: a search off the server thread, then the teleport.
   const before = bot.entity.position.clone()
   await command('/rtp', de('Suche einen sicheren Ort...', 'Looking for a safe spot...'), '/rtp starts a search')

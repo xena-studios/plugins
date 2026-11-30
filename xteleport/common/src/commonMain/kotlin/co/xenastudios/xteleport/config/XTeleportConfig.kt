@@ -39,6 +39,7 @@ public object XTeleportConfig : ConfigSchema(
     public val warps: Warps = Warps(this)
     public val spawn: Spawn = Spawn(this)
     public val rtp: Rtp = Rtp(this)
+    public val combat: Combat = Combat(this)
 
     /** Where homes and warps are kept: 1.x's `storage`, read at startup. */
     public val storage: StorageSection = StorageSection(this, "xteleport_")
@@ -86,7 +87,32 @@ public object XTeleportConfig : ConfigSchema(
 
     /** `teleports:` */
     public class Teleports(parent: ConfigGroup) : ConfigSection(parent, "teleports", "How every teleport behaves.") {
-        public val warmup: ConfigKey<Int> = int("warmup", 3, "Seconds to stand still before teleporting. 0 teleports at once. xteleport.warmup.bypass skips it.", min = 0, max = 60)
+        public val warmup: ConfigKey<Int> = int(
+            "warmup", 3,
+            "Seconds to stand still before teleporting. 0 teleports at once. xteleport.warmup.bypass",
+            "skips it. Ranks can have their own, as can each command, from their permissions plugin:",
+            "the meta values xteleport-warmup and xteleport-warmup-<command> (LuckPerms:",
+            "/lp group vip meta set xteleport-warmup 2), or else the permissions",
+            "xteleport.warmup.<command>.<seconds> and xteleport.warmup.<seconds> (the lowest wins).",
+            "Commands' cooldowns likewise: xteleport-cooldown, xteleport-cooldown-<command>,",
+            "xteleport.cooldown.<command>.<seconds> and xteleport.cooldown.<seconds>.",
+            min = 0, max = 60,
+        )
+        public val countdown: ConfigKey<Countdown> = enum(
+            "countdown", Countdown.ACTION_BAR, Countdown.entries,
+            "How the warmup counts down: action-bar (lang/: teleport.countdown), boss-bar (a bar that",
+            "empties as it counts, lang/: teleport.countdown-boss-bar), both, or none. Where the server",
+            "has no boss bars (Spigot before 1.9, Hytale), boss-bar shows the action bar instead.",
+        )
+        public val bossBarColor: ConfigKey<BarColor> = enum(
+            "boss-bar-color", BarColor.YELLOW, BarColor.entries,
+            "The countdown boss bar's colour: pink, blue, red, green, yellow, purple or white.",
+        )
+        public val bossBarStyle: ConfigKey<BarStyle> = enum(
+            "boss-bar-style", BarStyle.PROGRESS, BarStyle.entries,
+            "The countdown boss bar's style: progress (one bar), or notched-6, notched-10, notched-12 or",
+            "notched-20 (that many segments).",
+        )
         public val cancelOnDamage: ConfigKey<Boolean> = boolean("cancel-on-damage", true, "Whether taking damage during the warmup cancels it, as moving does.")
         public val checkSafe: ConfigKey<Boolean> = boolean(
             "check-safe", true,
@@ -197,6 +223,42 @@ public object XTeleportConfig : ConfigSchema(
         )
     }
 }
+
+/** `combat:` */
+public class Combat(parent: ConfigGroup) : ConfigSection(
+    parent, "combat",
+    "Players in combat can't teleport: commands, menus, /rtp, accepting a /tpa, and other",
+    "plugins' teleports through xTeleport's API (unless they ask for an immediate one).",
+    "xteleport.combat.bypass skips it.",
+) {
+    public val enabled: ConfigKey<Boolean> = boolean(
+        "enabled", true,
+        "Refuse teleports while a combat plugin says the player is in combat: on Bukkit CombatLogX,",
+        "PvPManager, DeluxeCombat and CombatTagPlus, and anywhere a plugin that hooks xTeleport's API.",
+        "A warmup running as they're tagged is cancelled at its end.",
+    )
+    public val ownTag: ConfigKey<Int> = int(
+        "own-tag", 0,
+        "With no combat plugin installed, xTeleport's own simple tag: seconds after hitting another",
+        "player or being hit by one (arrows too) that a player counts as in combat. 0 is off.",
+        min = 0, max = 3600,
+    )
+}
+
+/** How the warmup counts down (`teleports.countdown`). */
+public enum class Countdown { ACTION_BAR, BOSS_BAR, BOTH, NONE }
+
+/**
+ * A boss bar's colour. The same names, in the same order, as Minecraft's, Bukkit's and
+ * Adventure's, so an adapter maps one by name or by position.
+ */
+public enum class BarColor { PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE }
+
+/**
+ * A boss bar's style: one bar, or that many segments. In the same order as Minecraft's and
+ * Adventure's overlays (`NOTCHED_6`, ...) and Bukkit's styles (`SOLID`, `SEGMENTED_6`, ...).
+ */
+public enum class BarStyle { PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20 }
 
 /** A home's name in the config: 1 to 32 letters, digits, - or _. A file-level value, made before the schema's sections that use it. */
 private val NAME: ConfigType<String> = ConfigType.scalar("name", { it }) { raw ->

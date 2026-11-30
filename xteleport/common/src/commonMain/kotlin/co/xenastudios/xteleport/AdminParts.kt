@@ -19,7 +19,7 @@ internal object AdminParts {
             HealthChecks.threading(plugin.platform), HealthChecks.modules(plugin.modules), HealthChecks.config { plugin.problems },
             HealthChecks.database(plugin.platform) { plugin.store?.database },
         ),
-        about = { about() + mapOf("Teleports" to plugin.server.features.loading, "Economy" to (plugin.server.economy()?.name ?: "none")) },
+        about = { about() + mapOf("Teleports" to plugin.server.features.loading, "Economy" to (plugin.server.economy()?.name ?: "none"), "Combat plugins" to plugin.server.combatPlugins().joinToString().ifEmpty { "none" }) },
         errors = plugin.log, paste = paste,
     )
 

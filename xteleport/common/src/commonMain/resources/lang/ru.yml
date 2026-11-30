@@ -58,6 +58,8 @@ core.command.error: "<prefix><error>При выполнении команды �
 info: "<prefix>xTeleport <highlight><version></highlight> на <platform>, варпов: <warps>, хранилище: <storage>. <gray>/xteleport reload | debug | import | rtpcheck"
 teleport.warmup: "<prefix>Телепорт через <highlight><seconds>с</highlight>. Не двигайтесь."
 teleport.countdown: "Телепорт через <highlight><seconds></highlight>..."
+teleport.countdown-boss-bar: "Телепорт через <highlight><seconds></highlight>..."
+teleport.in-combat: "<prefix><error>Нельзя телепортироваться во время боя."
 teleport.moved-cancelled: "<prefix><error>Телепорт отменён: вы сдвинулись."
 teleport.damage-cancelled: "<prefix><error>Телепорт отменён: вы получили урон."
 teleport.cooldown: "<prefix><error>Снова можно через <highlight><time></highlight>."

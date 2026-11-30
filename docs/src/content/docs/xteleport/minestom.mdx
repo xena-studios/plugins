@@ -31,4 +31,6 @@ Homes, TPA, warps, the spawn, `/rtp`, warmups, cooldowns and costs, through [xMo
 - **The spawn:** set it with `/setspawn`. Until then `/spawn` goes where your program respawns the instance's players (`Player.setRespawnPoint`), else above 0, 0, on top of the ground. Joining players are sent to it just after they join, with `spawn.on-first-join` for players no Xena plugin has seen before.
 - **No beds or respawn anchors:** Minestom has none of vanilla's, so `/home bed` finds none and every respawn counts as one without a bed.
 - **No import:** EssentialsX is a Bukkit plugin.
+- **Combat:** your program's own combat tag through the API's `registerCombat`, or `combat.own-tag`, which hears Minestom's `EntityDamageEvent` (the attacker of a projectile is its shooter).
+- **Warmups and cooldowns by rank:** numbered permissions through the permissions hook above, and meta values when a LuckPerms build for Minestom runs in your program.
 - **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

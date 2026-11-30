@@ -46,8 +46,8 @@ public interface ChatServer {
 
     /**
      * The players a target selector (`@a`, `@p[distance=..10]`) names for [source], where the
-     * server has selectors for plugins (Paper, not Folia); `null` where it hasn't, so the
-     * selector is read as a name. Throws [IllegalArgumentException] for one it can't read.
+     * server has selectors for plugins (Paper and Spigot 1.12.2+, not Folia; Fabric, NeoForge, Forge,
+     * Sponge); `null` where it hasn't, so the selector is read as a name. Throws [IllegalArgumentException] for one it can't read.
      */
     public fun select(source: CommandSource, selector: String): List<PlayerRef>? = null
 }

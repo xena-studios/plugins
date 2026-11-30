@@ -1,0 +1,30 @@
+# What scripts/boot-neoforge.sh checks on each Minecraft line with zChat, from the console.
+logged: [zChat] zChat 4.0.0 on
+run: zchat info
+expect: zChat 4.0.0 on
+
+# Ours replaces Minecraft's /msg (vanilla says "No player was found").
+run: msg Nobody hi
+expect: No player called Nobody is online.
+run: tell Nobody hi
+expect: No player called Nobody is online.
+run: reply hi
+expect: You have nobody to reply to.
+
+# The console may use selectors: the line reaches zChat (Brigadier's word would stop at "@"),
+# and with nobody online none match.
+run: msg @a[distance=..10] hi
+expect: No player called @a[distance=..10] is online.
+
+run: mutechat
+expect: Chat has been muted by
+run: mutechat
+expect: Chat has been unmuted by
+run: togglechat
+expect: Only players can use this command.
+
+# Reloading rebuilds the commands while the server runs.
+run: zc reload
+expect: Reloaded zChat: 1 module on.
+run: msg Nobody hi
+expect: No player called Nobody is online.

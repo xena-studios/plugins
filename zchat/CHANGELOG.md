@@ -30,6 +30,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **Sponge**, API 8 (SpongeVanilla 1.16.5) on, one jar for every API line: formats, the filter, anti-spam, mentions, private messages and every command. Network chat and `%placeholders%` aren't on Sponge yet.
 - **Spigot, CraftBukkit and Fabric**, from 1.8.8 and 1.20.1, beside Paper and Folia.
 - **NeoForge 1.21.1, 1.21.11 and 26.3** and **Forge 1.20.1**, a jar per line, with Kotlin for Forge, as on Fabric: the same formats, filter, mentions and private messages.
+- Selectors in `/msg` (`@p`, `@a[distance=..10]`) on Fabric, NeoForge, Forge 1.20.1 and Sponge too, as on Paper: for operators, the console and command blocks by default (`minecraft.command.selector` where a permission mod gives it). Players still install nothing: their client is sent a plain word for the name.
 - **Network chat** through **Velocity and BungeeCord**: with zChat on the proxy too, chat reaches every server's players, and `/msg` and `/reply` reach players on any server. Turn it on with `network.enabled` on each server. See [Network chat](https://plugins.xenastudios.co/zchat/network/).
 - **Translations:** zChat's messages in German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese, each player in their client's language.
 - **`/zchat debug`** (health checks and a report to share) and **`/zchat forget <player>`**.

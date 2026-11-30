@@ -26,6 +26,19 @@ import java.util.function.Supplier
 import com.mojang.brigadier.CommandDispatcher as BrigadierDispatcher
 
 /**
+ * Paper's path, or `null` (the command map's) where Paper no longer takes the plugin's handler: a
+ * plugin that starts after its enable (xLimbo, on the first world load). Main calls this rather
+ * than [PaperCommands]' constructor, since it can't see the Paper types that class is.
+ */
+internal fun paperCommands(
+    plugin: Plugin,
+    log: Log,
+    source: Function<CommandSender, CommandSource>,
+    feedback: Supplier<CommandFeedback>,
+    known: MutableMap<String, Command>,
+): CommandRegistrar? = PaperCommands(plugin, log, source, feedback, known).takeIf { it.listening }
+
+/**
  * A plugin's commands on Paper's Brigadier, from the Paper versions with its commands lifecycle
  * event (1.20.6 on): each root of the tree, under its name, aliases and `<plugin>:<name>`, as a
  * node [BrigadierTree] builds, so players get the whole tree, its argument names and our
@@ -45,32 +58,6 @@ import com.mojang.brigadier.CommandDispatcher as BrigadierDispatcher
  * server loads it. One object for every callback, Paper's and the tree's: a plugin's metaspace
  * is budgeted (decisions/2026-11-25-a-lighter-core.md).
  */
-/**
- * Paper's path, or `null` (the command map's) where Paper no longer takes the plugin's handler: a
- * plugin that starts after its enable (xLimbo, on the first world load). Main calls this rather
- * than [PaperCommands]' constructor, since it can't see the Paper types that class is.
- */
-internal fun paperCommands(
-    plugin: Plugin,
-    log: Log,
-    source: Function<CommandSender, CommandSource>,
-    feedback: Supplier<CommandFeedback>,
-    known: MutableMap<String, Command>,
-): CommandRegistrar? {
-    val commands = PaperCommands(plugin, log, source, feedback, known)
-    return try {
-        plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS, commands)
-        commands
-    } catch (e: IllegalStateException) {
-        // Paper takes handlers only while a plugin enables; Bukkit's commands work the same.
-        log.info("${plugin.name}'s commands are Bukkit commands: it started after Paper takes command handlers (${e.message})")
-        null
-    } catch (e: Exception) {
-        log.warn("Couldn't register ${plugin.name}'s commands with Paper's Brigadier, so they're Bukkit commands: $e")
-        null
-    }
-}
-
 internal class PaperCommands(
     private val plugin: Plugin,
     private val log: Log,
@@ -102,6 +89,20 @@ internal class PaperCommands(
     private val displaced = LinkedHashMap<String, CommandNode<CommandSourceStack>>()
 
     private val tree = BrigadierTree(wrap = this, dispatcher = this, feedback = feedback, word = this, permits = this)
+
+    /** Whether Paper took the handler for its commands event: else the command map's path is used. */
+    val listening: Boolean = try {
+        plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS, this)
+        true
+    } catch (e: IllegalStateException) {
+        // Paper takes handlers only while a plugin enables (xLimbo starts on the first world
+        // load); Bukkit's commands work the same.
+        log.info("${plugin.name}'s commands are Bukkit commands: it started after Paper takes command handlers (${e.message})")
+        false
+    } catch (e: Exception) {
+        log.warn("Couldn't register ${plugin.name}'s commands with Paper's Brigadier, so they're Bukkit commands: $e")
+        false
+    }
 
     // Paper's commands event, at startup and on /minecraft:reload: a fresh dispatcher, with the
     // server's commands afresh and none of ours.

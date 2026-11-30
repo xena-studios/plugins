@@ -922,7 +922,7 @@ async function xbackup () {
   // subcommands, not Bukkit's one <args>), Brigadier hides what a player may not run, so it's an
   // incorrect argument there; on Bukkit's command map, our own "no permission".
   const tree = argumentNames('backup')
-  const brigadier = onFabric || (tree != null && !tree.includes('args'))
+  const brigadier = onFabric || (!onSponge && !onMinestom && tree != null && !tree.includes('args'))
   check("a player without xbackup.now can't back up", await friend.hears(brigadier ? 'Incorrect argument' : 'permission', from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
   try { friend.bot.quit() } catch {}
   finish()

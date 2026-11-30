@@ -482,7 +482,9 @@ public class XBansPlugin(
     /**
      * Whether a muted [player]'s command [line] (`/msg Bob hi`) is one they can't use, by what it is,
      * not how it was typed: an alias (`/emsg`) or a namespace (`/essentials:msg`) of a blocked
-     * command is blocked too. Only a muted player's commands are looked up. On the command's thread.
+     * command is blocked too. An entry of more than one word (`team chat`) blocks the command only
+     * with those first arguments: `/team chat hi` and `/minecraft:team chat`, not `/team list`.
+     * Only a muted player's commands are looked up. On the command's thread.
      */
     public fun blocksCommand(line: String): Boolean = Calls.blocksCommand(this, line)
 
@@ -490,7 +492,7 @@ public class XBansPlugin(
     internal var blockedFrom: List<String>? = null
 
     @Volatile
-    internal var blockedNames: Set<String> = emptySet()
+    internal var blockedNames: Map<String, List<List<String>>> = emptyMap()
 
     // ---- the proxy layer ----
 

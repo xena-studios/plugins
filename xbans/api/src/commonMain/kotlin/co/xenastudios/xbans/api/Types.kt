@@ -56,6 +56,10 @@ public class Punishment(
     public val targetName: String,
     /** Whether it's on the player's IP (reaching every account on it), not only the account. */
     public val ipBased: Boolean,
+    /**
+     * Why, as markup: plain text, or tags (`<red>`) when whoever gave it may colour reasons
+     * (`xbans.reason.color`). Colour codes typed without that node, or imported, are taken out.
+     */
     public val reason: String,
     /** Who made it, or `null` for the console, a plugin or an import. */
     public val staff: PlayerRef?,
@@ -113,6 +117,10 @@ public class Punishment(
 public class PunishRequest private constructor(
     public val type: PunishmentType,
     public val target: PlayerRef,
+    /**
+     * Why. Its colour codes (`&c`) and tags (`<red>`) are kept, the codes as tags, unless [staff]
+     * is a player without `xbans.reason.color` (or offline, when it can't be read): then taken out.
+     */
     public val reason: String,
     /** How long, in milliseconds, or 0 for permanent (kicks ignore it). */
     public val durationMillis: Long,

@@ -75,7 +75,7 @@ public fun Texts.of(entry: Entry, now: Long): List<Pair<String, Any>> {
         "id" to p.id.toString(),
         "player" to p.targetName,
         "staff" to p.staffName,
-        "reason" to p.reason,
+        "reason" to Reasons.shown(p.reason),
         "scope" to if (p.isGlobal) "global" else p.scope,
         "date" to date(created),
         "expires" to if (expires == null) "never" else date(expires),

@@ -9,6 +9,7 @@ import co.xenastudios.core.api.resolve
 import co.xenastudios.core.common.Outcome
 import co.xenastudios.core.common.i18n.MessageKey
 import co.xenastudios.xbans.api.Punishment
+import co.xenastudios.xbans.api.Removal
 import co.xenastudios.xbans.api.PunishmentType
 import co.xenastudios.xbans.config.XBansConfig
 import co.xenastudios.xbans.ip.IpKeys
@@ -182,11 +183,15 @@ internal class Importing(private val plugin: XBansPlugin, private val backend: B
     // xbans.unban.override lift it.
     private fun keyed(entry: Entry): Entry {
         val key = if (!ips || entry.ip == null) null else backend.keys.key(entry.ip)
-        var p = entry.punishment
-        if (p.target == null) {
-            p = Punishment(p.id, p.type, null, IpKeys.label(key), p.ipBased, p.reason, p.staff, p.staffName, p.created, p.expires, p.scope, p.silent, p.template, p.removal)
-        }
-        return Entry(p, key, Entry.CONSOLE)
+        val p = entry.punishment
+        // Other plugins kept the codes their staff typed (`&chacking`): taken out, as typed ones are here.
+        val reason = Reasons.clean(p.reason, false) ?: ""
+        val removal = p.removal?.let { Removal(it.staff, it.staffName, it.at, Reasons.clean(it.reason, false) ?: "") }
+        val name = if (p.target == null) IpKeys.label(key) else p.targetName
+        return Entry(
+            Punishment(p.id, p.type, p.target, name, p.ipBased, reason, p.staff, p.staffName, p.created, p.expires, p.scope, p.silent, p.template, removal),
+            key, Entry.CONSOLE,
+        )
     }
 
     companion object {

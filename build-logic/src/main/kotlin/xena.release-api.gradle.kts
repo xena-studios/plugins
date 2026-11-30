@@ -1,5 +1,6 @@
 import co.xenastudios.gradle.ApiJarCheck
 import co.xenastudios.gradle.ApiSources
+import co.xenastudios.gradle.MavenBundleClean
 import co.xenastudios.gradle.MavenCentralCheck
 import co.xenastudios.gradle.R8Shrink
 import org.jetbrains.dokka.gradle.engine.parameters.KotlinPlatform
@@ -292,7 +293,8 @@ publishing {
 // Artifacts without a component: no Gradle module metadata to publish.
 tasks.withType<GenerateModuleMetadata>().configureEach { enabled = false }
 
-val cleanBundle = tasks.register<Delete>("releaseMavenBundleClean") { delete(releaseOutput.map { it.dir("maven") }) }
+// A plain task, not a Delete: a Delete here deadlocked the multi-plugin release build (MavenBundleClean says why).
+val cleanBundle = tasks.register<MavenBundleClean>("releaseMavenBundleClean") { bundleDir = releaseOutput.map { it.dir("maven") } }
 tasks.withType<PublishToMavenRepository>().matching { it.name.endsWith("ToReleaseBundleRepository") }.configureEach {
     dependsOn(cleanBundle, checkApiJar, checkApiBukkitJar)
 }

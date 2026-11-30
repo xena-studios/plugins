@@ -255,7 +255,6 @@ co.xenastudios.xsample.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xsample.core.bukkit.BukkitPlayers
 co.xenastudios.xsample.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xsample.core.bukkit.BukkitCommands
-co.xenastudios.xsample.core.bukkit.BukkitCommands$Root
 kotlin.jvm.internal.TypeIntrinsics
 co.xenastudios.xsample.core.bukkit.Refresher
 co.xenastudios.xsample.core.common.command.CommandFeedback

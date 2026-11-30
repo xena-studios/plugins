@@ -121,6 +121,9 @@ bot.once('inject_allowed', () => { bot.settings.locale = 'de_de' })
 // What a client shows: a signed chat message's unsigned content when the server sent one (a
 // chat plugin's format on Paper), which mineflayer's messagestr leaves out.
 bot.on('message', (msg) => heard.push((msg.unsigned || msg).toString()))
+// The command tree the server sends (1.13 on), the last one: what the client hints and completes from.
+let commandTree = null
+bot._client.on('declare_commands', (packet) => { commandTree = packet })
 bot.on('kicked', (reason) => fail(`kicked: ${JSON.stringify(reason).slice(0, 300)}`, true))
 bot.on('error', (e) => fail(`client error: ${e.message}`, true))
 const deadline = setTimeout(() => fail(`not done within ${timeout / 1000} s`, true), timeout)
@@ -156,6 +159,17 @@ async function command (line, expect, name) {
 // 1.13+ answers with objects ({ match, tooltip }), older servers with strings. A moment's pause
 // first, as a player's typing has: Velocity drops a request that comes within 10 ms of the last
 // (its tab-complete-rate-limit), which a bot asking right after an answer would.
+// The names of the arguments right under the command `literal` in the tree the client was sent,
+// or null without a tree (before 1.13) or without that command.
+function argumentNames (literal) {
+  if (!commandTree) return null
+  const nodes = commandTree.nodes
+  const name = (node) => (typeof node.extraNodeData === 'string' ? node.extraNodeData : node.extraNodeData?.name)
+  const root = nodes[commandTree.rootIndex]
+  const command = root?.children.map((i) => nodes[i]).find((node) => name(node) === literal)
+  return command ? command.children.map((i) => name(nodes[i])) : null
+}
+
 async function completions (text) {
   await sleep(250)
   const matches = await bot.tabComplete(text, false, false, 8000)
@@ -735,6 +749,13 @@ async function run () {
   check('tab completion of a player argument', pay.includes(username), `/pay  completed to ${JSON.stringify(pay)}`)
   const sub = await completions('/xsample ')
   check('tab completion of subcommands', ['give', 'reload', 'debug'].every((s) => sub.includes(s)), `/xsample  completed to ${JSON.stringify(sub)}`)
+  // Brigadier's tree, built by the core (Fabric, and Paper from 1.20.6): /pay's argument by its
+  // name, where a Bukkit command is one <args>. Not on Sponge or Minestom, whose command APIs
+  // build their own, nor before 1.13, which sends no tree.
+  if (!onSponge && !onMinestom && commandTree) {
+    const args = argumentNames('pay')
+    check("the client's command tree names /pay's argument", args?.includes('player'), `/pay's arguments in the tree: ${JSON.stringify(args)}`)
+  }
   // A core message, drawn in the client's language: German. xSample's Fabric sandbox ships no
   // lang/ files (core/platform-fabric/sandbox's XSampleMod), nor do its Sponge plugin
   // (XSampleSponge) and Minestom library (XSampleMinestom), so there it's English.
@@ -897,8 +918,12 @@ async function xbackup () {
   await sleep(1500)
   const from = friend.heard.length
   friend.bot.chat('/backup now')
-  // On Fabric, Minecraft's command tree hides what a player may not run, so it's an unknown argument there.
-  check("a player without xbackup.now can't back up", await friend.hears(onFabric ? 'Incorrect argument' : 'permission', from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
+  // Where the command tree is the core's (Fabric, Paper from 1.20.6: /backup's tree has its
+  // subcommands, not Bukkit's one <args>), Brigadier hides what a player may not run, so it's an
+  // incorrect argument there; on Bukkit's command map, our own "no permission".
+  const tree = argumentNames('backup')
+  const brigadier = onFabric || (!onSponge && !onMinestom && tree != null && !tree.includes('args'))
+  check("a player without xbackup.now can't back up", await friend.hears(brigadier ? 'Incorrect argument' : 'permission', from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
   try { friend.bot.quit() } catch {}
   finish()
 }

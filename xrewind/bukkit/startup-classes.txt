@@ -158,7 +158,6 @@ co.xenastudios.xrewind.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xrewind.core.bukkit.BukkitPlayers
 co.xenastudios.xrewind.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xrewind.core.bukkit.BukkitCommands
-co.xenastudios.xrewind.core.bukkit.BukkitCommands$Root
 kotlin.jvm.internal.TypeIntrinsics
 kotlin.jvm.functions.Function0
 co.xenastudios.xrewind.core.bukkit.Refresher

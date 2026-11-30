@@ -161,7 +161,6 @@ co.xenastudios.xmoney.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xmoney.core.bukkit.BukkitPlayers
 co.xenastudios.xmoney.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xmoney.core.bukkit.BukkitCommands
-co.xenastudios.xmoney.core.bukkit.BukkitCommands$Root
 kotlin.jvm.internal.TypeIntrinsics
 kotlin.jvm.functions.Function0
 co.xenastudios.xmoney.core.bukkit.Refresher

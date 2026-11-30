@@ -2,10 +2,17 @@
 # once the code has checked the server has it. The build's checkApiFloor fails on one not listed
 # here (decisions/2026-11-28-api-floor-check.md); updateApiFloor rewrites it from the jar.
 com/destroystokyo/paper/profile/PlayerProfile
+io/papermc/paper/command/brigadier/CommandSourceStack
+io/papermc/paper/command/brigadier/Commands
+io/papermc/paper/command/brigadier/argument/CustomArgumentType
 io/papermc/paper/connection/PlayerConfigurationConnection
 io/papermc/paper/event/player/AsyncPlayerSpawnLocationEvent
 io/papermc/paper/plugin/bootstrap/PluginProviderContext
 io/papermc/paper/plugin/configuration/PluginMeta
+io/papermc/paper/plugin/lifecycle/event/LifecycleEventManager
+io/papermc/paper/plugin/lifecycle/event/handler/LifecycleEventHandler
+io/papermc/paper/plugin/lifecycle/event/registrar/ReloadableRegistrarEvent
+io/papermc/paper/plugin/lifecycle/event/types/LifecycleEvents
 io/papermc/paper/plugin/loader/PluginClasspathBuilder
 io/papermc/paper/plugin/loader/PluginLoader
 io/papermc/paper/plugin/loader/library/impl/JarLibrary
@@ -54,7 +61,9 @@ org/bukkit/entity/Player.getPotentialBedLocation()Lorg/bukkit/Location;
 org/bukkit/entity/Player.getPotentialRespawnLocation()Lorg/bukkit/Location;
 org/bukkit/entity/Player.sendActionBar(Lnet/kyori/adventure/text/Component;)V
 org/bukkit/entity/Player.teleportAsync(Lorg/bukkit/Location;Lorg/bukkit/event/player/PlayerTeleportEvent$TeleportCause;)Ljava/util/concurrent/CompletableFuture;
+org/bukkit/entity/Player.updateCommands()V
 org/bukkit/event/player/PlayerLocaleChangeEvent
 org/bukkit/event/player/PlayerRespawnEvent$RespawnReason
 org/bukkit/event/player/PlayerRespawnEvent.getRespawnReason()Lorg/bukkit/event/player/PlayerRespawnEvent$RespawnReason;
 org/bukkit/event/player/PlayerRespawnEvent.isAnchorSpawn()Z
+org/bukkit/plugin/Plugin.getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;

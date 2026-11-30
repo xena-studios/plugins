@@ -117,4 +117,22 @@ class BrigadierTreeTest {
         assertEquals(1, run(console, "execute run xcoins mode slow"))
         assertEquals(listOf("mode slow"), ran)
     }
+
+    @Test
+    fun `a context without the root's literal still hands over the line from the root`() {
+        // Paper 1.20.6 after /minecraft:reload: the command's nodes are the ones below the root.
+        val mode = brigadier.root.getChild("xcoins").getChild("mode")
+        val tail = Brigadier<FakeCommandSource>().apply { root.addChild(mode.children.single() as com.mojang.brigadier.tree.CommandNode<FakeCommandSource>) }
+        val parsed = tail.parse(com.mojang.brigadier.StringReader("xcoins mode slow").apply { cursor = 12 }, console)
+        assertEquals(1, tail.execute(parsed))
+        assertEquals(listOf("mode slow"), ran)
+    }
+
+    @Test
+    fun `the root's start is that many words back`() {
+        assertEquals(0, BrigadierTree.wordsBefore("xcoins give Alex 5", 12, 2))
+        assertEquals(7, BrigadierTree.wordsBefore("xcoins give Alex 5", 12, 1))
+        assertEquals(12, BrigadierTree.wordsBefore("xcoins give Alex 5", 12, 0))
+        assertEquals(12, BrigadierTree.wordsBefore("execute run xcoins mode slow", 24, 2))
+    }
 }

@@ -118,6 +118,13 @@ public class SpongeCommands internal constructor(
     /** Our view of a Sponge command cause, for code that runs commands its own way. */
     public fun source(cause: CommandCause): CommandSource = SpongeCommandSource(cause, permissions)
 
+    /**
+     * The Sponge command cause behind [source], one of ours from a command: for what only
+     * Sponge's can do, such as reading a target selector (`@a[distance=..10]`) as whoever ran the
+     * command. `null` for a source made otherwise.
+     */
+    public fun cause(source: CommandSource): CommandCause? = (source as? SpongeCommandSource)?.cause
+
     // The root [rootName] answers [label] in the newest dispatcher, if it's still there under it.
     private fun current(rootName: String, label: String): CommandDispatcher? {
         val now = dispatcher ?: return null
@@ -172,7 +179,7 @@ public class SpongeCommands internal constructor(
 
 /** A Sponge command cause as the core's [CommandSource]. */
 internal class SpongeCommandSource(
-    private val cause: CommandCause,
+    val cause: CommandCause,
     private val permissions: SpongePermissions,
 ) : CommandSource {
     private val subject = cause.subject()

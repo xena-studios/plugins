@@ -15,6 +15,8 @@
 //   .github/ISSUE_TEMPLATE/feature_request.yml   the plugin list
 //   <plugin>/modrinth.md             "More from Xena Studios": the plugins that go with it
 //   README.md, <plugin>/README.md, <plugin>/modrinth.md   the badge row under the tagline
+//   <plugin>/modrinth.next.md, <plugin>/modrinth.draft.md   the same two, for the store page a
+//                                    major that isn't out yet gets at its release (scripts/store-pages.ts)
 //
 // Generated parts of hand-written files sit between "catalog:start" and "catalog:end"
 // markers (the badge rows between "badges:start" and "badges:end"); everything outside them is left alone. Both also report a README, Modrinth page or
@@ -250,8 +252,10 @@ for (const [id, list] of Object.entries(related)) {
     if (other === id || !plugins.some((p) => p.id === other)) throw new Error(`src/data/related.json: ${id} lists ${other}, which isn't another plugin in the catalog`);
   }
 }
-for (const p of plugins) {
-  const file = `${p.id}/modrinth.md`;
+// A store page: today's (modrinth.md) and, waiting for a release, the next major's.
+const STORE_PAGES = ["modrinth.md", "modrinth.next.md", "modrinth.draft.md"];
+for (const p of plugins) for (const page of STORE_PAGES) {
+  const file = `${p.id}/${page}`;
   const full = path.join(ROOT, file);
   if (!fs.existsSync(full) || !/catalog:start/.test(fs.readFileSync(full, "utf8"))) continue;
   // Released ones first, each group in the order related.json gives. A plugin it doesn't list
@@ -272,13 +276,15 @@ for (const p of plugins) {
 // GitHub the SVGs.
 const BADGES = "https://cdn.jsdelivr.net/gh/xena-studios/brand@1/badges";
 type Style = "compact" | "cozy";
-type BadgeName = "modrinth" | "github" | "paper" | "purpur" | "folia" | "docs";
+type BadgeName = "modrinth" | "github" | "paper" | "purpur" | "folia" | "fabric" | "velocity" | "docs";
 const ALT: Record<BadgeName, string> = {
   modrinth: "Available on Modrinth",
   github: "Available on GitHub",
   paper: "Runs on Paper",
   purpur: "Runs on Purpur",
   folia: "Runs on Folia",
+  fabric: "Runs on Fabric",
+  velocity: "Runs on Velocity",
   docs: "Read the Docs",
 };
 const HEIGHT: Record<Style, number> = { compact: 32, cozy: 48 };
@@ -289,7 +295,22 @@ function badgeRow(theme: string, style: Style, items: [BadgeName, string | null]
     return href ? `<a href="${href}">${img}</a>` : img;
   }).join("\n");
 }
-const runsOn = (p: { folia: boolean }): [BadgeName, null][] => [["paper", null], ["purpur", null], ...(p.folia ? [["folia", null] as [BadgeName, null]] : [])];
+// What a released plugin runs on, today's 1.x/2.x way: Paper, Purpur and Folia.
+const runsOnToday = (p: { folia: boolean }): [BadgeName, null][] => [["paper", null], ["purpur", null], ...(p.folia ? [["folia", null] as [BadgeName, null]] : [])];
+// A rewritten major's: from its manifest's released platforms (docs/src/generated/<id>/manifest.json),
+// the ones the brand has a badge for (no NeoForge yet), most owners' first, four at most so the
+// row stays at five with the docs. Purpur runs every Paper plugin, so it fills a row that has room.
+const BADGE_ORDER: [BadgeName, string][] = [["paper", "paper"], ["folia", "folia"], ["fabric", "fabric"], ["purpur", "paper"], ["velocity", "velocity"]];
+function runsOnNext(id: string): [BadgeName, null][] {
+  const file = path.join(DOCS, "src/generated", id, "manifest.json");
+  if (!fs.existsSync(file)) throw new Error(`${id}: no src/generated/${id}/manifest.json for its store page's badges (./gradlew generateReference)`);
+  const manifest: { platforms: { id: string; status: string }[] } = JSON.parse(fs.readFileSync(file, "utf8"));
+  const released = new Set(manifest.platforms.filter((x) => x.status === "release").map((x) => x.id));
+  return BADGE_ORDER.filter(([, platform]) => released.has(platform)).slice(0, 4).map(([badge]) => [badge, null]);
+}
+// A released rewrite's pages are its new major's; until then they keep the last release's.
+const runsOn = (p: { id: string; folia: boolean; rewritten: boolean; unreleased: boolean }) =>
+  p.rewritten && !p.unreleased ? runsOnNext(p.id) : runsOnToday(p);
 // Not out yet: no badge row. The brand's badges reach jsDelivr only with a brand release, and
 // the plugin's README gets its row (badges:start and badges:end) at its own release.
 for (const p of listed) {
@@ -302,6 +323,15 @@ for (const p of listed) {
   const modrinthPage = `${p.id}/modrinth.md`;
   if (fs.existsSync(path.join(ROOT, modrinthPage))) {
     between(modrinthPage, badgeRow(theme, "cozy", [...runsOn(p), ["docs", `${SITE}${p.docs}`]]), "badges");
+  }
+}
+// The next major's store page, released or not: what it will run on.
+for (const p of plugins) {
+  for (const page of ["modrinth.next.md", "modrinth.draft.md"]) {
+    const file = `${p.id}/${page}`;
+    const full = path.join(ROOT, file);
+    if (!fs.existsSync(full) || !/badges:start/.test(fs.readFileSync(full, "utf8"))) continue;
+    between(file, badgeRow(`plugins/${p.id}`, "cozy", [...runsOnNext(p.id), ["docs", `${SITE}${p.docs}`]]), "badges");
   }
 }
 // The family, in the studio's colours: on Modrinth once any is, and the docs. Paper and
@@ -372,7 +402,7 @@ if (inReview.size) {
       .filter((file) => /\.(md|mdx|tsx?)$/.test(file))
       .map((file) => `docs/${dir}/${file.split(path.sep).join("/")}`));
   const site = fs.readdirSync(path.join(ROOT, "xstats/web")).map((file) => `xstats/web/${file}`);
-  for (const file of ["README.md", ...plugins.flatMap((p) => [`${p.id}/README.md`, `${p.id}/modrinth.md`]), ...docsFiles, ...site]) {
+  for (const file of ["README.md", ...plugins.flatMap((p) => [`${p.id}/README.md`, ...STORE_PAGES.map((page) => `${p.id}/${page}`)]), ...docsFiles, ...site]) {
     let text = outputs.get(file);
     if (text === undefined) {
       try {
@@ -382,7 +412,7 @@ if (inReview.size) {
       }
     }
     for (const match of text.matchAll(link)) {
-      if (file === `${match[1]}/modrinth.md`) continue;
+      if (STORE_PAGES.some((page) => file === `${match[1]}/${page}`)) continue;
       reviewLinks.push(`${file}:${text.slice(0, match.index).split("\n").length}: ${match[0]}`);
     }
   }

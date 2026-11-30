@@ -103,19 +103,23 @@ val releaseAssemble = tasks.register<ReleaseAssemble>("releaseAssemble") {
     }
 }
 
-// The store page, for a plugin that has one (today's text until its release pull request).
+// The store page, for a plugin that has one (today's text until its release pull request), and
+// the next major's waiting page, checked but never sent (scripts/store-pages.ts).
 tasks.register<StorePagePublish>("releaseStorePage") {
     group = "publishing"
     description = "Publishes <plugin>/modrinth.md as the plugin's Modrinth and Hangar pages (-Pxena.release.dryRun=true checks and prints)."
-    val file = release.pluginId.map { rootProject.layout.projectDirectory.file("$it/modrinth.md") }
-    page = file
+    val pageFile = { name: String -> release.pluginId.map { rootProject.layout.projectDirectory.file("$it/$name") } }
+    val file = pageFile("modrinth.md")
+    val next = listOf("modrinth.next.md", "modrinth.draft.md").map(pageFile)
+    page = file.filter { it.asFile.isFile }
+    nextPage = next[0].filter { it.asFile.isFile }.orElse(next[1].filter { it.asFile.isFile })
     modrinthSlug = release.modrinthId
     hangarSlug = release.hangarId
     dryRun = isDryRun
     modrinthToken = providers.environmentVariable("MODRINTH_TOKEN")
     hangarApiKey = providers.environmentVariable("HANGAR_API_TOKEN")
-    val present = file.map { it.asFile.isFile }
-    onlyIf("the plugin has a modrinth.md (a new plugin's is modrinth.draft.md until its release)") { present.get() }
+    val present = file.map { it.asFile.isFile }.zip(nextPage.map { true }.orElse(false)) { a, b -> a || b }
+    onlyIf("the plugin has a store page: modrinth.md, or the next major's waiting one") { present.get() }
 }
 
 val stores = listOf(

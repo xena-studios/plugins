@@ -46,6 +46,7 @@ on:
       - build-logic/src/main/kotlin/co/xenastudios/gradle/VoxelPublish.kt
       - build-logic/src/main/resources/xena/release/**
       - scripts/release.ts
+      - scripts/store-pages.ts
       - docs/src/data/releases/**
       - docs/src/data/versions.json
   workflow_dispatch:

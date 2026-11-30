@@ -60,7 +60,7 @@ jobs:
             # review), and the ones it writes outside docs/.
             case $file in
               docs/* | .github/workflows/docs.yml) docs=true ;;
-              */build.gradle.kts | */api/build.gradle.kts | */CHANGELOG.md | */modrinth.md | */README.md | xstats/web/*) docs=true ;;
+              */build.gradle.kts | */api/build.gradle.kts | */CHANGELOG.md | */modrinth.md | */modrinth.next.md | */modrinth.draft.md | */README.md | xstats/web/*) docs=true ;;
               # The languages page reads each rewritten plugin's lang files.
               */common/src/commonMain/resources/lang/*.yml) docs=true ;;
               # The API reference is made from the APIs' sources (the api job).
@@ -71,7 +71,8 @@ jobs:
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
 
   # DECISIONS.md against decisions/, on every run: a misnamed decision or a wrong row fails,
-  # and a decision not listed yet is only noted (scripts/decisions.ts).
+  # and a decision not listed yet is only noted (scripts/decisions.ts). And the root scripts'
+  # tests (scripts/*.test.ts), such as which store page each plugin's release publishes.
   decisions:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -83,6 +84,7 @@ jobs:
         with:
           node-version: 26
       - run: node scripts/decisions.ts --check
+      - run: node --test scripts/*.test.ts
 
   # The API reference: Dokka's HTML for every rewritten plugin's API (docs/scripts/api.ts, each
   # release project's releaseApiDocs), handed to the build as an artifact. Gradle runs only when

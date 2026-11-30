@@ -34,14 +34,26 @@ object StorePage {
  * Publishes a rewritten plugin's store page, `<plugin>/modrinth.md`, as its Modrinth project's body
  * and its Hangar project's main page: what `modrinthSyncBody` and `syncAllPagesToHangar` do for
  * today's plugins. The Store pages workflow runs it when the file changes on main (a release pull
- * request renames a new plugin's `modrinth.draft.md` to it). `-Pxena.release.dryRun=true` checks
- * and prints the two requests instead.
+ * request moves the next major's page over it: scripts/store-pages.ts). `-Pxena.release.dryRun=true`
+ * checks and prints the two requests instead.
+ *
+ * The next major's page, `modrinth.next.md` (or a new plugin's `modrinth.draft.md`), is checked
+ * against both stores' limits too, every run, but never sent: it's published only once the release
+ * has moved it over `modrinth.md`.
  */
 @DisableCachingByDefault(because = "Publishes to Modrinth and Hangar")
 abstract class StorePagePublish : DefaultTask() {
+    /** Unset for a new plugin before its release: it has only [nextPage]. */
     @get:InputFile
+    @get:Optional
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val page: RegularFileProperty
+
+    /** The page waiting for the next major's release: checked, never sent. */
+    @get:InputFile
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val nextPage: RegularFileProperty
 
     @get:Input
     abstract val modrinthSlug: Property<String>
@@ -62,10 +74,16 @@ abstract class StorePagePublish : DefaultTask() {
 
     @TaskAction
     fun publish() {
-        val text = page.get().asFile.readText()
+        nextPage.orNull?.asFile?.let { next ->
+            val text = next.readText()
+            StoreChecks.require("${next.name}'s store pages", StorePage.problems(StorePage.modrinthBody(text), StorePage.hangarBody(text)))
+            logger.lifecycle("{} fits both stores ({} characters); it's published at the release, never by this task", next.name, text.length)
+        }
+        val file = page.orNull?.asFile ?: return logger.lifecycle("No modrinth.md yet: nothing to publish")
+        val text = file.readText()
         val modrinth = StorePage.modrinthBody(text)
         val hangar = hangarSlug.orNull?.let { StorePage.hangarBody(text) }
-        StoreChecks.require("${page.get().asFile.name}'s store pages", StorePage.problems(modrinth, hangar ?: StorePage.hangarBody(text)))
+        StoreChecks.require("${file.name}'s store pages", StorePage.problems(modrinth, hangar ?: StorePage.hangarBody(text)))
         val slug = modrinthSlug.get()
         if (dryRun.get()) {
             logger.lifecycle("Dry run, nothing sent. Modrinth would get PATCH {}project/{} ({} characters){}", Modrinth.API, slug, text.length,
@@ -74,11 +92,11 @@ abstract class StorePagePublish : DefaultTask() {
         }
         val token = modrinthToken.orNull?.takeIf { it.isNotBlank() } ?: throw GradleException("MODRINTH_TOKEN isn't set")
         send("Modrinth", HttpRequest.newBuilder(URI("${Modrinth.API}project/$slug")).header("Authorization", token), modrinth)
-        logger.lifecycle("Modrinth project {}'s page is {}", slug, page.get().asFile.name)
+        logger.lifecycle("Modrinth project {}'s page is {}", slug, file.name)
         val hangarSlug = hangarSlug.orNull ?: return logger.lifecycle("Hangar: the plugin has no project yet")
         val key = hangarApiKey.orNull?.takeIf { it.isNotBlank() } ?: throw GradleException("HANGAR_API_TOKEN isn't set")
         send("Hangar", HttpRequest.newBuilder(URI("${Hangar.API}pages/editmain/$hangarSlug")).header("Authorization", Stores.hangarJwt(key)), hangar!!)
-        logger.lifecycle("Hangar project {}'s main page is {}", hangarSlug, page.get().asFile.name)
+        logger.lifecycle("Hangar project {}'s main page is {}", hangarSlug, file.name)
     }
 
     private fun send(store: String, request: HttpRequest.Builder, body: String) {

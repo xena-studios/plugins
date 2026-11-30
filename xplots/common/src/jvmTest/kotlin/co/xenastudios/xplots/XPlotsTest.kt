@@ -154,8 +154,8 @@ class XPlotsTest {
         assertEquals(first + 3.days.inWholeMilliseconds, plot.lease!!.expires)
         assertEquals(800.0, h.economy.balances[steve], "rent and one renewal")
         assertEquals(1, h.economy.payments.count { "#$first" in it.second })
-        h.flush()
-        assertEquals(null, h.query("SELECT charge FROM xplots_renewal")[0][0], "the charge is settled")
+        // The lease is extended in memory before its row is queued, so wait for the write itself.
+        h.platform.until("the charge to be settled") { h.flush(); h.query("SELECT charge FROM xplots_renewal")[0][0] == null }
         // Told as they come back.
         h.server.join("Steve")
         h.plugin.joined(steve, "Steve")
@@ -179,8 +179,8 @@ class XPlotsTest {
         h.server.leave(steve)
         h.platform.advance(3.days - 1.hours + 1.seconds)
         h.platform.until("the renewal") { plot.lease!!.expires > first }
-        h.flush()
-        assertEquals("renewed", h.query("SELECT kind FROM xplots_notice")[0][0], "kept with the plot")
+        // Saved after the lease, which is extended in memory first: wait for the write itself.
+        h.platform.until("the notice to be kept with the plot") { h.flush(); h.query("SELECT kind FROM xplots_notice").firstOrNull()?.get(0) == "renewed" }
         h.stop()
         harnesses.remove(h)
 

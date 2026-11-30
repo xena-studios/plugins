@@ -22,6 +22,8 @@ dependencies {
     // The server, which brings everything a plugin calls (its own Guava, Flogger, Netty): never
     // shipped, as its licence forbids (decisions/2026-11-28-platform-hytale.md).
     compileOnly(libs.hytale.server)
+    // bStats (HytalePlatform.metrics), which each plugin's jar carries relocated (xena.hytale-plugin).
+    compileOnly(libs.bstats.hytale)
 
     testImplementation(libs.hytale.server)
     testImplementation(project(":core:core-testing"))

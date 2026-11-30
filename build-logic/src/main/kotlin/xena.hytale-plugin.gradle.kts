@@ -39,6 +39,10 @@ tasks.withType<JavaCompile>().configureEach { options.release.set(25) }
 dependencies {
     "implementation"(project(":core:platform-hytale"))
     "compileOnly"(catalog.findLibrary("hytale-server").get())
+    // bStats (HytalePlatform.metrics), with its base library, in the jar and relocated below: bStats
+    // refuses to run in its own package, and a copy of its own keeps each plugin's service apart.
+    // A plugin that never calls metrics has it shrunk away.
+    "runtimeOnly"(catalog.findLibrary("bstats-hytale").get())
 }
 
 // What the server has beside the jar, for R8: the server itself, which carries its libraries.
@@ -65,6 +69,7 @@ tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJ
     relocate("it.krzeminski", "${libs.get()}.krzeminski")
     relocate("okio", "${libs.get()}.okio")
     relocate("net.thauvin", "${libs.get()}.thauvin")
+    relocate("org.bstats", "co.xenastudios.${id.get()}.bstats")
     // Compile-time annotations, read by no one at runtime.
     exclude("org/jetbrains/annotations/**", "org/intellij/**")
     exclude("META-INF/*.kotlin_module", "META-INF/maven/**", "META-INF/versions/**", "META-INF/proguard/**", "META-INF/com.android.tools/**", "**/module-info.class", "kotlin/**/*.kotlin_builtins")

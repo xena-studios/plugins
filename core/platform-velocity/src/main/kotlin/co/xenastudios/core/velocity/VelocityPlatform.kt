@@ -162,7 +162,8 @@ public class VelocityPlatform private constructor(
      */
     public fun metrics(serviceId: Int) {
         bStats?.close()
-        bStats = VelocityUpdates.metrics(this, serviceId)
+        // A second later, off the proxy's startup (LaterMetrics).
+        bStats = co.xenastudios.core.jvm.update.LaterMetrics { VelocityUpdates.metrics(this, serviceId) }.schedule(scheduler)
     }
 
     /** The locale [player]'s client sent (`de_de`), if they're on the proxy and it has said. */

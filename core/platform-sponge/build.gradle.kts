@@ -11,6 +11,8 @@ dependencies {
     // against the floor, API 8, so nothing newer is called (xena.sponge-plugin checks the shrunk
     // jars against the newest API too).
     compileOnly(libs.spongeapi)
+    // bStats (SpongePlatform.metrics), which each plugin's jar carries relocated (xena.sponge-plugin).
+    compileOnly(libs.bstats.sponge)
 
     testImplementation(libs.spongeapi)
     testImplementation(project(":core:core-testing"))

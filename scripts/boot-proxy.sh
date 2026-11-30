@@ -231,6 +231,9 @@ backend_files() {
     ln -s "$cache/$(basename "$backend_jar" .jar)/$shared" "$dir/$shared"
   done
   [[ ${#backend_jars[@]} -eq 0 ]] || cp "${backend_jars[@]}" "$dir/plugins/"
+  # bStats off: the plugins start it under their real service ids, and a boot sends nothing.
+  mkdir -p "$dir/plugins/bStats"
+  cp "$root/core/core-testing/sample/bukkit/boot-seed/plugins/bStats/config.yml" "$dir/plugins/bStats/"
   [[ -z $backend_seed ]] || cp -R "$backend_seed/." "$dir/"
   if [[ -n $game ]]; then
     [[ ${#game_jars[@]} -eq 0 ]] || cp "${game_jars[@]}" "$dir/plugins/"
@@ -269,6 +272,14 @@ proxy_files() {
   fi
   mkdir -p "$dir/plugins"
   [[ ${#jars[@]} -eq 0 ]] || cp "${jars[@]}" "$dir/plugins/"
+  # bStats off, as on the backends: bstats-velocity reads plugins/bStats/config.txt,
+  # bstats-bungeecord plugins/bStats/config.yml (the same file as Bukkit's).
+  mkdir -p "$dir/plugins/bStats"
+  if [[ $proxy == velocity ]]; then
+    printf 'enabled=false\nserver-uuid=00000000-0000-0000-0000-000000000000\nlog-errors=false\nlog-sent-data=false\nlog-response-status-text=false\n' >"$dir/plugins/bStats/config.txt"
+  else
+    cp "$root/core/core-testing/sample/bukkit/boot-seed/plugins/bStats/config.yml" "$dir/plugins/bStats/"
+  fi
   [[ -z $proxy_seed ]] || cp -R "$proxy_seed/." "$dir/"
   if [[ $proxy != velocity ]]; then
     mkdir -p "$bungee_libraries"
@@ -340,7 +351,8 @@ EOF
 }
 
 # The flags the proxy runs with: the caller's, the grants, the startup lines.
-proxy_flags=(-Xmx512M -Dxena.startupTimes=true ${jvm[@]+"${jvm[@]}"})
+# xSample's proxy side starts bStats under a made-up id (-Dxsample.bstats), with bStats off above.
+proxy_flags=(-Xmx512M -Dxena.startupTimes=true -Dxsample.bstats=1 ${jvm[@]+"${jvm[@]}"})
 if [[ $proxy == velocity && ${#grants[@]} -gt 0 ]]; then
   proxy_flags+=("-Dxena.test.grants=$(IFS=';'; echo "${grants[*]}")")
 fi

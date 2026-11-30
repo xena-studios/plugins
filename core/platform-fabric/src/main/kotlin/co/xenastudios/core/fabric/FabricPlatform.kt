@@ -224,8 +224,8 @@ public class FabricPlatform(
      * their language from [translations]. The running version is the mod's own, from its
      * `fabric.mod.json`. Call the checker's `apply` on every reload; it stops with the server.
      *
-     * bStats has no Fabric platform (bstats.org lists Bukkit, BungeeCord, Sponge and Velocity,
-     * and its base library needs a platform id the site knows), so Fabric has no `metrics`.
+     * bStats has no Fabric platform (bstats.org has Bukkit, BungeeCord, Velocity, Sponge and
+     * Hytale, and its base library needs a platform id the site knows), so Fabric has no `metrics`.
      */
     public fun checkUpdates(
         project: String,

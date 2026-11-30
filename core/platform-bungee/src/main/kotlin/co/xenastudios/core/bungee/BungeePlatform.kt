@@ -140,7 +140,8 @@ public class BungeePlatform private constructor(
     /** Turns bStats on under [serviceId], with bstats-bungeecord carried relocated in the plugin's jar. Never with `-Dxena.offline=true`. */
     public fun metrics(serviceId: Int) {
         bStats?.close()
-        bStats = BungeeUpdates.metrics(this, serviceId)
+        // A second later, off the proxy's startup (LaterMetrics).
+        bStats = co.xenastudios.core.jvm.update.LaterMetrics { BungeeUpdates.metrics(this, serviceId) }.schedule(scheduler)
     }
 
     /** The locale [player]'s client sent (`de_de`), once it has. */

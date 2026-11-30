@@ -145,6 +145,10 @@ mkdir -p "$base/mods"
 mkdir -p "$cache/libraries-$version"
 ln -s "$cache/libraries-$version" "$base/libraries"
 cp "${jars[@]}" "$base/mods/"
+# bStats off: Sponge's own metrics settings are bStats' switch there. The plugins start it under
+# their real service ids (xSample under a made-up one, -Dxsample.bstats), and a boot sends nothing.
+mkdir -p "$base/config/sponge"
+printf 'version=1\nglobal-state=FALSE\nplugins {}\n' >"$base/config/sponge/metrics.conf"
 for seed in "${seeds[@]+"${seeds[@]}"}"; do cp -R "$seed/." "$base/"; done
 echo "eula=true" >"$base/eula.txt"
 # A port under Linux's ephemeral range, as in boot-test.sh.
@@ -169,7 +173,7 @@ PROPS
 
 mkfifo "$base/stdin"
 # Debug reports stay in the server's folder: a boot test never uploads one. No colours in the log.
-(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false -Dterminal.ansi=false -Djline.terminal=dumb ${jvm[@]+"${jvm[@]}"} -jar "$server" nogui <stdin >"$log" 2>&1) &
+(cd "$base" && exec "$java" -Xms512M -Xmx1G -Dxena.debug.paste=false -Dxsample.bstats=1 -Dterminal.ansi=false -Djline.terminal=dumb ${jvm[@]+"${jvm[@]}"} -jar "$server" nogui <stdin >"$log" 2>&1) &
 pid=$!
 exec 3>"$base/stdin"
 

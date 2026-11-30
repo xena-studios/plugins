@@ -34,6 +34,9 @@ public class XSampleHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
         )
         platform.permissions.sync(SamplePermissions.permissions + sample.admin.permissions.permissions)
         sample.enable()
+        // bStats, carried relocated in the jar, only when -Dxsample.bstats names an id: boot-hytale.sh
+        // does, with bstats.txt seeded off, so it starts and nothing is sent.
+        Integer.getInteger("xsample.bstats")?.let(platform::metrics)
         platform.events.subscribe(ServerStoppingEvent.TYPE) { sample.disable() }
         platform.log.info("Enabled on ${platform.name} (Kotlin ${KotlinVersion.CURRENT})")
     }

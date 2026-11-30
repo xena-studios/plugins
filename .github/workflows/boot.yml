@@ -1842,7 +1842,7 @@ jobs:
             .cache/servers
             .cache/async-profiler
             .cache/budget-bots
-          key: budgets-${{ hashFiles('gradle.properties', 'scripts/budgets/check.sh', 'scripts/budgets/bots/package-lock.json') }}
+          key: budgets-${{ hashFiles('gradle.properties', 'scripts/budgets/check.sh', 'scripts/budgets/profiler.sh', 'scripts/budgets/bots/package-lock.json') }}
           restore-keys: budgets-
       # async-profiler's CPU samples need perf events, which the runner's kernel keeps from
       # unprivileged processes.
@@ -1880,6 +1880,73 @@ jobs:
             build/budgets/*/report.md
             build/budgets/*/results.json
             build/budgets/*/*.log
+          if-no-files-found: ignore
+
+  # Each Fabric mod's startup on the newest line (scripts/budgets/fabric-startup.sh): CPU time on
+  # the main and server threads in the mod's packages, from the JVM's start to 2 s after the
+  # server is up, median of 3 boots, against fabric-startup-first-ms (alone, each mod is the
+  # first) in gradle/perf-budgets.txt. Fabric has no shim to time a mod's start, so it's sampled.
+  budgets-fabric:
+    needs: [changes, build-fabric]
+    if: needs.changes.outputs.fabric != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mod:
+          - {id: xsample, name: xSample}
+          - {id: xutilities, name: xUtilities}
+          - {id: zchat, name: zChat}
+          - {id: xmoney, name: xMoney}
+          - {id: xteleport, name: xTeleport}
+          - {id: xbans, name: xBans}
+          - {id: xbackup, name: xBackup}
+          - {id: xvanish, name: xVanish}
+          - {id: xmarket, name: xMarket}
+          - {id: xvote, name: xVote}
+          - {id: xrewind, name: xRewind}
+          - {id: xlimits, name: xLimits}
+          - {id: xplots, name: xPlots}
+          - {id: xstats, name: xStats}
+    name: budgets (Fabric, ${{ matrix.mod.name }})
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: fabric-jars
+          path: core/platform-fabric/build/libs
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      # The launcher, Fabric API, fabric-language-kotlin, Mojang's jar and libraries, and async-profiler.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .cache/fabric
+            .cache/async-profiler
+          key: budgets-fabric-${{ hashFiles('core/platform-fabric/stonecutter.properties.toml', 'core/platform-fabric/settings.gradle.kts', 'scripts/budgets/profiler.sh') }}
+          restore-keys: budgets-fabric-
+      - run: sudo sysctl kernel.perf_event_paranoid=1
+      - name: startup budget, ${{ matrix.mod.name }} (newest Fabric)
+        env:
+          ID: ${{ matrix.mod.id }}
+        run: |
+          read -r -a lines <<< "$(sed -n 's/^ *versions(\(.*\))/\1/p' core/platform-fabric/settings.gradle.kts | tr -d '",')"
+          newest=${lines[-1]}
+          scripts/budgets/fabric-startup.sh --version "$newest" --java "$JAVA_HOME_25_X64" --out "build/budgets-fabric/$ID" \
+            core/platform-fabric/build/libs/"$ID"-fabric-*+"$newest".jar
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: budgets-fabric-${{ matrix.mod.id }}
+          path: |
+            build/budgets-fabric/*/report.md
+            build/budgets-fabric/*/results.json
+            build/budgets-fabric/*/*.log
           if-no-files-found: ignore
 
   # The core's hot paths under JMH (core/core-benchmarks), against its budgets.txt: bytes
@@ -2346,7 +2413,7 @@ jobs:
           if-no-files-found: ignore
 
   boot-ok:
-    needs: [changes, build-bukkit, build-fabric, build-neoforge, build-proxy, build-sponge, build-minestom, build-hytale, bukkit, fabric, neoforge, proxy, sponge, minestom, hytale, budgets, benchmarks]
+    needs: [changes, build-bukkit, build-fabric, build-neoforge, build-proxy, build-sponge, build-minestom, build-hytale, bukkit, fabric, neoforge, proxy, sponge, minestom, hytale, budgets, budgets-fabric, benchmarks]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

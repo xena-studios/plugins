@@ -29,3 +29,4 @@ The first release: a server shop on **Paper, Folia, Spigot and CraftBukkit from 
 - **`/xmarket reload`, `debug`, `import` and `forget <player>`.**
 - **For developers:** `XMarket.api()`: prices from memory, purchases and sales with every rule applied, price modifiers and price providers, and the shop's events (`ShopBuyEvent`, `ShopSellEvent`, `ShopBoughtEvent`, `ShopSoldEvent`), on Bukkit also as Bukkit events.
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Bukkit and Sponge, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).

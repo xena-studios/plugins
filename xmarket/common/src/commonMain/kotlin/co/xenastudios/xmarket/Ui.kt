@@ -28,7 +28,7 @@ public class Ui internal constructor(private val plugin: XMarketPlugin) {
     private val server: MarketServer get() = plugin.server
     private val texts: Texts get() = plugin.texts
 
-    private fun markup(text: String): Component = Markup.parse(text, texts.translations.theme.tags).render()
+    private fun markup(text: String): Component = Markup.parse(text, texts.translations.theme.tags, legacy = true).render()
 
     private fun button(item: String, name: Component, vararg lore: Component): Icon? =
         server.icon(ItemSpec.ofKey(item))?.named(name, lore.toList())

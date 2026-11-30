@@ -27,6 +27,7 @@ The rewrite: the same commands, permissions, settings, stats, boards and website
 - **`/xstats forget <player>`** deletes everything xStats keeps about a player, for an erasure request, and **`/xstats debug`** writes a report to share when asking for help.
 - **For developers**: the API is the same on every platform, with players as `PlayerRef`s; `registerStat` takes decimals, `unregisterStats` takes a plugin's stats out of use, and two cancellable events join the two 1.x had: `StatChangeEvent` and `PrivacyChangeEvent`.
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Upgrading from 1.x
 

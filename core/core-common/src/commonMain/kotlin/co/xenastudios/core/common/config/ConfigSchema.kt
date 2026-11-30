@@ -61,7 +61,7 @@ public abstract class ConfigGroup internal constructor() {
 
     /** A message in our markup. [formerDefaults] are old default messages, as written. */
     protected fun markup(name: String, default: String, vararg comment: String, formerDefaults: List<String> = emptyList()): ConfigKey<Markup> =
-        key(name, ConfigType.MARKUP, Markup.parse(default), *comment, formerDefaults = formerDefaults.map { Markup.parse(it) })
+        key(name, ConfigType.MARKUP, Markup.parse(default, emptyMap(), legacy = true), *comment, formerDefaults = formerDefaults.map { Markup.parse(it, emptyMap(), legacy = true) })
 
     /** A whole number from [min] to [max]. */
     protected fun int(name: String, default: Int, vararg comment: String, min: Int = Int.MIN_VALUE, max: Int = Int.MAX_VALUE): ConfigKey<Int> =

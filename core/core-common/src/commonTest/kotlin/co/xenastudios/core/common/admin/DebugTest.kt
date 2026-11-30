@@ -123,6 +123,15 @@ class DebugTest {
     }
 
     @Test
+    fun theReportSaysWhenAFileUsesLegacyColourCodes() {
+        answer = Outcome.Err("offline")
+        platform.storage.writeText(StoragePath.of("config.yml"), "theme:\n  prefix: \"&8[&#B48CFFShop&8] \"\n")
+        run(debug(checks = emptyList()))
+        val saved = platform.storage.readText(StoragePath.of("debug/debug-2026-01-01T00-00-00Z.txt")).getOrNull()!!
+        assertTrue("config.yml (secrets removed)\n  (uses & colour codes, read as their tags)\n" in saved, saved)
+    }
+
+    @Test
     fun aDatabaseThatFailsOrACheckThatNeverAnswersFailsItsLine() {
         database.session.answer = { Outcome.Err(DbError(DbError.Kind.UNAVAILABLE, "Connection refused")) }
         val silent = HealthCheck("silent") { newPending() }

@@ -93,11 +93,11 @@ public class Formats private constructor(
                 config[f.colorPermission],
                 default,
                 groups,
-                Markup.parse(config[ZChatConfig.mentions.format], theme.tags),
+                Markup.parse(config[ZChatConfig.mentions.format], theme.tags, legacy = true),
                 format("sent", "", config[pm.msg.formatSent], theme, "private-messages.msg.format-sent", warnings),
                 format("received", "", config[pm.msg.formatReceived], theme, "private-messages.msg.format-received", warnings),
                 format("spy", "", config[pm.socialspy.format], theme, "private-messages.socialspy.format", warnings),
-                Markup.parse(config[ZChatConfig.network.serverFormat], theme.tags),
+                Markup.parse(config[ZChatConfig.network.serverFormat], theme.tags, legacy = true),
             )
         }
 
@@ -113,7 +113,7 @@ public class Formats private constructor(
                 "<papi-$slot>"
             }
             if ("<message>" !in template && "<message/>" !in template) warnings += "config.yml: $path has no <message>, so the message itself won't show."
-            return Format(name, permission, Markup.parse(template, theme.tags), identifiers)
+            return Format(name, permission, Markup.parse(template, theme.tags, legacy = true), identifiers)
         }
 
         // A broken placeholder must never break chat: it shows nothing.

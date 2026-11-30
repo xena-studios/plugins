@@ -30,7 +30,7 @@ public class Language internal constructor(
 
     internal fun parsed(slot: Int, theme: Theme): Parsed = parsed[slot] ?: run {
         val text = texts[slot]
-        Parsed(Markup.parse(text, theme.tags), text.isBlank()).also { parsed[slot] = it }
+        Parsed(Markup.parse(text, theme.tags, legacy = true), text.isBlank()).also { parsed[slot] = it }
     }
 
     /** The text of the message in [slot], as its file has it. */

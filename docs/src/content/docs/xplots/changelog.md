@@ -25,6 +25,7 @@ Replace the jar and restart. Your fields, plots, rents, members, signs and saved
 - **Rolling back griefing in a plot.** With xRewind 2.0, `/plots rollback <player> [time]` undoes what a player did in your plot, and only there; staff have `/xplots plot rollback <plot> <time> <player>`. New permission `xplots.rollback`, everyone's.
 - **xVanish.** Vanished players aren't offered in the member picker or completed in `/plots add`.
 - **WorldEdit's selection.** `/xplots select` with no corners takes it.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 - **In every player's language.** Every message, sign line and menu text is in `lang/`, in English, German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese (the seven drafted by machine translation, to be read by native speakers), and staff replies are translatable too.
 - **A developer API, xPlots' first.** `XPlots.api()`: every field and plot from memory, renting, members and rent changes behind cancellable events (also Bukkit events), price modifiers, access rules and region backends for other region systems. See [Developer API](https://plugins.xenastudios.co/xplots/developer-api/).
 - `/xplots debug` and `/xplots forget <player>`, the admin subcommands every Xena plugin has.

@@ -419,7 +419,7 @@ public class Trades internal constructor(private val plugin: XMarketPlugin) {
 
     /** An entry's name as messages show it: its own, or its item's. */
     internal fun displayName(placed: PriceList.Placed): String =
-        placed.entry.name?.let { co.xenastudios.core.common.text.Markup.parse(it).render().plain() } ?: Texts.itemName(placed.entry.item.key)
+        placed.entry.name?.let { co.xenastudios.core.common.text.Markup.parse(it, emptyMap(), legacy = true).render().plain() } ?: Texts.itemName(placed.entry.item.key)
 
     /** Forgets [player]'s trade under way (they left). */
     internal fun forget(player: PlayerRef) {

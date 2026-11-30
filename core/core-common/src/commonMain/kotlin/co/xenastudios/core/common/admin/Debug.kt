@@ -15,6 +15,7 @@ import co.xenastudios.core.common.platform.readText
 import co.xenastudios.core.common.platform.writeText
 import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.common.scheduler.later
+import co.xenastudios.core.common.text.Markup
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -131,6 +132,8 @@ public class Debug(
                 null -> append("  (not a path in the plugin's folder)\n")
                 is Outcome.Err -> append("  (couldn't be read: ").append(read.error.detail).append(")\n")
                 is Outcome.Ok -> {
+                    // Support's first question when a colour shows as `&c`: is it in a message?
+                    if (read.value?.let(Markup::hasLegacyCodes) == true) append("  (uses & colour codes, read as their tags)\n")
                     val lines = read.value?.lines() ?: listOf("(no file)")
                     lines.take(MAX_FILE_LINES).forEach { append("  ").append(it).append('\n') }
                     if (lines.size > MAX_FILE_LINES) append("  (").append(lines.size - MAX_FILE_LINES).append(" more lines)\n")

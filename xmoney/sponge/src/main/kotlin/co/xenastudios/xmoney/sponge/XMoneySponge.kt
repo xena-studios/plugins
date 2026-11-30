@@ -76,10 +76,12 @@ public class XMoneySponge @Inject constructor(container: PluginContainer) : Spon
                 if (ok == true) ZChatPlaceholders.fabricApi()?.let { ZChatPlaceholders.register(it, xmoney.placeholders, xmoney.log) }
             }
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xmoney.updates = platform.checkUpdates(XMoneyPlugin.PLUGIN_ID, xmoney.admin.updates, XMoneyConfig.updates.settings(config.config)) {
             xmoney.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xMoney/35759.
+        platform.metrics(35759)
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xmoney.stop().get(15, TimeUnit.SECONDS)

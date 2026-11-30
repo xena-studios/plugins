@@ -74,6 +74,8 @@ public class XVanishBukkit(private val plugin: JavaPlugin) : PluginEntry, Listen
         xvanish.updates = platform.checkUpdates(XVanishPlugin.PLUGIN_ID, xvanish.admin.updates, XVanishConfig.updates.settings(config.config)) {
             xvanish.texts.translations
         }
+        // bStats: bstats.org/plugin/bukkit/xVanish/35754.
+        platform.metrics(35754)
         val millis = (System.nanoTime() - started) / 1_000_000
         platform.log.info("xVanish ${xvanish.version} on ${platform.name}: ${platform.threading} threading, text as ${platform.text}, hiding with ${server.features.hiding}, enabled in $millis ms")
     }

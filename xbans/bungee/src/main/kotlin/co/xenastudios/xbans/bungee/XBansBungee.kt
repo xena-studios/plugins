@@ -117,6 +117,8 @@ public class XBansBungee(private val bootstrap: BungeeBootstrap) : PluginEntry, 
             platform.scheduler.run(Where.Global) { _ -> xbans.apply(loaded) }
         }
         xbans.updates = platform.checkUpdates(XBansPlugin.PLUGIN_ID, xbans.admin.updates, XBansConfig.updates.settings(config.config)) { xbans.texts.translations }
+        // bStats: bstats.org/plugin/bungeecord/xBans/35772.
+        platform.metrics(35772)
         return xbans
     }
 

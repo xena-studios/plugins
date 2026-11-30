@@ -102,7 +102,8 @@ public object XVoteMinestom {
         // xMoney's API, found by name (every library is on the program's one class path) once every
         // library has started: xMoney's is there from its start, and waits for its database itself.
         platform.events.subscribe(ServerStartedEvent.TYPE) { findXMoney(xvote) }
-        // No update checker and no bStats: a library's updates come through the program's build (Maven Central).
+        // No update checker: a library's updates come through the program's build (Maven Central). No
+        // bStats either: bStats has no Minestom platform.
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xvote.stop().get(15, TimeUnit.SECONDS)

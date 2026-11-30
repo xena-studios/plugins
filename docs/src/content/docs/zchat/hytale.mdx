@@ -19,4 +19,4 @@ Chat formats per group, the filter, anti-spam and anti-repeat, mentions, `/msg`,
 - **Names:** Hytale has no display names, so `<name>` and `<displayname>` are both the player's username.
 - **Not on Hytale:** network chat (no proxy of ours runs in front of Hytale) and `%placeholders%` (no placeholder plugin; other plugins can still give formats tags through the [API](/zchat/developer-api/#placeholders)).
 - **Sounds:** the defaults are Minecraft's, which Hytale hasn't, so they play nothing. Give a mention or message sound a Hytale sound event's id (such as `SFX_Sleep_Success`) to hear one.
-- **No update notices and no bStats** on Hytale yet.
+- **No update notices** on Hytale yet. bStats reports as on the other platforms; `enabled=false` in `bstats.txt`, in the server's folder, turns it off for every plugin ([Privacy](/start/privacy/#bstats)).

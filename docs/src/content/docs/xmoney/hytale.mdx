@@ -18,4 +18,4 @@ Balances, `/balance`, `/pay`, `/baltop`, `/eco`, the ledger of every change, the
 - **Other plugins** reach the economy through xMoney's own [API](/xmoney/developer-api/) (`XMoney.api()`): Hytale has no shared economy service like Vault. A plugin that uses it names xMoney in its `manifest.json`'s `Dependencies` (or `OptionalDependencies`), so Hytale loads xMoney first and lets it reach xMoney's classes.
 - **Names** in `/pay` and `/eco` are players online, then everyone who has joined since a Xena plugin was installed: Hytale keeps no list of past players a plugin can read.
 - **Not on Hytale:** the Vault import (no Vault).
-- **No update notices and no bStats** on Hytale yet.
+- **No update notices** on Hytale yet. bStats reports as on the other platforms; `enabled=false` in `bstats.txt`, in the server's folder, turns it off for every plugin ([Privacy](/start/privacy/#bstats)).

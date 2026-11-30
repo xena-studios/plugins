@@ -74,10 +74,12 @@ public class XBansSponge @Inject constructor(container: PluginContainer) : Spong
         platform.events.subscribe(ServerStartedEvent.TYPE) {
             xbans.ready.whenComplete { _, _ -> ZChatMutes.fabricApi()?.let { ZChatMutes.register(it, xbans, xbans.log) } }
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xbans.updates = platform.checkUpdates(XBansPlugin.PLUGIN_ID, xbans.admin.updates, XBansConfig.updates.settings(config.config)) {
             xbans.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xBans/35761.
+        platform.metrics(35761)
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xbans.stop().get(15, TimeUnit.SECONDS)

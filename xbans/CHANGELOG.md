@@ -20,6 +20,7 @@ The rewrite: the same commands, flags, permissions, settings and punishments as 
 - **zChat reads xBans' mutes**, so a muted player can't chat or `/msg` through zChat either, on every server of a network.
 - **Ban screens in the player's language**, the one they last played in, as every other message.
 - **A staff layer in the API** for vanish and moderation plugins: who's staff, staff notifications (with an event that can change who hears them), silent punishments.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity, BungeeCord and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 
 ### Upgrading from 1.x
 

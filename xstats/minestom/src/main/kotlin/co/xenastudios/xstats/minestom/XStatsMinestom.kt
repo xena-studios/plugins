@@ -39,7 +39,8 @@ import kotlin.concurrent.Volatile
  * blocks mined, distance...) read nothing here ([MinestomStatsServer]); xStats' own playtime and
  * sessions, and the family's stats through their APIs (zChat, xTeleport, xBans, xMoney, xVote...),
  * are kept as everywhere. Boards in the world are text displays ([MinestomBoards]). No update
- * checker and no bStats: a library's updates come through the program's build.
+ * checker (a library's updates come through the program's build) and no bStats (bStats has no
+ * Minestom platform).
  */
 public object XStatsMinestom {
     @Volatile
@@ -121,7 +122,8 @@ public object XStatsMinestom {
                 if (open == true) platform.scheduler.run(Where.Global) { _ -> hooks = FamilyHooks(xstats, Shared).also { it.hookAll() } }
             }
         }
-        // No update checker and no bStats: a library's updates come through the program's build (Maven Central).
+        // No update checker: a library's updates come through the program's build (Maven Central). No
+        // bStats either: bStats has no Minestom platform.
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             hooks?.close()
             server.closeBoards()

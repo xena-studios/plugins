@@ -53,10 +53,12 @@ public class XMarketSponge @Inject constructor(container: PluginContainer) : Spo
             val loaded = files.translations(config.config, config.problems)
             platform.scheduler.run(Where.Global) { xmarket.apply(loaded) }
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xmarket.updates = platform.checkUpdates(XMarketPlugin.PLUGIN_ID, xmarket.admin.updates, XMarketConfig.updates.settings(config.config)) {
             xmarket.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xMarket/35764.
+        platform.metrics(35764)
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xmarket.stop().get(15, TimeUnit.SECONDS)

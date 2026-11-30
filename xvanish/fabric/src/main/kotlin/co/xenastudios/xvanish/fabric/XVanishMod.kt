@@ -54,7 +54,7 @@ public object XVanishMod : ModInitializer {
             val loaded = files.translations(config.config, config.problems)
             platform.scheduler.run(Where.Global) { xvanish.apply(loaded) }
         }
-        // The update checker; bStats has no Fabric platform, and xVanish no bStats id yet.
+        // The update checker; bStats has no Fabric platform, so there's no metrics here.
         xvanish.updates = platform.checkUpdates(XVanishPlugin.PLUGIN_ID, xvanish.admin.updates, XVanishConfig.updates.settings(config.config)) {
             xvanish.texts.translations
         }

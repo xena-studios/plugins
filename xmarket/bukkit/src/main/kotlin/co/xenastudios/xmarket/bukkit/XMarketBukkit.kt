@@ -73,7 +73,8 @@ public class XMarketBukkit(private val plugin: JavaPlugin) : PluginEntry, (XMark
         xmarket.updates = platform.checkUpdates(XMarketPlugin.PLUGIN_ID, xmarket.admin.updates, XMarketConfig.updates.settings(config.config)) {
             xmarket.texts.translations
         }
-        // No bStats: xMarket has no service id on bstats.org yet (decisions/2026-11-27-xmarket.md).
+        // bStats: bstats.org/plugin/bukkit/xMarket/35755.
+        platform.metrics(35755)
         val millis = (System.nanoTime() - started) / 1_000_000
         platform.log.info("xMarket ${xmarket.version} on ${platform.name}: ${platform.threading} threading, text as ${platform.text}, enabled in $millis ms")
     }

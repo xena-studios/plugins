@@ -68,7 +68,7 @@ public class XBansHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
         platform.events.subscribe(ServerStartedEvent.TYPE) {
             xbans.ready.whenComplete { _, _ -> ZChatMutes.fabricApi()?.let { ZChatMutes.register(it, xbans, xbans.log) } }
         }
-        // No update checker and no bStats on Hytale yet (platform-hytale).
+        // No update checker on Hytale yet (platform-hytale).
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xbans.stop().get(15, TimeUnit.SECONDS)
@@ -76,6 +76,8 @@ public class XBansHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
                 platform.log.warn("Stopping, xBans' database didn't finish saving in time: $e")
             }
         }
+        // bStats: bstats.org/plugin/hytale/xBans/35778.
+        platform.metrics(35778)
         platform.log.info("xBans ${xbans.version} on ${platform.name}")
     }
 

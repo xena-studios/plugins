@@ -82,7 +82,8 @@ public object XTeleportMinestom {
             val loaded = files.translations(config.config, config.problems)
             platform.scheduler.run(Where.Global) { xteleport.apply(loaded) }
         }
-        // No update checker and no bStats: a library's updates come through the program's build (Maven Central).
+        // No update checker: a library's updates come through the program's build (Maven Central). No
+        // bStats either: bStats has no Minestom platform.
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xteleport.stop().get(15, TimeUnit.SECONDS)

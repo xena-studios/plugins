@@ -45,7 +45,7 @@ public object XLimitsMod : ModInitializer {
             val loaded = files.translations(config.config, config.problems)
             platform.scheduler.run(Where.Global) { xlimits.apply(loaded) }
         }
-        // The update checker; bStats has no Fabric platform, and xLimits no bStats id yet.
+        // The update checker; bStats has no Fabric platform, so there's no metrics here.
         xlimits.updates = platform.checkUpdates(XLimitsPlugin.PLUGIN_ID, xlimits.admin.updates, XLimitsConfig.updates.settings(config.config)) {
             xlimits.texts.translations
         }

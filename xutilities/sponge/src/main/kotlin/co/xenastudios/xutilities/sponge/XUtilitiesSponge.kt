@@ -37,10 +37,12 @@ public class XUtilitiesSponge @Inject constructor(container: PluginContainer) : 
         platform.commands.feedback = xutilities.texts.feedback
 
         val config = files.config()
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xutilities.updates = platform.checkUpdates(XUtilitiesPlugin.PLUGIN_ID, xutilities.admin.updates, XUtilitiesConfig.updates.settings(config.config)) {
             xutilities.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xUtilities/35757.
+        platform.metrics(35757)
         platform.scheduler.now(Where.Global) { xutilities.start(config) }
         platform.scheduler.run(Where.Async) {
             val loaded = files.translations(config.config, config.problems)

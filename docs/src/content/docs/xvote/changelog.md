@@ -22,6 +22,7 @@ The rewrite: the same commands, permissions, settings, votes, keys and tokens as
 - **Money through xMoney**, recorded in `/eco history` as xVote's vote reward; Vault's economy as before when xMoney isn't there.
 - **Messages in your players' languages**: English, German, Spanish, French, Brazilian Portuguese, Russian, Polish or Simplified Chinese, in `lang/`.
 - **`/xvote forget <player>`** deletes a player's votes, totals and held items, for an erasure request, and **`/xvote debug`** writes a report to share when asking for help.
+- [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity and BungeeCord too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 
 ### Upgrading from 1.x
 

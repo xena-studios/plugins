@@ -47,10 +47,12 @@ public class XTeleportSponge @Inject constructor(container: PluginContainer) : S
             val loaded = files.translations(config.config, config.problems)
             platform.scheduler.run(Where.Global) { xteleport.apply(loaded) }
         }
-        // The update checker; bStats needs a Sponge service of its own first (platform-sponge).
+        // The update checker.
         xteleport.updates = platform.checkUpdates(XTeleportPlugin.PLUGIN_ID, xteleport.admin.updates, XTeleportConfig.updates.settings(config.config)) {
             xteleport.texts.translations
         }
+        // bStats: bstats.org/plugin/sponge/xTeleport/35760.
+        platform.metrics(35760)
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xteleport.stop().get(15, TimeUnit.SECONDS)

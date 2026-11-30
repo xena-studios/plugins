@@ -108,6 +108,8 @@ public class XVoteVelocity(private val bootstrap: VelocityBootstrap) : PluginEnt
             platform.scheduler.run(Where.Global) { _ -> xvote.apply(loaded) }
         }
         xvote.updates = platform.checkUpdates(XVotePlugin.PLUGIN_ID, xvote.admin.updates, XVoteConfig.updates.settings(config.config)) { xvote.texts.translations }
+        // bStats: bstats.org/plugin/velocity/xVote/35769.
+        platform.metrics(35769)
         return xvote
     }
 

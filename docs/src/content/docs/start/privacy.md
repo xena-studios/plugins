@@ -31,7 +31,35 @@ That's only the plugin and its version. GitHub's [privacy statement](https://doc
 
 ## bStats
 
-xUtilities 2, zChat 3, xLimbo 2, xRewind, xPlots, xTeleport, xVote, xBans, xMoney, xBackup and xStats send **[bStats](https://bstats.org)**, anonymous usage statistics shared by thousands of plugins, on by default: a random server ID, player count, server software and version, Minecraft, Java and plugin versions, operating system, CPU cores, online mode, and country (worked out by bStats from the IP address, which bStats doesn't store). Turn it off for every plugin at once in `plugins/bStats/config.yml`. (zChat 1.x sent bStats too; zChat 2 and xLimbo 1 didn't.) The numbers are public: [xUtilities](https://bstats.org/plugin/bukkit/XenaUtilities/34866), [zChat](https://bstats.org/plugin/bukkit/zChat/21533), [xLimbo](https://bstats.org/plugin/bukkit/xLimbo/34867), [xRewind](https://bstats.org/plugin/bukkit/xRewind/35410), [xPlots](https://bstats.org/plugin/bukkit/xPlots/35419), [xTeleport](https://bstats.org/plugin/bukkit/XenaTeleport/35423), [xVote](https://bstats.org/plugin/bukkit/xVote/35422), [xBans](https://bstats.org/plugin/bukkit/xBans/35418), [xMoney](https://bstats.org/plugin/bukkit/xMoney/35421), [xBackup](https://bstats.org/plugin/bukkit/xBackup/35420) and [xStats](https://bstats.org/plugin/bukkit/xStats/35436) on bStats.
+Xena plugins send **[bStats](https://bstats.org)**, anonymous usage statistics shared by thousands of plugins, on Bukkit (Paper, Spigot, Folia and their forks), Sponge, Velocity, BungeeCord and Hytale: a random server ID, player count, server software and version, Minecraft, Java and plugin versions, operating system, CPU cores, online mode, and country (worked out by bStats from the IP address, which bStats doesn't store). They send nothing on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for. (zChat 1.x sent bStats too; zChat 2 and xLimbo 1 didn't.)
+
+Turn it off for every plugin at once, wherever bStats keeps its switch:
+
+| Platform | Switch | On unless you turn it off? |
+| --- | --- | --- |
+| Bukkit, BungeeCord | `plugins/bStats/config.yml`: `enabled: false` | Yes |
+| Velocity | `plugins/bStats/config.txt`: `enabled=false` | Yes |
+| Hytale | `bstats.txt` in the server's folder: `enabled=false` | Yes |
+| Sponge | Sponge's own `config/sponge/metrics.conf` (`global-state`, or one plugin under `plugins`) | No: off until you allow it |
+
+The numbers are public on bStats, one page per plugin and platform:
+
+| Plugin | Bukkit | Sponge | Velocity | BungeeCord | Hytale |
+| --- | --- | --- | --- | --- | --- |
+| xUtilities | [34866](https://bstats.org/plugin/bukkit/XenaUtilities/34866) | [35757](https://bstats.org/plugin/sponge/xUtilities/35757) | | | [35774](https://bstats.org/plugin/hytale/xUtilities/35774) |
+| zChat | [21533](https://bstats.org/plugin/bukkit/zChat/21533) | [35758](https://bstats.org/plugin/sponge/zChat/35758) | [35767](https://bstats.org/plugin/velocity/zChat/35767) | [35771](https://bstats.org/plugin/bungeecord/zChat/35771) | [35775](https://bstats.org/plugin/hytale/zChat/35775) |
+| xMoney | [35421](https://bstats.org/plugin/bukkit/xMoney/35421) | [35759](https://bstats.org/plugin/sponge/xMoney/35759) | | | [35776](https://bstats.org/plugin/hytale/xMoney/35776) |
+| xTeleport | [35423](https://bstats.org/plugin/bukkit/XenaTeleport/35423) | [35760](https://bstats.org/plugin/sponge/xTeleport/35760) | | | [35777](https://bstats.org/plugin/hytale/xTeleport/35777) |
+| xBans | [35418](https://bstats.org/plugin/bukkit/xBans/35418) | [35761](https://bstats.org/plugin/sponge/xBans/35761) | [35768](https://bstats.org/plugin/velocity/xBans/35768) | [35772](https://bstats.org/plugin/bungeecord/xBans/35772) | [35778](https://bstats.org/plugin/hytale/xBans/35778) |
+| xVanish | [35754](https://bstats.org/plugin/bukkit/xVanish/35754) | [35762](https://bstats.org/plugin/sponge/xVanish/35762) | | | [35779](https://bstats.org/plugin/hytale/xVanish/35779) |
+| xVote | [35422](https://bstats.org/plugin/bukkit/xVote/35422) | [35763](https://bstats.org/plugin/sponge/xVote/35763) | [35769](https://bstats.org/plugin/velocity/xVote/35769) | [35773](https://bstats.org/plugin/bungeecord/xVote/35773) | |
+| xMarket | [35755](https://bstats.org/plugin/bukkit/xMarket/35755) | [35764](https://bstats.org/plugin/sponge/xMarket/35764) | | | |
+| xStats | [35436](https://bstats.org/plugin/bukkit/xStats/35436) | [35765](https://bstats.org/plugin/sponge/xStats/35765) | [35770](https://bstats.org/plugin/velocity/xStats/35770) | | [35780](https://bstats.org/plugin/hytale/xStats/35780) |
+| xBackup | [35420](https://bstats.org/plugin/bukkit/xBackup/35420) | [35766](https://bstats.org/plugin/sponge/xBackup/35766) | | | |
+| xLimits | [35756](https://bstats.org/plugin/bukkit/xLimits/35756) | | | | |
+| xRewind | [35410](https://bstats.org/plugin/bukkit/xRewind/35410) | | | | |
+| xPlots | [35419](https://bstats.org/plugin/bukkit/xPlots/35419) | | | | |
+| xLimbo | [34867](https://bstats.org/plugin/bukkit/xLimbo/34867) | | [35784](https://bstats.org/plugin/velocity/xLimbo/35784) | | |
 
 xRewind keeps what it logs (who changed which blocks, and when, where they joined and quit) in your own database, and nothing of it leaves your server. Chat and command logging are off unless you turn them on, and history older than 30 days is deleted unless you keep it longer (`purge.keep-days`).
 

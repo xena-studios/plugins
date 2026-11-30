@@ -122,7 +122,8 @@ public object XMoneyMinestom {
                 if (ok == true) ZChatPlaceholders.fabricApi()?.let { ZChatPlaceholders.register(it, xmoney.placeholders, xmoney.log) }
             }
         }
-        // No update checker and no bStats: a library's updates come through the program's build (Maven Central).
+        // No update checker: a library's updates come through the program's build (Maven Central). No
+        // bStats either: bStats has no Minestom platform.
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xmoney.stop().get(15, TimeUnit.SECONDS)

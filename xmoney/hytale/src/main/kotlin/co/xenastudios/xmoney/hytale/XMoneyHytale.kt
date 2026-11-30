@@ -86,7 +86,7 @@ public class XMoneyHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
                 if (ok == true) ZChatPlaceholders.fabricApi()?.let { ZChatPlaceholders.register(it, xmoney.placeholders, xmoney.log) }
             }
         }
-        // No update checker and no bStats on Hytale yet (platform-hytale).
+        // No update checker on Hytale yet (platform-hytale).
         platform.events.subscribe(ServerStoppingEvent.TYPE) {
             try {
                 xmoney.stop().get(15, TimeUnit.SECONDS)
@@ -94,6 +94,8 @@ public class XMoneyHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
                 platform.log.warn("Stopping, xMoney's database didn't finish saving in time: $e")
             }
         }
+        // bStats: bstats.org/plugin/hytale/xMoney/35776.
+        platform.metrics(35776)
         platform.log.info("xMoney ${xmoney.version} on ${platform.name}")
     }
 

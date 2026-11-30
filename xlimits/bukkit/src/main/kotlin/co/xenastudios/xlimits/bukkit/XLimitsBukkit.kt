@@ -67,6 +67,8 @@ public class XLimitsBukkit(private val plugin: JavaPlugin) : PluginEntry {
         xlimits.updates = platform.checkUpdates(XLimitsPlugin.PLUGIN_ID, xlimits.admin.updates, XLimitsConfig.updates.settings(config.config)) {
             xlimits.texts.translations
         }
+        // bStats: bstats.org/plugin/bukkit/xLimits/35756.
+        platform.metrics(35756)
         val millis = (System.nanoTime() - started) / 1_000_000
         platform.log.info("xLimits ${xlimits.version} on ${platform.name}: ${platform.threading} threading, text as ${platform.text}, ${xlimits.limits().size} limits on, enabled in $millis ms")
     }

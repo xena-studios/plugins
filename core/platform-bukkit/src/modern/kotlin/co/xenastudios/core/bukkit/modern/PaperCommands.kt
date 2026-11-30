@@ -42,9 +42,35 @@ import com.mojang.brigadier.CommandDispatcher as BrigadierDispatcher
  * `/<plugin>:<name>`.
  *
  * Made only once the server is found to have the lifecycle API (BukkitCommands), so no other
- * server loads it. As few classes as it can: a plugin's metaspace is budgeted
- * (decisions/2026-11-25-a-lighter-core.md).
+ * server loads it. One object for every callback, Paper's and the tree's: a plugin's metaspace
+ * is budgeted (decisions/2026-11-25-a-lighter-core.md).
  */
+/**
+ * Paper's path, or `null` (the command map's) where Paper no longer takes the plugin's handler: a
+ * plugin that starts after its enable (xLimbo, on the first world load). Main calls this rather
+ * than [PaperCommands]' constructor, since it can't see the Paper types that class is.
+ */
+internal fun paperCommands(
+    plugin: Plugin,
+    log: Log,
+    source: Function<CommandSender, CommandSource>,
+    feedback: Supplier<CommandFeedback>,
+    known: MutableMap<String, Command>,
+): CommandRegistrar? {
+    val commands = PaperCommands(plugin, log, source, feedback, known)
+    return try {
+        plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS, commands)
+        commands
+    } catch (e: IllegalStateException) {
+        // Paper takes handlers only while a plugin enables; Bukkit's commands work the same.
+        log.info("${plugin.name}'s commands are Bukkit commands: it started after Paper takes command handlers (${e.message})")
+        null
+    } catch (e: Exception) {
+        log.warn("Couldn't register ${plugin.name}'s commands with Paper's Brigadier, so they're Bukkit commands: $e")
+        null
+    }
+}
+
 internal class PaperCommands(
     private val plugin: Plugin,
     private val log: Log,
@@ -54,7 +80,12 @@ internal class PaperCommands(
     feedback: Supplier<CommandFeedback>,
     /** The command map's labels, which on Paper are a view of Brigadier's. */
     private val known: MutableMap<String, Command>,
-) : CommandRegistrar {
+) : CommandRegistrar,
+    LifecycleEventHandler<ReloadableRegistrarEvent<Commands>>,
+    CustomArgumentType<String, String>,
+    Function<CommandSourceStack, CommandSource>,
+    Supplier<CommandDispatcher>,
+    BiPredicate<CommandSourceStack, String> {
 
     private val prefix = plugin.name.lowercase()
 
@@ -70,52 +101,35 @@ internal class PaperCommands(
     // The server's own commands ours took a label from, to give back when ours goes.
     private val displaced = LinkedHashMap<String, CommandNode<CommandSourceStack>>()
 
-    private val paper = Paper()
+    private val tree = BrigadierTree(wrap = this, dispatcher = this, feedback = feedback, word = this, permits = this)
 
-    private val tree = BrigadierTree(wrap = paper, dispatcher = paper, feedback = feedback, word = paper, permits = paper)
-
-    /** Asks Paper for its commands event; throws where the plugin can't register for it any more. */
-    fun listen() {
-        plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS, paper)
+    // Paper's commands event, at startup and on /minecraft:reload: a fresh dispatcher, with the
+    // server's commands afresh and none of ours.
+    override fun run(event: ReloadableRegistrarEvent<Commands>) {
+        synchronized(this) {
+            brigadier = event.registrar().dispatcher
+            registered.clear()
+            displaced.clear()
+            dispatcher?.let { d -> register(d).forEach(log::warn) }
+        }
     }
 
-    /**
-     * What Paper and the tree call, as one object (one class to load): the commands event, a
-     * source as ours, the dispatcher in use, a permission check, and the type of an argument but
-     * a command's last: a word to the client, any word to the server, so `@a` reaches our parser
-     * as it did through the command map. Its own class: main sees PaperCommands, whose
-     * supertypes mustn't be Paper's.
-     */
-    private inner class Paper :
-        LifecycleEventHandler<ReloadableRegistrarEvent<Commands>>,
-        CustomArgumentType<String, String>,
-        Function<CommandSourceStack, CommandSource>,
-        Supplier<CommandDispatcher>,
-        BiPredicate<CommandSourceStack, String> {
-        override fun run(event: ReloadableRegistrarEvent<Commands>) {
-            synchronized(this@PaperCommands) {
-                // A fresh dispatcher, with the server's commands afresh and none of ours.
-                brigadier = event.registrar().dispatcher
-                registered.clear()
-                displaced.clear()
-                dispatcher?.let { d -> register(d).forEach(log::warn) }
-            }
-        }
+    // The tree's callbacks: a source as ours, the dispatcher in use, a permission check.
+    override fun apply(stack: CommandSourceStack): CommandSource = source.apply(stack.sender)
 
-        override fun apply(stack: CommandSourceStack): CommandSource = source.apply(stack.sender)
+    override fun get(): CommandDispatcher = dispatcher ?: error("The plugin's commands ran after it was disabled")
 
-        override fun get(): CommandDispatcher = dispatcher ?: error("The plugin's commands ran after it was disabled")
+    override fun test(stack: CommandSourceStack, permission: String): Boolean = stack.sender.hasPermission(permission)
 
-        override fun test(stack: CommandSourceStack, permission: String): Boolean = stack.sender.hasPermission(permission)
-
-        override fun parse(reader: StringReader): String {
-            val start = reader.cursor
-            while (reader.canRead() && reader.peek() != ' ') reader.skip()
-            return reader.string.substring(start, reader.cursor)
-        }
-
-        override fun getNativeType(): ArgumentType<String> = StringArgumentType.word()
+    // The type of an argument but a command's last: a word to the client, any word to the
+    // server, so `@a` reaches our parser as it did through the command map.
+    override fun parse(reader: StringReader): String {
+        val start = reader.cursor
+        while (reader.canRead() && reader.peek() != ' ') reader.skip()
+        return reader.string.substring(start, reader.cursor)
     }
+
+    override fun getNativeType(): ArgumentType<String> = StringArgumentType.word()
 
     override fun sync(dispatcher: CommandDispatcher): List<String> = synchronized(this) {
         this.dispatcher = dispatcher

@@ -918,8 +918,12 @@ async function xbackup () {
   await sleep(1500)
   const from = friend.heard.length
   friend.bot.chat('/backup now')
-  // On Fabric, Minecraft's command tree hides what a player may not run, so it's an unknown argument there.
-  check("a player without xbackup.now can't back up", await friend.hears(onFabric ? 'Incorrect argument' : 'permission', from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
+  // Where the command tree is the core's (Fabric, Paper from 1.20.6: /backup's tree has its
+  // subcommands, not Bukkit's one <args>), Brigadier hides what a player may not run, so it's an
+  // incorrect argument there; on Bukkit's command map, our own "no permission".
+  const tree = argumentNames('backup')
+  const brigadier = onFabric || (tree != null && !tree.includes('args'))
+  check("a player without xbackup.now can't back up", await friend.hears(brigadier ? 'Incorrect argument' : 'permission', from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
   try { friend.bot.quit() } catch {}
   finish()
 }

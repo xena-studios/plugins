@@ -30,15 +30,20 @@ Velocity already registered the core's tree as Brigadier nodes (`BrigadierTree`)
   command with a context that lacks the root's literal, which handed the core "Nobody" for
   `/clear Nobody`. The same on every platform that uses it. Its callbacks are
   `java.util.function` interfaces now, so one object can be several of them.
-- **Metaspace** (xBans and xMoney sit at about 1.48 of 1.5 MB on CI): the first version loaded
-  seven classes and six lambdas (+40 KB locally on xBans); now `PaperCommands`, one inner object
-  for every Paper callback, `BrigadierTree` with one class for its nodes' callbacks, and
-  `BukkitCommands$Host`, with `BukkitCommands$Root` out of every startup list (Paper doesn't
-  use it). CI's budgets job has the numbers.
-- **Checked:** the real client on Paper 1.21.11 and Fabric 1.21.11 (xSample's `client-checks.txt`
+- **Metaspace** (the heaviest plugins sit at about 1.47 to 1.49 of 1.5 MB on CI): the first
+  version loaded seven classes and six lambdas (+40 KB on xBans locally, +32 to 36 KB on CI). Now
+  each path loads only its own: `BukkitCommands` is a thin front, the command map's code is
+  `CommandMapCommands` (Spigot, CraftBukkit, old Paper), and Paper's path is one class,
+  `PaperCommands`, that is every callback Paper and the tree call (made through `paperCommands`,
+  since main can't see Paper's types), plus `BrigadierTree`, which is its own node class.
+  `BukkitCommands$Root` is out of every startup list. On xStats, locally, the Paper path now
+  costs about 9 KB and two classes over main's; CI's budgets job has the final numbers.
+- **Checked:** the real client on Paper 1.21.11 and Fabric 1.21.11 (xSample, xUtilities, xBackup, whose
+  check of a player without the permission now expects Brigadier's "Incorrect argument" where the
+  tree is the core's, as on Fabric) (xSample's `client-checks.txt`
   now also checks the tree the client gets names `/pay`'s argument, `player`, not `args`; with
   `-Dxena.commands.brigadier=false` it fails, as it should), xUtilities' boots on Paper 1.20.6,
-  1.21.11 and Folia 1.21.11 (with `/minecraft:reload`), zChat's on Paper 26.3 (`/msg @a`), and by
+  1.21.11 and Folia 1.21.11 (with `/minecraft:reload`), zChat's and xLimbo's on Paper 26.3 (`/msg @a`; xLimbo keeps Bukkit's commands), and by
   hand on Paper and Folia commands turned off and on again by `/xu reload`, vanilla `/gamemode`
   coming back meanwhile, and after `/minecraft:reload`.
 - Every plugin's `api-floor.txt` lists the lifecycle API, `CustomArgumentType` and

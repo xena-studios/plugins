@@ -40,42 +40,60 @@ import java.util.function.Supplier
  * platform-velocity Velocity's. Brigadier is the server's
  * (Minecraft's, or Velocity's fork of it, which keeps Mojang's API), never shipped.
  */
-public class BrigadierTree<S>(
-    /** Our view of a Brigadier source: permissions, name, replies. */
+public class BrigadierTree<S> private constructor(
     private val wrap: Function<S, CommandSource>,
-    /** The dispatcher in use now: a reload replaces it without rebuilding these nodes' callbacks. */
     private val dispatcher: Supplier<CommandDispatcher>,
-    /** What a source is told after a command: read on every run, so the plugin can set it once its translations are loaded. */
-    private val feedback: Supplier<CommandFeedback> = Supplier { CommandFeedback.ENGLISH },
+    private val feedback: Supplier<CommandFeedback>,
+    private val runOn: ((() -> Unit) -> Unit)?,
+    private val word: ArgumentType<String>,
+    private val permits: BiPredicate<S, String>?,
+    // For a node: the words between it and its root (0 for the root), and a literal's permission.
+    private val depth: Int,
+    private val permission: String?,
+) : Command<S>, SuggestionProvider<S>, Predicate<S> {
     /**
-     * Where a command runs: right away on Brigadier's thread by default (Minecraft's server
-     * thread on Fabric), or handed to the plugin's own thread on a proxy, whose commands arrive
-     * on the proxy's pool. A handed-off command always counts as run for Brigadier; our reply
-     * says how it went.
+     * The tree's builder. Each node it builds is a [BrigadierTree] too, as the one object for
+     * each of Brigadier's callbacks on it (who may use it, running it, suggesting for it), so a
+     * plugin loads one class for all of them.
      */
-    private val runOn: ((() -> Unit) -> Unit)? = null,
-    /**
-     * The type of each argument but a command's last (which takes the rest of the line):
-     * Brigadier's word by default, which reads letters, digits and `_-.+` only. Paper's gives the
-     * client a word but reads any word on the server, so a selector (`@a`) reaches our parser.
-     */
-    private val word: ArgumentType<String> = StringArgumentType.word(),
-    /**
-     * Whether a source has a permission node, for who sees a command; by default [wrap]'s
-     * answer. A platform can answer without making our view of the source.
-     */
-    private val permits: BiPredicate<S, String>? = null,
-) {
+    public constructor(
+        /** Our view of a Brigadier source: permissions, name, replies. */
+        wrap: Function<S, CommandSource>,
+        /** The dispatcher in use now: a reload replaces it without rebuilding these nodes' callbacks. */
+        dispatcher: Supplier<CommandDispatcher>,
+        /** What a source is told after a command: read on every run, so the plugin can set it once its translations are loaded. */
+        feedback: Supplier<CommandFeedback> = Supplier { CommandFeedback.ENGLISH },
+        /**
+         * Where a command runs: right away on Brigadier's thread by default (Minecraft's server
+         * thread on Fabric), or handed to the plugin's own thread on a proxy, whose commands arrive
+         * on the proxy's pool. A handed-off command always counts as run for Brigadier; our reply
+         * says how it went.
+         */
+        runOn: ((() -> Unit) -> Unit)? = null,
+        /**
+         * The type of each argument but a command's last (which takes the rest of the line):
+         * Brigadier's word by default, which reads letters, digits and `_-.+` only. Paper's gives
+         * the client a word but reads any word on the server, so a selector (`@a`) reaches our parser.
+         */
+        word: ArgumentType<String> = StringArgumentType.word(),
+        /**
+         * Whether a source has a permission node, for who sees a command; by default [wrap]'s
+         * answer. A platform can answer without making our view of the source.
+         */
+        permits: BiPredicate<S, String>? = null,
+    ) : this(wrap, dispatcher, feedback, runOn, word, permits, 0, null)
+
     /** One root node, called [label]: the root's name or one of its aliases. */
     public fun build(root: CommandNode, label: String): LiteralCommandNode<S> = literal(root, label, 0).build()
 
-    // Each node knows its depth, the words between it and the root (0 for the root): every node
-    // is one word but a last argument, so the root starts that many words before it. Where it
-    // starts can't be read from the context's nodes alone: Paper 1.20.6, after /minecraft:reload,
-    // hands the command a context without the root's literal.
+    private fun at(depth: Int, permission: String?) = BrigadierTree(wrap, dispatcher, feedback, runOn, word, permits, depth, permission)
+
+    // Each node knows its depth: every node is one word but a last argument, so the root starts
+    // that many words before it. Where it starts can't be read from the context's nodes alone:
+    // Paper 1.20.6, after /minecraft:reload, hands the command a context without the root's literal.
     private fun literal(node: CommandNode, label: String, depth: Int): LiteralArgumentBuilder<S> {
         val builder = LiteralArgumentBuilder.literal<S>(label)
-        val ours = Node(depth, node.permission?.node)
+        val ours = at(depth, node.permission?.node)
         builder.requires(ours)
         builder.executes(ours)
         if (node.children.isNotEmpty()) {
@@ -94,49 +112,45 @@ public class BrigadierTree<S>(
         val last = index == node.arguments.lastIndex
         val type = if (last) StringArgumentType.greedyString() else word
         val builder = RequiredArgumentBuilder.argument<S, String>(argument.name, type)
-        val ours = Node(depth, null)
+        val ours = at(depth, null)
         builder.suggests(ours)
         builder.executes(ours)
         arguments(node, index + 1, depth + 1)?.let { builder.then(it) }
         return builder
     }
 
+    /** Whether [source] may use this node: a literal's permission. */
+    override fun test(source: S): Boolean {
+        val permission = permission ?: return true
+        val check = permits
+        return if (check != null) check.test(source, permission) else wrap.apply(source).hasPermission(permission)
+    }
+
+    /** Runs this node: the line from its root on goes to our dispatcher. */
+    override fun run(context: CommandContext<S>): Int {
+        val source = wrap.apply(context.source)
+        val line = ours(lineAt(context, depth))
+        val hop = runOn
+        if (hop != null) {
+            hop { feedback.get().message(dispatcher.get().dispatch(source, line), source)?.let(source::reply) }
+            return Command.SINGLE_SUCCESS
+        }
+        val result = dispatcher.get().dispatch(source, line)
+        feedback.get().message(result, source)?.let(source::reply)
+        return if (result == CommandResult.Ran) Command.SINGLE_SUCCESS else 0
+    }
+
     /**
-     * A node [depth] words below its root, as one object for each of Brigadier's callbacks (a
-     * plugin loads one class for them, not one a callback): whether a source may use it (a
-     * literal's [permission]), running it with the line from the root on, and suggesting the
-     * word being typed, which starts after the last space (our dispatcher suggests whole words,
-     * and a greedy argument's "word" is only its last one).
+     * Completes the word being typed, which starts after the last space: our dispatcher suggests
+     * whole words, and a greedy argument's "word" is only its last one.
      */
-    private inner class Node(private val depth: Int, private val permission: String?) :
-        Command<S>, SuggestionProvider<S>, Predicate<S> {
-        override fun test(source: S): Boolean {
-            if (permission == null) return true
-            val check = permits
-            return if (check != null) check.test(source, permission) else wrap.apply(source).hasPermission(permission)
-        }
-
-        override fun run(context: CommandContext<S>): Int {
-            val source = wrap.apply(context.source)
-            val line = ours(lineAt(context, depth))
-            val hop = runOn
-            if (hop != null) {
-                hop { feedback.get().message(dispatcher.get().dispatch(source, line), source)?.let(source::reply) }
-                return Command.SINGLE_SUCCESS
-            }
-            val result = dispatcher.get().dispatch(source, line)
-            feedback.get().message(result, source)?.let(source::reply)
-            return if (result == CommandResult.Ran) Command.SINGLE_SUCCESS else 0
-        }
-
-        override fun getSuggestions(context: CommandContext<S>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
-            val start = wordsBefore(builder.input, builder.start, depth)
-            val typed = ours(builder.input.substring(start, builder.start) + builder.remaining)
-            val wordStart = builder.start + builder.remaining.lastIndexOf(' ') + 1
-            val offset = builder.createOffset(wordStart)
-            for (suggestion in dispatcher.get().suggest(wrap.apply(context.source), typed)) offset.suggest(suggestion)
-            return offset.buildFuture()
-        }
+    override fun getSuggestions(context: CommandContext<S>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
+        val start = wordsBefore(builder.input, builder.start, depth)
+        val typed = ours(builder.input.substring(start, builder.start) + builder.remaining)
+        val wordStart = builder.start + builder.remaining.lastIndexOf(' ') + 1
+        val offset = builder.createOffset(wordStart)
+        for (suggestion in dispatcher.get().suggest(wrap.apply(context.source), typed)) offset.suggest(suggestion)
+        return offset.buildFuture()
     }
 
     // A root registered under the plugin's prefix (`xsample:pay`, when another plugin has

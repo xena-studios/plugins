@@ -206,7 +206,7 @@ internal class Actions private constructor(private val plugin: XStatsPlugin) {
         for (entry in entries) {
             texts.reply(
                 source, if (entry.player == self) XStatsMessages.topLineSelf else XStatsMessages.topLine,
-                "rank" to entry.rank.toString(), "player" to entry.name, "value" to Format.value(stat, entry.value),
+                "rank" to entry.rank.toString(), "player" to entry.name, "value" to Format.shown(stat, entry.value),
             )
         }
         if (shown.pages > 1) {

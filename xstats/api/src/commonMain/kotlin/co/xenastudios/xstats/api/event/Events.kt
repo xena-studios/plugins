@@ -91,3 +91,49 @@ public class LeaderboardChangeEvent(
         public val TYPE: EventType<LeaderboardChangeEvent> = EventType.of("xstats:leaderboard_change")
     }
 }
+
+/**
+ * A player reached a milestone (`milestones` in the config): their all-time total of [stat] got to
+ * [milestone], and xStats is about to give its reward. Each milestone is given once per player, so
+ * this fires once for each, on whichever server they're on. Cancel it to skip the reward; it isn't
+ * offered again. Fired on xStats' database thread, only when something listens. On Bukkit it's also
+ * `co.xenastudios.xstats.api.bukkit.BukkitMilestoneReachedEvent`.
+ *
+ * @since 2.0.0
+ */
+public class MilestoneReachedEvent(
+    public val player: PlayerRef,
+    /** The stat's id, such as `playtime`. */
+    public val stat: String,
+    /** The milestone, in the unit the stat is kept in: seconds for time, centimetres for distance. */
+    public val milestone: Long,
+    /** Their total now, in the same unit: the milestone or more. */
+    public val value: Long,
+) : CancellableEvent() {
+    public companion object {
+        @JvmField
+        public val TYPE: EventType<MilestoneReachedEvent> = EventType.of("xstats:milestone_reached")
+    }
+}
+
+/**
+ * A player's login streak reached a length with a reward (`streaks.rewards` in the config), and
+ * xStats is about to give it. Fires once per streak for each length: a streak that starts again
+ * earns it again. Cancel it to skip the reward for this streak. Fired on xStats' database thread,
+ * only when something listens. On Bukkit it's also
+ * `co.xenastudios.xstats.api.bukkit.BukkitStreakRewardEvent`.
+ *
+ * @since 2.0.0
+ */
+public class StreakRewardEvent(
+    public val player: PlayerRef,
+    /** The reward's length, in days. */
+    public val days: Int,
+    /** Their streak now: [days] or more. */
+    public val streak: Int,
+) : CancellableEvent() {
+    public companion object {
+        @JvmField
+        public val TYPE: EventType<StreakRewardEvent> = EventType.of("xstats:streak_reward")
+    }
+}

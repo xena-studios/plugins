@@ -68,6 +68,8 @@ commands:
 #     for stats you want leaderboards of.
 #   in-game: show it on /stats and /leaderboard. Placeholders always work.
 #   website: show it on the website and in the web API.
+#   colour: of its numbers on leaderboards: gold, #RRGGBB. format: auto, number, compact,
+#     time, hours, km, m, hearts, raw, or words around one: "{compact} coins". See the docs.
 # An id is 1 to 32 lowercase letters, digits and _. Placeholders use it: %xstats_kills%.
 stats:
   playtime:
@@ -198,6 +200,26 @@ collecting:
   # leaderboards aren't empty on day one. /xstats import runs it again.
   import-on-first-start: true
 
+# Rewards when a stat's all-time total reaches a number, once per player, even on a
+# network. Examples: https://plugins.xenastudios.co/xstats/rewards/
+milestones:
+  # By stat id, then the total (1h, 10km, 100), each with commands (the console's), a message
+  # and a broadcast. <player>, <stat>, <milestone> and <value> are filled in.
+  stats:
+  # give or skip: whether a player already past a new milestone gets it. Milestones make the
+  # database schema 3, which xStats 1.x can't open: see the upgrade page.
+  past: "give"
+
+# Login streaks: days in a row with a join, %xstats_streak%. Turning them on makes the
+# database schema 3, as milestones do. https://plugins.xenastudios.co/xstats/rewards/
+streaks:
+  # Count login streaks.
+  enabled: false
+  # reset or lower: a day without a join starts it again, or takes a day off it.
+  missed-day: "reset"
+  # By days, as milestones' rewards, with <streak>. Once per streak.
+  rewards:
+
 leaderboards:
   # Places kept on each leaderboard: for /leaderboard, placeholders and the website.
   size: 100
@@ -207,6 +229,10 @@ leaderboards:
   exclude-banned: true
   # Places on each page of /leaderboard.
   per-page: 10
+  # What top_<stat>_<n>_name placeholders show for an empty place: "---".
+  empty-name: ""
+  # And top_<stat>_<n>_value: "-".
+  empty-value: ""
 
   # Leaderboards in the world, placed with /xstats board: text displays, so Minecraft
   # 1.19.4 or newer on Paper, Folia and Spigot. Their words are boards.* in lang/.

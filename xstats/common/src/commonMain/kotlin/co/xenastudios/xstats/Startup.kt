@@ -14,6 +14,7 @@ internal class Startup(private val kind: Int) : (Any?) -> Any? {
     override fun invoke(value: Any?): Any? = when (kind) {
         STARTUP_TABLES -> co.xenastudios.xstats.store.Ddl.first(value as Sql)
         STARTUP_SOURCES -> co.xenastudios.xstats.store.Ddl.second(value as Sql)
+        STARTUP_REWARDS -> co.xenastudios.xstats.store.Ddl.third(value as Sql)
         else -> Legacy.toTwo(value as MigrationScope)
     }
 }
@@ -22,3 +23,4 @@ internal class Startup(private val kind: Int) : (Any?) -> Any? {
 internal const val STARTUP_TABLES: Int = 0
 internal const val STARTUP_SOURCES: Int = 1
 internal const val STARTUP_CONFIG_ONE: Int = 2
+internal const val STARTUP_REWARDS: Int = 3

@@ -341,6 +341,7 @@ public class JvmExtras(
         onWriter(plugin) { q ->
             store.setFlag(q, "imported")
             plugin.engine.afterImport(q)
+            plugin.rewards?.imported(q)
             plugin.afterSave()
         }
         val skippedWord: Any = if (skipped > 0) Texts.Word(XStatsMessages.importSkipped, "count" to skipped) else co.xenastudios.core.common.text.Component.EMPTY

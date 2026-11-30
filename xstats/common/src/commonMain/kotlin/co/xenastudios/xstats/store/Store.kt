@@ -26,13 +26,24 @@ import co.xenastudios.core.common.db.Statement
  *   changed. `day` is days since 1970-01-01 in the config's time zone.
  * - `monthly`: daily rows older than `periods.keep-daily-days`, added up per month.
  * - `sources`: what each of Minecraft's counters a stat adds up was, on each server.
+ *
+ * Schema 3 (2.0) adds `rewards` (each milestone and streak reward a player was given, or skipped,
+ * by a key such as `m:playtime:3600`) and `streaks` (each player's login streak). It's made only
+ * once milestones or streaks are turned on ([REWARDS]), so a database that never used them stays at
+ * 1.x's schema 2, which 1.0.1 still opens (decisions/2026-11-30-xstats-rewards.md).
  */
 public object Tables {
+    /** Schema 2: 1.x's tables. */
     @Suppress("UNCHECKED_CAST")
     public val MIGRATIONS: List<Migration> = listOf(
         Migration(1, "players, stats, totals, daily and monthly rows, boards", co.xenastudios.xstats.Startup(co.xenastudios.xstats.STARTUP_TABLES) as (Sql) -> List<Statement>),
         Migration(2, "the source each stat was read from", co.xenastudios.xstats.Startup(co.xenastudios.xstats.STARTUP_SOURCES) as (Sql) -> List<Statement>),
     )
+
+    /** Schema 3: with milestones' and streaks' tables, once either is on or the database has them. */
+    @Suppress("UNCHECKED_CAST")
+    public val REWARDS: List<Migration> get() = MIGRATIONS +
+        Migration(3, "rewards given and login streaks", co.xenastudios.xstats.Startup(co.xenastudios.xstats.STARTUP_REWARDS) as (Sql) -> List<Statement>)
 }
 
 /** The statements that make the tables, read only when a migration runs: a new database, or 1.0.0's. */
@@ -63,6 +74,13 @@ internal object Ddl {
     internal fun first(sql: Sql): List<Statement> = STEP_1.map { sql.raw(fill(it, sql.dialect)) }
 
     internal fun second(sql: Sql): List<Statement> = listOf(sql.raw(fill(STEP_2, sql.dialect)))
+
+    internal fun third(sql: Sql): List<Statement> = listOf(
+        "CREATE TABLE IF NOT EXISTS {p}rewards (player INT NOT NULL, reward VARCHAR(64) NOT NULL, given BIGINT NOT NULL," +
+            " skipped SMALLINT NOT NULL, PRIMARY KEY (player, reward)){table}",
+        "CREATE TABLE IF NOT EXISTS {p}streaks (player INT NOT NULL PRIMARY KEY, length INT NOT NULL, best INT NOT NULL," +
+            " last_day INT NOT NULL, started INT NOT NULL){table}",
+    ).map { sql.raw(fill(it, sql.dialect)) }
 
     /** 1.x's placeholders: `{rowid}` a key the database numbers, `{table}` what follows a `CREATE TABLE`. */
     internal fun fill(text: String, dialect: Dialect): String = when (dialect) {

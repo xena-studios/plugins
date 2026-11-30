@@ -90,7 +90,7 @@ internal object Boards {
             for (entry in entries) {
                 texts.render(
                     language, XStatsMessages.boardLine,
-                    listOf("rank" to entry.rank.toString(), "player" to entry.name, "value" to co.xenastudios.xstats.stat.Format.value(stat, entry.value)),
+                    listOf("rank" to entry.rank.toString(), "player" to entry.name, "value" to co.xenastudios.xstats.stat.Format.shown(stat, entry.value)),
                 )?.let(parts::add)
             }
         }

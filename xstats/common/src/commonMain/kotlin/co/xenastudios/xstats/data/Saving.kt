@@ -62,6 +62,7 @@ internal fun Engine.saveNow(q: Q, started: Long): Boolean {
         problem("Couldn't read ${events.heldPlayers} player(s)' stats: $unread. Their changes are kept and tried again at the next save.")
     }
     val written = write(q, store, stats, today)
+    if (written) afterWrite?.invoke(q)
     if (written && lastFold != today) fold(q, store, today, current)
     if (written && networkDirty && current.network) refresh(q)
     boards(false, today)

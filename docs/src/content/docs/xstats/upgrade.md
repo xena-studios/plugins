@@ -24,7 +24,7 @@ Replace the jar and restart. Nothing else is needed: every stat, board, command,
 2. Put the 1.0.1 jar back in place of 2.0's.
 3. Rename 2.0's `config.yml` to `config.yml.v2` (to come back to later), and `config.yml.bak-v1` to `config.yml`.
 
-Your stats need nothing: 1.0.1 reads the database as 2.0 left it, every save 2.0 made included, still at schema 2. The family's stats (`xvote_votes` and the rest) keep their rows; 1.0.1 doesn't show them, and 2.0 shows them again if you come back. If you skip step 3, 1.0.1 still starts and reads 2.0's file as a newer one, keeping every setting, with its own default messages. 2.0's `lang/` folder is left alone. 1.0.1 runs on Paper and Folia only, and not on the proxy: take xStats off the proxy too.
+Your stats need nothing: 1.0.1 reads the database as 2.0 left it, every save 2.0 made included, still at schema 2. Unless you turned on [milestones or streaks](/xstats/rewards/): their tables make the database schema 3, which 1.0.1 refuses as a newer one. Then, before starting 1.0.1, drop the `rewards` and `streaks` tables and set the schema back, for example in SQLite or MySQL (with your table prefix, `xstats_` by default): `DROP TABLE xstats_rewards; DROP TABLE xstats_streaks; UPDATE xstats_meta SET value = '2' WHERE name = 'schema';`. Who was given which milestone and the streaks go with them. The family's stats (`xvote_votes` and the rest) keep their rows; 1.0.1 doesn't show them, and 2.0 shows them again if you come back. If you skip step 3, 1.0.1 still starts and reads 2.0's file as a newer one, keeping every setting, with its own default messages. 2.0's `lang/` folder is left alone. 1.0.1 runs on Paper and Folia only, and not on the proxy: take xStats off the proxy too.
 
 ## For developers
 

@@ -55,6 +55,23 @@ internal class BukkitStatsServer(private val platform: BukkitPlatform) : StatsSe
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = bukkit.getPlayer(player.javaUuid)?.hasPermission(node) ?: false
 
+    // A milestone's or streak's command, as the console, on the global thread (the main thread; Folia's global region).
+    // A class of its own, loaded with the first reward, not as the server starts.
+    override fun dispatch(line: String) {
+        platform.scheduler.run(co.xenastudios.core.common.scheduler.Where.Global, action = Dispatch(platform, line))
+    }
+
+    private class Dispatch(private val platform: BukkitPlatform, private val line: String) : (co.xenastudios.core.common.scheduler.Task) -> Unit {
+        override fun invoke(task: co.xenastudios.core.common.scheduler.Task) {
+            val server = platform.plugin.server
+            try {
+                server.dispatchCommand(server.consoleSender, line)
+            } catch (e: Exception) {
+                platform.log.warn("A reward's command failed: $line ($e)")
+            }
+        }
+    }
+
     override fun banned(): Set<PlayerRef> = bukkit.bannedPlayers.mapTo(HashSet()) { it.ref }
 
     override fun worlds(): List<String> = bukkit.worlds.map { it.name }

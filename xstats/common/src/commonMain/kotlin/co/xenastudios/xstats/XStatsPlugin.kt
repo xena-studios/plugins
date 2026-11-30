@@ -254,6 +254,19 @@ public class XStatsPlugin(
     @Volatile
     public var beforeFirstEvent: (() -> Unit)? = null
 
+    /** The schema the database is at once open: 2, 1.x's, or 3 with milestones' and streaks' tables. */
+    @Volatile
+    internal var schema: Int = 0
+
+    /** Milestones and streaks, made the first time the config turns either on. */
+    @Volatile
+    internal var rewards: co.xenastudios.xstats.rewards.Rewards? = null
+
+    /** Whether [config] turns milestones or streaks on: never on the proxy. */
+    internal fun rewardsWanted(config: Config): Boolean =
+        !server.proxy && ((config[XStatsConfig.milestones.stats!!] as? co.xenastudios.core.common.config.YamlNode.Mapping)?.entries?.isNotEmpty() == true ||
+            config[XStatsConfig.streaks.enabled!!])
+
     /** Tests only: network mode on an SQLite file two plugins share, standing in for a network's MySQL. */
     internal var networkOnAnyDatabase: Boolean = false
 
@@ -280,20 +293,31 @@ public class XStatsPlugin(
         private var db: Database? = null
         private var feed: ChangeFeed? = null
 
+        // Schema 3 (milestones' and streaks' tables) only while they're on, or once the database has it.
+        private var withRewards = plugin.rewardsWanted(config)
+
         override fun invoke(task: Task) {
             if (!plugin.running) return
             db = when (val opened = plugin.opener.open(config)) {
                 is Outcome.Ok -> opened.value
                 is Outcome.Err -> return fail(opened.error, false)
             }
-            db!!.migrate(Tables.MIGRATIONS).onSettled(this)
+            db!!.migrate(if (withRewards) Tables.REWARDS else Tables.MIGRATIONS).onSettled(this)
         }
 
         override fun invoke(value: Any?, error: Throwable?) {
             val db = db!!
             when (step++) {
                 0 -> {
+                    if (!withRewards && ((value as? Outcome.Err<*>)?.error as? DbError)?.kind == DbError.Kind.NEWER_SCHEMA) {
+                        // Milestones or streaks were on once: the database is at schema 3, which this version knows.
+                        withRewards = true
+                        step = 0
+                        db.migrate(Tables.REWARDS).onSettled(this)
+                        return
+                    }
                     if (value !is Outcome.Ok<*>) return fail("Couldn't bring ${db.description}'s tables up to date: ${(value as? Outcome.Err<*>)?.error ?: error}", true)
+                    plugin.schema = value.value as? Int ?: 0
                     val network = config[XStatsConfig.network.enabled]
                     if (!network) return invoke(Outcome.Ok(null), null)
                     val settings = XStatsConfig.network.read(config)
@@ -462,6 +486,13 @@ public class XStatsPlugin(
         val before = engine.settings
         val settings = settings(config, warnings)
         engine.settings = settings
+        if (rewards != null || rewardsWanted(config)) {
+            val made = rewards ?: co.xenastudios.xstats.rewards.Rewards(this).also {
+                rewards = it
+                engine.afterWrite = it
+            }
+            made.configure(config, warnings)
+        }
         if (!config[XStatsConfig.leaderboards.excludeBanned]) engine.bannedPlayers(emptySet())
         dispatcher = CommandDispatcher(commands.tree(config), platform.clock, log)
         permissionRegistrar?.sync(permissions.permissions + admin.permissions.permissions)
@@ -569,7 +600,9 @@ public class XStatsPlugin(
 
     /** [player] joined, on their thread: a session starts. Before other plugins' join listeners, so their first changes find the player known. */
     public fun joined(player: PlayerRef, name: String, firstPlayed: Long, yaw: Float, pitch: Float) {
-        engine.queue(Event.Joined(player, name, now(), firstPlayed, yaw, pitch))
+        val at = now()
+        engine.queue(Event.Joined(player, name, at, firstPlayed, yaw, pitch))
+        rewards?.join(player, at)
     }
 
     /** [player] is leaving: their last reading, made on their thread. */

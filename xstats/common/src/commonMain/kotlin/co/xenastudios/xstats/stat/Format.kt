@@ -9,7 +9,115 @@ import kotlin.math.abs
  * the reader's language.
  */
 public object Format {
-    public fun value(stat: StatDef, value: Long): String = value(stat.unit, stat.decimals, value)
+    /** [value] as [stat]'s `format` says, or its unit's way. */
+    public fun value(stat: StatDef, value: Long): String {
+        val format = stat.format
+        if (format.isEmpty()) return value(stat.unit, stat.decimals, value)
+        if ('{' !in format) return style(format.lowercase(), stat, value) ?: value(stat.unit, stat.decimals, value)
+        // Words around styles in braces: "{compact} coins".
+        val out = StringBuilder()
+        var i = 0
+        while (i < format.length) {
+            val open = format.indexOf('{', i)
+            val close = if (open < 0) -1 else format.indexOf('}', open)
+            if (open < 0 || close < 0) {
+                out.append(format, i, format.length)
+                break
+            }
+            out.append(format, i, open)
+            val written = style(format.substring(open + 1, close).trim().lowercase(), stat, value)
+            out.append(written ?: format.substring(open, close + 1))
+            i = close + 1
+        }
+        return out.toString()
+    }
+
+    /** [value] for a leaderboard's `<value>`: in [stat]'s colour, if it has one. */
+    public fun shown(stat: StatDef, value: Long): Any {
+        val text = value(stat, value)
+        val colour = stat.colour ?: return text
+        return co.xenastudios.core.common.text.Component(text, co.xenastudios.core.common.text.Style(color = colour))
+    }
+
+    /** [value] with [stat]'s colour as `§` codes, for placeholders: as it is when it has none. */
+    public fun coloured(stat: StatDef, value: Long): String {
+        val text = value(stat, value)
+        val colour = stat.colour ?: return text
+        val named = co.xenastudios.core.common.text.TextColor.NAMED.entries.indexOfFirst { it.value == colour }
+        if (named >= 0) return "§" + "0123456789abcdef"[named] + text
+        val hex = colour.hex().substring(1)
+        val out = StringBuilder("§x")
+        for (c in hex) out.append('§').append(c)
+        return out.append(text).toString()
+    }
+
+    /** [stat] with its config's [colour] and [format], each checked: one that can't be used is said in [warnings] and left out. */
+    public fun styled(stat: StatDef, colour: String, format: String, warnings: MutableList<String>): StatDef {
+        var color: co.xenastudios.core.common.text.TextColor? = null
+        if (colour.isNotEmpty()) {
+            color = co.xenastudios.core.common.text.TextColor.parse(colour)
+            if (color == null) warnings += "config.yml: stats.${stat.id}.colour \"$colour\" isn't a colour (a name such as gold, or #RRGGBB), so its numbers keep the message's."
+        }
+        var checked = format
+        if (format.isNotEmpty()) {
+            check(format)?.let { problem ->
+                warnings += "config.yml: stats.${stat.id}.format \"$format\": $problem, so it's written the usual way."
+                checked = ""
+            }
+        }
+        return StatDef(stat.index, stat.id, stat.name, stat.unit, stat.decimals, stat.periods, stat.inGame, stat.website, stat.owner, stat.source, color, checked)
+    }
+
+    /** Why [format] can't be used, or `null` if it can: a style it names that isn't one. */
+    public fun check(format: String): String? {
+        if ('{' !in format) return if (format.lowercase() in STYLES) null else "isn't one of ${STYLES.joinToString(", ")}, or words around one in braces"
+        var at = format.indexOf('{')
+        var found = false
+        while (at >= 0) {
+            val close = format.indexOf('}', at)
+            if (close < 0) break
+            val name = format.substring(at + 1, close).trim().lowercase()
+            if (name !in STYLES) return "{$name} isn't one of ${STYLES.joinToString(", ")}"
+            found = true
+            at = format.indexOf('{', close)
+        }
+        return if (found) null else "has no style in braces, such as {number}"
+    }
+
+    // One style of [STYLES], or null for none.
+    private fun style(name: String, stat: StatDef, value: Long): String? = when (name) {
+        "auto" -> value(stat.unit, stat.decimals, value)
+        "number" -> if (stat.decimals == 0) whole(value) else places(value, stat.decimals)
+        "compact" -> compact(value, stat.decimals)
+        "time" -> time(value)
+        "hours" -> oneDecimal(value, 3600) + "h"
+        "km" -> oneDecimal(value, 100_000) + " km"
+        "m" -> whole(value / 100) + " m"
+        "hearts" -> value(StatUnit.DAMAGE, 0, value)
+        "raw" -> value.toString()
+        else -> null
+    }
+
+    /** The styles a `format` can name. */
+    public val STYLES: List<String> = listOf("auto", "number", "compact", "time", "hours", "km", "m", "hearts", "raw")
+
+    /** `950`, `1.2k`, `3.4M`, `5B`: [decimals] places kept in [value] first taken off. */
+    public fun compact(value: Long, decimals: Int): String {
+        var scale = 1L
+        repeat(decimals) { scale *= 10 }
+        val whole = value / scale
+        val size = abs(whole)
+        if (size < 1000) return if (decimals == 0) whole(value) else places(value, decimals)
+        var unit = 1000L
+        var suffix = "k"
+        for ((at, name) in listOf(1_000_000L to "M", 1_000_000_000L to "B", 1_000_000_000_000L to "T")) {
+            if (size >= at) {
+                unit = at
+                suffix = name
+            }
+        }
+        return oneDecimal(whole, unit) + suffix
+    }
 
     public fun value(unit: StatUnit, decimals: Int, value: Long): String = when (unit) {
         StatUnit.COUNT -> if (decimals == 0) whole(value) else places(value, decimals)

@@ -797,6 +797,8 @@
           "    for stats you want leaderboards of.",
           "  in-game: show it on /stats and /leaderboard. Placeholders always work.",
           "  website: show it on the website and in the web API.",
+          "  colour: of its numbers on leaderboards: gold, #RRGGBB. format: auto, number, compact,",
+          "    time, hours, km, m, hearts, raw, or words around one: \"{compact} coins\". See the docs.",
           "An id is 1 to 32 lowercase letters, digits and _. Placeholders use it: %xstats_kills%."
         ],
         "default": {
@@ -994,6 +996,85 @@
         ]
       },
       {
+        "path": "milestones",
+        "type": "section",
+        "comment": [
+          "Rewards when a stat's all-time total reaches a number, once per player, even on a",
+          "network. Examples: https://plugins.xenastudios.co/xstats/rewards/"
+        ],
+        "choices": [],
+        "entries": [
+          {
+            "path": "milestones.stats",
+            "type": "rewards",
+            "comment": [
+              "By stat id, then the total (1h, 10km, 100), each with commands (the console's), a message",
+              "and a broadcast. <player>, <stat>, <milestone> and <value> are filled in."
+            ],
+            "default": null,
+            "defaultText": "null",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "milestones.past",
+            "type": "string",
+            "comment": [
+              "give or skip: whether a player already past a new milestone gets it. Milestones make the",
+              "database schema 3, which xStats 1.x can't open: see the upgrade page."
+            ],
+            "default": "give",
+            "defaultText": "\"give\"",
+            "choices": [],
+            "entries": []
+          }
+        ]
+      },
+      {
+        "path": "streaks",
+        "type": "section",
+        "comment": [
+          "Login streaks: days in a row with a join, %xstats_streak%. Turning them on makes the",
+          "database schema 3, as milestones do. https://plugins.xenastudios.co/xstats/rewards/"
+        ],
+        "choices": [],
+        "entries": [
+          {
+            "path": "streaks.enabled",
+            "type": "boolean",
+            "comment": [
+              "Count login streaks."
+            ],
+            "default": false,
+            "defaultText": "false",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "streaks.missed-day",
+            "type": "string",
+            "comment": [
+              "reset or lower: a day without a join starts it again, or takes a day off it."
+            ],
+            "default": "reset",
+            "defaultText": "\"reset\"",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "streaks.rewards",
+            "type": "rewards",
+            "comment": [
+              "By days, as milestones' rewards, with <streak>. Once per streak."
+            ],
+            "default": null,
+            "defaultText": "null",
+            "choices": [],
+            "entries": []
+          }
+        ]
+      },
+      {
         "path": "leaderboards",
         "type": "section",
         "comment": [],
@@ -1036,6 +1117,28 @@
             "choices": [],
             "min": 1,
             "max": 30,
+            "entries": []
+          },
+          {
+            "path": "leaderboards.empty-name",
+            "type": "string",
+            "comment": [
+              "What top_<stat>_<n>_name placeholders show for an empty place: \"---\"."
+            ],
+            "default": "",
+            "defaultText": "\"\"",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "leaderboards.empty-value",
+            "type": "string",
+            "comment": [
+              "And top_<stat>_<n>_value: \"-\"."
+            ],
+            "default": "",
+            "defaultText": "\"\"",
+            "choices": [],
             "entries": []
           },
           {
@@ -3130,6 +3233,20 @@
       "description": "A leaderboard has a new leader, worked out at a save.",
       "cancellable": false,
       "since": "1.0.0"
+    },
+    {
+      "key": "xstats:milestone_reached",
+      "className": "co.xenastudios.xstats.api.event.MilestoneReachedEvent",
+      "description": "A player reached a milestone and is about to get its reward. Cancel it to skip the reward.",
+      "cancellable": true,
+      "since": "2.0.0"
+    },
+    {
+      "key": "xstats:streak_reward",
+      "className": "co.xenastudios.xstats.api.event.StreakRewardEvent",
+      "description": "A login streak reached a length with a reward, about to be given. Cancel it to skip the reward.",
+      "cancellable": true,
+      "since": "2.0.0"
     }
   ]
 }

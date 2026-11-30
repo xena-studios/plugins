@@ -199,6 +199,18 @@ internal class FabricStatsServer(private val platform: FabricPlatform, private v
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.let { platform.permissions.has(it, node) } ?: false
 
+    // A milestone's or streak's command, as the server's console, on the server thread.
+    override fun dispatch(line: String) {
+        val server = server() ?: return
+        server.execute {
+            try {
+                server.commands.performPrefixedCommand(server.createCommandSourceStack(), line)
+            } catch (e: Exception) {
+                platform.log.warn("A reward's command failed: $line ($e)")
+            }
+        }
+    }
+
     /** The server's ban list, by name (Minecraft keeps names there), matched to players through the family's cache. */
     override fun banned(): Set<PlayerRef> = server()?.playerList?.bans?.userList?.mapNotNullTo(HashSet()) { cache.find(it)?.player }.orEmpty()
 

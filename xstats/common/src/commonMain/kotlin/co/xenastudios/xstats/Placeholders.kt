@@ -2,6 +2,7 @@ package co.xenastudios.xstats
 
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.xstats.api.Period
+import co.xenastudios.xstats.config.XStatsConfig
 import co.xenastudios.xstats.stat.Catalog
 import co.xenastudios.xstats.stat.Format
 
@@ -12,8 +13,10 @@ import co.xenastudios.xstats.stat.Format
  *
  * - `<stat>`, `<stat>_<period>`: the player's value, written as players read it; add `_raw` for the bare number.
  * - `rank_<stat>[_<period>]`: their place, or blank.
- * - `top_<stat>[_<period>]_<n>_name`, `_value` and `_raw`: the nth place, or blank.
+ * - `top_<stat>[_<period>]_<n>_name`, `_value` (in the stat's colour) and `_raw`: the nth place;
+ *   for a place nobody has, `leaderboards.empty-name` and `empty-value`, and blank for `_raw`.
  * - `kd`: kills per death, from the `kills` and `deaths` stats.
+ * - `streak`, `streak_best`: their login streak and their longest, while `streaks.enabled` is on.
  */
 public object Placeholders {
     /** The placeholder's text for [player] (`null` for none), or `null` if [params] isn't one of xStats'. */
@@ -35,7 +38,8 @@ public object Placeholders {
             return Format.ratio(engine.value(record, kills, Period.ALL), engine.value(record, deaths, Period.ALL))
         }
         val raw = params.endsWith("_raw")
-        val which = stats.byParam[if (raw) params.removeSuffix("_raw") else params] ?: return null
+        val which = stats.byParam[if (raw) params.removeSuffix("_raw") else params]
+            ?: return if (params == "streak" || params == "streak_best") streak(plugin, player, params.length > 6) else null
         val value = if (record == null) 0 else engine.value(record, which.stat, which.period)
         return if (raw) value.toString() else Format.value(which.stat, value)
     }
@@ -50,11 +54,24 @@ public object Placeholders {
         val n = rest.substring(place + 1, field).toIntOrNull() ?: return null
         if (which == null || n < 1 || (what != "name" && what != "value" && what != "raw")) return null
         val board = plugin.engine.leaderboards[which.stat.id, which.period]
-        if (board == null || n > board.size || n > plugin.config[co.xenastudios.xstats.config.XStatsConfig.leaderboards.size]) return ""
+        if (board == null || n > board.size || n > plugin.config[XStatsConfig.leaderboards.size]) {
+            return when (what) {
+                "name" -> plugin.config[XStatsConfig.leaderboards.emptyName]
+                "value" -> plugin.config[XStatsConfig.leaderboards.emptyValue]
+                else -> ""
+            }
+        }
         return when (what) {
             "name" -> board.order[n - 1].name ?: ""
-            "value" -> Format.value(which.stat, board.values[n - 1])
+            "value" -> Format.coloured(which.stat, board.values[n - 1])
             else -> board.values[n - 1].toString()
         }
+    }
+
+    // streak and streak_best: blank while streaks are off, 0 for a player with none.
+    private fun streak(plugin: XStatsPlugin, player: PlayerRef?, best: Boolean): String {
+        val rewards = plugin.rewards ?: return ""
+        if (!plugin.config[XStatsConfig.streaks.enabled!!] || player == null) return ""
+        return rewards.streak(player, best).toString()
     }
 }

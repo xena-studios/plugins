@@ -1,9 +1,11 @@
 package co.xenastudios.xstats.api.bukkit
 
 import co.xenastudios.xstats.api.event.LeaderboardChangeEvent
+import co.xenastudios.xstats.api.event.MilestoneReachedEvent
 import co.xenastudios.xstats.api.event.PrivacyChangeEvent
 import co.xenastudios.xstats.api.event.StatChangeEvent
 import co.xenastudios.xstats.api.event.StatsSavedEvent
+import co.xenastudios.xstats.api.event.StreakRewardEvent
 import org.bukkit.event.Cancellable
 import org.bukkit.event.Event
 import org.bukkit.event.HandlerList
@@ -74,6 +76,49 @@ public class BukkitLeaderboardChangeEvent(private val event: LeaderboardChangeEv
     public fun getStat(): String = event.stat
     public fun getLeaderName(): String = event.leaderName
     public fun getValue(): Long = event.value
+
+    override fun getHandlers(): HandlerList = HANDLERS
+
+    public companion object {
+        private val HANDLERS = HandlerList()
+
+        @JvmStatic
+        public fun getHandlerList(): HandlerList = HANDLERS
+    }
+}
+
+/** [MilestoneReachedEvent] as a Bukkit event: a player reached a milestone. Cancel it to skip the reward. @since 2.0.0 */
+public class BukkitMilestoneReachedEvent(private val event: MilestoneReachedEvent, async: Boolean) : Event(async), Cancellable {
+    public fun getEvent(): MilestoneReachedEvent = event
+    public fun getStat(): String = event.stat
+    public fun getMilestone(): Long = event.milestone
+
+    override fun isCancelled(): Boolean = event.isCancelled
+
+    override fun setCancelled(cancel: Boolean) {
+        event.isCancelled = cancel
+    }
+
+    override fun getHandlers(): HandlerList = HANDLERS
+
+    public companion object {
+        private val HANDLERS = HandlerList()
+
+        @JvmStatic
+        public fun getHandlerList(): HandlerList = HANDLERS
+    }
+}
+
+/** [StreakRewardEvent] as a Bukkit event: a login streak reached a length with a reward. Cancel it to skip the reward. @since 2.0.0 */
+public class BukkitStreakRewardEvent(private val event: StreakRewardEvent, async: Boolean) : Event(async), Cancellable {
+    public fun getEvent(): StreakRewardEvent = event
+    public fun getDays(): Int = event.days
+
+    override fun isCancelled(): Boolean = event.isCancelled
+
+    override fun setCancelled(cancel: Boolean) {
+        event.isCancelled = cancel
+    }
 
     override fun getHandlers(): HandlerList = HANDLERS
 

@@ -38,6 +38,17 @@ internal class MinestomStatsServer(private val platform: MinestomPlatform) : Sta
 
     override fun isOnline(player: PlayerRef): Boolean = onlinePlayer(player) != null
 
+    // A milestone's or streak's command, as the server's console.
+    override fun dispatch(line: String) {
+        platform.scheduler.run(co.xenastudios.core.common.scheduler.Where.Global) { _ ->
+            try {
+                MinecraftServer.getCommandManager().executeServerCommand(line)
+            } catch (e: Exception) {
+                platform.log.warn("A reward's command failed: $line ($e)")
+            }
+        }
+    }
+
     override fun send(player: PlayerRef, message: Component) {
         platform.delivery.deliver(player, MinestomRenderer.draw(message))
     }

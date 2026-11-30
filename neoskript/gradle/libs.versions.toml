@@ -23,7 +23,7 @@ sqlite-jdbc = "3.49.1.0"
 mysql-connector-j = "9.2.0"
 # neoskript-db: the pool and the drivers it ships (MySQL's and SQLite's are Paper's, above).
 hikaricp = "7.1.0"
-mariadb-java-client = "3.5.11"
+mariadb-java-client = "4.0.0"
 postgresql = "42.7.15"
 
 [libraries]

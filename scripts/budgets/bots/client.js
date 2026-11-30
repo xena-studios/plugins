@@ -770,8 +770,10 @@ async function run () {
     const args = argumentNames('pay')
     check("the client's command tree names /pay's argument", args?.includes('player'), `/pay's arguments in the tree: ${JSON.stringify(args)}`)
   }
-  // The core's menu flows: /xsample gift's player picker, amount and confirm (Bukkit's chest menus).
-  if (!onFabric && !onSponge && !onMinestom) await xsampleGift()
+  // The core's menu flows: /xsample gift's player picker, amount and confirm (Bukkit's chest
+  // menus). Through a proxy (the pair tests, which pass --forge), /xsample is the proxy's own,
+  // which has no menus, as on Minestom.
+  if (!onFabric && !onSponge && !onMinestom && !forge) await xsampleGift()
   else await command('/xsample gift', 'There are no menus here', '/xsample gift says to use the command where there are no menus')
   // A core message, drawn in the client's language: German. xSample's Fabric sandbox ships no
   // lang/ files (core/platform-fabric/sandbox's XSampleMod), nor do its Sponge plugin

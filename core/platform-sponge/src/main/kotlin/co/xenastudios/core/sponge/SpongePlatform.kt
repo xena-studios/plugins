@@ -145,6 +145,19 @@ public class SpongePlatform(
     /** The plugin's permissions: its [co.xenastudios.core.common.permission.PermissionRegistrar], and every check. */
     public val permissions: SpongePermissions = SpongePermissions()
 
+    @kotlin.concurrent.Volatile
+    private var madeMeta: co.xenastudios.core.common.permission.PlayerMeta? = null
+
+    /**
+     * Players' meta values ([co.xenastudios.core.common.permission.PlayerMeta]): Sponge's options (`Subject.option`), which the permission service keeps (LuckPerms' meta under LuckPerms). Looked
+     * for the first time a value is read, never at startup.
+     */
+    public val meta: co.xenastudios.core.common.permission.PlayerMeta
+        get() = madeMeta ?: synchronized(this) { madeMeta ?: findMeta().also { madeMeta = it } }
+
+    private fun findMeta(): co.xenastudios.core.common.permission.PlayerMeta =
+        co.xenastudios.core.common.permission.PlayerMeta { player, key -> runningServer()?.player(player)?.option(key)?.orElse(null) }
+
     /** The plugin's commands: its [co.xenastudios.core.common.command.CommandRegistrar]. */
     public val commands: SpongeCommands = SpongeCommands(container, permissions, log)
 

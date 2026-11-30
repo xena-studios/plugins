@@ -127,6 +127,19 @@ public class MinestomPlatform @JvmOverloads constructor(
     /** The plugin's permissions: its [co.xenastudios.core.common.permission.PermissionRegistrar], and every check. */
     public val permissions: MinestomPermissions = MinestomPermissions()
 
+    @kotlin.concurrent.Volatile
+    private var madeMeta: co.xenastudios.core.common.permission.PlayerMeta? = null
+
+    /**
+     * Players' meta values ([co.xenastudios.core.common.permission.PlayerMeta]): LuckPerms' meta, through its API, where a LuckPerms port runs beside the server; none otherwise. Looked
+     * for the first time a value is read, never at startup.
+     */
+    public val meta: co.xenastudios.core.common.permission.PlayerMeta
+        get() = madeMeta ?: synchronized(this) { madeMeta ?: findMeta().also { madeMeta = it } }
+
+    private fun findMeta(): co.xenastudios.core.common.permission.PlayerMeta =
+        co.xenastudios.core.jvm.permission.LuckPermsMeta.find(javaClass.classLoader) ?: co.xenastudios.core.common.permission.PlayerMeta.NONE
+
     /** The plugin's commands: its [co.xenastudios.core.common.command.CommandRegistrar]. */
     public val commands: MinestomCommands = MinestomCommands(permissions, log)
 

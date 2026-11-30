@@ -93,6 +93,23 @@ public class BukkitPlatform private constructor(
     /** The plugin's permissions, in Bukkit's plugin manager. */
     public val permissions: PermissionRegistrar = BukkitPermissions(plugin.server.pluginManager)
 
+    @kotlin.concurrent.Volatile
+    private var madeMeta: co.xenastudios.core.common.permission.PlayerMeta? = null
+
+    /**
+     * Players' meta values ([co.xenastudios.core.common.permission.PlayerMeta]): LuckPerms' meta, through its API; none without LuckPerms. Looked
+     * for the first time a value is read, never at startup.
+     */
+    public val meta: co.xenastudios.core.common.permission.PlayerMeta
+        get() = madeMeta ?: synchronized(this) { madeMeta ?: findMeta().also { madeMeta = it } }
+
+    private fun findMeta(): co.xenastudios.core.common.permission.PlayerMeta {
+        // Through LuckPerms' own loader: a plugin's sees only the plugins it depends on.
+        val luckPerms = plugin.server.pluginManager.getPlugin("LuckPerms")
+        return luckPerms?.let { co.xenastudios.core.jvm.permission.LuckPermsMeta.find(it.javaClass.classLoader) }
+            ?: co.xenastudios.core.common.permission.PlayerMeta.NONE
+    }
+
     /** The plugin's events, fired as Bukkit events too. */
     public val events: BukkitEvents = BukkitEvents(plugin.server)
 

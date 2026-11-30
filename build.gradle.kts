@@ -2,18 +2,16 @@
 plugins {
     base
     // build-logic (and the plugins it brings, Shadow and run-paper) on the root's class path, so
-    // every project can ask for those by id alone: a rewritten plugin's folder has no build of
-    // its own above its bukkit/ project to put them there, as :core does for its own. Any
-    // convention does it; today's, so scripts/affected-test.sh keeps the rewrite's its own.
-    id("xena.java") apply false
+    // every project can ask for those by id alone: a plugin's folder has no build of its own
+    // above its bukkit/ project to put them there. Any convention does it.
+    id("xena.kotlin-jvm") apply false
 }
 
 // Code copied from one module into another belongs in the core instead (issue #48).
 // PMD's copy-paste detector reads every module's main code; a block it finds in two
 // different modules fails the build, and one repeated inside a single module is only
 // reported. So is one found only in plugins' APIs (<plugin>/api): an API can't use the
-// core, by design, so the boilerplate every Bukkit event needs repeats there. The
-// sandbox is scaffolding for CI, so it's left out.
+// core, by design, so the boilerplate every Bukkit event needs repeats there.
 val cpd: Configuration = configurations.create("cpd")
 
 dependencies {
@@ -22,7 +20,6 @@ dependencies {
 }
 
 val cpdSources = files(subprojects
-    .filter { it.path != ":sandbox" && !it.path.startsWith(":sandbox:") }
     .map { it.layout.projectDirectory.dir("src/main/java") }
     .filter { it.asFile.isDirectory })
 val cpdReport = layout.buildDirectory.file("reports/cpd/cpd.xml")

@@ -1,43 +1,33 @@
 #!/usr/bin/env bash
-# Works out what the Plugins workflow builds, tests and boots for a pull request, from
-# the files it changes, read one per line from stdin. With --all, everything.
+# Works out what the Plugins workflow builds and tests, and what the Boot workflow boots, for a
+# pull request, from the files it changes, read one per line from stdin. With --all, everything.
 #
 #   scripts/affected.sh [--all] < changed-files
 #
 # Prints key=value lines for $GITHUB_OUTPUT:
 #   units    the folders whose plugins are tested, space-separated (for the log)
 #   tasks    Gradle tasks for the build job; empty when nothing needs building
-#   compile  Gradle tasks for the newest-API compile; empty to skip it
-#   checks   boot-checks files the main boot runs; empty to skip it
-#   boot     the rewrite's platforms the Boot workflow boots xSample and the rewritten plugins
-#            (xUtilities, zChat, xMoney) on, space-separated (bukkit, fabric, neoforge, proxy, sponge,
+#   boot     the platforms the Boot workflow boots xSample and the plugins on, space-separated (bukkit, fabric, neoforge, proxy, sponge,
 #            minestom, hytale); empty to skip them
 #
 # The rules:
-# - Anything everything is built on (today's core, build-logic/, gradle/, the root build
-#   files, gradle.properties, the wrapper, scripts/, this workflow) means everything, except
-#   the parts only the rewrite uses (rewriteOnly below): its conventions and their classes in
-#   build-logic/, its budgets and pins in gradle/, its boot and budget scripts. Those mean the
-#   rewrite's modules and the boots in the Boot workflow they feed, never today's plugins'
-#   builds and boots. scripts/affected-test.sh fails if today's conventions reach one of them.
-# - A file in one of the rewrite's modules inside core/ (core/core-common and the others with
-#   a build file of their own) means those modules, and every folder whose build names one
-#   in project(":core:..."). Today's plugins don't, so a change there skips their tests and
-#   boots.
-# - A file in a plugin's folder means that folder's projects: the plugin, its API and
-#   whatever else is in there (a rewritten plugin's api, common and platform folders, and
-#   xMoney's two test plugins; those skip the newest-API compile and the Paper boot, which are
-#   for today's Java plugins). So does its generated docs
+# - Anything everything is built on (build-logic/, gradle/, the root build files,
+#   gradle.properties, the wrapper, scripts/, this workflow) means everything, except the files
+#   listed in scopedFiles below: the conventions and their classes, the budgets and pins, the
+#   boot and budget scripts. Those mean the core's modules and the plugins (or nothing), and
+#   only the boots in the Boot workflow they feed.
+# - A file in one of the core's modules (core/core-common and the others with a build file of
+#   their own) means those modules, and every folder whose build names one in
+#   project(":core:..."): every plugin.
+# - A file in a plugin's folder means that folder's projects: its api, common and platform
+#   folders, and xMoney's two test plugins. So does its generated docs
 #   folder, docs/src/generated/<plugin>/, which its golden tests compare against.
 #   The manifest schema there, and the core's sample plugin's folder (xsample), mean the
 #   rewrite's modules, whose sample compares them.
-# - Then every folder whose build uses one of those projects, and so on: xRewind's API
-#   brings in the sandbox, whose consumer compiles against it. Those links are read from
-#   the build files' project(":...") lines, so a new plugin needs no edit here. The
-#   conventions' own links (every plugin on :core and its own API) need none: the core
-#   means everything, and a plugin's API is in its folder.
+# - Then every folder whose build uses one of those projects, and so on. Those links are read
+#   from the build files' project(":...") lines, so a new plugin needs no edit here.
 # - The rewrite's boot matrix (the Boot workflow) boots a platform when its adapter, the sample
-#   plugins' code for it, a rewritten plugin's code for it (<plugin>/bukkit/, <plugin>/fabric/,
+#   plugins' code for it, a plugin's code for it (<plugin>/bukkit/, <plugin>/fabric/,
 #   <plugin>/velocity/ and bungee/, <plugin>/sponge/, <plugin>/minestom/, <plugin>/hytale/; its common/ and api/ mean each it has; a bukkit/network.sh, a
 #   network test behind the proxies, makes its bukkit/ mean the proxies too), or anything under them
 #   changed: core/platform-fabric/ means Fabric; core/platform-neoforge/ and a plugin's neoforge/
@@ -56,19 +46,18 @@
 # - Anything else, such as a new top-level folder, means everything: unsure is never
 #   skipped.
 #
-# The boot tests need every plugin a booted plugin uses (the sandbox's consumer needs
-# xRewind), so those are built too, with assemble: jars, without their tests.
+# The jars a changed plugin's build needs from another folder are built too, with assemble:
+# jars, without their tests.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# What only the rewrite uses, by path, and what a change to it runs: `rewrite` the rewrite's
-# modules (and whatever uses them), `bukkit` and `fabric` those boots in the Boot workflow,
-# nothing for none. Anything not listed in build-logic/, gradle/ or scripts/ means everything,
-# so a new file there is safe until it's added here.
-declare -A rewriteOnly=(
-  # The rewrite's conventions, and the classes only they use. Today's plugins use xena.plugin,
-  # xena.api and xena.java, and what those reach (scripts/affected-test.sh works it out).
+# Files in build-logic/, gradle/ or scripts/ that mean less than everything, by path, and what a
+# change to one runs: `rewrite` the core's modules and every plugin, `bukkit`, `fabric` and the
+# others those boots in the Boot workflow, nothing for none. Anything not listed there means
+# everything (every boot too), so a new file there is safe until it's added here.
+declare -A scopedFiles=(
+  # The conventions, and the classes they use.
   [build-logic/src/main/kotlin/xena.fabric-mod.gradle.kts]="rewrite fabric"
   [build-logic/src/main/kotlin/xena.neoforge-mod.gradle.kts]="rewrite neoforge"
   [build-logic/src/main/kotlin/xena.fetched-libraries.gradle.kts]="rewrite bukkit fabric neoforge proxy sponge minestom hytale"
@@ -124,7 +113,7 @@ declare -A rewriteOnly=(
   # The decisions' index, which the Docs workflow checks.
   [scripts/decisions.ts]=""
 )
-rewriteOnlyDirs=(scripts/budgets/ scripts/boot-seeds/)
+scopedDirs=(scripts/budgets/ scripts/boot-seeds/)
 # The real client joins Bukkit, Fabric, NeoForge, Sponge and Minestom (boot-fabric.sh's, boot-neoforge.sh's,
 # boot-sponge.sh's and boot-minestom.sh's client: step) and the proxies' pair tests; its operator seed,
 # Bukkit, Fabric, NeoForge, Sponge and Minestom.
@@ -133,30 +122,28 @@ clientSeed=scripts/boot-seeds/client/
 # The asset pack Hytale's boots start the server with.
 hytaleAssets=scripts/hytale-assets/
 
-# The folders holding plugins (and the sandbox): top-level ones with a Gradle build,
-# other than the two everything is built on, and plugins in the rewrite's layout
-# (<plugin>/api, common and a folder per platform, with no build at the top).
+# The folders holding plugins (<plugin>/api, common and a folder per platform, with no build at
+# the top), as settings.gradle.kts includes them.
 units=()
-declare -A known=() kmp=()
-for file in */build.gradle.kts */common/build.gradle.kts; do
+declare -A known=()
+for file in */common/build.gradle.kts; do
   [[ -f $file ]] || continue
   unit=${file%%/*}
-  [[ $unit == core || $unit == build-logic || $unit == neoskript || -n ${known[$unit]:-} ]] && continue
+  [[ $unit == core || $unit == build-logic || $unit == neoskript || -f $unit/build.gradle.kts ]] && continue
   units+=("$unit")
   known[$unit]=1
-  [[ $file == */common/build.gradle.kts && ! -f $unit/build.gradle.kts ]] && kmp[$unit]=1
 done
 
 # The build files in a folder that belong to the root build: not under build/ or
 # node_modules/, and not in a separate build of its own (a folder below with its own
 # settings.gradle.kts, like the spikes in sandbox/m0).
-# A rewritten plugin's fabric/ is a branch of core/platform-fabric's own build, not this one's,
-# and its neoforge/ of core/platform-neoforge's.
+# A plugin's fabric/ is a branch of core/platform-fabric's own build, not this one's, and its
+# neoforge/ of core/platform-neoforge's.
 buildfiles() {
   local separate
   separate=$(find "$1" -mindepth 2 -name settings.gradle.kts -not -path '*/build/*' -not -path '*/node_modules/*' -exec dirname {} \; | sed 's|$|/|')
-  [[ -z ${kmp[$1]:-} || ! -d $1/fabric ]] || separate+=$'\n'"$1/fabric/"
-  [[ -z ${kmp[$1]:-} || ! -d $1/neoforge ]] || separate+=$'\n'"$1/neoforge/"
+  [[ ! -d $1/fabric ]] || separate+=$'\n'"$1/fabric/"
+  [[ ! -d $1/neoforge ]] || separate+=$'\n'"$1/neoforge/"
   separate=$(sed '/^$/d' <<<"$separate")
   find "$1" -name build.gradle.kts -not -path '*/build/*' -not -path '*/node_modules/*' |
     { if [[ -n $separate ]]; then grep -vF "$separate" || true; else cat; fi; }
@@ -168,7 +155,7 @@ projects() {
 }
 
 # uses[folder]: the other folders its builds name in project(":...").
-# rewriteUsers[folder]: set if its builds use one of the rewrite's modules in core/.
+# rewriteUsers[folder]: set if its builds use one of the core's modules.
 declare -A uses=() rewriteUsers=()
 for unit in "${units[@]}"; do
   uses[$unit]=$(buildfiles "$unit" | xargs grep -ohE 'project\(":[^"]+"\)' |
@@ -176,7 +163,7 @@ for unit in "${units[@]}"; do
   if buildfiles "$unit" | xargs grep -qE 'project\(":core:' 2>/dev/null; then rewriteUsers[$unit]=1; fi
 done
 
-# The rewrite's modules: each folder in core/ with its own build file (core/core-common, ...).
+# The core's modules: each folder in core/ with its own build file (core/core-common, ...).
 rewrite=$(projects core | grep -vx ':core' || true)
 
 all=false
@@ -188,12 +175,12 @@ if [[ $all == false ]]; then
   while IFS= read -r file; do
     [[ -n $file ]] || continue
     top=${file%%/*}
-    # What only the rewrite uses.
+    # A file that means less than everything.
     only=
-    if [[ -v rewriteOnly[$file] ]]; then
-      only=" ${rewriteOnly[$file]} "
+    if [[ -v scopedFiles[$file] ]]; then
+      only=" ${scopedFiles[$file]} "
     else
-      for dir in "${rewriteOnlyDirs[@]}"; do [[ $file == "$dir"* ]] && only=" bukkit "; done
+      for dir in "${scopedDirs[@]}"; do [[ $file == "$dir"* ]] && only=" bukkit "; done
       [[ $file != "$clientDir"* ]] || only=" bukkit fabric neoforge proxy sponge minestom "
       [[ $file != "$clientSeed"* ]] || only=" bukkit fabric neoforge sponge minestom "
       [[ $file != "$hytaleAssets"* ]] || only=" hytale "
@@ -211,7 +198,7 @@ if [[ $all == false ]]; then
     fi
     case $file in
       *.md) ;;
-      # One of the rewrite's modules, if that folder has a build file; today's core otherwise.
+      # One of the core's modules, if that folder has a build file; everything otherwise.
       core/*/*)
         module=${file#core/}
         module=${module%%/*}
@@ -239,33 +226,31 @@ if [[ $all == false ]]; then
       .github/workflows/boot.yml) bootBukkit=true bootFabric=true bootNeoforge=true bootProxy=true bootSponge=true bootMinestom=true bootHytale=true ;;
       docs/* | .github/* | .claude-plugin/* | neoskript/* | LICENSE | renovate.json | .gitignore) ;;
       # A plugin's folder. Anything else, the root *.gradle.kts files among it, is everything.
-      # A rewritten plugin boots in the Boot workflow: its bukkit/ on Bukkit, its fabric/ on
-      # Fabric, the rest (common/, api/, its lang files) on both.
+      # A plugin boots in the Boot workflow: its bukkit/ on Bukkit, its fabric/ on Fabric, the
+      # rest (common/, api/, its lang files) on each platform it has.
       *)
         if [[ $file == */* && -n ${known[$top]:-} ]]; then
           changed[$top]=1
-          if [[ -n ${kmp[$top]:-} ]]; then
-            case $file in
-              # A Bukkit plugin with a network test behind the proxies (xVanish's network.sh).
-              */bukkit/*) bootBukkit=true; [[ ! -f $top/bukkit/network.sh ]] || bootProxy=true ;;
-              */fabric/*) bootFabric=true ;;
-              */neoforge/*) bootNeoforge=true ;;
-              */velocity/* | */bungee/*) bootProxy=true ;;
-              */sponge/*) bootSponge=true ;;
-              */minestom/*) bootMinestom=true ;;
-              */hytale/*) bootHytale=true ;;
-              *.md) ;;
-              *)
-                # A plugin with no fabric/ (xLimbo 3) has nothing to boot on Fabric.
-                bootBukkit=true
-                [[ ! -d $top/fabric ]] || bootFabric=true
-                [[ ! -d $top/neoforge ]] || bootNeoforge=true
-                [[ ! -d $top/velocity && ! -d $top/bungee && ! -f $top/bukkit/network.sh ]] || bootProxy=true
-                [[ ! -d $top/sponge ]] || bootSponge=true
-                [[ ! -d $top/minestom ]] || bootMinestom=true
-                [[ ! -d $top/hytale ]] || bootHytale=true ;;
-            esac
-          fi
+          case $file in
+            # A Bukkit plugin with a network test behind the proxies (xVanish's network.sh).
+            */bukkit/*) bootBukkit=true; [[ ! -f $top/bukkit/network.sh ]] || bootProxy=true ;;
+            */fabric/*) bootFabric=true ;;
+            */neoforge/*) bootNeoforge=true ;;
+            */velocity/* | */bungee/*) bootProxy=true ;;
+            */sponge/*) bootSponge=true ;;
+            */minestom/*) bootMinestom=true ;;
+            */hytale/*) bootHytale=true ;;
+            *.md) ;;
+            *)
+              # A plugin with no fabric/ (xLimbo 3) has nothing to boot on Fabric.
+              bootBukkit=true
+              [[ ! -d $top/fabric ]] || bootFabric=true
+              [[ ! -d $top/neoforge ]] || bootNeoforge=true
+              [[ ! -d $top/velocity && ! -d $top/bungee && ! -f $top/bukkit/network.sh ]] || bootProxy=true
+              [[ ! -d $top/sponge ]] || bootSponge=true
+              [[ ! -d $top/minestom ]] || bootMinestom=true
+              [[ ! -d $top/hytale ]] || bootHytale=true ;;
+          esac
         else
           all=true
         fi ;;
@@ -275,19 +260,13 @@ fi
 
 # Everything: what a push to main runs.
 if [[ $all == true ]]; then
-  checks=()
-  for unit in "${units[@]}"; do
-    [[ -f $unit/boot-checks.txt ]] && checks+=("$unit/boot-checks.txt")
-  done
   echo "units=${units[*]}"
   echo "tasks=build"
-  echo "compile=compileJava"
-  echo "checks=${checks[*]}"
   echo "boot=bukkit fabric neoforge proxy sponge minestom hytale"
   exit 0
 fi
 
-# Every folder using the rewrite's modules, when one of them changed.
+# Every folder using the core's modules, when one of them changed.
 if [[ $rewriteChanged == true ]]; then
   for unit in "${!rewriteUsers[@]}"; do changed[$unit]=1; done
 fi
@@ -304,7 +283,7 @@ while [[ $grew == true ]]; do
   done
 done
 
-# What those use in turn, for the boot tests: jars only.
+# What those use in turn: jars only.
 declare -A needed=()
 grew=true
 while [[ $grew == true ]]; do
@@ -317,29 +296,19 @@ while [[ $grew == true ]]; do
   done
 done
 
-tested=() tasks=() compile=() checks=()
+tested=() tasks=()
 for unit in "${units[@]}"; do
   if [[ -n ${changed[$unit]:-} ]]; then
     tested+=("$unit")
-    for project in $(projects "$unit"); do
-      tasks+=("$project:build")
-      # The newest-API compile is for today's Java plugins on Paper's API.
-      [[ -n ${kmp[$unit]:-} ]] || compile+=("$project:compileJava")
-    done
-    if [[ -n ${kmp[$unit]:-} ]]; then
-      # The rewrite's plugins aren't in the Paper boot: their jars and checks are per platform.
-      :
-    elif [[ -f $unit/boot-checks.txt ]]; then
-      checks+=("$unit/boot-checks.txt")
-    fi
+    for project in $(projects "$unit"); do tasks+=("$project:build"); done
   elif [[ -n ${needed[$unit]:-} ]]; then
     for project in $(projects "$unit"); do tasks+=("$project:assemble"); done
   fi
 done
-# The root's build: the copy-paste check, which reads every plugin's Java however few
-# changed. The rewrite's modules are Kotlin, which it doesn't read.
+# The root's build: the copy-paste check, which reads every module's Java however few
+# changed.
 ((${#tested[@]})) && tasks=(":build" "${tasks[@]}")
-# The rewrite's modules: compiled for the JVM and wasmWasi, tested on both (Node for
+# The core's modules: compiled for the JVM and wasmWasi, tested on both (Node for
 # wasmWasi, which Kotlin's Gradle plugin fetches), and their ABI checked.
 if [[ $rewriteChanged == true ]]; then
   for project in $rewrite; do tasks+=("$project:build"); done
@@ -347,8 +316,6 @@ fi
 
 echo "units=${tested[*]}"
 echo "tasks=${tasks[*]}"
-echo "compile=${compile[*]}"
-echo "checks=${checks[*]}"
 boot=()
 [[ $bootBukkit == false ]] || boot+=(bukkit)
 [[ $bootFabric == false ]] || boot+=(fabric)

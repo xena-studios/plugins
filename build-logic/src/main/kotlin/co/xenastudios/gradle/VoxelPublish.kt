@@ -3,23 +3,18 @@ package co.xenastudios.gradle
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.logging.Logger
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
-import org.gradle.api.tasks.PathSensitive
-import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
 
 /**
  * voxel.shop's update API: a jar as a new version of a resource, with the changelog (Markdown,
- * turned into BBCode) as the update post. Shared by today's plugins ([VoxelPublish]) and the
- * rewrite's release ([VoxelReleasePublish]).
+ * turned into BBCode) as the update post, for the release ([VoxelReleasePublish]).
  */
 object Voxel {
     fun upload(resourceId: Int, version: String, title: String, changelog: String, beta: Boolean, apiKey: String, jar: File) = Upload(
@@ -55,50 +50,7 @@ object Voxel {
     }
 }
 
-/**
- * Posts the jar as a new version of the plugin's voxel.shop resource, with the changelog
- * (Markdown, turned into BBCode) as the update post. Skips a version voxel.shop already has.
- */
-@DisableCachingByDefault(because = "Publishes to voxel.shop")
-abstract class VoxelPublish : DefaultTask() {
-    /** The number at the end of the resource's link, such as 4 for `item-bridge.4`. */
-    @get:Input
-    abstract val resourceId: Property<Int>
-
-    @get:Input
-    abstract val version: Property<String>
-
-    /** The update post's title, such as "xPlots 1.0.2". */
-    @get:Input
-    abstract val title: Property<String>
-
-    /** The changelog section, in Markdown. */
-    @get:Input
-    abstract val changelog: Property<String>
-
-    @get:Input
-    abstract val beta: Property<Boolean>
-
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val jar: RegularFileProperty
-
-    /** A voxel.shop API key with the "Post Updates" permission. */
-    @get:Internal
-    abstract val apiKey: Property<String>
-
-    @TaskAction
-    fun publish() {
-        val id = resourceId.get()
-        val version = version.get()
-        Voxel.publish(id, version, logger) {
-            val key = apiKey.orNull?.takeIf { it.isNotBlank() } ?: throw GradleException("VOXEL_API_KEY isn't set")
-            Voxel.upload(id, version, title.get(), changelog.get(), beta.get(), key, jar.get().asFile)
-        }
-    }
-}
-
-/** The rewrite's release to voxel.shop: the release's Bukkit-family jar, from `release.json`. */
+/** The release to voxel.shop: the release's Bukkit-family jar, from `release.json`. */
 @DisableCachingByDefault(because = "Publishes to voxel.shop")
 abstract class VoxelReleasePublish : DefaultTask() {
     /** The resource id. Unset: the release skips voxel.shop. */

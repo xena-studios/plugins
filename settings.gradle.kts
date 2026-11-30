@@ -25,10 +25,6 @@ dependencyResolutionManagement {
         maven("https://repo.extendedclip.com/releases/") {
             content { includeGroup("me.clip") }
         }
-        // Vault's API, for the core's Vault hook.
-        maven("https://jitpack.io") {
-            content { includeGroup("com.github.MilkBowl") }
-        }
         // VaultUnlocked's API (Vault's and its own), which xMoney ships.
         maven("https://repo.codemc.io/repository/creatorfromhell/") {
             content { includeGroup("net.milkbowl.vault") }
@@ -93,11 +89,8 @@ buildCache {
     }
 }
 
-// Shared code, shaded into every plugin.
-include("core")
-// The rewrite's core (ROADMAP.md), beside today's until each plugin's rewrite replaces it:
-// shared logic for the JVM and wasmWasi, what plugin APIs share, the JVM's side, and the fake
-// platform tests run on.
+// The core (ROADMAP.md): shared logic for the JVM and wasmWasi, what plugin APIs share, the
+// JVM's side, and the fake platform tests run on. Each plugin carries its own relocated copy.
 include("core:core-common", "core:core-api", "core:core-jvm", "core:core-testing")
 // The library loader and the Java shim a plugin's main class extends (Java only: it runs
 // before the Kotlin stdlib is loaded), and a never-released plugin on it for boot tests.
@@ -133,21 +126,11 @@ include("core:core-testing:sample:hytale")
 include("core:core-testing:twin", "core:core-testing:twin:bukkit")
 // JMH benchmarks for the core's hot paths, with budgets: never shipped.
 include("core:core-benchmarks")
-// A plugin that is never released: it boots the core on a real server in CI.
-include("sandbox")
-// Its API, and two plugins that use it, so CI checks that other plugins can use an API.
-include("sandbox:api", "sandbox:consumer", "sandbox:paper-consumer")
-// Every plugin: each top-level folder whose build applies xena.plugin, so a new plugin
-// needs no line here. The sandbox, which is never released, is listed above.
-rootDir.listFiles { file -> file.isDirectory && file.name != "sandbox" }
-    ?.filter { it.resolve("build.gradle.kts").let { build -> build.isFile && "id(\"xena.plugin\")" in build.readText() } }
-    ?.sortedBy { it.name }
-    ?.forEach { include(it.name) }
-// A plugin in the rewrite's layout (<plugin>/api, common and one folder per platform, from
-// scripts/new-rewrite-plugin.ts): every folder in it with a build file. A rewritten plugin's
-// folder has common/; today's have their build at the top.
-fun isRewrite(dir: java.io.File) = dir.resolve("common/build.gradle.kts").isFile && !dir.resolve("build.gradle.kts").isFile
-rootDir.listFiles { file -> file.isDirectory && isRewrite(file) }
+// Every plugin (<plugin>/api, common and one folder per platform, from
+// scripts/new-rewrite-plugin.ts), so a new plugin needs no line here: every folder in it with a
+// build file.
+fun isPlugin(dir: java.io.File) = dir.resolve("common/build.gradle.kts").isFile && !dir.resolve("build.gradle.kts").isFile
+rootDir.listFiles { file -> file.isDirectory && isPlugin(file) }
     ?.sortedBy { it.name }
     ?.forEach { plugin ->
         // fabric/ is a branch of core/platform-fabric's own build (Loom), and neoforge/ of
@@ -156,8 +139,3 @@ rootDir.listFiles { file -> file.isDirectory && isRewrite(file) }
             ?.sortedBy { it.name }
             ?.forEach { include("${plugin.name}:${it.name}") }
     }
-// Each plugin's developer API (<plugin>/api, on the xena.api convention), wherever one
-// exists, so a plugin adding an API doesn't need a line here. The sandbox lists its own.
-rootDir.listFiles { file -> file.isDirectory && file.name != "sandbox" && !isRewrite(file) && file.resolve("api/build.gradle.kts").isFile }
-    ?.sortedBy { it.name }
-    ?.forEach { include("${it.name}:api") }

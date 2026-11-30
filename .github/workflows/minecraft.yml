@@ -48,7 +48,7 @@ jobs:
           git push -u origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "build: support Minecraft ${VERSIONS//,/, }" \
-            --body "Paper has a stable build of Minecraft ${VERSIONS//,/, }. This lists the plugins for it on Modrinth (from their next release), and moves the boot tests and the newest-API compile onto $NEWEST.
+            --body "Paper has a stable build of Minecraft ${VERSIONS//,/, }. This lists the plugins for it on Modrinth (from their next release), and moves the boot tests onto $NEWEST.
 
           Merge if the checks pass. If they fail, the plugins need a fix for $NEWEST first."
           # PRs opened with this workflow's token don't start other workflows, so start

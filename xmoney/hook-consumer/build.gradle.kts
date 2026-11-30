@@ -1,25 +1,17 @@
-// Never released. A Paper plugin that charges players through the core's Vault hook, as
-// xPlots and xTeleport do, so CI checks the hook works with xMoney standing in for Vault.
+// Never released. A Paper plugin that charges players through Vault's API, declared the way
+// Paper plugins declare Vault (optional, loaded first, classes shared), so CI checks that a
+// third-party Paper plugin finds xMoney standing in for Vault. Java 21 against the floor's
+// Paper API; no core.
 plugins {
-    id("xena.java")
-    id("com.gradleup.shadow")
+    `java-library`
 }
 
 dependencies {
-    implementation(project(":core"))
+    compileOnly(libs.paper.api)
+    compileOnly(libs.vaultunlocked.api) { isTransitive = false }
 }
 
-tasks.shadowJar {
-    archiveClassifier = ""
-    relocate("co.xenastudios.core", "co.xenastudios.xmoney.hookconsumer.core")
-    relocate("org.bstats", "co.xenastudios.xmoney.hookconsumer.bstats")
-    minimize()
-}
-
-tasks.jar {
-    archiveClassifier = "plain"
-}
-
-tasks.assemble {
-    dependsOn(tasks.shadowJar)
+tasks.withType<JavaCompile>().configureEach {
+    options.release = 21
+    options.encoding = "UTF-8"
 }

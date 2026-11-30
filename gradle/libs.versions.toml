@@ -18,10 +18,8 @@ spigot-world = "1.13.2-R0.1-20190423.030901-214"
 # from the part before "-R0.1".
 paper = "1.21.11-R0.1-20260511.115010-91"
 junit = "6.1.3"
-mockbukkit = "4.116.3"
 bstats = "3.2.1"
 placeholderapi = "2.12.3"
-vault-api = "1.7.1"
 # xMoney ships this inside its jar: the Vault 1 and VaultUnlocked 2 API classes.
 vaultunlocked-api = "2.20"
 # Tests only: Paper ships its own SQLite and MySQL drivers, which the plugins use.
@@ -40,10 +38,7 @@ h2-fixture-format2 = "2.0.206"
 h2-fixture-format3 = "2.2.224"
 fixture-hsqldb = "2.4.0"
 shadow = "9.6.1"
-resource-factory = "1.4.0"
 run-paper = "3.1.0"
-minotaur = "2.10.0"
-hangar-publish = "0.1.4"
 # Publishes each plugin's API to Maven Central through the Central Portal, as NeoSkript does.
 maven-publish = "0.37.0"
 # Dokka, for the rewrite's published APIs (xena.release-api): their javadoc jars and /api/<plugin>/.
@@ -63,6 +58,7 @@ pmd = "7.29.0"
 snakeyaml-engine-kmp = "5.0.0"
 # Reads each API's class files for its signature check (build-logic), as NeoSkript does.
 asm = "9.11.1"
+jetbrains-annotations = "26.0.2"
 # The text APIs core-jvm draws messages to, compile-only: servers ship their own. Adventure
 # 4.7.0 is what Paper 1.16.5 bundles, the oldest Adventure the renderer meets, so nothing
 # newer can be called by accident. Spigot 1.8.8's bungeecord-chat (1.8-SNAPSHOT) is in no
@@ -112,9 +108,7 @@ jmh = "1.37"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
-mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v1.21", version.ref = "mockbukkit" }
 placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
-vault-api = { module = "com.github.MilkBowl:VaultAPI", version.ref = "vault-api" }
 vaultunlocked-api = { module = "net.milkbowl.vault:VaultUnlockedAPI", version.ref = "vaultunlocked-api" }
 bstats-bukkit = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
 mysql-connector = { module = "com.mysql:mysql-connector-j", version.ref = "mysql-connector" }
@@ -131,6 +125,7 @@ junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
 commons-net = { module = "commons-net:commons-net", version.ref = "commons-net" }
 pmd-cli = { module = "net.sourceforge.pmd:pmd-cli", version.ref = "pmd" }
@@ -169,9 +164,6 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
-resource-factory = { id = "xyz.jpenilla.resource-factory-paper-convention", version.ref = "resource-factory" }
 run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-paper" }
-minotaur = { id = "com.modrinth.minotaur", version.ref = "minotaur" }
-hangar-publish = { id = "io.papermc.hangar-publish-plugin", version.ref = "hangar-publish" }
 maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

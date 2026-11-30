@@ -50,7 +50,7 @@ bukkit/          the Paper, Folia, Spigot and CraftBukkit jar, 1.8.8 on: Vault 1
 fabric/          the Fabric mod, a branch of core/platform-fabric's own build: the Common Economy API
 sponge/     the Sponge plugin, API 8 on, one jar with the stdlib inside (xena.sponge-plugin)
 vault-consumer/  never released: a plugin.yml plugin calling Vault the ways shops do, from 1.8.8 on
-hook-consumer/   never released: a Paper plugin charging through the core's VaultEconomy
+hook-consumer/   never released: a Paper plugin charging through Vault's API, Vault an optional dependency
 boot-checks*.txt, client-checks.txt, zchat-*   what the boot tests run and expect (bukkit/)
 CHANGELOG.md     one section per release; the release workflow publishes it
 modrinth.md      the Modrinth and Hangar project page, published when it changes on main

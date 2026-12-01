@@ -8,6 +8,7 @@ import co.xenastudios.core.common.admin.Imports
 import co.xenastudios.core.common.admin.PlayerDataRegistry
 import co.xenastudios.core.common.admin.StorageMigration
 import co.xenastudios.core.common.family.FamilyBoard
+import co.xenastudios.core.common.family.UNSUPPORTED_CALL
 import co.xenastudios.core.common.i18n.CoreMessages
 import co.xenastudios.core.common.locked
 import co.xenastudios.core.common.module.Module
@@ -220,7 +221,7 @@ public class AdminCommands(
      */
     private inner class Handler(private val sub: AdminSubcommand?, private vararg val args: Argument<String>) : CommandHandler, (Any?) -> Any? {
         override fun invoke(request: Any?): Any? =
-            if (sub == AdminSubcommand.RELOAD && request == FAMILY_CALL) runs().reloadForFamily() else FamilyBoard.UNSUPPORTED
+            if (sub == AdminSubcommand.RELOAD && request == FAMILY_CALL) runs().reloadForFamily() else UNSUPPORTED_CALL
 
         override fun run(context: CommandContext) {
             val runs = runs()

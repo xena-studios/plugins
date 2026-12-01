@@ -40,15 +40,13 @@ public interface FamilyBoard {
 
     /**
      * Runs [handle], which a plugin's [FamilyBoard.handle] made under [name], with [argument], on
-     * this thread, and gives its answer: [UNSUPPORTED] if it has no call of that name.
+     * this thread, and gives its answer: [UNSUPPORTED_CALL] if it has no call of that name.
      */
     public fun call(handle: Any, name: String, argument: Any?): Any?
-
-    public companion object {
-        /** What [call] answers when the handle has no call of that name. */
-        public const val UNSUPPORTED: String = "unsupported"
-    }
 }
+
+/** What [FamilyBoard.call] answers when the handle has no call of that name. */
+public const val UNSUPPORTED_CALL: String = "unsupported"
 
 /**
  * One map of a [FamilyBoard], by text key, safe to use from any thread of any plugin: on the
@@ -97,7 +95,7 @@ public class MemoryBoard : FamilyBoard {
     override fun handle(name: String, call: (Any?) -> Any?): Any = MemoryHandle(name, call)
 
     override fun call(handle: Any, name: String, argument: Any?): Any? =
-        if (handle is MemoryHandle && handle.name == name) handle.call(argument) else FamilyBoard.UNSUPPORTED
+        if (handle is MemoryHandle && handle.name == name) handle.call(argument) else UNSUPPORTED_CALL
 
     private class MemoryHandle(val name: String, val call: (Any?) -> Any?)
 

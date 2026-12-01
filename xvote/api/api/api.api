@@ -83,6 +83,36 @@ public abstract interface class co/xenastudios/xvote/api/XVoteApi {
 	public abstract fun submitVote (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
 	public abstract fun top (Lco/xenastudios/xvote/api/Period;I)Ljava/util/List;
 	public abstract fun unregisterRewardType (Ljava/lang/String;)V
+	public abstract fun winners (Lco/xenastudios/xvote/api/Period;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class co/xenastudios/xvote/api/event/TopVoterRewardEvent : co/xenastudios/core/api/event/CancellableEvent {
+	public static final field Companion Lco/xenastudios/xvote/api/event/TopVoterRewardEvent$Companion;
+	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
+	public fun <init> (Lco/xenastudios/core/api/PlayerRef;Lco/xenastudios/xvote/api/Period;Ljava/lang/String;IILjava/util/List;)V
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getPeriod ()Lco/xenastudios/xvote/api/Period;
+	public final fun getPlace ()I
+	public final fun getPlayer ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getRewards ()Ljava/util/List;
+	public final fun getVotes ()I
+}
+
+public final class co/xenastudios/xvote/api/event/TopVoterRewardEvent$Companion {
+}
+
+public final class co/xenastudios/xvote/api/event/TopVotersEvent : co/xenastudios/core/api/event/Event {
+	public static final field Companion Lco/xenastudios/xvote/api/event/TopVotersEvent$Companion;
+	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
+	public fun <init> (Lco/xenastudios/xvote/api/Period;Ljava/lang/String;JJLjava/util/List;)V
+	public final fun getEnd ()J
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getPeriod ()Lco/xenastudios/xvote/api/Period;
+	public final fun getStart ()J
+	public final fun getWinners ()Ljava/util/List;
+}
+
+public final class co/xenastudios/xvote/api/event/TopVotersEvent$Companion {
 }
 
 public final class co/xenastudios/xvote/api/event/VoteCountedEvent : co/xenastudios/core/api/event/Event {

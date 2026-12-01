@@ -16,12 +16,12 @@ import co.xenastudios.core.common.permission.PermissionSet
 
 /** xVote's permissions, with 1.x's nodes and defaults: `xvote.use` for everyone, `xvote.test` for operators, `xvote.admin` (the core's) for the rest. */
 public class XVotePermissions internal constructor() : PermissionSet(XVotePlugin.PLUGIN_ID) {
-    public val use: Permission = permission("use", "/vote, /vote top and /vote claim.", PermissionDefault.EVERYONE)
+    public val use: Permission = permission("use", "/vote, /vote top, /vote winners and /vote claim.", PermissionDefault.EVERYONE)
     public val test: Permission = permission("test", "/vote test: send a signed test vote through the receiver.")
 }
 
 /**
- * xVote's commands, 1.x's: `/vote [top [period] [page] | claim | test <player> [site]]` and
+ * xVote's commands, 1.x's: `/vote [top [period] [page] | winners [month|week] | claim | test <player> [site]]` and
  * `/xvote` with `status`, `key`, `token`, `import` and `party` beside the core's `reload`, `debug`
  * and `forget`. On a proxy, `/xvoteproxy` (`/xvp`), so a player's `/xvote` still reaches their
  * server, with what the proxy has: the receiver and `/xvoteproxy test`. What each does is in
@@ -41,6 +41,9 @@ internal class Commands(private val plugin: XVotePlugin) {
                         val period = optional("period", Words(plugin, Words.PERIOD), "day, week, month or all, or a page.")
                         val page = optional("page", ArgumentTypes.integer(1, 100_000), "Which page.")
                         executes(Run(TOP, period, page))
+                    }
+                    literal("winners", "Last month's (or week's) top voters, as they were rewarded.") {
+                        executes(Run(WINNERS, optional("period", ArgumentTypes.choice("month", "week"), "month or week.")))
                     }
                     literal("claim", "Reward items that didn't fit.") {
                         playerOnly()
@@ -109,6 +112,7 @@ internal class Commands(private val plugin: XVotePlugin) {
                 TOKEN -> a.token(source, arg(context, 0))
                 PARTY -> a.party(source, arg<String>(context, 0) != null)
                 IMPORT -> a.importFrom(source, arg<String>(context, 0)!!, arg<String>(context, 1) != null)
+                WINNERS -> a.winners(source, arg(context, 0))
             }
         }
     }
@@ -124,6 +128,7 @@ internal class Commands(private val plugin: XVotePlugin) {
         const val TOKEN = 7
         const val PARTY = 8
         const val IMPORT = 9
+        const val WINNERS = 10
 
         /** The proxy's own root command, so a player's `/xvote` still reaches their server. */
         const val PROXY_ROOT = "xvoteproxy"

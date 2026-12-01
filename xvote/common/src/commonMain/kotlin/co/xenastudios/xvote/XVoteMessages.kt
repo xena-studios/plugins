@@ -62,6 +62,22 @@ public object XVoteMessages : MessageBundle() {
     public val periodMonth: MessageKey = message("top.periods.month", "this month")
     public val periodAll: MessageKey = message("top.periods.all", "of all time")
 
+    // ---- the month's and week's top voters, and /vote winners ----
+
+    public val winnersMonth: MessageKey = message(
+        "top-voters.month", "<prefix><highlight>Top voters of <period></highlight>. Thanks for voting!",
+        "Broadcast when a month's top voters are decided (top-voters in config.yml), and /vote winners'",
+        "header: then a line per winner. <period> is the month (2026-11) or, for a week, its first day.",
+        placeholders = listOf("period"),
+    )
+    public val winnersWeek: MessageKey = message(
+        "top-voters.week", "<prefix><highlight>Top voters of the week from <period></highlight>. Thanks for voting!", placeholders = listOf("period"),
+    )
+    public val winnersLine: MessageKey = message(
+        "top-voters.line", " <gray>#<place></gray> <highlight><player></highlight> <gray><votes> votes", placeholders = listOf("place", "player", "votes"),
+    )
+    public val winnersNone: MessageKey = message("top-voters.none", "<prefix>No top voters have been decided yet.")
+
     // ---- items that didn't fit, and /vote claim ----
 
     public val claimHeld: MessageKey = message(

@@ -27,8 +27,12 @@ internal class Payout(private val plugin: XVotePlugin) {
         warned.clear()
     }
 
-    /** What a reward's text can mention: the site as players see it, as commands get it, and the player's total and streak. */
-    class Context(val site: String, val commandSite: String, val total: Int, val streak: Int)
+    /**
+     * What a reward's text can mention: the site as players see it, as commands get it, and the
+     * player's total and streak; for a top voter's reward also their [place], their [votes] in the
+     * period and the [period] (`2026-11`).
+     */
+    class Context(val site: String, val commandSite: String, val total: Int, val streak: Int, val place: Int = 0, val votes: Int = 0, val period: String = "")
 
     /** Pays a counted vote's rewards. On the player's thread. */
     fun vote(player: PlayerRef, facts: Facts) {
@@ -122,17 +126,28 @@ internal class Payout(private val plugin: XVotePlugin) {
     }
 
     companion object {
-        fun placeholders(name: String, player: PlayerRef, context: Context): Map<String, Placeholder> = mapOf(
-            "player" to Placeholder.text(name),
-            "uuid" to Placeholder.text(player.toString()),
-            "site" to Placeholder.text(context.site),
-            "total" to Placeholder.text(context.total),
-            "streak" to Placeholder.text(context.streak),
-        )
+        fun placeholders(name: String, player: PlayerRef, context: Context): Map<String, Placeholder> {
+            val map = HashMap<String, Placeholder>(16)
+            map["player"] = Placeholder.text(name)
+            map["uuid"] = Placeholder.text(player.toString())
+            map["site"] = Placeholder.text(context.site)
+            map["total"] = Placeholder.text(context.total)
+            map["streak"] = Placeholder.text(context.streak)
+            if (context.place > 0) {
+                map["place"] = Placeholder.text(context.place)
+                map["votes"] = Placeholder.text(context.votes)
+                map["period"] = Placeholder.text(context.period)
+            }
+            return map
+        }
 
         /** A command or custom reward with its placeholders filled in, as plain text. */
-        fun fill(text: String, name: String, player: PlayerRef, context: Context): String =
-            text.replace("<player>", name).replace("%player%", name).replace("<uuid>", player.toString())
+        fun fill(text: String, name: String, player: PlayerRef, context: Context): String {
+            val filled = text.replace("<player>", name).replace("%player%", name).replace("<uuid>", player.toString())
                 .replace("<site>", context.commandSite).replace("<total>", context.total.toString()).replace("<streak>", context.streak.toString())
+            if (context.place <= 0) return filled
+            // The period is digits and dashes, so it can't add arguments to a command.
+            return filled.replace("<place>", context.place.toString()).replace("<votes>", context.votes.toString()).replace("<period>", context.period)
+        }
     }
 }

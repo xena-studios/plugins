@@ -4,6 +4,8 @@ import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.event.CancellableEvent
 import co.xenastudios.core.api.event.Event
 import co.xenastudios.core.api.event.EventType
+import co.xenastudios.xvote.api.Period
+import co.xenastudios.xvote.api.TopVoter
 import co.xenastudios.xvote.api.VoteSource
 import kotlin.jvm.JvmField
 
@@ -116,5 +118,60 @@ public class VotePartyEvent(
     public companion object {
         @JvmField
         public val TYPE: EventType<VotePartyEvent> = EventType.of("xvote:party")
+    }
+}
+
+/**
+ * Last month's or week's top voters were decided and kept (config.yml's `top-voters`): fired once
+ * on the whole network, by the server that decided them, off the server's threads, only when
+ * something listens. For announcing them elsewhere, such as Discord. Each is then paid on the
+ * server they're on, or the first one they join ([TopVoterRewardEvent]). On Bukkit it's also
+ * `co.xenastudios.xvote.api.bukkit.BukkitTopVotersEvent`.
+ *
+ * @since 2.0.0
+ */
+public class TopVotersEvent(
+    /** [Period.MONTH] or [Period.WEEK]. */
+    public val period: Period,
+    /** The period, as players see it: `2026-11` for a month, the first day (`2026-11-23`) for a week. */
+    public val label: String,
+    /** When it started, in epoch milliseconds. */
+    public val start: Long,
+    /** When it ended (the next one's start), in epoch milliseconds. */
+    public val end: Long,
+    /** The winners, best place first; [TopVoter.rank] is each one's place. */
+    public val winners: List<TopVoter>,
+) : Event {
+    public companion object {
+        @JvmField
+        public val TYPE: EventType<TopVotersEvent> = EventType.of("xvote:top_voters")
+    }
+}
+
+/**
+ * A top voter is about to be given their place's rewards, on the server they're on: right after the
+ * period was decided, or as they next join. Remove names from [rewards] to leave those out, or cancel
+ * it to give nothing for this place (it's still kept as theirs, and isn't offered again). On the
+ * player's thread, only when something listens. On Bukkit it's also
+ * `co.xenastudios.xvote.api.bukkit.BukkitTopVoterRewardEvent`.
+ *
+ * @since 2.0.0
+ */
+public class TopVoterRewardEvent(
+    public val player: PlayerRef,
+    /** [Period.MONTH] or [Period.WEEK]. */
+    public val period: Period,
+    /** The period, as in [TopVotersEvent.label]. */
+    public val label: String,
+    /** Their place, from 1. */
+    public val place: Int,
+    /** Their votes in the period. */
+    public val votes: Int,
+    /** The names of the rewards from xVote's config about to be given; change it to change that. */
+    public val rewards: MutableList<String>,
+) : CancellableEvent() {
+    public companion object {
+        @JvmField
+        public val TYPE: EventType<TopVoterRewardEvent> = EventType.of("xvote:top_voter_reward")
     }
 }

@@ -148,6 +148,22 @@ party:
   # Broadcast party.progress every this many votes on the way. 0 is never.
   progress-every: 10
 
+# Rewards for the top voters when a month (or week) ends, at midnight in
+# counting.time-zone: rewards by place, as triggers' are by number, such as
+# monthly: {"1": {rewards: [top-1]}, "2": {rewards: [top-2]}}. Empty is off. The winners
+# are broadcast (top-voters.* in lang/) and kept for /vote winners. On a network one
+# server decides them and each is paid once, on the server they're on; a winner who is
+# offline is paid when they next join. Only periods that end after this is turned on
+# are paid, and a server that was down at midnight pays the last one as it starts.
+top-voters:
+  monthly: {}
+  # The same for weeks, which start on counting.week-starts.
+  weekly: {}
+  # Voters with the same votes: first puts whoever reached that many first higher, as
+  # /vote top does; share gives them the same place and its rewards, and skips the
+  # places they fill (two firsts, then third).
+  ties: "first"
+
 # Telling players they can vote. The words are reminders.message in lang/.
 reminders:
   # Remind players who can vote when they join.

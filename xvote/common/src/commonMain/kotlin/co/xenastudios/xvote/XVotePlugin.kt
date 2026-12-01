@@ -188,6 +188,14 @@ public class XVotePlugin(
     @Volatile
     internal var madeActions: Actions? = null
 
+    /** The month's and week's top voters, while `top-voters` has rewards: a module, made then. */
+    @Volatile
+    internal var top: TopVoters? = null
+
+    /** What the last [TopVoters] to stop is giving back, which the database waits for as it closes. */
+    @Volatile
+    internal var topGiveBack: Pending<Unit>? = null
+
     @Volatile
     private var madePayout: Payout? = null
     internal fun payout(): Payout = madePayout ?: locked(this) { madePayout ?: Payout(this).also { madePayout = it } }
@@ -276,7 +284,7 @@ public class XVotePlugin(
                         return
                     }
                     feed?.let {
-                        for (kind in 0..3) News(plugin, kind).subscribe(it)
+                        for (kind in 0..4) News(plugin, kind).subscribe(it)
                         it.start()
                     }
                     plugin.backend = Backend(db, feed)
@@ -290,6 +298,8 @@ public class XVotePlugin(
                     // Players online already (a reload of the server): treat them as joining now.
                     for (player in plugin.server.online()) plugin.server.name(player)?.let { plugin.votes()?.joined(player, it) }
                     plugin.applyReceiver()
+                    // The modules the config turns on, now that there's a database: the reminders, the top voters.
+                    if (plugin.wantedModules().isNotEmpty()) plugin.platform.scheduler.run(Where.Global, action = Later(modules = plugin))
                 }
             }
         }
@@ -311,13 +321,15 @@ public class XVotePlugin(
                 0 -> feed.subscribe("vote", this)
                 1 -> feed.subscribe("player", this)
                 2 -> feed.subscribe("party", this)
+                3 -> feed.subscribe(co.xenastudios.xvote.store.Winners.TOPIC, this)
                 else -> feed.onResync(this)
             }
         }
 
         override fun invoke(change: co.xenastudios.core.common.db.Change) {
-            val votes = plugin.votes() ?: return
             val payload = change.payload.trim()
+            if (kind == 3) return plugin.top?.news(payload) ?: Unit
+            val votes = plugin.votes() ?: return
             when (kind) {
                 0 -> payload.toLongOrNull()?.let(votes::heard)
                 1 -> PlayerRef.parseOrNull(payload)?.let(votes::refresh)
@@ -399,11 +411,20 @@ public class XVotePlugin(
         }
     }
 
-    /** The modules the config turns on: the repeating reminder, only while `reminders.every-minutes` is above 0. */
-    private fun wantedModules(): Map<String, () -> Module> {
+    /**
+     * The modules the config turns on: the repeating reminder, only while `reminders.every-minutes`
+     * is above 0, and the top voters' rewards, only while `top-voters` has some, once the database
+     * is open. Never on a proxy, which pays nothing.
+     */
+    internal fun wantedModules(): Map<String, () -> Module> {
+        if (server.proxy) return emptyMap()
         val minutes = config[XVoteConfig.reminders.everyMinutes]
-        if (minutes <= 0 || server.proxy) return emptyMap()
-        return mapOf("reminders:$minutes" to RemindersFactory(this, minutes))
+        val top = rewards.topVoters && backend != null
+        if (minutes <= 0 && !top) return emptyMap()
+        val wanted = LinkedHashMap<String, () -> Module>()
+        if (minutes > 0) wanted["reminders:$minutes"] = RemindersFactory(this, minutes)
+        if (top) wanted["top-voters"] = RemindersFactory(this, 0)
+        return wanted
     }
 
     /**
@@ -521,6 +542,8 @@ public class XVotePlugin(
 
     override fun submitVote(site: String, username: String, address: String): Pending<VoteResult> = Calls.submit(this, site, username, address)
 
+    override fun winners(period: Period): Pending<List<TopVoter>> = Calls.winners(this, period)
+
     /** Where every vote arriving goes: the receiver, `/vote test`, the API. [VoteResult.FAILED] before the database is open. */
     public fun accept(vote: IncomingVote): Pending<VoteResult> = votes()?.accept(vote) ?: pendingOf(VoteResult.FAILED).also {
         log.warn("A vote from ${vote.site} for ${vote.username} arrived before the database was open, so it's dropped.")
@@ -546,9 +569,11 @@ private class Later(
     private val rewards: Rewards? = null,
     private val plugin: XVotePlugin? = null,
     private val wanted: ReceiverSettings? = null,
+    private val modules: XVotePlugin? = null,
 ) : (Any?) -> Unit {
     override fun invoke(value: Any?) {
         when {
+            modules != null -> if (modules.running) modules.modules.sync(modules.wantedModules())
             plugin != null -> if (plugin.running) plugin.receiver?.apply(wanted)
             rewards != null -> rewards.check()
             into != null -> into += "config.yml: $value"
@@ -557,9 +582,12 @@ private class Later(
     }
 }
 
-/** Reminds everyone online who can vote, every [minutes]: xVote's only repeating task, and only while `reminders.every-minutes` is above 0. */
+/**
+ * Reminds everyone online who can vote, every [minutes], only while `reminders.every-minutes` is
+ * above 0; or with 0 minutes, the top voters' rewards ([TopVoters]). One factory class for both.
+ */
 internal class RemindersFactory(private val plugin: XVotePlugin, private val minutes: Int) : () -> Module {
-    override fun invoke(): Module = Reminders(plugin, minutes)
+    override fun invoke(): Module = if (minutes > 0) Reminders(plugin, minutes) else TopVoters(plugin)
 }
 
 internal class Reminders(private val plugin: XVotePlugin, private val minutes: Int) : Module, (Task) -> Unit {

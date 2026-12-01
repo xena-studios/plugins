@@ -204,13 +204,13 @@ internal object Ledger {
     fun about(tx: Tx, player: PlayerRef): Long {
         val id = player.toString()
         return tx.count("SELECT COUNT(*) FROM {p}votes WHERE uuid = ?", id) + tx.count("SELECT COUNT(*) FROM {p}voters WHERE uuid = ?", id) +
-            tx.count("SELECT COUNT(*) FROM {p}held WHERE uuid = ?", id)
+            tx.count("SELECT COUNT(*) FROM {p}held WHERE uuid = ?", id) + Winners.about(tx, player)
     }
 
-    /** Deletes everything about [player]: their votes, their totals and their held items. */
+    /** Deletes everything about [player]: their votes, their totals, their held items and their top-voter places. */
     fun forget(tx: Tx, player: PlayerRef): Int {
         val id = player.toString()
         return tx.exec("DELETE FROM {p}votes WHERE uuid = ?", id) + tx.exec("DELETE FROM {p}voters WHERE uuid = ?", id) +
-            tx.exec("DELETE FROM {p}held WHERE uuid = ?", id)
+            tx.exec("DELETE FROM {p}held WHERE uuid = ?", id) + Winners.forget(tx, player)
     }
 }

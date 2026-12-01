@@ -61,6 +61,7 @@ public object XVoteConfig : ConfigSchema(
 
     public val triggers: Triggers = Triggers(this)
     public val party: Party = Party(this)
+    public val topVoters: TopVoters = TopVoters(this)
     public val reminders: Reminders = Reminders(this)
     public val counting: Counting = Counting(this)
 
@@ -147,6 +148,28 @@ public object XVoteConfig : ConfigSchema(
     }
 
     public enum class Who { ONLINE, VOTED }
+
+    public class TopVoters(parent: ConfigGroup) : ConfigSection(
+        parent, "top-voters",
+        "Rewards for the top voters when a month (or week) ends, at midnight in",
+        "counting.time-zone: rewards by place, as triggers' are by number, such as",
+        "monthly: {\"1\": {rewards: [top-1]}, \"2\": {rewards: [top-2]}}. Empty is off. The winners",
+        "are broadcast (top-voters.* in lang/) and kept for /vote winners. On a network one",
+        "server decides them and each is paid once, on the server they're on; a winner who is",
+        "offline is paid when they next join. Only periods that end after this is turned on",
+        "are paid, and a server that was down at midnight pays the last one as it starts.",
+    ) {
+        public val monthly: ConfigKey<Map<String, List<String>>> = key("monthly", MapType.MILESTONES, emptyMap())
+        public val weekly: ConfigKey<Map<String, List<String>>> = key("weekly", MapType.MILESTONES, emptyMap(), "The same for weeks, which start on counting.week-starts.")
+        public val ties: ConfigKey<Ties> = enum(
+            "ties", Ties.FIRST, listOf(Ties.FIRST, Ties.SHARE),
+            "Voters with the same votes: first puts whoever reached that many first higher, as",
+            "/vote top does; share gives them the same place and its rewards, and skips the",
+            "places they fill (two firsts, then third).",
+        )
+    }
+
+    public enum class Ties { FIRST, SHARE }
 
     public class Reminders(parent: ConfigGroup) : ConfigSection(parent, "reminders", "Telling players they can vote. The words are reminders.message in lang/.") {
         public val onJoin: ConfigKey<Boolean> = boolean("on-join", true, "Remind players who can vote when they join.")

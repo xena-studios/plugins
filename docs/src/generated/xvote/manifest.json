@@ -120,7 +120,7 @@
   "commands": [
     {
       "path": "vote",
-      "usage": "/vote [top|claim|test]",
+      "usage": "/vote [top|winners|claim|test]",
       "aliases": [],
       "description": "Where to vote, and the top voters.",
       "permission": "xvote.use",
@@ -154,6 +154,30 @@
               "choices": [],
               "min": 1,
               "max": 100000
+            }
+          ],
+          "executable": true,
+          "confirm": false,
+          "builtIn": false,
+          "subcommands": []
+        },
+        {
+          "path": "vote winners",
+          "usage": "/vote winners [period]",
+          "aliases": [],
+          "description": "Last month's (or week's) top voters, as they were rewarded.",
+          "playerOnly": false,
+          "arguments": [
+            {
+              "name": "period",
+              "type": "choice",
+              "required": false,
+              "greedy": false,
+              "description": "month or week.",
+              "choices": [
+                "month",
+                "week"
+              ]
             }
           ],
           "executable": true,
@@ -390,7 +414,7 @@
   "permissions": [
     {
       "node": "xvote.use",
-      "description": "/vote, /vote top and /vote claim.",
+      "description": "/vote, /vote top, /vote winners and /vote claim.",
       "default": "everyone",
       "children": {},
       "commands": [
@@ -929,6 +953,58 @@
             "choices": [],
             "min": 0,
             "max": 1000000,
+            "entries": []
+          }
+        ]
+      },
+      {
+        "path": "top-voters",
+        "type": "section",
+        "comment": [
+          "Rewards for the top voters when a month (or week) ends, at midnight in",
+          "counting.time-zone: rewards by place, as triggers' are by number, such as",
+          "monthly: {\"1\": {rewards: [top-1]}, \"2\": {rewards: [top-2]}}. Empty is off. The winners",
+          "are broadcast (top-voters.* in lang/) and kept for /vote winners. On a network one",
+          "server decides them and each is paid once, on the server they're on; a winner who is",
+          "offline is paid when they next join. Only periods that end after this is turned on",
+          "are paid, and a server that was down at midnight pays the last one as it starts."
+        ],
+        "choices": [],
+        "entries": [
+          {
+            "path": "top-voters.monthly",
+            "type": "milestones",
+            "comment": [],
+            "default": {},
+            "defaultText": "{}",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "top-voters.weekly",
+            "type": "milestones",
+            "comment": [
+              "The same for weeks, which start on counting.week-starts."
+            ],
+            "default": {},
+            "defaultText": "{}",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "top-voters.ties",
+            "type": "enum",
+            "comment": [
+              "Voters with the same votes: first puts whoever reached that many first higher, as",
+              "/vote top does; share gives them the same place and its rewards, and skips the",
+              "places they fill (two firsts, then third)."
+            ],
+            "default": "first",
+            "defaultText": "\"first\"",
+            "choices": [
+              "first",
+              "share"
+            ],
             "entries": []
           }
         ]
@@ -2007,6 +2083,41 @@
       "placeholders": []
     },
     {
+      "key": "top-voters.month",
+      "english": "<prefix><highlight>Top voters of <period></highlight>. Thanks for voting!",
+      "comment": [
+        "Broadcast when a month's top voters are decided (top-voters in config.yml), and /vote winners'",
+        "header: then a line per winner. <period> is the month (2026-11) or, for a week, its first day."
+      ],
+      "placeholders": [
+        "period"
+      ]
+    },
+    {
+      "key": "top-voters.week",
+      "english": "<prefix><highlight>Top voters of the week from <period></highlight>. Thanks for voting!",
+      "comment": [],
+      "placeholders": [
+        "period"
+      ]
+    },
+    {
+      "key": "top-voters.line",
+      "english": " <gray>#<place></gray> <highlight><player></highlight> <gray><votes> votes",
+      "comment": [],
+      "placeholders": [
+        "place",
+        "player",
+        "votes"
+      ]
+    },
+    {
+      "key": "top-voters.none",
+      "english": "<prefix>No top voters have been decided yet.",
+      "comment": [],
+      "placeholders": []
+    },
+    {
       "key": "claim.held",
       "english": "<prefix><highlight><count></highlight> reward items didn't fit. Make room, then <click:run_command:'/vote claim'><highlight>/vote claim</highlight></click>.",
       "comment": [
@@ -2540,6 +2651,20 @@
       "description": "The vote party is about to reward this server's players. Change who, or cancel it.",
       "cancellable": true,
       "since": "1.0.0"
+    },
+    {
+      "key": "xvote:top_voters",
+      "className": "co.xenastudios.xvote.api.event.TopVotersEvent",
+      "description": "Last month's (or week's) top voters were decided and kept: once on the whole network.",
+      "cancellable": false,
+      "since": "2.0.0"
+    },
+    {
+      "key": "xvote:top_voter_reward",
+      "className": "co.xenastudios.xvote.api.event.TopVoterRewardEvent",
+      "description": "A top voter is about to get their place's rewards, on their server. Change the rewards, or cancel it.",
+      "cancellable": true,
+      "since": "2.0.0"
     }
   ]
 }

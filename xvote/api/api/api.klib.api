@@ -64,6 +64,49 @@ abstract interface co.xenastudios.xvote.api/XVoteApi { // co.xenastudios.xvote.a
     abstract fun submitVote(kotlin/String, kotlin/String, kotlin/String): co.xenastudios.core.api/Pending<co.xenastudios.xvote.api/VoteResult> // co.xenastudios.xvote.api/XVoteApi.submitVote|submitVote(kotlin.String;kotlin.String;kotlin.String){}[0]
     abstract fun top(co.xenastudios.xvote.api/Period, kotlin/Int): kotlin.collections/List<co.xenastudios.xvote.api/TopVoter> // co.xenastudios.xvote.api/XVoteApi.top|top(co.xenastudios.xvote.api.Period;kotlin.Int){}[0]
     abstract fun unregisterRewardType(kotlin/String) // co.xenastudios.xvote.api/XVoteApi.unregisterRewardType|unregisterRewardType(kotlin.String){}[0]
+    abstract fun winners(co.xenastudios.xvote.api/Period): co.xenastudios.core.api/Pending<kotlin.collections/List<co.xenastudios.xvote.api/TopVoter>> // co.xenastudios.xvote.api/XVoteApi.winners|winners(co.xenastudios.xvote.api.Period){}[0]
+}
+
+final class co.xenastudios.xvote.api.event/TopVoterRewardEvent : co.xenastudios.core.api.event/CancellableEvent { // co.xenastudios.xvote.api.event/TopVoterRewardEvent|null[0]
+    constructor <init>(co.xenastudios.core.api/PlayerRef, co.xenastudios.xvote.api/Period, kotlin/String, kotlin/Int, kotlin/Int, kotlin.collections/MutableList<kotlin/String>) // co.xenastudios.xvote.api.event/TopVoterRewardEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;co.xenastudios.xvote.api.Period;kotlin.String;kotlin.Int;kotlin.Int;kotlin.collections.MutableList<kotlin.String>){}[0]
+
+    final val label // co.xenastudios.xvote.api.event/TopVoterRewardEvent.label|{}label[0]
+        final fun <get-label>(): kotlin/String // co.xenastudios.xvote.api.event/TopVoterRewardEvent.label.<get-label>|<get-label>(){}[0]
+    final val period // co.xenastudios.xvote.api.event/TopVoterRewardEvent.period|{}period[0]
+        final fun <get-period>(): co.xenastudios.xvote.api/Period // co.xenastudios.xvote.api.event/TopVoterRewardEvent.period.<get-period>|<get-period>(){}[0]
+    final val place // co.xenastudios.xvote.api.event/TopVoterRewardEvent.place|{}place[0]
+        final fun <get-place>(): kotlin/Int // co.xenastudios.xvote.api.event/TopVoterRewardEvent.place.<get-place>|<get-place>(){}[0]
+    final val player // co.xenastudios.xvote.api.event/TopVoterRewardEvent.player|{}player[0]
+        final fun <get-player>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xvote.api.event/TopVoterRewardEvent.player.<get-player>|<get-player>(){}[0]
+    final val rewards // co.xenastudios.xvote.api.event/TopVoterRewardEvent.rewards|{}rewards[0]
+        final fun <get-rewards>(): kotlin.collections/MutableList<kotlin/String> // co.xenastudios.xvote.api.event/TopVoterRewardEvent.rewards.<get-rewards>|<get-rewards>(){}[0]
+    final val votes // co.xenastudios.xvote.api.event/TopVoterRewardEvent.votes|{}votes[0]
+        final fun <get-votes>(): kotlin/Int // co.xenastudios.xvote.api.event/TopVoterRewardEvent.votes.<get-votes>|<get-votes>(){}[0]
+
+    final object Companion { // co.xenastudios.xvote.api.event/TopVoterRewardEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.xvote.api.event/TopVoterRewardEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xvote.api.event/TopVoterRewardEvent> // co.xenastudios.xvote.api.event/TopVoterRewardEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
+    }
+}
+
+final class co.xenastudios.xvote.api.event/TopVotersEvent : co.xenastudios.core.api.event/Event { // co.xenastudios.xvote.api.event/TopVotersEvent|null[0]
+    constructor <init>(co.xenastudios.xvote.api/Period, kotlin/String, kotlin/Long, kotlin/Long, kotlin.collections/List<co.xenastudios.xvote.api/TopVoter>) // co.xenastudios.xvote.api.event/TopVotersEvent.<init>|<init>(co.xenastudios.xvote.api.Period;kotlin.String;kotlin.Long;kotlin.Long;kotlin.collections.List<co.xenastudios.xvote.api.TopVoter>){}[0]
+
+    final val end // co.xenastudios.xvote.api.event/TopVotersEvent.end|{}end[0]
+        final fun <get-end>(): kotlin/Long // co.xenastudios.xvote.api.event/TopVotersEvent.end.<get-end>|<get-end>(){}[0]
+    final val label // co.xenastudios.xvote.api.event/TopVotersEvent.label|{}label[0]
+        final fun <get-label>(): kotlin/String // co.xenastudios.xvote.api.event/TopVotersEvent.label.<get-label>|<get-label>(){}[0]
+    final val period // co.xenastudios.xvote.api.event/TopVotersEvent.period|{}period[0]
+        final fun <get-period>(): co.xenastudios.xvote.api/Period // co.xenastudios.xvote.api.event/TopVotersEvent.period.<get-period>|<get-period>(){}[0]
+    final val start // co.xenastudios.xvote.api.event/TopVotersEvent.start|{}start[0]
+        final fun <get-start>(): kotlin/Long // co.xenastudios.xvote.api.event/TopVotersEvent.start.<get-start>|<get-start>(){}[0]
+    final val winners // co.xenastudios.xvote.api.event/TopVotersEvent.winners|{}winners[0]
+        final fun <get-winners>(): kotlin.collections/List<co.xenastudios.xvote.api/TopVoter> // co.xenastudios.xvote.api.event/TopVotersEvent.winners.<get-winners>|<get-winners>(){}[0]
+
+    final object Companion { // co.xenastudios.xvote.api.event/TopVotersEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.xvote.api.event/TopVotersEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xvote.api.event/TopVotersEvent> // co.xenastudios.xvote.api.event/TopVotersEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
+    }
 }
 
 final class co.xenastudios.xvote.api.event/VoteCountedEvent : co.xenastudios.core.api.event/Event { // co.xenastudios.xvote.api.event/VoteCountedEvent|null[0]

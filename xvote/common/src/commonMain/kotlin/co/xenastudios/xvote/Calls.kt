@@ -34,10 +34,14 @@ internal object Calls {
         val backend = plugin.backend ?: return done.also { it.resolve(Unit) }
         val votes = plugin.madeVotes
         backend.feed?.close()
-        if (votes == null) {
-            backend.database.close().onSettled { _, _ -> done.resolve(Unit) }
-        } else {
-            votes.shutdown().onSettled { _, _ -> backend.database.close().onSettled { _, _ -> done.resolve(Unit) } }
+        // Top voters' places taken and not paid go back first (TopVoters.disable, as the modules stopped).
+        val top = plugin.topGiveBack ?: co.xenastudios.core.api.pendingOf(Unit)
+        top.onSettled { _, _ ->
+            if (votes == null) {
+                backend.database.close().onSettled { _, _ -> done.resolve(Unit) }
+            } else {
+                votes.shutdown().onSettled { _, _ -> backend.database.close().onSettled { _, _ -> done.resolve(Unit) } }
+            }
         }
         return done
     }
@@ -54,6 +58,15 @@ internal object Calls {
         val ranked = plugin.voters.top(period, plugin.now())
         val count = minOf(maxOf(1, limit), ranked.size)
         return List(count) { i -> ranked[i].let { TopVoter(it.rank, it.voter.id, it.voter.name, it.votes) } }
+    }
+
+    /** The last month's or week's winners, as kept. */
+    fun winners(plugin: XVotePlugin, period: Period): Pending<List<TopVoter>> {
+        val done = newPending<List<TopVoter>>()
+        TopVoters.latest(plugin, period).onSettled { latest, _ ->
+            done.resolve(latest?.second?.map { TopVoter(it.place, it.player, it.name, it.votes) }.orEmpty())
+        }
+        return done
     }
 
     fun party(plugin: XVotePlugin): PartyProgress {
@@ -82,6 +95,7 @@ internal object Calls {
             return
         }
         votes.joined(player, name)
+        plugin.top?.claim(listOf(player))
         if (!plugin.server.proxy && plugin.config[XVoteConfig.reminders.onJoin]) {
             val delay = plugin.config[XVoteConfig.reminders.joinDelaySeconds].coerceAtLeast(0)
             plugin.platform.scheduler.run(Where.On(player.uuid), delay = delay.seconds.coerceAtLeast(co.xenastudios.core.common.scheduler.TICK)) { _ -> plugin.remind(player) }

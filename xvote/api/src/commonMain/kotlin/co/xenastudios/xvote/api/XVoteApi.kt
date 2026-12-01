@@ -60,6 +60,18 @@ public interface XVoteApi {
      * Completes off the server's threads once the vote is stored or dropped.
      */
     public fun submitVote(site: String, username: String, address: String): Pending<VoteResult>
+
+    /**
+     * The last month's or week's top voters, as xVote decided and kept them when that period
+     * ended (config.yml's `top-voters`), best place first: [Period.MONTH] or [Period.WEEK]. Empty
+     * for [Period.DAY] and [Period.ALL], before any period was decided, and while top-voter
+     * rewards are off and none were kept. Each [TopVoter.rank] is the place they were paid for
+     * (tied voters share one with `ties: share`). Read from the database, so it completes off the
+     * server's threads.
+     *
+     * @since 2.0.0
+     */
+    public fun winners(period: Period): Pending<List<TopVoter>>
 }
 
 /**

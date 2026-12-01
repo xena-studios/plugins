@@ -8,6 +8,7 @@ import co.xenastudios.core.common.scheduler.Task
 import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.common.scheduler.every
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -153,6 +154,13 @@ public class Afk(board: FamilyBoard) {
         private const val MANUAL = 3
         private const val SIZE = 4
         private const val RETRIES = 4
+
+        /**
+         * How long a player can go without turning their camera before they're AFK, as [family]
+         * last loaded it: `players.afk-after-minutes`. Here rather than on [Family], which every
+         * plugin loads at startup.
+         */
+        public fun after(family: Family): Duration = family.config[FamilyConfig.players.afkAfterMinutes].minutes
 
         /** A camera reading: [yaw] and [pitch] in one number, equal only when both are. */
         public fun look(yaw: Float, pitch: Float): Long =

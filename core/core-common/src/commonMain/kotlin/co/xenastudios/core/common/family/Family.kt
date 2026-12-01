@@ -12,8 +12,6 @@ import co.xenastudios.core.common.platform.StoragePath
 import co.xenastudios.core.common.platform.readText
 import co.xenastudios.core.common.platform.writeText
 import kotlin.concurrent.Volatile
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * The family as one plugin sees it: `plugins/Xena/` (the platform's shared folder, beside each
@@ -48,9 +46,6 @@ public class Family(
 
     /** How many players the shared cache keeps in memory. */
     public val cacheSize: Int get() = config[FamilyConfig.players.cacheSize]
-
-    /** How long a player can go without turning their camera before they're AFK ([Afk]): `players.afk-after-minutes`. */
-    public val afkAfter: Duration get() = config[FamilyConfig.players.afkAfterMinutes].minutes
 
     /**
      * Reads `config.yml` from the family's folder. The first plugin to start finds none and

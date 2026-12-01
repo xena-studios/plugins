@@ -17,8 +17,9 @@ import co.xenastudios.core.common.db.Statement
  * - `state` row `top_<period>` (`top_month:2026-11`): the period was decided, at `value`. Written in
  *   the transaction that decides it, after the `top_<kind>_since` row is locked, so on a network one
  *   server decides each period and the others find it decided.
- * - `state` row `top_<kind>_since`: when rewards for months (or weeks) were first on. A period that
- *   ended before it isn't paid, so turning the feature on doesn't pay last month.
+ * - `state` row `top_<kind>_since`: when rewards for months (or weeks) were first on (the module's
+ *   start, not its first look's). A period that ended before it isn't paid, so turning the feature
+ *   on doesn't pay last month.
  * - `winners`: one row per winner and period, with their place and votes. `claim` is empty until a
  *   server takes the row to pay it, as a vote's is: one `UPDATE ... WHERE claim IS NULL`.
  */
@@ -45,16 +46,19 @@ internal object Winners {
      * Decides [period] (`month:2026-11`), which ran from [start] to [end], if no server has: its
      * players ranked by their counted votes in it, and those whose place is in [places] kept as
      * winners. With [share], equal votes share a place (1, 1, 3); without, whoever reached that
-     * many first (their last vote in it earlier) is higher, then by name.
+     * many first (their last vote in it earlier) is higher, then by name. [on] is when top-voter
+     * rewards were turned on here, kept as `top_<kind>_since` by the first look on the database.
      */
-    fun decide(tx: Tx, feed: ChangeFeed?, kind: String, period: String, start: Long, end: Long, places: Set<Int>, share: Boolean, now: Long): Decision {
+    fun decide(tx: Tx, feed: ChangeFeed?, kind: String, period: String, start: Long, end: Long, places: Set<Int>, share: Boolean, now: Long, on: Long): Decision {
         val sinceKey = "top_${kind}_since"
         // Locked first, so on MySQL two servers deciding at once take turns, and the second reads
         // the first's marker below (a locking read sees what's committed).
-        val since = tx.rows("SELECT value FROM {p}state WHERE name = ?${tx.forUpdate}", sinceKey).firstOrNull()?.longAt(0)
+        var since = tx.rows("SELECT value FROM {p}state WHERE name = ?${tx.forUpdate}", sinceKey).firstOrNull()?.longAt(0)
         if (since == null) {
-            tx.exec("INSERT INTO {p}state (name, value) VALUES (?, ?)", sinceKey, now)
-            return Decision(Decision.TOO_EARLY, emptyList())
+            // When it was turned on, not when this first look got to run: one that ran late (a slow
+            // database at start, or a server paused) still pays a period that ended in between.
+            tx.exec("INSERT INTO {p}state (name, value) VALUES (?, ?)", sinceKey, on)
+            since = on
         }
         val marker = "top_$period"
         if (tx.count("SELECT COUNT(*) FROM {p}state WHERE name = ?${tx.forUpdate}", marker) > 0) return Decision(Decision.ALREADY, emptyList())

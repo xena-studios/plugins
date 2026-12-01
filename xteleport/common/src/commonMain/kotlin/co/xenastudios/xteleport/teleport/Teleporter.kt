@@ -105,10 +105,25 @@ public class Teleporter(private val plugin: XTeleportPlugin) {
      * that isn't a whole number of 0 or more counts as none.
      */
     public fun ranked(player: PlayerRef, kind: String, command: String): Int? {
-        if (command.isNotEmpty()) seconds(server.meta(player, "xteleport-$kind-$command"))?.let { return it }
-        seconds(server.meta(player, "xteleport-$kind"))?.let { return it }
+        if (command.isNotEmpty()) seconds(meta(player, "xteleport-$kind-$command"))?.let { return it }
+        seconds(meta(player, "xteleport-$kind"))?.let { return it }
         if (command.isNotEmpty()) server.lowestNumber(player, "xteleport.$kind.$command.", SECONDS)?.let { return it }
         return server.lowestNumber(player, "xteleport.$kind.", SECONDS)
+    }
+
+    @kotlin.concurrent.Volatile
+    private var warnedMeta = false
+
+    // A permissions plugin that fails to answer leaves the numbered permissions and the config.
+    private fun meta(player: PlayerRef, key: String): String? = try {
+        server.meta(player, key)
+    } catch (e: Throwable) {
+        if (co.xenastudios.core.common.isFatal(e)) throw e
+        if (!warnedMeta) {
+            warnedMeta = true
+            plugin.log.warn("Couldn't read a player's meta value $key from their permissions plugin: $e")
+        }
+        null
     }
 
     private fun seconds(value: String?): Int? = value?.trim()?.toIntOrNull()?.takeIf { it in 0..MAX_SECONDS }

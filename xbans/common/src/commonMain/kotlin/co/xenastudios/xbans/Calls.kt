@@ -217,6 +217,7 @@ internal object Calls {
 
     fun stop(plugin: XBansPlugin): Pending<Unit> {
         plugin.running = false
+        plugin.madeMenus?.stop()
         XBans.register(null)
         plugin.updates?.close()
         plugin.updates = null

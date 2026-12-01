@@ -107,6 +107,14 @@ public object XBansConfig : ConfigSchema(
         public val prunehistory: Cmd = Cmd(this, "prunehistory")
         public val alts: Cmd = Cmd(this, "alts", aliases = listOf("dupeip", "checkalts"), comment = arrayOf("Accounts that share an IP with a player: LiteBans' /dupeip."))
         public val iphistory: Cmd = Cmd(this, "iphistory")
+        public val punish: Cmd = Cmd(
+            this, "punish",
+            comment = arrayOf(
+                "The /punish menu (menus.yml): punish by picking, each step checked as the commands",
+                "check it; each punishment still needs its own command's permission. Where there are",
+                "no menus (proxies, Minestom, Hytale) it says which command to use.",
+            ),
+        )
     }
 
     public class Punishing(parent: ConfigGroup) : ConfigSection(parent, "punishing", "How punishing works.") {

@@ -1,0 +1,42 @@
+---
+title: Menus
+description: "/punish, /history and /alts as menus: pick a template or a type, length and reason, then confirm. The same checks as the commands, on Paper, Spigot, Folia, Fabric, NeoForge, Forge, Sponge and Bedrock."
+sidebar:
+  order: 2.2
+---
+
+import { Code } from "@astrojs/starlight/components";
+import menus from "../../../generated/xbans/menus.yml?raw";
+
+Staff can punish from a menu instead of remembering templates, lengths and flags. Every menu is a set of screens with **Back** and **Cancel** on each, what's picked so far at the top, and a last screen that lists everything before it's applied. They're built on the core's shared menu flows, so they look and work like every Xena plugin's menus (xPerms' `/grant` will be the same).
+
+**A menu has no rules of its own.** Confirming builds exactly what the command would read and runs it through the same code as the command, as you, at that moment: `/punish`'s confirm for `hacking` does what `/ban Steve hacking` does, a custom silent 2-hour mute what `/tempmute Steve 2h -s Spamming` does. Your staff limits and weight, the template's permission, the ladder, `expire-ladder`, the announcements, network mode and other plugins' events all apply the same way. A greyed-out choice only saves a click.
+
+## /punish
+
+`/punish <player>`, or `/punish` and pick the player (who's online and you can see, or "someone else" to type a name). Needs `xbans.punish`, and each punishment its own command's permission (`xbans.ban`, `xbans.tempmute`...).
+
+1. **What for**: the player's head with their record (online or last seen, the ban or mute in force, active warnings, punishments in the last 90 days), buttons to their **History** and **Alts**, then one icon per template showing what it gives *this* player now, the next step of its ladder ("Gives: Ban 1mo", "Their number 2 for hacking"). A template you can't use is greyed out with why: its permission, its command being off or not yours, or a length past your [staff limit](/xbans/commands/#staff-limits). Then **Custom**.
+2. **Custom** asks the type (ban, temporary ban, IP ban, mute, temporary mute, IP mute, warning, kick: each greyed out if its command is off or not yours), then for a temporary one how long (the presets from `menus.yml`, or "type one", greyed out past your limit), then the reason (presets, or "type one"; empty is the config's `default-reason`).
+3. **Who's told**: public, silent (`-s`) or console only (`-S`, needs `xbans.extrasilent`), the default first as `punishing.silent-by-default` says.
+4. **Where**, on a [network](/xbans/networks/), for bans and mutes: every server or this one. The other than your default needs `xbans.scope`, as `server:` does.
+5. **Confirm**: everything on one screen. If something changed since you opened the menu, the confirm says so instead of applying it: your permission or limit was taken away, the player outranks you now, another plugin stopped it, or the player got a ban or mute of that kind meanwhile ("Steve was punished meanwhile: Ban by Alex"). Go back a step to try again.
+
+## /history and /alts
+
+A player typing `/history <player>` or `/alts <player>` with nothing after the name gets a menu; with a filter or a page (`/history Steve bans 2`), from the console, or with `lookups.open-menus: false`, the chat list as before.
+
+- **`/history <player>`** lists their punishments newest first (the newest 360; the chat list pages through all), each with its reason, who and when, its length and whether it's in force. The filter button cycles everything, bans, mutes, warnings, kicks and in force only. Clicking a ban, mute or warning in force (with the permission to lift it) asks a reason and confirms, through the same code as `/unban #id <reason>`: who may lift whose is as for the command.
+- **`/alts <player>`** lists the accounts that share an IP with them, each with whether it's banned, muted or online; clicking one opens its `/punish`.
+
+## Where the menus are
+
+Chest menus on Paper, Folia, Spigot and CraftBukkit from 1.8.8, Fabric, NeoForge, Forge 1.20.1 and Sponge. Bedrock players (with [Floodgate](https://geysermc.org/wiki/floodgate/) or Geyser on the server) get the same screens as Bedrock forms. On Velocity, BungeeCord, Minestom and Hytale there are no menus: `/punish` says which command to use, and every menu has its command (`/ban`, `/tempmute`, `/unban #id`, `/history`, `/alts`...), for those and for the console.
+
+Open menus close on `/xbans reload` and as the server stops, so nothing picked before a reload is applied after it. A question asked in chat (a typed length, a reason, a name) waits 60 seconds; `cancel` goes back.
+
+## menus.yml
+
+`plugins/xBans/menus.yml` (beside `config.yml`) sets the presets, the items and the slots. It's written the first time a menu opens, and read again on `/xbans reload`. The words are in `lang/` with every other message, in every language (`menu.*`, and the core's `core.menu.*` for Back, Cancel and the pages). `/punish` itself can be turned off, renamed or given another permission in `config.yml` under `commands.punish`, as every command.
+
+<Code code={menus} lang="yaml" title="menus.yml" />

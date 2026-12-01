@@ -159,6 +159,9 @@ internal class Commands(private val plugin: XBansPlugin) {
                     executes(Run(IPHISTORY, target, optional("page", ArgumentTypes.integer(1, 999_999), "Which page.")))
                 }
             }
+            add(c.punish, "Punish a player through a menu: a template, or the type, length and reason, then confirm.", PermissionDefault.OP) {
+                executes(Run(PUNISH_MENU, optional("player", Words(plugin, Words.PLAYERS), "The player; without one, pick them in the menu.")))
+            }
         }
         // 1.x's nodes, declared with their defaults.
         for ((_, limit) in config[XBansConfig.staffLimits.groups]) perms.of(limit.permission, "Held to a staff-limits group's longest ban and mute.", PermissionDefault.NOBODY)
@@ -212,18 +215,57 @@ internal class Commands(private val plugin: XBansPlugin) {
                 IMPORT -> a.importFrom(context.source, arg<String>(context, 0)!!, arg<String>(context, 1) != null)
                 PUNISH -> a.punish(context.source, kind!!, Args.words(arg<String>(context, 0)!!) + Args.words(arg<String>(context, 1)))
                 REVOKE -> a.revoke(context.source, type!!, listOf(arg<String>(context, 0)!!) + Args.words(arg<String>(context, 1)))
-                HISTORY, STAFFHISTORY -> a.history(context.source, arg<String>(context, 0)!!, Args.words(arg<String>(context, 1)), id == STAFFHISTORY)
+                HISTORY, STAFFHISTORY -> {
+                    val words = Args.words(arg<String>(context, 1))
+                    if (id == HISTORY && words.isEmpty() && menus(context.source)) plugin.menus().openHistory(context.source, arg<String>(context, 0)!!)
+                    else a.history(context.source, arg<String>(context, 0)!!, words, id == STAFFHISTORY)
+                }
                 CHECK -> a.check(context.source, arg<String>(context, 0)!!, type!!)
                 WARNINGS -> a.warnings(context.source, arg(context, 0), arg(context, 1))
                 LIST -> a.list(context.source, type!!, arg<Int>(context, 0) ?: 1)
                 PRUNE -> a.prune(context.source, arg<String>(context, 0)!!, Args.words(arg<String>(context, 1)))
-                ALTS -> a.alts(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
+                ALTS -> if (arg<Int>(context, 1) == null && menus(context.source)) plugin.menus().openAlts(context.source, arg<String>(context, 0)!!)
+                    else a.alts(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
+                // Where there are no menus (a proxy, Minestom, Hytale), the command to use, without making
+                // the menus: so a jar whose server never has menus doesn't carry them.
+                PUNISH_MENU -> if (plugin.server.menus() == null) {
+                    plugin.texts.reply(context.source, XBansMessages.catalog["core.menu.unavailable"]!!, "command" to "/" + XBansConfig.commands.ban.command + " <player> [template] [reason]")
+                } else {
+                    plugin.menus().openPunish(context.source, arg(context, 0))
+                }
                 IPHISTORY -> a.ipHistory(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
             }
         }
     }
 
+    // A player's /history or /alts with nothing after the name opens the menu, where there are menus and menus.yml says so.
+    private fun menus(source: CommandSource): Boolean =
+        source.player != null && plugin.server.menus() != null && plugin.menus().settings[co.xenastudios.xbans.config.XBansMenusConfig.lookups.menus]
+
     internal companion object {
+        /** The config section of the command that makes [kind]: its on/off and permission. */
+        fun section(kind: Kind): Cmd {
+            val c = XBansConfig.commands
+            return when (kind.name) {
+                "tempban" -> c.tempban
+                "ipban" -> c.ipban
+                "tempipban" -> c.tempipban
+                "mute" -> c.mute
+                "tempmute" -> c.tempmute
+                "ipmute" -> c.ipmute
+                "tempipmute" -> c.tempipmute
+                "warn" -> c.warn
+                "kick" -> c.kick
+                else -> c.ban
+            }
+        }
+
+        /** The config section of the command that lifts [type]. */
+        fun revokeSection(type: PunishmentType): Cmd {
+            val c = XBansConfig.commands
+            return if (type == PunishmentType.BAN) c.unban else if (type == PunishmentType.MUTE) c.unmute else c.unwarn
+        }
+
         const val INFO = 0
         const val IMPORT = 1
         const val PUNISH = 2
@@ -236,6 +278,7 @@ internal class Commands(private val plugin: XBansPlugin) {
         const val PRUNE = 9
         const val ALTS = 10
         const val IPHISTORY = 11
+        const val PUNISH_MENU = 12
 
         /** The proxy's own root command, so a player's `/xbans reload` still reaches their server. */
         const val PROXY_ROOT = "xbansproxy"

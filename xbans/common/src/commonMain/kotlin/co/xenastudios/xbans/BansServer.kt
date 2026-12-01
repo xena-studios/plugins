@@ -66,4 +66,18 @@ public interface BansServer {
 
     /** The server's offset from UTC at [epochMillis], in seconds, for dates in its time zone. */
     public fun utcOffsetSeconds(epochMillis: Long): Int
+
+    /**
+     * The platform's chest menus, for `/punish` and the other menus: asked the first time one
+     * opens, never at startup; `null` where there are none (the proxies, Minestom, Hytale), and
+     * the menus then say which command does the same.
+     */
+    public fun menus(): co.xenastudios.core.common.menu.Menus? = null
+
+    /**
+     * Whether [viewer] may see [target] in a menu's player list, as the server hides vanished
+     * players (Bukkit's `Player.canSee`); `null` where the server has no such rule, and the
+     * family's vanished flag (xVanish) decides. On the viewer's thread.
+     */
+    public fun canSee(viewer: PlayerRef, target: PlayerRef): Boolean? = null
 }

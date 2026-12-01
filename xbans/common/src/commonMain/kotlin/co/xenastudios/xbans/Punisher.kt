@@ -88,9 +88,11 @@ public class Punisher internal constructor(private val plugin: XBansPlugin) {
         public val templateLength: Boolean = false,
         public val online: List<OnlinePlayer> = emptyList(),
         public val temporary: Boolean = false,
+        /** Refused if the player has a ban or mute of this kind in force with a higher id: a menu's view of them is out of date. */
+        public val newerThan: Long? = null,
     ) {
         internal fun with(length: Length?, reason: String?, ipBased: Boolean, silent: Boolean, templateLength: Boolean): Request =
-            Request(type, target, targetName, ip, ipBased, length, reason, template, scope, silent, extraSilent, staff, staffName, power, sender, templateLength, online, temporary)
+            Request(type, target, targetName, ip, ipBased, length, reason, template, scope, silent, extraSilent, staff, staffName, power, sender, templateLength, online, temporary, newerThan)
     }
 
     /** Lifting a player's [type] (all their scopes, unless [scope] names one), an IP's, or one punishment by [id]. */
@@ -273,6 +275,9 @@ public class Punisher internal constructor(private val plugin: XBansPlugin) {
         if (type == PunishmentType.BAN || type == PunishmentType.MUTE) {
             val newIp = if (request.ipBased) ip else null
             for (old in backend.active.onScope(type, request.target, newIp, scope, now)) {
+                if (request.newerThan != null && old.id > request.newerThan) {
+                    return Prepared.No(Done.Refused(XBansMenuMessages.meanwhile, entry = old))
+                }
                 when (Replacing.of(old, request.target, newIp, expires, mayLift(power, request.staff, old))) {
                     Replacing.REPLACE -> replaces += old
                     Replacing.REFUSE_LONGER -> return Prepared.No(Done.Refused(

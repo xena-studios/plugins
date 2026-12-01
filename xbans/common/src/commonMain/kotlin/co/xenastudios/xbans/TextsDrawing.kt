@@ -108,7 +108,7 @@ private fun Texts.status(entry: Entry, now: Long): Texts.Word {
 
 
 
-private fun Texts.fill(placeholders: List<Pair<String, Any>>, language: Language): Map<String, Placeholder> {
+internal fun Texts.fill(placeholders: List<Pair<String, Any>>, language: Language): Map<String, Placeholder> {
     if (placeholders.isEmpty()) return emptyMap()
     val filled = HashMap<String, Placeholder>(placeholders.size * 2)
     for ((name, value) in placeholders) {

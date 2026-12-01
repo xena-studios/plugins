@@ -64,6 +64,11 @@ class TestPlatform(threading: Threading = Threading.MAIN_THREAD, val storage0: M
         override fun elapsed(): Duration = synchronized(lock) { inner.time }
     }
 
+    /** [player] is in the world: work on their thread (a menu's) can run. */
+    fun spawn(player: co.xenastudios.core.api.PlayerRef) {
+        synchronized(lock) { inner.spawn(player.uuid, co.xenastudios.core.api.Location(co.xenastudios.core.api.WorldRef.of("world"), 0.0, 64.0, 0.0)) }
+    }
+
     /** Runs what's due now. */
     fun pump() {
         synchronized(lock) { inner.runPending() }
@@ -153,6 +158,11 @@ class FakeBansServer(override val proxy: Boolean = false) : BansServer, OnlinePl
     override fun commandNames(label: String): List<String>? = ALIASES[label]
     override fun lookup(name: String): Pending<Pair<PlayerRef, String>?> = pendingOf(known[name.lowercase()]?.let { it to name })
     override fun utcOffsetSeconds(epochMillis: Long): Int = 0
+
+    /** The menus players see, once a test sets them; none, as on a proxy, until then. */
+    var fakeMenus: co.xenastudios.core.testing.FakeMenus? = null
+
+    override fun menus(): co.xenastudios.core.common.menu.Menus? = fakeMenus
 
     override fun find(name: String, viewer: CommandSource): PlayerRef? = players.values.firstOrNull { it.name.equals(name, true) }?.ref
     override fun names(viewer: CommandSource): List<String> = players.values.map { it.name }

@@ -46,5 +46,6 @@ org/bukkit/entity/Player.updateCommands()V
 org/bukkit/event/inventory/PrepareAnvilEvent
 org/bukkit/event/player/PlayerLocaleChangeEvent
 org/bukkit/inventory/AnvilInventory.getRenameText()Ljava/lang/String;
+org/bukkit/inventory/meta/ItemMeta.setEnchantmentGlintOverride(Ljava/lang/Boolean;)V
 org/bukkit/inventory/view/AnvilView
 org/bukkit/plugin/Plugin.getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;

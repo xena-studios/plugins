@@ -579,11 +579,63 @@ async function xbans () {
   mine = heard.length
   friend.bot.chat('free at last')
   check('an unmuted player is heard again', (await hear('free at last', mine, 8000)) != null, `heard ${JSON.stringify(heard.slice(mine))}`)
-  // A reply in Joiner's language.
-  await command('/history Friend', de('Verlauf', 'history'), "a lookup answers in the client's language (German)")
+  // /punish (#413): the menu does exactly what the command does, so its broadcast is the command's.
+  await xbansPunish()
+  // A reply in Joiner's language: from the console's side of /history, the chat list (a filter
+  // after the name), since /history <player> alone opens the menu for a player.
+  await command('/history Friend warnings', de('Verlauf', 'history'), "a lookup answers in the client's language (German)")
   bot.chat('/kick Friend bye for now')
   check('a kick takes Friend off with the kick screen', await friend.until(() => friend.kicked != null) && /kicked/i.test(friend.kicked), `kicked: ${friend.kicked}`)
   finish()
+}
+
+// xBans' /punish menu (#413), on the core's menu flows: Joiner (an operator, in German) warns Friend
+// with the language template by command, then again through the menu (the template, then who's
+// told, then the confirm); the two broadcasts are the same line. Where there are no menus
+// (Minestom), /punish names the command instead.
+async function xbansPunish () {
+  if (onMinestom) return command('/punish Friend', '/ban', '/punish names the command where there are no menus')
+  const title = (w) => JSON.stringify(w && w.title)
+  const opened = (ms = 8000) => new Promise((resolve) => {
+    const timer = setTimeout(() => { bot.removeListener('windowOpen', on); resolve(null) }, ms)
+    const on = (w) => { clearTimeout(timer); resolve(w) }
+    bot.once('windowOpen', on)
+  })
+  const click = async (slot) => {
+    try { await bot.clickWindow(slot, 0, 0) } catch (e) { /* the server's answer decides */ }
+  }
+  const named = (w, slot) => JSON.stringify(w && w.slots[slot] && (w.slots[slot].customName || w.slots[slot].displayName || w.slots[slot].name))
+  const warned = de('verwarnt', 'warned')
+  let from = heard.length
+  bot.chat('/warn Friend language')
+  const byCommand = await hear(warned, from)
+  check('/warn Friend language warns Friend', byCommand != null, `heard ${JSON.stringify(heard.slice(from))}`)
+  await sleep(500)
+  let next = opened()
+  bot.chat('/punish Friend')
+  let w = await next
+  check('/punish Friend opens "what for" (in German)', w != null && title(w).includes(de('Wofür', 'What for')), `window ${title(w)}`)
+  if (!w) return
+  const head = w.slots[9]
+  check("its first choice is Friend's head, with their record", head != null && /head|skull/.test(head.name), `slot 9 ${head && head.name}`)
+  // The record, History and Alts, then the templates in config order: hacking, spam, language.
+  const language = [12, 13, 14, 15].find((slot) => named(w, slot).includes('language'))
+  check('the templates are listed', language != null, `slots ${[12, 13, 14, 15].map((slot) => named(w, slot)).join(', ')}`)
+  if (language == null) return
+  next = opened()
+  await click(language)
+  w = await next
+  check('the template asks who is told', w != null && title(w).includes(de('Wer es erfährt', "Who's told")), `window ${title(w)}`)
+  if (!w) return
+  next = opened()
+  await click(9)
+  w = await next
+  check('then the confirm, titled for Friend', w != null && title(w).includes('Friend'), `window ${title(w)}`)
+  if (!w) return
+  from = heard.length
+  await click(49)
+  const byMenu = await hear(warned, from)
+  check("the menu's confirm warns Friend, announced as the command's was", byMenu != null && byMenu === byCommand, `command: ${JSON.stringify(byCommand)}, menu: ${JSON.stringify(byMenu)}`)
 }
 
 // xBans across a network: Joiner on lobby, Friend on game, through the proxy. The proxy's own

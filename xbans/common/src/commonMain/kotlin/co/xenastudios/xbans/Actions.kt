@@ -77,18 +77,38 @@ internal class Actions(private val plugin: XBansPlugin) {
         val parsed = Args.parse(words, lasting) { word -> templates[word]?.type == kind.type } ?: return usage(source, usage(kind))
         parsed.badLength?.let { return reply(source, XBansMessages.badDuration, "input" to it) }
         if (kind.temp && (parsed.length == null || parsed.length.permanent) && parsed.template == null) return usage(source, usage(kind))
+        punish(source, kind, parsed).onSettled { done, _ -> tell(source, done) }
+    }
+
+    /**
+     * The one way a punishment is made from a command or a menu (decisions/2026-11-30-xbans-menus.md):
+     * the command reads its words into [parsed], `/punish`'s confirm builds the same [Args], and
+     * both come here, so the command's on/off and permission, the flags' permissions, the
+     * template's permission, then the punish service's limits, weights, ladder, events,
+     * notifications and network sync are checked once, the same way, at the moment it's applied.
+     * [newerThan]: refuse if the player got a ban or mute of this kind with a higher id than that
+     * (a menu's view of them is out of date). Settles with how it went; nothing is told here.
+     */
+    fun punish(source: CommandSource, kind: Commands.Kind, parsed: Args, newerThan: Long? = null): Pending<Done> {
+        fun refused(message: MessageKey, vararg placeholders: Pair<String, Any>): Pending<Done> = pendingOf(Done.Refused(message, placeholders.toList()))
+        // Typed, the dispatcher has checked these already; a menu's confirm hasn't.
+        val section = Commands.section(kind)
+        if (!config[section.enabled]) return refused(XBansMenuMessages.off, "command" to "/" + section.command)
+        val node = config[section.permission]
+        if (node.isNotEmpty() && !source.hasPermission(node)) return refused(XBansMenuMessages.needs, "permission" to node)
+        val templates = config[XBansConfig.templates]
         val perms = plugin.permissions
-        if (parsed.scope != null && !source.hasPermission(perms.scope.node)) return reply(source, XBansMessages.scopeNoPermission)
-        if (parsed.extraSilent && !source.hasPermission(perms.extraSilent.node)) return reply(source, XBansMessages.extraSilentNoPermission)
+        if (parsed.scope != null && !source.hasPermission(perms.scope.node)) return refused(XBansMessages.scopeNoPermission)
+        if (parsed.extraSilent && !source.hasPermission(perms.extraSilent.node)) return refused(XBansMessages.extraSilentNoPermission)
         parsed.template?.let { name ->
-            val template = templates.getValue(name)
-            if (!source.hasPermission(template.permissionFor(name))) return reply(source, XBansMessages.templateNoPermission, "template" to name)
+            val template = templates[name]?.takeIf { it.type == kind.type } ?: return refused(XBansMenuMessages.templateGone, "template" to name)
+            if (!source.hasPermission(template.permissionFor(name))) return refused(XBansMessages.templateNoPermission, "template" to name)
         }
         val ip = kind.ip || parsed.ip && kind.type != PunishmentType.WARN && kind.type != PunishmentType.KICK
-        if (ip && !config[XBansConfig.ips.enabled]) return reply(source, XBansMessages.ipsOff)
+        if (ip && !config[XBansConfig.ips.enabled]) return refused(XBansMessages.ipsOff)
         if (ip && parsed.ip) {
-            val node = config[if (kind.type == PunishmentType.BAN) XBansConfig.commands.ipban.permission else XBansConfig.commands.ipmute.permission]
-            if (node.isNotEmpty() && !source.hasPermission(node)) return reply(source, CoreMessages.commandNoPermission)
+            val ipNode = config[if (kind.type == PunishmentType.BAN) XBansConfig.commands.ipban.permission else XBansConfig.commands.ipmute.permission]
+            if (ipNode.isNotEmpty() && !source.hasPermission(ipNode)) return refused(CoreMessages.commandNoPermission)
         }
         val silent = parsed.silent || config[XBansConfig.punishing.silentByDefault] && !parsed.publicFlag
         val power = Power.of(source, config, plugin.server)
@@ -98,17 +118,19 @@ internal class Actions(private val plugin: XBansPlugin) {
         val online = punisher.online(power)
         val targetArg = if (kind.type == PunishmentType.KICK) {
             // Only someone here can be kicked.
-            val found = plugin.players.find(parsed.target, source) ?: return reply(source, CoreMessages.commandUnknownPlayer, "player" to parsed.target)
+            val found = plugin.players.find(parsed.target, source) ?: return refused(CoreMessages.commandUnknownPlayer, "player" to parsed.target)
             found.toString()
         } else {
             parsed.target
         }
-        resolve(source, targetArg, ips = ip, ids = false) { target ->
+        val out = newPending<Done>()
+        resolve(targetArg, ips = ip, ids = false, refuse = { message, placeholders -> out.resolve(Done.Refused(message, placeholders)) }) { target ->
             punisher.punish(Punisher.Request(
                 kind.type, target.id, target.name, target.ip, ip || target.ip != null, parsed.length, parsed.reason, parsed.template,
-                parsed.scope, silent, parsed.extraSilent, staff, staffName, power, source, online = online, temporary = kind.temp,
-            )).onSettled { done, _ -> tell(source, done) }
+                parsed.scope, silent, parsed.extraSilent, staff, staffName, power, source, online = online, temporary = kind.temp, newerThan = newerThan,
+            )).onSettled { done, _ -> out.resolve(done ?: Done.Failed("no result")) }
         }
+        return out
     }
 
     private fun usage(kind: Commands.Kind): String {
@@ -122,18 +144,30 @@ internal class Actions(private val plugin: XBansPlugin) {
 
     fun revoke(source: CommandSource, type: PunishmentType, words: List<String>) {
         val parsed = Args.parse(words, false) { false } ?: return
+        revoke(source, type, parsed).onSettled { done, _ -> tell(source, done) }
+    }
+
+    /** The one way a punishment is lifted, from a command or `/history`'s menu, as [punish] is for making one. */
+    fun revoke(source: CommandSource, type: PunishmentType, parsed: Args): Pending<Done> {
+        fun refused(message: MessageKey, vararg placeholders: Pair<String, Any>): Pending<Done> = pendingOf(Done.Refused(message, placeholders.toList()))
+        val section = Commands.revokeSection(type)
+        if (!config[section.enabled]) return refused(XBansMenuMessages.off, "command" to "/" + section.command)
+        val node = config[section.permission]
+        if (node.isNotEmpty() && !source.hasPermission(node)) return refused(XBansMenuMessages.needs, "permission" to node)
         val perms = plugin.permissions
-        if (parsed.scope != null && !source.hasPermission(perms.scope.node)) return reply(source, XBansMessages.scopeNoPermission)
-        if (parsed.extraSilent && !source.hasPermission(perms.extraSilent.node)) return reply(source, XBansMessages.extraSilentNoPermission)
+        if (parsed.scope != null && !source.hasPermission(perms.scope.node)) return refused(XBansMessages.scopeNoPermission)
+        if (parsed.extraSilent && !source.hasPermission(perms.extraSilent.node)) return refused(XBansMessages.extraSilentNoPermission)
         val silent = parsed.silent || config[XBansConfig.punishing.silentByDefault] && !parsed.publicFlag
         val power = Power.of(source, config, plugin.server)
         val (staff, staffName) = plugin.staffOf(source)
-        resolve(source, parsed.target, ips = type != PunishmentType.WARN, ids = true) { target ->
+        val out = newPending<Done>()
+        resolve(parsed.target, ips = type != PunishmentType.WARN, ids = true, refuse = { message, placeholders -> out.resolve(Done.Refused(message, placeholders)) }) { target ->
             plugin.punisher.revoke(Punisher.Revoke(
                 type, target.id, target.name, target.ip, target.punishment, parsed.scope, parsed.reason, silent, parsed.extraSilent,
                 staff, staffName, power, source,
-            )).onSettled { done, _ -> tell(source, done) }
+            )).onSettled { done, _ -> out.resolve(done ?: Done.Failed("no result")) }
         }
+        return out
     }
 
     // ---- who a command names ----
@@ -145,28 +179,32 @@ internal class Actions(private val plugin: XBansPlugin) {
      * Who [arg] names, then [next] with them; or [source] is told why not. Never blocks: names
      * in memory answer at once, others are looked up off the server's threads.
      */
-    fun resolve(source: CommandSource, arg: String, ips: Boolean, ids: Boolean, next: (Target) -> Unit) {
+    fun resolve(source: CommandSource, arg: String, ips: Boolean, ids: Boolean, next: (Target) -> Unit) =
+        resolve(arg, ips, ids, { message, placeholders -> reply(source, message, *placeholders.toTypedArray()) }, next)
+
+    /** As above, with [refuse] called with why not instead of a reply. */
+    fun resolve(arg: String, ips: Boolean, ids: Boolean, refuse: (MessageKey, List<Pair<String, Any>>) -> Unit, next: (Target) -> Unit) {
         if (ids && arg.length > 1 && arg[0] == '#' && arg.drop(1).all { it in '0'..'9' }) {
-            val id = arg.drop(1).toLongOrNull() ?: return reply(source, XBansMessages.noSuchId, "id" to arg.drop(1))
+            val id = arg.drop(1).toLongOrNull() ?: return refuse(XBansMessages.noSuchId, listOf("id" to arg.drop(1)))
             return next(Target(null, arg, null, id))
         }
         if (IpKeys.looksLikeAddress(arg)) {
-            if (!ips) return reply(source, XBansMessages.neverJoined, "player" to arg)
-            if (!config[XBansConfig.ips.enabled]) return reply(source, XBansMessages.ipsOff)
-            val backend = plugin.backend ?: return reply(source, XBansMessages.notReady)
-            if (!IpKeys.punishable(arg)) return reply(source, XBansMessages.badIp)
+            if (!ips) return refuse(XBansMessages.neverJoined, listOf("player" to arg))
+            if (!config[XBansConfig.ips.enabled]) return refuse(XBansMessages.ipsOff, emptyList())
+            val backend = plugin.backend ?: return refuse(XBansMessages.notReady, emptyList())
+            if (!IpKeys.punishable(arg)) return refuse(XBansMessages.badIp, emptyList())
             val key = backend.keys.key(arg)
             return next(Target(null, IpKeys.label(key), key, null))
         }
         PlayerRef.parseOrNull(arg)?.takeIf { arg.length == 32 || arg.length == 36 }?.let { id ->
             return next(Target(id, plugin.server.name(id) ?: plugin.cache?.get(id)?.name ?: arg, null, null))
         }
-        if (!NAME.matches(arg)) return reply(source, XBansMessages.neverJoined, "player" to arg)
+        if (!NAME.matches(arg)) return refuse(XBansMessages.neverJoined, listOf("player" to arg))
         val online = plugin.server.online().firstOrNull { plugin.server.name(it).equals(arg, ignoreCase = true) }
         if (online != null) return next(Target(online, plugin.server.name(online) ?: arg, null, null))
         plugin.cache?.find(arg)?.let { return next(Target(it.player, it.name, null, null)) }
         lookup(arg).onSettled { found, _ ->
-            if (found != null) next(Target(found.first, found.second, null, null)) else reply(source, XBansMessages.neverJoined, "player" to arg)
+            if (found != null) next(Target(found.first, found.second, null, null)) else refuse(XBansMessages.neverJoined, listOf("player" to arg))
         }
     }
 

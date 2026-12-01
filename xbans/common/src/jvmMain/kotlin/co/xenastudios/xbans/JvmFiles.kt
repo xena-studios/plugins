@@ -77,6 +77,26 @@ public class JvmFiles(
         return Loaded(config, lang.translations, problems)
     }
 
+    /**
+     * `menus.yml`, written with its defaults if it isn't there: read the first time a menu opens
+     * and after each reload, never as the server starts. Its problems are logged; a file that
+     * can't be read leaves the defaults.
+     */
+    override fun menus(): Config {
+        val file = ConfigFile(co.xenastudios.xbans.config.XBansMenusConfig, folder.resolve("menus.yml"), RememberingYaml())
+        return when (val loaded = file.load()) {
+            is Outcome.Ok -> {
+                loaded.value.notices.forEach { log.info("menus.yml: ${it.message}") }
+                loaded.value.problems.forEach { log.warn(it.describe("menus.yml")) }
+                loaded.value.config
+            }
+            is Outcome.Err -> {
+                log.warn("${loaded.error}; using the defaults until it's fixed.")
+                co.xenastudios.xbans.config.XBansMenusConfig.defaults
+            }
+        }
+    }
+
     // A 1.x config's edited messages, into lang/en.yml before anything else writes it.
     private fun carryMessages(problems: MutableList<String>) {
         val root = read() as? YamlNode.Mapping ?: return

@@ -83,6 +83,17 @@ internal class SpongeBansServer(private val platform: SpongePlatform) : BansServ
 
     override fun utcOffsetSeconds(epochMillis: Long): Int = zone.rules.getOffset(java.time.Instant.ofEpochMilli(epochMillis)).totalSeconds
 
+    // The player's own command, with their permissions: a menu's "teleport to them".
+    override fun runAs(player: PlayerRef, line: String): Boolean {
+        val p = player(player) ?: return false
+        return try {
+            Sponge.server().commandManager().process(p, line)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     // Through an object of its own, so the platform's menus class isn't loaded to check this one as the server starts.
     override fun menus(): co.xenastudios.core.common.menu.Menus? = SpongeBansMenus.of(platform)
 

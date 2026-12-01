@@ -277,13 +277,13 @@ public object XBansMessages : MessageBundle() {
         placeholders = listOf("version", "platform", "count", "storage"),
     )
 
-    // ---- the menus' words ----
+    // ---- the menus' and reports' words ----
 
-    // The core's menu words (core.menu.*, the same keys and English as its MenuMessages, which
-    // MenusTest checks) and xBans' (menu.*), a message a line: key | English | comment | its
-    // placeholders | "p" when it's about a punishment. One table read in a loop rather than a
+    // The core's menu words (core.menu.*, copies of its MenuMessages, which MenusTest checks),
+    // xBans' (menu.*) and the reports' (reports.*), a message a line: key | English | comment |
+    // its placeholders | "p" when it's about a punishment. One table read in a loop rather than a
     // bundle of their own: lang/ carries them, but nothing of the menus loads as the server starts.
-    private const val MENUS: String =
+    private const val LATE: String =
         "core.menu.back|<highlight>« Back</highlight>|The control that goes back a step.|\n" +
         "core.menu.cancel|<error>Cancel</error>|The control that closes a menu and drops what was chosen.|\n" +
         "core.menu.summary|<highlight>So far</highlight>|The icon at the top of a flow's screens, listing what's chosen so far.|\n" +
@@ -384,14 +384,52 @@ public object XBansMessages : MessageBundle() {
         "menu.filter.active|in force||\n" +
         "menu.lift.title|Lift #<id>|Lifting a punishment from /history: its title.|id\n" +
         "menu.alts.title|Alts of <player>|/alts' menu.|player\n" +
-        "menu.alts.punish|<highlight>Click to punish</highlight>|Under each account, for staff who may use /punish.|"
+        "menu.alts.punish|<highlight>Click to punish</highlight>|Under each account, for staff who may use /punish.|\n" +
+        "reports.done|<prefix><success>Thanks: staff have been told about <highlight><player></highlight>.</success>|/report: sent.|player\n" +
+        "reports.self|<prefix><error>You can't report yourself.||\n" +
+        "reports.cooldown|<prefix><error>Wait <seconds>s before reporting again.|reports.cooldown hasn't passed since their last report.|seconds\n" +
+        "reports.already|<prefix><error>You've reported <highlight><player></highlight> already; staff will look into it.|Their report on that player is still open.|player\n" +
+        "reports.too-many|<prefix><error><highlight><player></highlight> has enough open reports already; staff are on it.|reports.max-open-per-player reached.|player\n" +
+        "reports.off|<prefix><error>Reports are off on this server.||\n" +
+        "reports.alert|<prefix><highlight><reporter></highlight> reported <click:run_command:'/tp <player>'><hover:show_text:'Teleport to <player>'><highlight><player></highlight></hover></click> on <server>: <white><reason></white> <dark_gray>#<id></dark_gray> <click:run_command:'/reports'><hover:show_text:'/reports'><gray>[reports]</gray></hover></click>|What staff with xbans.report.notify hear, on every server. Clicking the name runs /tp.|reporter,player,server,reason,id\n" +
+        "reports.discord|Report #<id>: **<reporter>** reported **<player>** on <server>: <reason>|Posted to reports.discord-webhook, as plain text (Discord's markdown).|id,reporter,player,server,reason\n" +
+        "reports.header|<prefix>Open reports (<count>):|/reports in chat.|count\n" +
+        "reports.closed-header|<prefix>Closed reports (<count>):|/reports closed.|count\n" +
+        "reports.about-header|<prefix>Reports about <highlight><player></highlight> (<count>):|/history <player> reports.|player,count\n" +
+        "reports.line|<dark_gray>#<id></dark_gray> <gray><date></gray> <highlight><player></highlight> <gray>by</gray> <reporter> <gray>on</gray> <server><dark_gray>:</dark_gray> <white><reason></white> <claimed> <click:run_command:'/reports claim <id>'><hover:show_text:'Claim it'><gold>[claim]</gold></hover></click> <click:run_command:'/reports close <id>'><hover:show_text:'Close it'><gold>[close]</gold></hover></click> <click:run_command:'/punish <player>'><hover:show_text:'Punish <player>'><gold>[punish]</gold></hover></click>|One open report in a list.|id,date,player,reporter,server,reason,claimed\n" +
+        "reports.closed-line|<dark_gray>#<id></dark_gray> <gray><date></gray> <highlight><player></highlight> <gray>by</gray> <reporter><dark_gray>:</dark_gray> <white><reason></white> <gray>(closed by <staff>) <note></gray>|One closed report in a list.|id,date,player,reporter,reason,staff,note\n" +
+        "reports.claimed-by|<gray>(claimed by <staff>)</gray>|<claimed> in a list line.|staff\n" +
+        "reports.none|<prefix>No reports.||\n" +
+        "reports.claimed|<prefix>You claimed report <highlight>#<id></highlight>.||id\n" +
+        "reports.closed|<prefix>Report <highlight>#<id></highlight> closed.||id\n" +
+        "reports.not-open|<prefix><error>Report #<id> isn't open.||id\n" +
+        "menu.report.title|Report <player>|/report's menu.|player\n" +
+        "menu.report.title-none|Report||\n" +
+        "menu.reports.title|Reports|/reports' menu.|\n" +
+        "menu.reports.entry|<highlight><player></highlight> <dark_gray>#<id></dark_gray>|One report in it: its name, then the lines under it.|player,id\n" +
+        "menu.reports.by|<gray>By</gray> <white><reporter></white> <gray>on</gray> <white><date></white>||reporter,date\n" +
+        "menu.reports.where|<gray>On</gray> <white><server></white>||server\n" +
+        "menu.reports.reason|<gray>Reason:</gray> <white><reason></white>||reason\n" +
+        "menu.reports.claimed|<gray>Claimed by</gray> <white><staff></white>||staff\n" +
+        "menu.reports.closed|<gray>Closed by</gray> <white><staff></white> <gray><note></gray>||staff,note\n" +
+        "menu.reports.hint|<highlight>Click for what to do</highlight>||\n" +
+        "menu.filter.open|open|/reports' filter.|\n" +
+        "menu.filter.closed|closed||\n" +
+        "menu.reports.actions|Report #<id>|What to do with one report.|id\n" +
+        "menu.reports.teleport|<highlight>Teleport to <player></highlight>||player\n" +
+        "menu.reports.claim|<highlight>Claim it</highlight>||\n" +
+        "menu.reports.close|<highlight>Close it</highlight>||\n" +
+        "menu.reports.punish|<highlight>Punish <player></highlight>|Opens /punish for them.|player\n" +
+        "menu.reports.note|Note|Closing a report: the step that asks a note.|\n" +
+        "menu.reports.close-title|Close #<id>||id\n" +
+        "menu.reports.cant-teleport|Type /tp <player>|Teleporting from the menu where the server can't run /tp for the player.|player"
 
     init {
         var at = 0
-        while (at < MENUS.length) {
-            var end = MENUS.indexOf('\n', at)
-            if (end < 0) end = MENUS.length
-            val fields = MENUS.substring(at, end).split('|')
+        while (at < LATE.length) {
+            var end = LATE.indexOf('\n', at)
+            if (end < 0) end = LATE.length
+            val fields = LATE.substring(at, end).split('|')
             at = end + 1
             val placeholders = if (fields[3].isEmpty()) emptyList() else fields[3].split(',')
             val optional = ArrayList<String>()

@@ -148,6 +148,18 @@ commands:
     aliases: []
     permission: "xbans.punish"
 
+  # /report <player> [reason]: everyone's by default. Without a reason, a menu of reasons.
+  report:
+    enabled: true
+    aliases: []
+    permission: "xbans.report"
+
+  # /reports: the open reports, to claim, close or punish from.
+  reports:
+    enabled: true
+    aliases: []
+    permission: "xbans.reports"
+
 # How punishing works.
 punishing:
   # The reason when none is given.
@@ -228,6 +240,22 @@ templates:
     ip: false
     silent: false
     permission: "xbans.template.language"
+
+# /report: players report others to staff, who hear of it on every server (xbans.report.notify)
+# and handle it with /reports. Kept in xBans' database.
+reports:
+  # Off: /report and /reports say reports are off.
+  enabled: true
+  # The reasons /report offers in its menu ("type one" takes any other).
+  reasons: ["Hacking", "Spamming", "Griefing", "Harassment", "Bad language", "Advertising"]
+  # Seconds a player waits between two reports.
+  cooldown: 60
+  # Open reports one player can have against them at once; more are refused until staff close
+  # some. A reporter has one open report on a player at a time either way.
+  max-open-per-player: 5
+  # A Discord webhook's address (Server Settings, Integrations, Webhooks) to post each new
+  # report to; empty for none. Sent off the server's threads; it's kept out of /xbans debug.
+  discord-webhook: ""
 
 # Who can punish whom, and for how long.
 staff-limits:

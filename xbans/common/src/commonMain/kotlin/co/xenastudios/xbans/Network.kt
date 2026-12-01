@@ -43,6 +43,8 @@ internal class Network(
         val feed = backend.feed ?: return
         feed.subscribe(Backend.TOPIC_PUNISH) { handle(backend, it, revoke = false) }
         feed.subscribe(Backend.TOPIC_REVOKE) { handle(backend, it, revoke = true) }
+        // Another server's report: this one's staff are told.
+        feed.subscribe(Backend.TOPIC_REPORT) { plugin.reports().heard(backend, it.payload) }
         // The feed may have missed changes: read again what's in force.
         feed.onResync { resync(backend) }
     }

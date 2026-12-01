@@ -949,6 +949,148 @@
       "confirm": false,
       "builtIn": false,
       "subcommands": []
+    },
+    {
+      "path": "report",
+      "usage": "/report [player] [reason]",
+      "aliases": [],
+      "description": "Report a player to staff. Without a reason, a menu of reasons.",
+      "permission": "xbans.report",
+      "playerOnly": false,
+      "arguments": [
+        {
+          "name": "player",
+          "type": "word",
+          "required": false,
+          "greedy": false,
+          "description": "The player; without one, pick them in the menu.",
+          "choices": []
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": false,
+          "greedy": true,
+          "description": "Why.",
+          "choices": []
+        }
+      ],
+      "executable": true,
+      "confirm": false,
+      "builtIn": false,
+      "subcommands": []
+    },
+    {
+      "path": "reports",
+      "usage": "/reports [list|closed|claim|close]",
+      "aliases": [],
+      "description": "The open reports: claim, close or punish from them.",
+      "permission": "xbans.reports",
+      "playerOnly": false,
+      "arguments": [],
+      "executable": true,
+      "confirm": false,
+      "builtIn": false,
+      "subcommands": [
+        {
+          "path": "reports list",
+          "usage": "/reports list [page]",
+          "aliases": [],
+          "description": "The open reports in chat, newest first.",
+          "playerOnly": false,
+          "arguments": [
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "greedy": false,
+              "description": "Which page.",
+              "choices": [],
+              "min": 1,
+              "max": 999999
+            }
+          ],
+          "executable": true,
+          "confirm": false,
+          "builtIn": false,
+          "subcommands": []
+        },
+        {
+          "path": "reports closed",
+          "usage": "/reports closed [page]",
+          "aliases": [],
+          "description": "The closed reports in chat, newest first.",
+          "playerOnly": false,
+          "arguments": [
+            {
+              "name": "page",
+              "type": "integer",
+              "required": false,
+              "greedy": false,
+              "description": "Which page.",
+              "choices": [],
+              "min": 1,
+              "max": 999999
+            }
+          ],
+          "executable": true,
+          "confirm": false,
+          "builtIn": false,
+          "subcommands": []
+        },
+        {
+          "path": "reports claim",
+          "usage": "/reports claim <id>",
+          "aliases": [],
+          "description": "Claim a report: you're looking into it.",
+          "playerOnly": false,
+          "arguments": [
+            {
+              "name": "id",
+              "type": "integer",
+              "required": true,
+              "greedy": false,
+              "description": "The report's number.",
+              "choices": [],
+              "min": 1
+            }
+          ],
+          "executable": true,
+          "confirm": false,
+          "builtIn": false,
+          "subcommands": []
+        },
+        {
+          "path": "reports close",
+          "usage": "/reports close <id> [note]",
+          "aliases": [],
+          "description": "Close a report, with a note.",
+          "playerOnly": false,
+          "arguments": [
+            {
+              "name": "id",
+              "type": "integer",
+              "required": true,
+              "greedy": false,
+              "description": "The report's number.",
+              "choices": [],
+              "min": 1
+            },
+            {
+              "name": "note",
+              "type": "text",
+              "required": false,
+              "greedy": true,
+              "description": "What was done.",
+              "choices": []
+            }
+          ],
+          "executable": true,
+          "confirm": false,
+          "builtIn": false,
+          "subcommands": []
+        }
+      ]
     }
   ],
   "permissions": [
@@ -1003,6 +1145,14 @@
     {
       "node": "xbans.notify.alts",
       "description": "Hear when a player joins who shares an IP with a banned account.",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "xbans.report.notify",
+      "description": "Hear new reports (/report), from every server of a network.",
       "default": "op",
       "children": {},
       "commands": [],
@@ -1267,6 +1417,26 @@
       "children": {},
       "commands": [
         "punish"
+      ],
+      "builtIn": false
+    },
+    {
+      "node": "xbans.report",
+      "description": "Use /report.",
+      "default": "everyone",
+      "children": {},
+      "commands": [
+        "report"
+      ],
+      "builtIn": false
+    },
+    {
+      "node": "xbans.reports",
+      "description": "Use /reports.",
+      "default": "op",
+      "children": {},
+      "commands": [
+        "reports"
       ],
       "builtIn": false
     },
@@ -2378,6 +2548,80 @@
                 "entries": []
               }
             ]
+          },
+          {
+            "path": "commands.report",
+            "type": "section",
+            "comment": [
+              "/report <player> [reason]: everyone's by default. Without a reason, a menu of reasons."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "commands.report.enabled",
+                "type": "boolean",
+                "comment": [],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.report.aliases",
+                "type": "list<alias>",
+                "comment": [],
+                "default": [],
+                "defaultText": "[]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.report.permission",
+                "type": "permission",
+                "comment": [],
+                "default": "xbans.report",
+                "defaultText": "\"xbans.report\"",
+                "choices": [],
+                "entries": []
+              }
+            ]
+          },
+          {
+            "path": "commands.reports",
+            "type": "section",
+            "comment": [
+              "/reports: the open reports, to claim, close or punish from."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "commands.reports.enabled",
+                "type": "boolean",
+                "comment": [],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.reports.aliases",
+                "type": "list<alias>",
+                "comment": [],
+                "default": [],
+                "defaultText": "[]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.reports.permission",
+                "type": "permission",
+                "comment": [],
+                "default": "xbans.reports",
+                "defaultText": "\"xbans.reports\"",
+                "choices": [],
+                "entries": []
+              }
+            ]
           }
         ]
       },
@@ -2583,6 +2827,85 @@
         "defaultText": "{hacking: {type: \"ban\", reason: \"Hacking\", ladder: [\"1w\", \"30d\", \"permanent\"], expire-ladder: \"180d\", ip: false, silent: false, permission: \"xbans.template.hacking\"}, spam: {type: \"mute\", reason: \"Spamming\", ladder: [\"1h\", \"1d\", \"1w\"], expire-ladder: \"180d\", ip: false, silent: false, permission: \"xbans.template.spam\"}, language: {type: \"warn\", reason: \"Inappropriate language\", ladder: [\"30d\"], expire-ladder: \"180d\", ip: false, silent: false, permission: \"xbans.template.language\"}}",
         "choices": [],
         "entries": []
+      },
+      {
+        "path": "reports",
+        "type": "section",
+        "comment": [
+          "/report: players report others to staff, who hear of it on every server (xbans.report.notify)",
+          "and handle it with /reports. Kept in xBans' database."
+        ],
+        "choices": [],
+        "entries": [
+          {
+            "path": "reports.enabled",
+            "type": "boolean",
+            "comment": [
+              "Off: /report and /reports say reports are off."
+            ],
+            "default": true,
+            "defaultText": "true",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "reports.reasons",
+            "type": "list<string>",
+            "comment": [
+              "The reasons /report offers in its menu (\"type one\" takes any other)."
+            ],
+            "default": [
+              "Hacking",
+              "Spamming",
+              "Griefing",
+              "Harassment",
+              "Bad language",
+              "Advertising"
+            ],
+            "defaultText": "[\"Hacking\", \"Spamming\", \"Griefing\", \"Harassment\", \"Bad language\", \"Advertising\"]",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "reports.cooldown",
+            "type": "integer",
+            "comment": [
+              "Seconds a player waits between two reports."
+            ],
+            "default": 60,
+            "defaultText": "60",
+            "choices": [],
+            "min": 0,
+            "max": 86400,
+            "entries": []
+          },
+          {
+            "path": "reports.max-open-per-player",
+            "type": "integer",
+            "comment": [
+              "Open reports one player can have against them at once; more are refused until staff close",
+              "some. A reporter has one open report on a player at a time either way."
+            ],
+            "default": 5,
+            "defaultText": "5",
+            "choices": [],
+            "min": 1,
+            "max": 1000,
+            "entries": []
+          },
+          {
+            "path": "reports.discord-webhook",
+            "type": "string",
+            "comment": [
+              "A Discord webhook's address (Server Settings, Integrations, Webhooks) to post each new",
+              "report to; empty for none. Sent off the server's threads; it's kept out of /xbans debug."
+            ],
+            "default": "",
+            "defaultText": "\"\"",
+            "choices": [],
+            "entries": []
+          }
+        ]
       },
       {
         "path": "staff-limits",
@@ -5595,6 +5918,352 @@
         "Under each account, for staff who may use /punish."
       ],
       "placeholders": []
+    },
+    {
+      "key": "reports.done",
+      "english": "<prefix><success>Thanks: staff have been told about <highlight><player></highlight>.</success>",
+      "comment": [
+        "/report: sent."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "reports.self",
+      "english": "<prefix><error>You can't report yourself.",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "reports.cooldown",
+      "english": "<prefix><error>Wait <seconds>s before reporting again.",
+      "comment": [
+        "reports.cooldown hasn't passed since their last report."
+      ],
+      "placeholders": [
+        "seconds"
+      ]
+    },
+    {
+      "key": "reports.already",
+      "english": "<prefix><error>You've reported <highlight><player></highlight> already; staff will look into it.",
+      "comment": [
+        "Their report on that player is still open."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "reports.too-many",
+      "english": "<prefix><error><highlight><player></highlight> has enough open reports already; staff are on it.",
+      "comment": [
+        "reports.max-open-per-player reached."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "reports.off",
+      "english": "<prefix><error>Reports are off on this server.",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "reports.alert",
+      "english": "<prefix><highlight><reporter></highlight> reported <click:run_command:'/tp <player>'><hover:show_text:'Teleport to <player>'><highlight><player></highlight></hover></click> on <server>: <white><reason></white> <dark_gray>#<id></dark_gray> <click:run_command:'/reports'><hover:show_text:'/reports'><gray>[reports]</gray></hover></click>",
+      "comment": [
+        "What staff with xbans.report.notify hear, on every server. Clicking the name runs /tp."
+      ],
+      "placeholders": [
+        "reporter",
+        "player",
+        "server",
+        "reason",
+        "id"
+      ]
+    },
+    {
+      "key": "reports.discord",
+      "english": "Report #<id>: **<reporter>** reported **<player>** on <server>: <reason>",
+      "comment": [
+        "Posted to reports.discord-webhook, as plain text (Discord's markdown)."
+      ],
+      "placeholders": [
+        "id",
+        "reporter",
+        "player",
+        "server",
+        "reason"
+      ]
+    },
+    {
+      "key": "reports.header",
+      "english": "<prefix>Open reports (<count>):",
+      "comment": [
+        "/reports in chat."
+      ],
+      "placeholders": [
+        "count"
+      ]
+    },
+    {
+      "key": "reports.closed-header",
+      "english": "<prefix>Closed reports (<count>):",
+      "comment": [
+        "/reports closed."
+      ],
+      "placeholders": [
+        "count"
+      ]
+    },
+    {
+      "key": "reports.about-header",
+      "english": "<prefix>Reports about <highlight><player></highlight> (<count>):",
+      "comment": [
+        "/history <player> reports."
+      ],
+      "placeholders": [
+        "player",
+        "count"
+      ]
+    },
+    {
+      "key": "reports.line",
+      "english": "<dark_gray>#<id></dark_gray> <gray><date></gray> <highlight><player></highlight> <gray>by</gray> <reporter> <gray>on</gray> <server><dark_gray>:</dark_gray> <white><reason></white> <claimed> <click:run_command:'/reports claim <id>'><hover:show_text:'Claim it'><gold>[claim]</gold></hover></click> <click:run_command:'/reports close <id>'><hover:show_text:'Close it'><gold>[close]</gold></hover></click> <click:run_command:'/punish <player>'><hover:show_text:'Punish <player>'><gold>[punish]</gold></hover></click>",
+      "comment": [
+        "One open report in a list."
+      ],
+      "placeholders": [
+        "id",
+        "date",
+        "player",
+        "reporter",
+        "server",
+        "reason",
+        "claimed"
+      ]
+    },
+    {
+      "key": "reports.closed-line",
+      "english": "<dark_gray>#<id></dark_gray> <gray><date></gray> <highlight><player></highlight> <gray>by</gray> <reporter><dark_gray>:</dark_gray> <white><reason></white> <gray>(closed by <staff>) <note></gray>",
+      "comment": [
+        "One closed report in a list."
+      ],
+      "placeholders": [
+        "id",
+        "date",
+        "player",
+        "reporter",
+        "reason",
+        "staff",
+        "note"
+      ]
+    },
+    {
+      "key": "reports.claimed-by",
+      "english": "<gray>(claimed by <staff>)</gray>",
+      "comment": [
+        "<claimed> in a list line."
+      ],
+      "placeholders": [
+        "staff"
+      ]
+    },
+    {
+      "key": "reports.none",
+      "english": "<prefix>No reports.",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "reports.claimed",
+      "english": "<prefix>You claimed report <highlight>#<id></highlight>.",
+      "comment": [],
+      "placeholders": [
+        "id"
+      ]
+    },
+    {
+      "key": "reports.closed",
+      "english": "<prefix>Report <highlight>#<id></highlight> closed.",
+      "comment": [],
+      "placeholders": [
+        "id"
+      ]
+    },
+    {
+      "key": "reports.not-open",
+      "english": "<prefix><error>Report #<id> isn't open.",
+      "comment": [],
+      "placeholders": [
+        "id"
+      ]
+    },
+    {
+      "key": "menu.report.title",
+      "english": "Report <player>",
+      "comment": [
+        "/report's menu."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "menu.report.title-none",
+      "english": "Report",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "menu.reports.title",
+      "english": "Reports",
+      "comment": [
+        "/reports' menu."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "menu.reports.entry",
+      "english": "<highlight><player></highlight> <dark_gray>#<id></dark_gray>",
+      "comment": [
+        "One report in it: its name, then the lines under it."
+      ],
+      "placeholders": [
+        "player",
+        "id"
+      ]
+    },
+    {
+      "key": "menu.reports.by",
+      "english": "<gray>By</gray> <white><reporter></white> <gray>on</gray> <white><date></white>",
+      "comment": [],
+      "placeholders": [
+        "reporter",
+        "date"
+      ]
+    },
+    {
+      "key": "menu.reports.where",
+      "english": "<gray>On</gray> <white><server></white>",
+      "comment": [],
+      "placeholders": [
+        "server"
+      ]
+    },
+    {
+      "key": "menu.reports.reason",
+      "english": "<gray>Reason:</gray> <white><reason></white>",
+      "comment": [],
+      "placeholders": [
+        "reason"
+      ]
+    },
+    {
+      "key": "menu.reports.claimed",
+      "english": "<gray>Claimed by</gray> <white><staff></white>",
+      "comment": [],
+      "placeholders": [
+        "staff"
+      ]
+    },
+    {
+      "key": "menu.reports.closed",
+      "english": "<gray>Closed by</gray> <white><staff></white> <gray><note></gray>",
+      "comment": [],
+      "placeholders": [
+        "staff",
+        "note"
+      ]
+    },
+    {
+      "key": "menu.reports.hint",
+      "english": "<highlight>Click for what to do</highlight>",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "menu.filter.open",
+      "english": "open",
+      "comment": [
+        "/reports' filter."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "menu.filter.closed",
+      "english": "closed",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "menu.reports.actions",
+      "english": "Report #<id>",
+      "comment": [
+        "What to do with one report."
+      ],
+      "placeholders": [
+        "id"
+      ]
+    },
+    {
+      "key": "menu.reports.teleport",
+      "english": "<highlight>Teleport to <player></highlight>",
+      "comment": [],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "menu.reports.claim",
+      "english": "<highlight>Claim it</highlight>",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "menu.reports.close",
+      "english": "<highlight>Close it</highlight>",
+      "comment": [],
+      "placeholders": []
+    },
+    {
+      "key": "menu.reports.punish",
+      "english": "<highlight>Punish <player></highlight>",
+      "comment": [
+        "Opens /punish for them."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "menu.reports.note",
+      "english": "Note",
+      "comment": [
+        "Closing a report: the step that asks a note."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "menu.reports.close-title",
+      "english": "Close #<id>",
+      "comment": [],
+      "placeholders": [
+        "id"
+      ]
+    },
+    {
+      "key": "menu.reports.cant-teleport",
+      "english": "Type /tp <player>",
+      "comment": [
+        "Teleporting from the menu where the server can't run /tp for the player."
+      ],
+      "placeholders": [
+        "player"
+      ]
     }
   ],
   "events": [
@@ -5631,6 +6300,13 @@
       "className": "co.xenastudios.xbans.api.event.LoginDeniedEvent",
       "description": "A player was turned away as they joined, by a ban or because the bans aren't read yet. Not cancellable.",
       "cancellable": false,
+      "since": "2.0.0"
+    },
+    {
+      "key": "xbans:report",
+      "className": "co.xenastudios.xbans.api.event.ReportEvent",
+      "description": "A player is about to report another (/report), after the checks. Cancel it to stop it.",
+      "cancellable": true,
       "since": "2.0.0"
     },
     {

@@ -223,36 +223,43 @@
 # decisions/2026-11-30-xbans-menus.md) add about 120 KiB: about 60 KiB of the core's menu flows (the
 # flows, the chest menus, the Bedrock forms) xBans is the first plugin to reach, about 35 KiB its own
 # screens and menus.yml, the rest the menu words in every language. 976 KiB; line size + about 3%.
-:xbans:bukkit 1000
+# Reports (#395, decisions/2026-11-30-xbans-reports.md): /report and /reports, their menus, store,
+# webhook and words, about 36 KiB: 1013 KiB; line size + about 3%.
+:xbans:bukkit 1040
 # Its proxy side, the same plugin on Velocity and BungeeCord (the network's door, commands,
 # importers, the database): 741 and 732 KiB, shrunk, with their startup lists; lines size + 9%.
 # The menus' words in every language (#413) took them to 809 and 795 KiB (no menus there: /punish
 # only names the command, so the menus' code isn't in these jars); lines size + 3%.
-:xbans:velocity 835
-:xbans:bungee 820
+# Reports (#395) on the proxy too: 836 and 823 KiB; lines size + 3%.
+:xbans:velocity 860
+:xbans:bungee 850
 # On Fabric, 718-727 KiB, shrunk before Loom remaps it, its core relocated (xena.fabric-mod); lines size + 5%.
 # 26.3's had grown to its line: 751 KiB with the reasons cleaning of #397 (decisions/2026-11-30-xbans-reasons-
 # and-subcommand-mutes.md), so its line is size + 3%, as the others now are (738-740 KiB).
 # The menus (#413, decisions/2026-11-30-xbans-menus.md): the core's menu flows and xBans' screens, about
 # 120 KiB as on Bukkit: 860-873 KiB; lines size + 3%.
-:core:platform-fabric:xbans:1.20.1 890
-:core:platform-fabric:xbans:1.21.11 890
-:core:platform-fabric:xbans:26.3 900
+# Reports (#395): 894-907 KiB; lines size + 3%.
+:core:platform-fabric:xbans:1.20.1 925
+:core:platform-fabric:xbans:1.21.11 925
+:core:platform-fabric:xbans:26.3 935
 # On Sponge, 1103 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 # The menus (#413): 1244 KiB; line size + 4%.
-:xbans:sponge 1295
+# Reports (#395): 1279 KiB; line size + 3%.
+:xbans:sponge 1320
 # On NeoForge and Forge 1.20.1, 732 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
 # Forge's measured before the SRG remap), as on Fabric; lines size + about 8%. The menus (#413), as on
 # Fabric: 864 KiB; lines size + 3%.
-:core:platform-neoforge:xbans:1.20.1-forge 890
-:core:platform-neoforge:xbans:1.21.1 890
-:core:platform-neoforge:xbans:1.21.11 890
-:core:platform-neoforge:xbans:26.3 890
+# Reports (#395): 898 KiB; lines size + 3%.
+:core:platform-neoforge:xbans:1.20.1-forge 925
+:core:platform-neoforge:xbans:1.21.1 925
+:core:platform-neoforge:xbans:1.21.11 925
+:core:platform-neoforge:xbans:26.3 925
 # As a Minestom library (decisions/2026-11-28-platform-minestom.md), 713 KiB shrunk: its core inside,
 # the stdlib and the YAML parser its Maven dependencies. Over the 500 KiB target as on every platform,
 # for the plugin's own size (decisions/2026-11-27-xbans-2.0.md). Size + about 10%.
-:xbans:minestom 785
+# Reports (#395): 768 KiB; line size + 4%.
+:xbans:minestom 800
 # xBans on Hytale (experimental, decisions/2026-11-29-xbans-on-hytale.md): its core, the stdlib
 # and the YAML parser inside, as on Sponge, since Hytale has no library loader. 1,087 KiB shrunk; over
 # the 500 KiB target for that reason, as xBans on Sponge. Size + about 10%.

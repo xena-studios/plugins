@@ -1,0 +1,38 @@
+---
+title: Reports
+description: "/report and /reports: players tell staff about another player, staff hear it on every server, and handle it from a menu or chat; an optional Discord webhook."
+sidebar:
+  order: 2.3
+---
+
+Players report others with **`/report <player> <reason>`**, or `/report <player>` and pick a reason from a menu (`/report` alone picks the player too). Staff with **`xbans.report.notify`** hear of it at once, on every server of a [network](/xbans/networks/), with the player's name to click to teleport (their own `/tp`). Staff handle reports with **`/reports`**.
+
+## /report
+
+Everyone may report (`xbans.report`, everyone's by default; `commands.report` in `config.yml`). A report is refused:
+
+- to yourself;
+- within `reports.cooldown` (60) seconds of your last one;
+- while your last report on that player is still open;
+- when that player already has `reports.max-open-per-player` (5) open reports: staff are on it.
+
+The reason menu offers `reports.reasons` from `config.yml`, or "type one"; the menu then confirms, and the confirm runs exactly what `/report <player> <reason>` does, with the same checks. Reasons are saved without colour codes, as punishments' are. `ReportEvent` in the [API](/xbans/developer-api/#events) can stop one.
+
+## /reports
+
+`/reports` (`xbans.reports`, operators') opens the open reports, newest first, each with who reported whom, why, when, on which server, and who claimed it; the filter button shows the closed ones. Clicking one offers:
+
+- **Teleport** to the player: runs your own `/tp <player>`, so your own permission decides.
+- **Claim**: you're looking into it (`/reports claim <id>`).
+- **Close**, with a note or none (`/reports close <id> [note]`).
+- **Punish** the player: opens the same [`/punish`](/xbans/menus/#punish) as typing it, with every check it has.
+
+From the console, or where there are no menus (the proxies, Minestom, Hytale), `/reports list [page]` and `/reports closed [page]` are the chat lists, each line with its claim, close and punish clicks. Closed reports stay: `/history <player> reports` lists every report about a player.
+
+## The Discord webhook
+
+Set `reports.discord-webhook` to a Discord webhook's address (Server Settings → Integrations → Webhooks) and each new report is posted there, as `reports.discord` in `lang/` words it, made on this server. It's sent off the server's threads, never waited on, and mentions nobody (`@everyone` in a reason does nothing). A failure is logged without the address, and the address is kept out of `/xbans debug`'s report. Off (empty) by default.
+
+## The database
+
+Reports are kept in xBans' database (`{prefix}reports`), so a network's servers share them. The table is made the first time anyone reports, or staff open `/reports`: until then the database stays exactly as 1.x left it. Once it's there the database is at schema 2, which xBans 1.0.1 won't open: [Going back to 1.0.1](/xbans/upgrade/#going-back-to-101) says how to take it out again. `/xbans forget <player>` deletes the reports they made; those about them stay, as their punishments do.

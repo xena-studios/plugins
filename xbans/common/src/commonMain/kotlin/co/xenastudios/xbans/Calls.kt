@@ -1,5 +1,7 @@
 package co.xenastudios.xbans
 
+import co.xenastudios.xbans.store.reportList
+import co.xenastudios.xbans.store.reportsAbout
 import co.xenastudios.core.api.Pending
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.newPending
@@ -158,6 +160,15 @@ internal object Calls {
                 use.id?.takeIf { it != player }?.let { Alt(it, use.name, kotlin.time.Instant.fromEpochMilliseconds(use.last)) }
             })
         }
+        return out
+    }
+
+    /** The API's reports: about [player], or with `null` the open ones, [limit] at most. Empty without a database. */
+    fun reports(plugin: XBansPlugin, player: PlayerRef?, limit: Int): Pending<List<co.xenastudios.xbans.api.Report>> {
+        val backend = plugin.backend ?: return pendingOf(emptyList())
+        val out = newPending<List<co.xenastudios.xbans.api.Report>>()
+        val read = if (player == null) backend.reportList(false, limit.coerceIn(1, 1000)) else backend.reportsAbout(player)
+        read.onSettled { found, _ -> out.resolve((found as? Outcome.Ok)?.value.orEmpty()) }
         return out
     }
 

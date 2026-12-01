@@ -33,6 +33,10 @@ public class Backend(
 
     internal fun raw(text: String, vararg args: SqlValue): Statement = sql.raw(text, *args)
 
+    /** Whether reports' table is there (schema 2): made with the first report ([co.xenastudios.xbans.store.ensureReports]). */
+    @kotlin.concurrent.Volatile
+    public var reports: Boolean = false
+
     /** Whether this database is shared with a network's other servers, which hear of every change. */
     public val shared: Boolean get() = feed != null
 
@@ -101,6 +105,8 @@ public class Backend(
     public companion object {
         public const val TOPIC_PUNISH: String = "punish"
         public const val TOPIC_REVOKE: String = "revoke"
+        /** A new report, by id: other servers tell their staff. */
+        public const val TOPIC_REPORT: String = "report"
 
         /** The reason on a ban or mute's removal when a longer one replaced it. It still counts toward its template's ladder. */
         public const val REPLACED_REASON: String = "Replaced by a newer one"

@@ -128,7 +128,12 @@ public class Length(
         public fun isUnit(word: String): Boolean = unit(word.lowercase()) > 0
 
         /** A length in the config, written as typed (`7d`, `permanent`). */
-        public val TYPE: ConfigType<Length> = ConfigType.scalar("length", co.xenastudios.xbans.Startup.writeLength, co.xenastudios.xbans.Startup.readLength)
+        public val TYPE: ConfigType<Length> = @Suppress("UNCHECKED_CAST")
+            ConfigType.scalar(
+                "length",
+                co.xenastudios.xbans.Startup(co.xenastudios.xbans.STARTUP_WRITE_LENGTH) as (Length) -> String,
+                co.xenastudios.xbans.Startup(co.xenastudios.xbans.STARTUP_READ_LENGTH) as (String) -> Outcome<Length, String>,
+            )
 
         internal fun typeRead(raw: String): Outcome<Length, String> = when (val read = read(raw)) {
             TOO_LONG -> Outcome.Err("is more than 100 years; write permanent instead")

@@ -1,4 +1,4 @@
-# xBans' menus: /punish, /history and /alts. Words are in lang/.
+# xBans' menus: /punish, /history, /alts, /report and /reports. Words are in lang/.
 # Docs: https://plugins.xenastudios.co/xbans/menus/
 #
 # Items are Minecraft's ids (minecraft:iron_axe). Apply changes with /xbans reload.
@@ -15,6 +15,8 @@ punish:
   reasons: ["Hacking", "Spamming", "Griefing", "Inappropriate language", "Advertising", "Harassment"]
   # The reasons offered when lifting a punishment from /history.
   revoke-reasons: ["Appealed", "Served", "A mistake"]
+  # The notes offered when closing a report from /reports ("type one" takes any other).
+  close-notes: ["Handled", "Punished", "Not enough proof"]
 
 # The items the menus show.
 items:

@@ -23,7 +23,7 @@ Replace the jar and restart. Nothing else is needed: every punishment, history, 
 2. Put the 1.0.1 jar back in place of 2.0's.
 3. Rename 2.0's `config.yml` to `config.yml.v2` (to come back to later), and `config.yml.bak-v1` to `config.yml`.
 
-Your punishments need nothing: 1.0.1 reads the database as 2.0 left it, every punishment made with 2.0 included. If you skip step 3, 1.0.1 still starts and reads 2.0's file as a newer one (it says so once), keeping every setting, with its own default messages. 2.0's `lang/` folder is left alone; 1.0.1 doesn't read it. 1.0.1 runs on Paper and Folia only, as it always did, and not on the proxy: take xBans off the proxy too.
+Your punishments need nothing: 1.0.1 reads the database as 2.0 left it, every punishment made with 2.0 included. Unless someone used [reports](/xbans/reports/): the first report adds a table and moves the database to schema 2, which 1.0.1 refuses as newer. Then, with the server stopped, run `DROP TABLE xbans_reports;` and `UPDATE xbans_meta SET value = '1' WHERE name = 'schema';` on it (your `table-prefix` instead of `xbans_`; for SQLite, with any SQLite tool on `punishments.db`), which deletes the reports and nothing else. If you skip step 3, 1.0.1 still starts and reads 2.0's file as a newer one (it says so once), keeping every setting, with its own default messages. 2.0's `lang/` folder is left alone; 1.0.1 doesn't read it. 1.0.1 runs on Paper and Folia only, as it always did, and not on the proxy: take xBans off the proxy too.
 
 ## For developers
 

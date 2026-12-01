@@ -42,7 +42,7 @@ xBans never records loopback addresses (`127.0.0.1`), which are what every playe
 
 ## Deleting a player's data
 
-`/xbans forget <player>` deletes what xBans keeps about a player beyond their punishments: every IP they joined from and their name, by uuid. Their alts can't be found through them afterwards. It's what to run for an erasure request.
+`/xbans forget <player>` deletes what xBans keeps about a player beyond their punishments: every IP they joined from and their name, by uuid, and the [reports](/xbans/reports/) they made. Their alts can't be found through them afterwards. It's what to run for an erasure request.
 
 **Their punishments stay.** A ban is a record of something they did on your server, kept so they can't come back on it: keeping it is the legitimate interest that lets you keep it (and a ban plugin that let anyone erase their own ban by asking would ban no one). The ban keeps their uuid and the name they had, and the reason staff wrote; what's in a reason is up to your staff. To delete punishments too, see below.
 

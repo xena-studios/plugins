@@ -40,7 +40,7 @@ import org.bukkit.plugin.java.JavaPlugin
  * - zChat asks xBans who's muted; the API is in the services manager, its events Bukkit events too.
  * - Behind a proxy with network mode on, the proxy layer's channel tells the proxy of a ban at once.
  */
-public class XBansBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener {
+public class XBansBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener, () -> co.xenastudios.core.common.i18n.Translations {
 
     private var platform: BukkitPlatform? = null
     private var xbans: XBansPlugin? = null
@@ -64,7 +64,8 @@ public class XBansBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener
             opener = JvmDatabase(family, folder, plugins.resolve("Xena"), drivers, platform.log),
             registrar = platform.commands,
             permissionRegistrar = platform.permissions,
-            about = platform::about,
+            // The server adapter, not a function reference: one class fewer at startup.
+            about = server,
             // -Dxena.debug.paste=false writes debug reports to the plugin's folder instead (boot tests do).
             paste = if (System.getProperty("xena.debug.paste") == "false") null else Mclogs,
             imports = FileImports(plugins.parent ?: plugins, plugins, drivers, platform.log),
@@ -94,13 +95,15 @@ public class XBansBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener
         xbans.start(config)
         xbans.open()
         platform.scheduler.run(Where.Async, action = Steps(platform, xbans, cache, files, config))
-        xbans.updates = platform.checkUpdates(XBansPlugin.PLUGIN_ID, xbans.admin.updates, XBansConfig.updates.settings(config.config)) {
-            xbans.texts.translations
-        }
+        xbans.updates = platform.checkUpdates(XBansPlugin.PLUGIN_ID, xbans.admin.updates, XBansConfig.updates.settings(config.config), translations = this)
         platform.metrics(BSTATS)
         val millis = (System.nanoTime() - started) / 1_000_000
         platform.log.info("xBans ${xbans.version} on ${platform.name}: ${platform.threading} threading, text as ${platform.text}, enabled in $millis ms")
     }
+
+    /** The update checker's messages: the lang files in use. This class, not a lambda: one class fewer at startup. */
+    override fun invoke(): co.xenastudios.core.common.i18n.Translations =
+        xbans?.texts?.translations ?: co.xenastudios.core.common.i18n.Translations.of(co.xenastudios.xbans.XBansMessages.catalog, emptyMap())
 
     override fun disable() {
         val platform = platform ?: return

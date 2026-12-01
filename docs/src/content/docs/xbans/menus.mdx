@@ -35,6 +35,10 @@ Chest menus on Paper, Folia, Spigot and CraftBukkit from 1.8.8, Fabric, NeoForge
 
 Open menus close on `/xbans reload` and as the server stops, so nothing picked before a reload is applied after it. A question asked in chat (a typed length, a reason, a name) waits 60 seconds; `cancel` goes back.
 
+## /report and /reports
+
+`/report <player>` without a reason, and `/reports`, are menus too: see [Reports](/xbans/reports/).
+
 ## menus.yml
 
 `plugins/xBans/menus.yml` (beside `config.yml`) sets the presets, the items and the slots. It's written the first time a menu opens, and read again on `/xbans reload`. The words are in `lang/` with every other message, in every language (`menu.*`, and the core's `core.menu.*` for Back, Cancel and the pages). `/punish` itself can be turned off, renamed or given another permission in `config.yml` under `commands.punish`, as every command.

@@ -112,6 +112,29 @@ public class LoginDeniedEvent(
 }
 
 /**
+ * A player is about to report another (`/report`), after the checks (cooldown, open reports on
+ * them) and before it's saved and staff are told. Cancel it to stop it; the reporter is told
+ * another plugin stopped it. Off the server's threads, only when something listens. On Bukkit
+ * it's also `co.xenastudios.xbans.api.bukkit.BukkitReportEvent`.
+ *
+ * @since 2.0.0
+ */
+public class ReportEvent(
+    public val reporter: PlayerRef,
+    public val reporterName: String,
+    public val target: PlayerRef,
+    public val targetName: String,
+    public val reason: String,
+    /** The server it's made on, as `scopes.server-name` calls it. */
+    public val server: String,
+) : CancellableEvent() {
+    public companion object {
+        @JvmField
+        public val TYPE: EventType<ReportEvent> = EventType.of("xbans:report")
+    }
+}
+
+/**
  * Staff are about to be told something: a punishment's announcement, a banned player trying to
  * join, an alt joining, or a plugin's [co.xenastudios.xbans.api.XBansApi.notifyStaff]. [recipients]
  * are the online players who'll hear it; take players out (a vanish plugin hiding who did it), or

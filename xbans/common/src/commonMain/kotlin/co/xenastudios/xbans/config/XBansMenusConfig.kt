@@ -19,7 +19,7 @@ import co.xenastudios.xbans.model.Length
  */
 public object XBansMenusConfig : ConfigSchema(
     1,
-    "xBans' menus: /punish, /history and /alts. Words are in lang/.",
+    "xBans' menus: /punish, /history, /alts, /report and /reports. Words are in lang/.",
     "Docs: https://plugins.xenastudios.co/xbans/menus/",
     "",
     "Items are Minecraft's ids (minecraft:iron_axe). Apply changes with /xbans reload.",
@@ -44,6 +44,10 @@ public object XBansMenusConfig : ConfigSchema(
         public val revokeReasons: ConfigKey<List<String>> = stringList(
             "revoke-reasons", listOf("Appealed", "Served", "A mistake"),
             "The reasons offered when lifting a punishment from /history.",
+        )
+        public val closeNotes: ConfigKey<List<String>> = stringList(
+            "close-notes", listOf("Handled", "Punished", "Not enough proof"),
+            "The notes offered when closing a report from /reports (\"type one\" takes any other).",
         )
     }
 

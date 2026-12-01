@@ -46,6 +46,7 @@ object XBansReference : ManifestSource {
                     EventInfo.of(PardonEvent.TYPE, "A punishment is about to be lifted. Cancel it to keep it in force.", since = "2.0.0"),
                     EventInfo.of(PardonedEvent.TYPE, "A punishment was lifted, here or on another server (1.x's RevokedEvent).", since = "1.0.0"),
                     EventInfo.of(LoginDeniedEvent.TYPE, "A player was turned away as they joined, by a ban or because the bans aren't read yet. Not cancellable.", since = "2.0.0"),
+                    EventInfo.of(co.xenastudios.xbans.api.event.ReportEvent.TYPE, "A player is about to report another (/report), after the checks. Cancel it to stop it.", since = "2.0.0"),
                     EventInfo.of(StaffNotifyEvent.TYPE, "Staff are about to be told something. Change who hears it, or cancel it.", since = "2.0.0"),
                 ),
             ).also { plugin.stop() }

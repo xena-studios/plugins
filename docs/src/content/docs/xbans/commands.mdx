@@ -15,6 +15,7 @@ A player can be named by name or uuid, online or not. A player who has never joi
 - **`/xbans forget <player>`** deletes the IPs and the name xBans keeps for a player, for a data-erasure request. Their punishments stay: see [Privacy](/xbans/privacy/#deleting-a-players-data).
 - **`/xbans debug`** writes a report (versions, settings without passwords, the database, recent errors) to share when asking for help; `/xbans reload` applies the config and lang files.
 - **`/punish [player]`** punishes through a menu: a template, or the type, length and reason, then a confirm that runs exactly what the command would. A player's `/history <player>` and `/alts <player>` open menus too. See [Menus](/xbans/menus/).
+- **`/report <player> [reason]`** (everyone's) tells staff about a player; without a reason, a menu of reasons. **`/reports`** (a menu for players, or `/reports list`, `closed`, `claim <id>`, `close <id> [note]`) is how staff handle them; `/history <player> reports` lists those about a player. See [Reports](/xbans/reports/).
 - **On the proxy**, the commands are xBans' own too, from the proxy's console or players with the permissions on the proxy; its admin command is `/xbansproxy` (`/xbp`), so `/xbans reload` typed in game still reaches the server.
 
 <Reference plugin="xbans" show="commands" />

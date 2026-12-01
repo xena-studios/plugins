@@ -33,7 +33,7 @@ public object Legacy {
             val path = when (key.key.substringBefore('.')) {
                 "screens", "broadcasts" -> key.key
                 // The menus' words are 2.0's own.
-                "info", "proxy", "core", "menu" -> continue
+                "info", "proxy", "core", "menu", "reports" -> continue
                 else -> "messages." + key.key
             }
             add(Moved(path, key, key.english))

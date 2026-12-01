@@ -61,6 +61,13 @@ public fun Backend.forget(player: PlayerRef): Pending<Outcome<Int, DbError>> = d
             is Outcome.Ok -> count += done.value
         }
     }
+    // The reports they made, where there are reports; those about them stay, as their punishments do.
+    if (reports) {
+        when (val done = session.execute(raw("DELETE FROM {p}reports WHERE reporter = ?", text(player.toString())))) {
+            is Outcome.Err -> return@transaction done
+            is Outcome.Ok -> count += done.value
+        }
+    }
     Outcome.Ok(count)
 }
 

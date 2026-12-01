@@ -105,4 +105,18 @@ internal class BukkitBansServer(private val platform: BukkitPlatform) : BansServ
     }
 
     override fun utcOffsetSeconds(epochMillis: Long): Int = zone.rules.getOffset(java.time.Instant.ofEpochMilli(epochMillis)).totalSeconds
+
+    // Through a class of its own, so BukkitMenus isn't loaded to check this class as the server starts.
+    override fun menus(): co.xenastudios.core.common.menu.Menus? = BukkitBansMenus.of(platform)
+
+    override fun canSee(viewer: PlayerRef, target: PlayerRef): Boolean? {
+        val looking = viewer.online(server) ?: return null
+        val seen = target.online(server) ?: return null
+        return looking.canSee(seen)
+    }
+}
+
+/** The platform's chest menus, the first time xBans opens one. */
+internal object BukkitBansMenus {
+    fun of(platform: BukkitPlatform): co.xenastudios.core.common.menu.Menus = platform.menus
 }

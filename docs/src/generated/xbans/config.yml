@@ -140,6 +140,14 @@ commands:
     aliases: []
     permission: "xbans.iphistory"
 
+  # The /punish menu (menus.yml): punish by picking, each step checked as the commands
+  # check it; each punishment still needs its own command's permission. Where there are
+  # no menus (proxies, Minestom, Hytale) it says which command to use.
+  punish:
+    enabled: true
+    aliases: []
+    permission: "xbans.punish"
+
 # How punishing works.
 punishing:
   # The reason when none is given.

@@ -83,10 +83,18 @@ internal class SpongeBansServer(private val platform: SpongePlatform) : BansServ
 
     override fun utcOffsetSeconds(epochMillis: Long): Int = zone.rules.getOffset(java.time.Instant.ofEpochMilli(epochMillis)).totalSeconds
 
+    // Through an object of its own, so the platform's menus class isn't loaded to check this one as the server starts.
+    override fun menus(): co.xenastudios.core.common.menu.Menus? = SpongeBansMenus.of(platform)
+
     companion object {
         val WEIGHTS: IntArray = ((1000 downTo 101 step 50) + (100 downTo 1)).toIntArray()
 
         /** `ServerPlayer.connection()`, whichever type it returns on this API line. */
         private val CONNECTION: Method = ServerPlayer::class.java.getMethod("connection")
     }
+}
+
+/** The platform's chest menus, the first time xBans opens one. */
+internal object SpongeBansMenus {
+    fun of(platform: SpongePlatform): co.xenastudios.core.common.menu.Menus = platform.menus
 }

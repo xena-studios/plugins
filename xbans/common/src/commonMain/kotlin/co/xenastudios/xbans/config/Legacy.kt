@@ -32,7 +32,8 @@ public object Legacy {
             if (key === XBansMessages.importReading || key === XBansMessages.importInUse || key === XBansMessages.importNoDriver) continue
             val path = when (key.key.substringBefore('.')) {
                 "screens", "broadcasts" -> key.key
-                "info", "proxy" -> continue
+                // The menus' words are 2.0's own.
+                "info", "proxy", "core", "menu" -> continue
                 else -> "messages." + key.key
             }
             add(Moved(path, key, key.english))

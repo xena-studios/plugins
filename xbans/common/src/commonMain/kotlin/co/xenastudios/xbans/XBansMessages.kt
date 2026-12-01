@@ -277,6 +277,130 @@ public object XBansMessages : MessageBundle() {
         placeholders = listOf("version", "platform", "count", "storage"),
     )
 
-    /** The core's messages and xBans', in the order `lang/` files hold them. */
+    // ---- the menus' words ----
+
+    // The core's menu words (core.menu.*, the same keys and English as its MenuMessages, which
+    // MenusTest checks) and xBans' (menu.*), a message a line: key | English | comment | its
+    // placeholders | "p" when it's about a punishment. One table read in a loop rather than a
+    // bundle of their own: lang/ carries them, but nothing of the menus loads as the server starts.
+    private const val MENUS: String =
+        "core.menu.back|<highlight>« Back</highlight>|The control that goes back a step.|\n" +
+        "core.menu.cancel|<error>Cancel</error>|The control that closes a menu and drops what was chosen.|\n" +
+        "core.menu.summary|<highlight>So far</highlight>|The icon at the top of a flow's screens, listing what's chosen so far.|\n" +
+        "core.menu.summary.line|<gray><step>:</gray> <choice>|One line of that list: a step's name and what was chosen.|step,choice\n" +
+        "core.menu.summary.none|<gray>Nothing yet.</gray>|That list, before anything is chosen.|\n" +
+        "core.menu.previous|<highlight>« Page <page></highlight>|The control to the page before.|page\n" +
+        "core.menu.next|<highlight>Page <page> »</highlight>|The control to the next page.|page\n" +
+        "core.menu.page-of|<gray>Page <page> of <pages></gray>|Under the page controls.|page,pages\n" +
+        "core.menu.search|<highlight>Search</highlight>|The search control.|\n" +
+        "core.menu.search.hint|<gray>Click, then type in chat.</gray>|Under the search control.|\n" +
+        "core.menu.search.active|<highlight>Search: <query></highlight>|The search control while a search is on.|query\n" +
+        "core.menu.search.clear|<gray>Click to show everything again.</gray>|Under it.|\n" +
+        "core.menu.search.ask|<prefix>Type what to look for in chat.|Sent when the search control is clicked.|\n" +
+        "core.menu.nothing|<gray>Nothing here.</gray>|An empty list.|\n" +
+        "core.menu.no-match|<gray>Nothing matches <query>.</gray>|A search that found nothing.|query\n" +
+        "core.menu.typed|<highlight>Type one</highlight>|The control to type a choice in chat instead of picking one.|\n" +
+        "core.menu.typed.hint|<gray>Click, then type it in chat.</gray>|Under it.|\n" +
+        "core.menu.ask.hint|<gray>Type <highlight><cancel></highlight> to go back. You have <seconds> seconds.</gray>|Sent after every question a menu asks in chat.|cancel,seconds\n" +
+        "core.menu.cancel-word|cancel|The word a player types to stop answering a question in chat. The English word always works too.|\n" +
+        "core.menu.timed-out|<prefix><error>No answer in time, so the menu was closed.</error>|A question in chat not answered in time.|\n" +
+        "core.menu.refused|<prefix><error><reason></error>|Why a choice or the confirm was refused.|reason\n" +
+        "core.menu.confirm|<success>Confirm</success>|The control that applies everything chosen.|\n" +
+        "core.menu.confirm.hint|<gray>Click to apply everything listed.</gray>|Under it.|\n" +
+        "core.menu.confirm.refused|<error>Can't be applied</error>|The confirm control, after the last confirm was refused.|\n" +
+        "core.menu.permanent|Permanent|A duration with no end.|\n" +
+        "core.menu.over-limit|Longer than your limit of <limit>|Why a duration can't be picked.|limit\n" +
+        "core.menu.bad-duration|<input> isn't a length of time, such as 30m, 7d or 1w 2d|A typed duration that can't be read.|input\n" +
+        "core.menu.duration.ask|<prefix>Type how long, such as 30m, 7d or 1w 2d.|Asked when a duration is typed.|\n" +
+        "core.menu.reason.ask|<prefix>Type the reason.|Asked when a reason is typed.|\n" +
+        "core.menu.reason.needed|A reason is needed|A blank reason where one is required.|\n" +
+        "core.menu.name.ask|<prefix>Type the player's name.|Asked when a player's name is typed.|\n" +
+        "core.menu.name.typed|<highlight>Someone else</highlight>|The player picker's control for a player who isn't online.|\n" +
+        "core.menu.name.hint|<gray>Click, then type their name in chat.</gray>|Under it.|\n" +
+        "core.menu.name.unknown|No player called <name> has played here|A typed name nobody has.|name\n" +
+        "core.menu.player.online|<success>Online</success>|Under an online player's head.|\n" +
+        "core.menu.unavailable|<prefix>There are no menus here: use <highlight><command></highlight>.|A menu opened where the platform has none (proxies, Minestom, Hytale).|command\n" +
+        "core.menu.form.back|Go back|On a Bedrock form: the switch that goes back a step.|\n" +
+        "core.menu.form.or-type|Or type one|On a Bedrock form: the text field beside a list, which wins when it isn't empty.|\n" +
+        "menu.punish.title|Punish <player>|/punish's title, once the player is picked.|player\n" +
+        "menu.punish.title-none|Punish|/punish's title before a player is picked.|\n" +
+        "menu.punish.player|Who|/punish's steps, as their screens' titles and their lines on the confirm.|\n" +
+        "menu.punish.what|What for||\n" +
+        "menu.punish.type|Type||\n" +
+        "menu.punish.duration|How long||\n" +
+        "menu.punish.reason|Reason||\n" +
+        "menu.punish.announce|Who's told||\n" +
+        "menu.punish.scope|Where||\n" +
+        "menu.record.offline|<gray>Last seen <date></gray>|Under the player's head: when they were last online.|date\n" +
+        "menu.record.never-seen|<gray>Never seen here</gray>|Under the head of a player xBans has no record of.|\n" +
+        "menu.record.ban|<#FF6B6B>Banned</#FF6B6B> <gray>(<time-left> left):</gray> <white><reason></white>||time-left,reason|p\n" +
+        "menu.record.mute|<#FFB86B>Muted</#FFB86B> <gray>(<time-left> left):</gray> <white><reason></white>|The mute in force on them.|time-left,reason|p\n" +
+        "menu.record.warnings|<gray>Active warnings:</gray> <white><count></white>||count\n" +
+        "menu.record.recent|<gray>Punishments in the last 90 days:</gray> <white><count></white>||count\n" +
+        "menu.history|<highlight>History</highlight>|The button to the player's history, and /history's title.|\n" +
+        "menu.history.hint|<gray>Every punishment, newest first.</gray>|Under it.|\n" +
+        "menu.alts|<highlight>Alts</highlight>|The button to the accounts that share an IP with the player.|\n" +
+        "menu.alts.hint|<gray>Accounts that share an IP.</gray>|Under it.|\n" +
+        "menu.template.gives|<gray>Gives:</gray> <white><what></white>|Under a template: what it gives this player now, the next step of its ladder.|what\n" +
+        "menu.template.count|<gray>Their number <count> for <template></gray>|Under it: which step of the ladder that is.|count,template\n" +
+        "menu.template.reason|<gray>Reason:</gray> <white><reason></white>||reason\n" +
+        "menu.needs|Needs <permission>|Why a choice is greyed out: a permission the staff member doesn't have.|permission\n" +
+        "menu.off|<command> is off on this server|A type whose command is turned off in config.yml.|command\n" +
+        "menu.custom|<highlight>Custom</highlight>|/punish's choice to pick the type, length and reason yourself.|\n" +
+        "menu.custom.hint|<gray>Pick the type, length and reason yourself.</gray>||\n" +
+        "menu.type.ban|Ban|The types of /punish's Custom.|\n" +
+        "menu.type.tempban|Temporary ban||\n" +
+        "menu.type.ipban|IP ban||\n" +
+        "menu.type.mute|Mute||\n" +
+        "menu.type.tempmute|Temporary mute||\n" +
+        "menu.type.ipmute|IP mute||\n" +
+        "menu.type.warn|Warning||\n" +
+        "menu.type.kick|Kick||\n" +
+        "menu.what|<type> <length>|What a template gives: its type and length (\\\"Ban 30d\\\").|type,length\n" +
+        "menu.public|Public|Who's told: everyone.|\n" +
+        "menu.public.hint|<gray>Everyone is told.</gray>||\n" +
+        "menu.silent|Silent|Only staff are told (-s).|\n" +
+        "menu.silent.hint|<gray>Only staff are told.</gray>||\n" +
+        "menu.extra-silent|Console only|Only the console is told (-S).|\n" +
+        "menu.extra-silent.hint|<gray>Nobody is told but the console.</gray>||\n" +
+        "menu.everywhere|Every server|On a network: where it applies.|\n" +
+        "menu.here|This server (<server>)||server\n" +
+        "menu.meanwhile|<player> was punished meanwhile: <type> by <staff>||player,type,staff|p\n" +
+        "menu.template-gone|There's no template <template> any more||template\n" +
+        "menu.history.title|History of <player>|/history's menu.|player\n" +
+        "menu.history.entry|<type> <dark_gray>#<id></dark_gray>||type,id|p\n" +
+        "menu.history.reason|<gray>Reason:</gray> <white><reason></white>||reason|p\n" +
+        "menu.history.by|<gray>By</gray> <white><staff></white> <gray>on</gray> <white><date></white>||staff,date|p\n" +
+        "menu.history.length|<gray>Length:</gray> <white><length></white> <status>||length,status|p\n" +
+        "menu.history.scope|<gray>Where:</gray> <white><scope></white>||scope|p\n" +
+        "menu.history.lift|<highlight>Click to lift it</highlight>|Under a punishment in force the viewer may lift.|\n" +
+        "menu.filter|<highlight>Showing: <what></highlight>|/history's filter, and what it shows now.|what\n" +
+        "menu.filter.hint|<gray>Click for the next filter.</gray>||\n" +
+        "menu.filter.all|everything||\n" +
+        "menu.filter.bans|bans||\n" +
+        "menu.filter.mutes|mutes||\n" +
+        "menu.filter.warnings|warnings||\n" +
+        "menu.filter.kicks|kicks||\n" +
+        "menu.filter.active|in force||\n" +
+        "menu.lift.title|Lift #<id>|Lifting a punishment from /history: its title.|id\n" +
+        "menu.alts.title|Alts of <player>|/alts' menu.|player\n" +
+        "menu.alts.punish|<highlight>Click to punish</highlight>|Under each account, for staff who may use /punish.|"
+
+    init {
+        var at = 0
+        while (at < MENUS.length) {
+            var end = MENUS.indexOf('\n', at)
+            if (end < 0) end = MENUS.length
+            val fields = MENUS.substring(at, end).split('|')
+            at = end + 1
+            val placeholders = if (fields[3].isEmpty()) emptyList() else fields[3].split(',')
+            val optional = ArrayList<String>()
+            if (fields.size > 4) for (name in PUNISHMENT) if (name !in placeholders) optional += name
+            if (fields[2].isEmpty()) message(fields[0], fields[1], placeholders = placeholders, optional = optional)
+            else message(fields[0], fields[1], fields[2], placeholders = placeholders, optional = optional)
+        }
+    }
+
+    /** The core's messages and xBans', the menus' last, in the order `lang/` files hold them. */
     public val catalog: MessageCatalog = MessageCatalog.of(CoreMessages, this)
 }

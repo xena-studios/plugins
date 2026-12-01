@@ -1,0 +1,136 @@
+# xBans' menus: /punish, /history and /alts. Words are in lang/.
+# Docs: https://plugins.xenastudios.co/xbans/menus/
+#
+# Items are Minecraft's ids (minecraft:iron_axe). Apply changes with /xbans reload.
+
+# Managed by the plugin, to carry your settings forward on updates. Don't edit it.
+config-version: 1
+
+# /punish: what its steps offer.
+punish:
+  # The lengths offered for a temporary ban or mute ("type one" takes any other). Those
+  # longer than a staff member's staff-limits are greyed out.
+  durations: ["1h", "1d", "3d", "1w", "30d"]
+  # The reasons offered for a custom punishment ("type one" takes any other).
+  reasons: ["Hacking", "Spamming", "Griefing", "Inappropriate language", "Advertising", "Harassment"]
+  # The reasons offered when lifting a punishment from /history.
+  revoke-reasons: ["Appealed", "Served", "A mistake"]
+
+# The items the menus show.
+items:
+  # A ban.
+  ban: "minecraft:iron_axe"
+  # A temporary ban.
+  tempban: "minecraft:stone_axe"
+  # An IP ban.
+  ipban: "minecraft:diamond_axe"
+  # A mute.
+  mute: "minecraft:string"
+  # A temporary mute.
+  tempmute: "minecraft:feather"
+  # An IP mute.
+  ipmute: "minecraft:lead"
+  # A warning.
+  warn: "minecraft:redstone"
+  # A kick.
+  kick: "minecraft:leather_boots"
+  # /punish's Custom: pick the type, length and reason yourself.
+  custom: "minecraft:anvil"
+  # The button to a player's /history.
+  history: "minecraft:writable_book"
+  # The button to a player's /alts.
+  alts: "minecraft:ender_eye"
+  # Announced to everyone.
+  public: "minecraft:emerald"
+  # Silent: only staff are told (-s).
+  silent: "minecraft:coal"
+  # Only the console is told (-S).
+  extra-silent: "minecraft:obsidian"
+  # On a network: every server.
+  everywhere: "minecraft:map"
+  # On a network: this server only.
+  here: "minecraft:dirt"
+  # /history's filters: the type, and in force only.
+  filter: "minecraft:hopper"
+  # A punishment in /history that's over or lifted.
+  ended: "minecraft:paper"
+  # Each template's item, by its name. A template not listed shows its type's item.
+  templates:
+    hacking: "minecraft:diamond_sword"
+    spam: "minecraft:string"
+    language: "minecraft:redstone"
+
+# /history and /alts.
+lookups:
+  # A player typing /history <player> or /alts <player> with nothing after the name gets
+  # the menu; with a filter or page, or from the console, the chat list as before.
+  open-menus: true
+  # /history's filter button: a slot of the bottom row (45 to 53) no control takes.
+  filter-slot: 51
+
+# How every menu's screens look: six rows, the top and bottom ones for the controls, the four
+# between for the choices. A control's slot is in the top row (0 to 8) or the bottom one
+# (45 to 53); items are Minecraft's ids. Words are in lang/.
+screens:
+
+  # Goes back a step. Not shown on a flow's first screen.
+  back:
+    # Its item.
+    item: "minecraft:arrow"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 0
+
+  # Lists what's chosen so far.
+  summary:
+    # Its item.
+    item: "minecraft:book"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 4
+
+  # Closes the menu, applying nothing.
+  cancel:
+    # Its item.
+    item: "minecraft:barrier"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 8
+
+  # The page before, on a list of more than one page.
+  previous:
+    # Its item.
+    item: "minecraft:arrow"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 45
+
+  # Asks in chat what to look for, and shows only what matches.
+  search:
+    # Its item.
+    item: "minecraft:compass"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 47
+
+  # Asks in chat for a choice that isn't listed (a name, a duration, a reason).
+  typed:
+    # Its item.
+    item: "minecraft:name_tag"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 49
+
+  # On the last screen: applies everything chosen.
+  confirm:
+    # Its item.
+    item: "minecraft:lime_wool"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 49
+
+  # The next page.
+  next:
+    # Its item.
+    item: "minecraft:arrow"
+    # Its slot: 0 to 8 (top row) or 45 to 53 (bottom row).
+    slot: 53
+  # What a choice the player can't pick shows as, greyed out, with why under it.
+  refused: "minecraft:gray_dye"
+  # What fills the top and bottom rows' empty slots; empty for nothing.
+  filler: "minecraft:gray_stained_glass_pane"
+  # What each choice shows as on the confirm screen.
+  chosen: "minecraft:paper"

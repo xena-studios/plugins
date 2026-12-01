@@ -67,6 +67,9 @@ public class Loaded(
 /** xBans' files: on the JVM, `JvmFiles`. [load] reads `config.yml` and `lang/`. */
 public fun interface Files {
     public fun load(): Loaded
+
+    /** `menus.yml`, read the first time a menu opens and after each reload, never at startup; the defaults where there's no file. */
+    public fun menus(): Config = co.xenastudios.xbans.config.XBansMenusConfig.defaults
 }
 
 /** Opens the database a config names (on the JVM, `JvmDatabase`), off the server's threads, or says why it couldn't, in English. */
@@ -397,6 +400,8 @@ public class XBansPlugin(
 
     /** Uses what [Files] read: the commands rebuilt, and another database opened if the config names one. On the global thread. */
     public fun apply(loaded: Loaded): List<String> {
+        // Open menus close: nothing picked before a reload is applied after it.
+        madeMenus?.reloaded()
         config = loaded.config
         texts.translations = loaded.translations
         texts.look(config[XBansConfig.lists.dateFormat], config[XBansConfig.screens.appealLink])
@@ -518,6 +523,18 @@ public class XBansPlugin(
 
     /** What the commands do, made the first time one runs. */
     internal fun actions(): Actions = madeActions ?: locked(this) { madeActions ?: Actions(this).also { madeActions = it } }
+
+    // ---- the menus ----
+
+    @Volatile
+    internal var madeMenus: co.xenastudios.xbans.menu.BansMenus? = null
+
+    /** `/punish`, `/history`'s and `/alts`' menus, made the first time one opens: nothing of them loads at startup. */
+    internal fun menus(): co.xenastudios.xbans.menu.BansMenus =
+        madeMenus ?: locked(this) { madeMenus ?: co.xenastudios.xbans.menu.BansMenus(this).also { madeMenus = it } }
+
+    /** `menus.yml`, for the menus. */
+    internal fun menusFile(): Config = files.menus()
 
     // ---- the API ----
 

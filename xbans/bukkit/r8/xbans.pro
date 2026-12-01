@@ -17,3 +17,9 @@
 -keep,allowobfuscation class co.xenastudios.xbans.store.IpHashingKt { *; }
 -keep,allowobfuscation class co.xenastudios.xbans.TextsDrawingKt { *; }
 -keep,allowobfuscation class co.xenastudios.xbans.store.WritesKt { *; }
+# 2.0's menus, each made with its first use (decisions/2026-11-30-xbans-menus.md): their commands
+# (LateCommands), the menus, their store lookups and their words' lookups.
+-keep,allowobfuscation class co.xenastudios.xbans.LateCommands { *; }
+-keep,allowobfuscation class co.xenastudios.xbans.menu.** { *; }
+-keep,allowobfuscation class co.xenastudios.xbans.XBansMenuMessages { *; }
+-keep,allowobfuscation class co.xenastudios.xbans.store.MenuLookupsKt { *; }

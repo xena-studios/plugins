@@ -43,6 +43,8 @@ public data class Style(
     public val obfuscated: Boolean? = null,
     public val click: ClickEvent? = null,
     public val hover: Component? = null,
+    /** An item shown on hover, as the game shows it in an inventory; it takes the place of [hover] where the platform can show one. */
+    public val item: ItemHover? = null,
 ) {
     /** This style with every part [other] sets taking the place of this one's. */
     public fun merge(other: Style): Style = Style(
@@ -54,6 +56,7 @@ public data class Style(
         obfuscated = other.obfuscated ?: obfuscated,
         click = other.click ?: click,
         hover = other.hover ?: hover,
+        item = other.item ?: item,
     )
 
     /** Whether it sets nothing. */
@@ -100,6 +103,26 @@ public data class TextColor(public val rgb: Int) {
             return TextColor(name.substring(1).toInt(16))
         }
     }
+}
+
+/**
+ * An item a [Component] shows on hover (Minecraft's `show_item`): [id] (`minecraft:diamond_sword`)
+ * and [count], and the platform's own item as [native] (Bukkit's or Sponge's `ItemStack`,
+ * Minecraft's on the mod loaders, Minestom's), a copy that doesn't change, for its name,
+ * enchantments and the rest. Each platform draws it as its own item hover from [native] when
+ * it's one of its items, else from [id] and [count] alone where it can (Adventure, Spigot
+ * 1.16+); where it can't (a server without item hovers, a line from another server), [fallback]
+ * shows as a text hover instead, or nothing if that's `null` too.
+ *
+ * Never from markup: only code makes one, so a player can't write one into chat.
+ */
+public class ItemHover(
+    public val id: String,
+    public val count: Int = 1,
+    public val native: Any? = null,
+    public val fallback: Component? = null,
+) {
+    override fun toString(): String = "ItemHover($id x$count)"
 }
 
 /** What clicking a [Component] does: an [action] with its [value]. */

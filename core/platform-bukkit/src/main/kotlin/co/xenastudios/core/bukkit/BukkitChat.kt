@@ -59,7 +59,7 @@ internal object BukkitChat {
 
     /** Whether a line has a click or a hover, which only components carry. */
     fun interactive(component: Component): Boolean =
-        component.style.click != null || component.style.hover != null || component.children.any(::interactive)
+        component.style.click != null || component.style.hover != null || component.style.item != null || component.children.any(::interactive)
 }
 
 /**

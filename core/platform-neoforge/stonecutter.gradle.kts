@@ -38,6 +38,8 @@ stonecutter parameters {
     }
     // Minecraft 1.21.5 made click and hover events records, one class per action.
     constants["click_records"] = current.parsed >= "1.21.5"
+    // 26.x shows an item on hover from an ItemStackTemplate, not the stack itself.
+    constants["item_templates"] = current.parsed >= "26.1"
     // 1.21.11 renamed ResourceLocation to Identifier, and ResourceKey.location() to identifier().
     constants["identifier"] = current.parsed >= "1.21.11"
     // 1.21.11 replaced operator levels with permission sets on a command source.

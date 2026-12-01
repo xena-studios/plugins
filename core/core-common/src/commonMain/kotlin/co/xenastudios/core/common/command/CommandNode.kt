@@ -91,13 +91,22 @@ public class CommandNode internal constructor(
  * manifest documents.
  */
 public class CommandTree internal constructor(public val roots: List<CommandNode>) {
+    // Made on first use: fields, not lazies, whose lambdas would be classes of their own made as
+    // every plugin starts. Two first uses at once make the same.
+    @kotlin.concurrent.Volatile
+    private var madeNodes: List<CommandNode>? = null
+
+    @kotlin.concurrent.Volatile
+    private var madePermissions: List<Permission>? = null
+
     /** Every node, root by root, depth first. */
-    public val nodes: List<CommandNode> by lazy { roots.flatMap { it.flatten() } }
+    public val nodes: List<CommandNode>
+        get() = madeNodes ?: roots.flatMap { it.flatten() }.also { madeNodes = it }
 
     /** The permissions the tree checks, each once, in the order they're first used. */
-    public val permissions: List<Permission> by lazy {
-        (nodes.mapNotNull { it.permission } + nodes.flatMap { it.hooks }.mapNotNull { it.bypass }).distinct()
-    }
+    public val permissions: List<Permission>
+        get() = madePermissions
+            ?: (nodes.mapNotNull { it.permission } + nodes.flatMap { it.hooks }.mapNotNull { it.bypass }).distinct().also { madePermissions = it }
 
     /** The root answering to [label] (any case), by its name or an alias. */
     public fun root(label: String): CommandNode? {

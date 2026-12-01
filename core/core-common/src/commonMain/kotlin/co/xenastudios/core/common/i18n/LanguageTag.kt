@@ -1,7 +1,9 @@
 package co.xenastudios.core.common.i18n
 
 import co.xenastudios.core.common.Outcome
+import co.xenastudios.core.common.config.ConfigContext
 import co.xenastudios.core.common.config.ConfigType
+import co.xenastudios.core.common.config.YamlNode
 
 /**
  * A language as a file and a config name it: `en`, `de`, `pt-BR`, `zh-CN`. Read from what a
@@ -78,9 +80,7 @@ public class LanguageTag private constructor(
         private fun Char.isAsciiLetter() = this in 'a'..'z' || this in 'A'..'Z'
 
         /** A config setting holding a tag (`default-language: en`). */
-        public val TYPE: ConfigType<LanguageTag> = ConfigType.scalar("language", { it.toString() }) { raw ->
-            parse(raw.trim())?.let { Outcome.Ok(it) } ?: Outcome.Err("isn't a language tag, such as en, de or pt-BR")
-        }
+        public val TYPE: ConfigType<LanguageTag> = LanguageType(choice = false)
     }
 }
 
@@ -101,13 +101,35 @@ public sealed class LanguageChoice {
 
     public companion object {
         /** A config setting holding `auto` or a tag (`language: auto`, `language: de`). */
-        public val TYPE: ConfigType<LanguageChoice> = ConfigType.scalar("language", { it.toString() }) { raw ->
-            val text = raw.trim()
-            if (text.equals("auto", ignoreCase = true)) {
-                Outcome.Ok(Auto)
-            } else {
-                LanguageTag.parse(text)?.let { Outcome.Ok(Fixed(it)) } ?: Outcome.Err("should be auto or a language tag, such as de or pt-BR")
-            }
+        public val TYPE: ConfigType<LanguageChoice> = LanguageType(choice = true)
+    }
+}
+
+/**
+ * The language settings' types, [LanguageTag.TYPE] and [LanguageChoice.TYPE]: one class for
+ * both, not two lambdas each (each a class of its own, made as every plugin reads its config:
+ * decisions/2026-11-25-a-lighter-core.md). Written as their text.
+ */
+private class LanguageType<T : Any>(private val choice: Boolean) : ConfigType<T>() {
+    override val name: String get() = "language"
+
+    @Suppress("UNCHECKED_CAST")
+    override fun decode(node: YamlNode, context: ConfigContext): Outcome<T, String> = when (node) {
+        is YamlNode.Scalar -> (if (choice) readChoice(node.content) else readTag(node.content)) as Outcome<T, String>
+        else -> Outcome.Err(ConfigType.SINGLE)
+    }
+
+    override fun encode(value: T): YamlNode = YamlNode.Scalar(value.toString())
+
+    private fun readTag(raw: String): Outcome<LanguageTag, String> =
+        LanguageTag.parse(raw.trim())?.let { Outcome.Ok(it) } ?: Outcome.Err("isn't a language tag, such as en, de or pt-BR")
+
+    private fun readChoice(raw: String): Outcome<LanguageChoice, String> {
+        val text = raw.trim()
+        return if (text.equals("auto", ignoreCase = true)) {
+            Outcome.Ok(LanguageChoice.Auto)
+        } else {
+            LanguageTag.parse(text)?.let { Outcome.Ok(LanguageChoice.Fixed(it)) } ?: Outcome.Err("should be auto or a language tag, such as de or pt-BR")
         }
     }
 }

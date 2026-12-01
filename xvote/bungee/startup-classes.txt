@@ -159,6 +159,7 @@ co.xenastudios.xvote.core.api.event.Event
 co.xenastudios.xvote.core.common.family.Family
 co.xenastudios.xvote.core.common.config.YamlReader
 co.xenastudios.xvote.core.common.config.ConfigGroup
+co.xenastudios.xvote.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xvote.core.common.config.ConfigSchema
 co.xenastudios.xvote.core.common.family.FamilyConfig
 co.xenastudios.xvote.core.common.platform.StoragePath
@@ -219,6 +220,7 @@ co.xenastudios.xvote.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xvote.core.common.config.ConfigType$Builtin
 co.xenastudios.xvote.core.common.time.DurationError$Kind
 co.xenastudios.xvote.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xvote.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -264,7 +266,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xvote.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xvote.core.common.family.StyleType
 kotlin.jvm.KotlinReflectionNotSupportedError
 kotlin.reflect.KDeclarationContainer
 kotlin.jvm.internal.CallableReference$NoReceiver
@@ -299,6 +301,7 @@ co.xenastudios.xvote.config.XVoteConfig$Counting
 co.xenastudios.xvote.config.XVoteConfig$WeekDay
 kotlin.collections.AbstractList$IteratorImpl
 co.xenastudios.xvote.core.common.family.StorageSection
+co.xenastudios.xvote.core.common.family.SettingCheck
 co.xenastudios.xvote.core.common.db.Sql
 co.xenastudios.xvote.core.common.db.Sql$Companion
 co.xenastudios.xvote.core.common.family.StorageType
@@ -399,7 +402,7 @@ kotlin.time.DurationUnitKt__DurationUnitKt
 kotlin.time.DurationUnitKt
 co.xenastudios.xvote.core.common.command.Confirmation
 co.xenastudios.xvote.core.common.command.CommandTree
-co.xenastudios.xvote.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xvote.core.common.command.Feedback
 co.xenastudios.xvote.Collect
 co.xenastudios.xvote.Rewards$Companion
 co.xenastudios.xvote.Rewards$SiteEntry
@@ -646,6 +649,7 @@ co.xenastudios.xvote.core.common.db.Migration
 co.xenastudios.xvote.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xvote.core.common.db.Migrations
+co.xenastudios.xvote.core.common.db.MigrationStep
 co.xenastudios.xvote.core.common.db.Where
 co.xenastudios.xvote.core.common.db.Row
 kotlin.collections.IntIterator

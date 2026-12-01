@@ -65,11 +65,11 @@ public abstract class ConfigGroup internal constructor() {
 
     /** A whole number from [min] to [max]. */
     protected fun int(name: String, default: Int, vararg comment: String, min: Int = Int.MIN_VALUE, max: Int = Int.MAX_VALUE): ConfigKey<Int> =
-        ranged(name, ConfigType.INT, default, comment, min.toDouble(), max.toDouble(), Int.MIN_VALUE.toDouble(), Int.MAX_VALUE.toDouble()) { it.toDouble() }
+        ranged(name, ConfigType.INT, default, comment, min.toDouble(), max.toDouble(), Int.MIN_VALUE.toDouble(), Int.MAX_VALUE.toDouble())
 
     /** A whole number from [min] to [max]. */
     protected fun long(name: String, default: Long, vararg comment: String, min: Long = Long.MIN_VALUE, max: Long = Long.MAX_VALUE): ConfigKey<Long> =
-        ranged(name, ConfigType.LONG, default, comment, min.toDouble(), max.toDouble(), Long.MIN_VALUE.toDouble(), Long.MAX_VALUE.toDouble()) { it.toDouble() }
+        ranged(name, ConfigType.LONG, default, comment, min.toDouble(), max.toDouble(), Long.MIN_VALUE.toDouble(), Long.MAX_VALUE.toDouble())
 
     /** A number from [min] to [max]. */
     protected fun double(
@@ -78,7 +78,7 @@ public abstract class ConfigGroup internal constructor() {
         vararg comment: String,
         min: Double = Double.NEGATIVE_INFINITY,
         max: Double = Double.POSITIVE_INFINITY,
-    ): ConfigKey<Double> = ranged(name, ConfigType.DOUBLE, default, comment, min, max, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY) { it }
+    ): ConfigKey<Double> = ranged(name, ConfigType.DOUBLE, default, comment, min, max, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)
 
     /** `true` or `false`. */
     protected fun boolean(name: String, default: Boolean, vararg comment: String): ConfigKey<Boolean> =
@@ -93,14 +93,7 @@ public abstract class ConfigGroup internal constructor() {
         max: Duration = Duration.INFINITE,
         formerDefaults: List<Duration> = emptyList(),
     ): ConfigKey<Duration> {
-        val check: (Duration) -> String? = {
-            when {
-                it < min -> "must be at least ${co.xenastudios.core.common.time.Durations.write(min)}"
-                it > max -> "must be at most ${co.xenastudios.core.common.time.Durations.write(max)}"
-                else -> null
-            }
-        }
-        return key(name, ConfigType.DURATION, default, *comment, formerDefaults = formerDefaults, check = check)
+        return key(name, ConfigType.DURATION, default, *comment, formerDefaults = formerDefaults, check = Bounds(durationMin = min, durationMax = max))
     }
 
     /** One of an enum's [values] (`Storage.entries`), written in lower case with `-` for `_`. */
@@ -115,6 +108,7 @@ public abstract class ConfigGroup internal constructor() {
     protected fun stringList(name: String, default: List<String>, vararg comment: String): ConfigKey<List<String>> =
         list(name, ConfigType.STRING, default, *comment)
 
+    // A number of a type that's a Number (Int, Long, Double), so it's compared as a Double.
     private fun <T : Any> ranged(
         name: String,
         type: ConfigType<T>,
@@ -124,7 +118,6 @@ public abstract class ConfigGroup internal constructor() {
         max: Double,
         lowest: Double,
         highest: Double,
-        toDouble: (T) -> Double,
     ): ConfigKey<T> {
         require(min <= max) { "${childPath(name)}: min $min is above max $max" }
         val hasMin = min > lowest
@@ -134,10 +127,35 @@ public abstract class ConfigGroup internal constructor() {
             hasMin -> "must be at least ${ConfigType.number(min)}"
             else -> "must be at most ${ConfigType.number(max)}"
         }
-        val check: ((T) -> String?)? = if (!hasMin && !hasMax) null else { value -> toDouble(value).let { if (it < min || it > max) bounds else null } }
+        val check: ((T) -> String?)? = if (!hasMin && !hasMax) null else Bounds(min, max, bounds)
         return register(
             ConfigKey(childPath(name), name, type, default, comment.lines(), emptyList(), check, min.takeIf { hasMin }, max.takeIf { hasMax }),
         )
+    }
+
+    /**
+     * A number's or a duration's range, as a setting's check: one class for every ranged setting,
+     * not a lambda for each kind and each conversion (each a class of its own, made as every
+     * plugin reads its config: decisions/2026-11-25-a-lighter-core.md).
+     */
+    private class Bounds<T>(
+        private val min: Double = 0.0,
+        private val max: Double = 0.0,
+        private val bounds: String? = null,
+        private val durationMin: Duration? = null,
+        private val durationMax: Duration? = null,
+    ) : (T) -> String? {
+        override fun invoke(value: T): String? {
+            if (value is Duration) {
+                return when {
+                    value < durationMin!! -> "must be at least ${co.xenastudios.core.common.time.Durations.write(durationMin)}"
+                    value > durationMax!! -> "must be at most ${co.xenastudios.core.common.time.Durations.write(durationMax)}"
+                    else -> null
+                }
+            }
+            val number = (value as Number).toDouble()
+            return if (number < min || number > max) bounds else null
+        }
     }
 
     internal companion object {
@@ -251,11 +269,21 @@ public abstract class ConfigSchema(public val version: Int = 1, vararg header: S
     internal fun migration(from: Int): MigrationScope.() -> Unit =
         steps[from] ?: throw IllegalStateException("${this::class.simpleName}: no migration from config version $from")
 
+    // Made on first use (every key is declared by then): fields, not lazies, whose lambdas would
+    // be classes of their own made as every plugin starts. Two first reads at once make the same.
+    @kotlin.concurrent.Volatile
+    private var madeKeys: List<ConfigKey<*>>? = null
+
+    @kotlin.concurrent.Volatile
+    private var madeDefaults: Config? = null
+
     /** Every setting, depth first, in file order. */
-    public val keys: List<ConfigKey<*>> by lazy { flatten(this) }
+    public val keys: List<ConfigKey<*>>
+        get() = madeKeys ?: flatten(this).also { madeKeys = it }
 
     /** The defaults, as a [Config]. */
-    public val defaults: Config by lazy { Config(this, keys.associateWith { it.default }) }
+    public val defaults: Config
+        get() = madeDefaults ?: Config(this, keys.associateWith { it.default }).also { madeDefaults = it }
 
     /** The schema as data, for the docs' generated config page. */
     public fun describe(): ConfigDescription = ConfigDescription.of(this)

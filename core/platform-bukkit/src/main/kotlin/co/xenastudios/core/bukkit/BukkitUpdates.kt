@@ -11,6 +11,7 @@ import co.xenastudios.core.common.update.UpdateNotices
 import co.xenastudios.core.common.update.UpdateSettings
 import co.xenastudios.core.common.update.ModrinthReleases
 import co.xenastudios.core.jvm.update.JvmHttp
+import org.bukkit.event.Event
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
@@ -38,35 +39,49 @@ internal object BukkitUpdates {
         loader: String,
     ): Pair<UpdateChecker, AutoCloseable> {
         val plugin = platform.plugin
-        val server = plugin.server
         val current = plugin.description.version
-        val notices = object : UpdateNotices {
-            override fun send(viewer: PlayerRef?, message: MessageKey, placeholders: Map<String, Placeholder>) {
-                val target = if (viewer == null) server.consoleSender else viewer.online(server) ?: return
-                val messages = translations()
-                val language = messages.languageFor(viewer?.let(platform::locale))
-                messages.render(message, language, placeholders)?.let { platform.text.send(target, it) }
-            }
-
-            override fun mayKnow(player: PlayerRef): Boolean = player.online(server)?.hasPermission(permission) == true
-        }
+        val notices = Notices(platform, permission, translations)
         val source = ModrinthReleases(project, loader, platform.server.version.toString(), current, JvmHttp())
         val checker = UpdateChecker(platform, plugin.name, current, source, notices)
-        val listener = joins(plugin, checker)
+        notices.checker = checker
+        // Told as they join, on their own thread (Folia's region, Bukkit's main), after the join message.
+        plugin.server.pluginManager.registerEvent(PlayerJoinEvent::class.java, notices, EventPriority.MONITOR, notices, plugin)
         checker.apply(settings)
-        return checker to AutoCloseable {
-            HandlerList.unregisterAll(listener)
-            checker.close()
-        }
+        return checker to notices
     }
 
-    // Told as they join, on their own thread (Folia's region, Bukkit's main), after the join message.
-    private fun joins(plugin: Plugin, checker: UpdateChecker): Listener {
-        val listener = object : Listener {}
-        plugin.server.pluginManager.registerEvent(PlayerJoinEvent::class.java, listener, EventPriority.MONITOR, EventExecutor { _, event ->
-            if (event is PlayerJoinEvent) checker.joined(event.player.uniqueId.toPlayerRef())
-        }, plugin)
-        return listener
+    /**
+     * The checker's notices, its join listener and executor, and what stops it, as one class
+     * rather than an object or lambda each (each a class of its own made as every plugin starts:
+     * decisions/2026-11-25-a-lighter-core.md).
+     */
+    private class Notices(
+        private val platform: BukkitPlatform,
+        private val permission: String,
+        private val translations: () -> Translations,
+    ) : UpdateNotices, Listener, EventExecutor, AutoCloseable {
+        private val server = platform.plugin.server
+
+        @Volatile
+        var checker: UpdateChecker? = null
+
+        override fun send(viewer: PlayerRef?, message: MessageKey, placeholders: Map<String, Placeholder>) {
+            val target = if (viewer == null) server.consoleSender else viewer.online(server) ?: return
+            val messages = translations()
+            val language = messages.languageFor(viewer?.let(platform::locale))
+            messages.render(message, language, placeholders)?.let { platform.text.send(target, it) }
+        }
+
+        override fun mayKnow(player: PlayerRef): Boolean = player.online(server)?.hasPermission(permission) == true
+
+        override fun execute(listener: Listener, event: Event) {
+            if (event is PlayerJoinEvent) checker?.joined(event.player.uniqueId.toPlayerRef())
+        }
+
+        override fun close() {
+            HandlerList.unregisterAll(this as Listener)
+            checker?.close()
+        }
     }
 
     /**

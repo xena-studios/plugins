@@ -120,8 +120,9 @@ public interface Database {
 public fun Database.write(vararg statements: Statement): Pending<Outcome<Unit, DbError>> = write(statements.toList())
 
 /** Brings the plugin's tables up to date with [migrations], on the writer. See [Migrations]. */
+@Suppress("UNCHECKED_CAST")
 public fun Database.migrate(migrations: List<Migration>): Pending<Outcome<Int, DbError>> =
-    session { Migrations.run(it, sql, migrations) }
+    session(MigrationStep(sql, migrations) as (SqlSession) -> Outcome<Int, DbError>)
 
 /**
  * Where a plugin keeps its data, as its `storage` config section says

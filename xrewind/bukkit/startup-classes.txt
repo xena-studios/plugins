@@ -102,11 +102,12 @@ co.xenastudios.xrewind.core.bukkit.BukkitPlatform
 co.xenastudios.xrewind.core.common.scheduler.Scheduler
 co.xenastudios.xrewind.core.common.text.TextRenderer
 co.xenastudios.xrewind.core.bukkit.ClientLocales
-co.xenastudios.xrewind.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xrewind.core.bukkit.ClientLocales$Modern
 co.xenastudios.xrewind.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xrewind.core.bukkit.BukkitServer$Companion
+co.xenastudios.xrewind.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xrewind.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -154,7 +155,6 @@ co.xenastudios.xrewind.core.common.text.TextColor
 kotlin.TuplesKt
 co.xenastudios.xrewind.core.common.i18n.Delivery
 co.xenastudios.xrewind.core.bukkit.modern.ModernLocales
-co.xenastudios.xrewind.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xrewind.core.bukkit.BukkitPlayers
 co.xenastudios.xrewind.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xrewind.core.bukkit.BukkitCommands
@@ -168,6 +168,7 @@ co.xenastudios.xrewind.core.common.permission.PermissionDefault
 co.xenastudios.xrewind.core.bukkit.BukkitEvents
 co.xenastudios.xrewind.core.common.family.Family
 co.xenastudios.xrewind.core.common.config.ConfigGroup
+co.xenastudios.xrewind.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xrewind.core.common.config.ConfigSchema
 co.xenastudios.xrewind.core.common.family.FamilyConfig
 co.xenastudios.xrewind.core.common.family.StorageType
@@ -197,7 +198,7 @@ co.xenastudios.xrewind.core.common.db.Table
 co.xenastudios.xrewind.core.common.family.PlayerStore
 co.xenastudios.xrewind.core.common.family.PlayerStore$InFile
 co.xenastudios.xrewind.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xrewind.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xrewind.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xrewind.RewindServer
 co.xenastudios.xrewind.bukkit.BukkitRewindServer
@@ -209,6 +210,7 @@ co.xenastudios.xrewind.core.common.config.ConfigType
 co.xenastudios.xrewind.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xrewind.core.common.config.ConfigType$Builtin
 co.xenastudios.xrewind.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xrewind.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -253,7 +255,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xrewind.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xrewind.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xrewind.core.common.text.Theme
 co.xenastudios.xrewind.core.common.text.Style
@@ -273,6 +275,7 @@ co.xenastudios.xrewind.core.common.text.Node$Styled
 kotlin.collections.EmptyMap
 co.xenastudios.xrewind.core.common.text.MarkupTag$Inserting
 co.xenastudios.xrewind.core.common.family.StorageSection
+co.xenastudios.xrewind.core.common.family.SettingCheck
 co.xenastudios.xrewind.core.common.db.Sql
 co.xenastudios.xrewind.core.common.db.Migrations$Meta
 co.xenastudios.xrewind.core.common.db.Sql$Companion
@@ -301,7 +304,7 @@ co.xenastudios.xrewind.core.common.admin.RecentErrors
 co.xenastudios.xrewind.Texts
 co.xenastudios.xrewind.core.common.admin.AdminText
 co.xenastudios.xrewind.core.common.i18n.MessageKey
-co.xenastudios.xrewind.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xrewind.core.common.command.Feedback
 co.xenastudios.xrewind.core.common.event.SimpleEventBus
 co.xenastudios.xrewind.core.api.event.EventPriority
 co.xenastudios.xrewind.core.api.event.Subscription
@@ -566,7 +569,7 @@ co.xenastudios.xrewind.core.common.scheduler.SchedulerKt
 co.xenastudios.xrewind.core.bukkit.BukkitUpdates
 co.xenastudios.xrewind.core.jvm.db.JdbcDatabase$Job
 co.xenastudios.xrewind.core.common.platform.StorageKt
-co.xenastudios.xrewind.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xrewind.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xrewind.core.jvm.db.JdbcDatabase$Work
 co.xenastudios.xrewind.core.common.update.ModrinthReleases
 co.xenastudios.xrewind.core.common.db.SqlSession
@@ -574,7 +577,6 @@ co.xenastudios.xrewind.core.jvm.update.JvmHttp
 co.xenastudios.xrewind.core.common.db.DbError
 co.xenastudios.xrewind.core.common.update.UpdateChecker
 co.xenastudios.xrewind.core.common.db.DbError$Kind
-co.xenastudios.xrewind.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xrewind.core.jvm.db.JdbcDatabase$Companion
 co.xenastudios.xrewind.core.common.db.Dialect
 co.xenastudios.xrewind.core.common.db.Dialect$Sqlite
@@ -651,6 +653,7 @@ co.xenastudios.xrewind.core.common.db.Migration
 co.xenastudios.xrewind.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xrewind.core.common.db.Migrations
+co.xenastudios.xrewind.core.common.db.MigrationStep
 co.xenastudios.xrewind.core.common.db.Where
 co.xenastudios.xrewind.core.common.db.Row
 kotlin.collections.IntIterator

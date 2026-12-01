@@ -60,12 +60,18 @@ public class AsyncExecutor(name: String, private val log: Log) {
         @Volatile
         private var waiting: Future<*>? = null
 
+        // Whether the next run is the timer's, which only hands the task to the pool: the task
+        // is its own timer Runnable too, not a lambda, so one class fewer as every plugin starts.
+        @Volatile
+        private var onTimer = false
+
         override val isCancelled: Boolean get() = cancelled
 
         fun schedule(delay: Duration) {
             try {
                 waiting = if (delay.isPositive()) {
-                    timer.schedule(Runnable { start() }, delay.inWholeNanoseconds, TimeUnit.NANOSECONDS)
+                    onTimer = true
+                    timer.schedule(this, delay.inWholeNanoseconds, TimeUnit.NANOSECONDS)
                 } else {
                     pool.submit(this)
                 }
@@ -84,6 +90,11 @@ public class AsyncExecutor(name: String, private val log: Log) {
         }
 
         override fun run() {
+            if (onTimer) {
+                onTimer = false
+                start()
+                return
+            }
             if (cancelled) return
             try {
                 action(this)

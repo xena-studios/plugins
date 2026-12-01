@@ -103,11 +103,12 @@ co.xenastudios.zchat.core.bukkit.BukkitPlatform
 co.xenastudios.zchat.core.common.scheduler.Scheduler
 co.xenastudios.zchat.core.common.text.TextRenderer
 co.xenastudios.zchat.core.bukkit.ClientLocales
-co.xenastudios.zchat.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.zchat.core.bukkit.ClientLocales$Modern
 co.xenastudios.zchat.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.zchat.core.bukkit.BukkitServer$Companion
+co.xenastudios.zchat.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.zchat.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -156,7 +157,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.zchat.core.common.i18n.Delivery
 co.xenastudios.zchat.core.bukkit.modern.ModernLocales
-co.xenastudios.zchat.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.zchat.core.bukkit.BukkitPlayers
 co.xenastudios.zchat.core.bukkit.BukkitCommands$Companion
 co.xenastudios.zchat.core.common.command.CommandRegistrar
@@ -174,6 +174,7 @@ co.xenastudios.zchat.core.bukkit.BukkitEvents
 co.xenastudios.zchat.core.common.family.Family
 co.xenastudios.zchat.core.common.config.YamlReader
 co.xenastudios.zchat.core.common.config.ConfigGroup
+co.xenastudios.zchat.core.common.config.ConfigGroup$Bounds
 co.xenastudios.zchat.core.common.config.ConfigSchema
 co.xenastudios.zchat.core.common.family.FamilyConfig
 co.xenastudios.zchat.core.common.platform.StoragePath
@@ -201,7 +202,7 @@ co.xenastudios.zchat.core.common.db.Table
 co.xenastudios.zchat.core.common.family.PlayerStore
 co.xenastudios.zchat.core.common.family.PlayerStore$InFile
 co.xenastudios.zchat.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.zchat.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.zchat.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.zchat.bukkit.BukkitChatServer
 co.xenastudios.zchat.JvmFiles
@@ -212,6 +213,7 @@ co.xenastudios.zchat.core.common.config.ConfigType
 co.xenastudios.zchat.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.zchat.core.common.config.ConfigType$Builtin
 co.xenastudios.zchat.core.common.i18n.LanguageTag$Companion
+co.xenastudios.zchat.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -255,7 +257,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.zchat.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.zchat.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.zchat.core.common.text.Theme
 co.xenastudios.zchat.core.common.text.Style
@@ -325,7 +327,7 @@ co.xenastudios.zchat.Texts
 co.xenastudios.zchat.core.common.i18n.Translations
 co.xenastudios.zchat.core.common.admin.AdminText
 co.xenastudios.zchat.core.common.i18n.MessageKey
-co.xenastudios.zchat.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.zchat.core.common.command.Feedback
 co.xenastudios.zchat.core.common.event.SimpleEventBus
 co.xenastudios.zchat.core.api.event.Subscription
 co.xenastudios.zchat.ChatState
@@ -549,11 +551,10 @@ co.xenastudios.zchat.core.common.i18n.Formats
 co.xenastudios.zchat.core.common.i18n.Formats$Companion
 co.xenastudios.zchat.core.common.update.UpdateSettings
 co.xenastudios.zchat.core.bukkit.BukkitUpdates
-co.xenastudios.zchat.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.zchat.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.zchat.core.common.update.ModrinthReleases
 co.xenastudios.zchat.core.jvm.update.JvmHttp
 co.xenastudios.zchat.core.common.update.UpdateChecker
-co.xenastudios.zchat.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.zchat.core.jvm.scheduler.AsyncExecutor$AsyncTask
 co.xenastudios.zchat.core.common.update.ModrinthReleases$Companion
 co.xenastudios.zchat.core.bukkit.BukkitUpdates$Metrics

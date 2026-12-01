@@ -479,9 +479,19 @@ public class PlayerCache(
 
         // On first use, by a save or the database: a cache is made as a plugin enables, on the
         // server's thread, and the table's columns are a good part of its classes' first start.
-        private val COLUMNS by lazy { Players.columns.map { it.name } }
+        // Fields, not lazies, whose lambdas would be classes of their own made as every plugin
+        // starts; made twice by two first uses at once, the same.
+        @Volatile
+        private var madeColumns: List<String>? = null
 
-        private val MIGRATIONS by lazy { listOf(Migration(1, "the family's player cache") { it.createTable(Players) }) }
+        @Volatile
+        private var madeMigrations: List<Migration>? = null
+
+        private val COLUMNS: List<String>
+            get() = madeColumns ?: Players.columns.map { it.name }.also { madeColumns = it }
+
+        private val MIGRATIONS: List<Migration>
+            get() = madeMigrations ?: listOf(Migration(1, "the family's player cache") { it.createTable(Players) }).also { madeMigrations = it }
 
         private val tokenLock = Any()
         private var tokens = 0

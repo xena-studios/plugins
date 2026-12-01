@@ -28,6 +28,7 @@ co.xenastudios.xsample.core.loader.Startup$1
 co.xenastudios.xsample.core.loader.PluginEntry
 co.xenastudios.xsample.bukkit.XSampleBukkit
 co.xenastudios.xsample.core.common.config.ConfigGroup
+co.xenastudios.xsample.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xsample.core.common.config.ConfigSchema
 co.xenastudios.xsample.core.common.family.FamilyConfig
 co.xenastudios.xsample.core.common.permission.PermissionSet
@@ -188,6 +189,7 @@ co.xenastudios.xsample.core.common.i18n.Language
 co.xenastudios.xsample.core.common.i18n.Formats$Plural
 co.xenastudios.xsample.core.common.i18n.Formats$Companion
 co.xenastudios.xsample.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xsample.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -208,11 +210,12 @@ co.xenastudios.xsample.core.bukkit.BukkitPlatform
 co.xenastudios.xsample.core.common.scheduler.Scheduler
 co.xenastudios.xsample.core.common.text.TextRenderer
 co.xenastudios.xsample.core.bukkit.ClientLocales
-co.xenastudios.xsample.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xsample.core.bukkit.ClientLocales$Modern
 co.xenastudios.xsample.core.bukkit.ClientLocales$Spigot
 co.xenastudios.xsample.core.bukkit.ClientLocales$None
 co.xenastudios.xsample.core.bukkit.BukkitServer
 co.xenastudios.xsample.core.bukkit.BukkitServer$Companion
+co.xenastudios.xsample.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xsample.core.bukkit.BukkitServer$Flavor
 co.xenastudios.xsample.core.bukkit.GameVersion
 co.xenastudios.xsample.core.bukkit.GameVersion$Companion
@@ -251,7 +254,6 @@ co.xenastudios.xsample.core.common.i18n.Delivery
 co.xenastudios.xsample.core.api.PlayerRef
 co.xenastudios.xsample.core.bukkit.modern.ModernLocales
 co.xenastudios.xsample.core.common.scheduler.Where$On
-co.xenastudios.xsample.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xsample.core.bukkit.BukkitPlayers
 co.xenastudios.xsample.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xsample.core.bukkit.BukkitCommands
@@ -294,7 +296,7 @@ co.xenastudios.xsample.core.common.db.CorruptValueException
 co.xenastudios.xsample.core.common.family.PlayerStore
 co.xenastudios.xsample.core.common.family.PlayerStore$InFile
 co.xenastudios.xsample.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xsample.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xsample.core.bukkit.BukkitFamily$Recorder
 co.xenastudios.xsample.core.sample.XSample
 co.xenastudios.xsample.core.common.module.Module
 co.xenastudios.xsample.core.common.command.ArgumentType
@@ -330,7 +332,7 @@ co.xenastudios.xsample.core.common.family.Shareable$Companion
 co.xenastudios.xsample.core.common.config.ConfigKey
 co.xenastudios.xsample.core.common.family.ThemeSection
 co.xenastudios.xsample.core.common.family.ThemeSection$Companion
-co.xenastudios.xsample.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xsample.core.common.family.StyleType
 co.xenastudios.xsample.core.sample.SampleConfig$Interest
 co.xenastudios.xsample.core.sample.SampleConfig$Chat
 co.xenastudios.xsample.core.common.update.UpdatesSection
@@ -419,7 +421,7 @@ co.xenastudios.xsample.core.jvm.scheduler.AsyncExecutor$AsyncTask
 co.xenastudios.xsample.core.common.update.UpdateSettings
 co.xenastudios.xsample.core.common.platform.StorageKt
 co.xenastudios.xsample.core.bukkit.BukkitUpdates
-co.xenastudios.xsample.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xsample.core.bukkit.BukkitUpdates$Notices
 kotlin.text.Charsets
 co.xenastudios.xsample.core.common.update.ModrinthReleases
 co.xenastudios.xsample.core.common.family.DatabaseSection
@@ -427,7 +429,6 @@ co.xenastudios.xsample.core.jvm.update.JvmHttp
 co.xenastudios.xsample.core.common.family.StorageType
 co.xenastudios.xsample.core.common.family.MySqlSection
 co.xenastudios.xsample.core.common.update.UpdateChecker
-co.xenastudios.xsample.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xsample.core.common.family.PoolSection
 co.xenastudios.xsample.core.common.family.FamilyConfig$Players
 co.xenastudios.xsample.core.common.config.Configs

@@ -68,10 +68,9 @@ public class BukkitServer internal constructor(
         @JvmStatic
         public fun detect(server: Server): BukkitServer {
             val loader = server.javaClass.classLoader
-            val find = { name: String -> load(name, loader) }
-            val audience = find(AUDIENCE)
+            val audience = load(AUDIENCE, loader)
             return detect(
-                exists = { find(it) != null },
+                exists = ServerClasses(loader),
                 bukkitVersion = server.bukkitVersion,
                 name = server.name,
                 adventure = audience != null && audience.isAssignableFrom(CommandSender::class.java),
@@ -95,6 +94,11 @@ public class BukkitServer internal constructor(
                 bungeeChat = exists(BUNGEE_CHAT) && exists(PLAYER_SPIGOT),
                 localeApi = exists(LOCALE_EVENT),
             )
+        }
+
+        // Whether the server has a class: a class, not two lambdas, as every plugin starts.
+        private class ServerClasses(private val loader: ClassLoader?) : (String) -> Boolean {
+            override fun invoke(name: String): Boolean = load(name, loader) != null
         }
 
         private fun load(name: String, loader: ClassLoader?): Class<*>? = try {

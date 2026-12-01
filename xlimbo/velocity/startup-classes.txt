@@ -155,6 +155,7 @@ co.xenastudios.xlimbo.core.velocity.VelocityListeners
 co.xenastudios.xlimbo.core.common.family.Family
 co.xenastudios.xlimbo.core.common.config.YamlReader
 co.xenastudios.xlimbo.core.common.config.ConfigGroup
+co.xenastudios.xlimbo.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xlimbo.core.common.config.ConfigSchema
 co.xenastudios.xlimbo.core.common.family.FamilyConfig
 co.xenastudios.xlimbo.core.common.platform.StoragePath
@@ -203,6 +204,7 @@ co.xenastudios.xlimbo.core.common.config.ConfigType
 co.xenastudios.xlimbo.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xlimbo.core.common.config.ConfigType$Builtin
 co.xenastudios.xlimbo.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xlimbo.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -241,7 +243,7 @@ co.xenastudios.xlimbo.core.common.family.Shareable$Companion
 co.xenastudios.xlimbo.core.common.config.ConfigKey
 co.xenastudios.xlimbo.core.common.family.ThemeSection
 co.xenastudios.xlimbo.core.common.family.ThemeSection$Companion
-co.xenastudios.xlimbo.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xlimbo.core.common.family.StyleType
 co.xenastudios.xlimbo.core.common.text.Theme
 co.xenastudios.xlimbo.core.common.text.Style
 co.xenastudios.xlimbo.core.common.text.TextColor
@@ -312,7 +314,7 @@ co.xenastudios.xlimbo.core.common.admin.RecentErrors
 co.xenastudios.xlimbo.Texts
 co.xenastudios.xlimbo.core.common.text.Placeholder
 co.xenastudios.xlimbo.core.common.admin.AdminText
-co.xenastudios.xlimbo.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xlimbo.core.common.command.Feedback
 co.xenastudios.xlimbo.core.common.module.ModuleSet
 co.xenastudios.xlimbo.core.common.command.AdminCommands
 co.xenastudios.xlimbo.core.common.command.AdminSubcommand

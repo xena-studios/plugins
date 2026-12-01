@@ -31,20 +31,28 @@ internal abstract class ClientLocales : AutoCloseable {
         }
 
         // Its own function, so only a server with the 1.12 API loads the class that calls it.
-        private fun modern(plugin: Plugin, scheduler: Scheduler): ClientLocales {
-            val locales = ModernLocales(plugin, scheduler)
-            return object : ClientLocales() {
-                override fun of(player: Player): String? = locales.locale(player)
+        private fun modern(plugin: Plugin, scheduler: Scheduler): ClientLocales = Modern(ModernLocales(plugin, scheduler))
+    }
 
-                override fun listen(changed: (Player) -> Unit): Boolean {
-                    locales.listen(Consumer { changed(it) })
-                    return true
-                }
+    // 1.12 on, through ModernLocales: its own Consumer, not a lambda, so one class fewer as the server starts.
+    private class Modern(private val locales: ModernLocales) : ClientLocales(), Consumer<Player> {
+        @Volatile
+        private var changed: ((Player) -> Unit)? = null
 
-                override fun close() {
-                    locales.close()
-                }
-            }
+        override fun of(player: Player): String? = locales.locale(player)
+
+        override fun listen(changed: (Player) -> Unit): Boolean {
+            this.changed = changed
+            locales.listen(this)
+            return true
+        }
+
+        override fun accept(player: Player) {
+            changed?.invoke(player)
+        }
+
+        override fun close() {
+            locales.close()
         }
     }
 

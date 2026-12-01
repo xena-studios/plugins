@@ -121,7 +121,7 @@ public class MessagesSection(parent: ConfigGroup, private val family: Boolean = 
     private fun <T : Any> setting(name: String, type: ConfigType<T>, default: T, comment: List<String>): ConfigKey<Shareable<T>> =
         key(
             name, Shareable.type(type), if (family) Shareable.Own(default) else Shareable.Shared, *comment.toTypedArray(),
-            check = { if (family && it == Shareable.Shared) "can't be shared here: this is the setting the plugins share" else null },
+            check = if (family) SettingCheck(CHECK_OWN) else null,
         )
 }
 
@@ -158,12 +158,12 @@ public class ThemeSection(parent: ConfigGroup, family: Boolean) : ConfigSection(
     private fun <T : Any> shared(name: String, type: ConfigType<T>, default: T, family: Boolean, vararg comment: String): ConfigKey<Shareable<T>> =
         key(
             name, Shareable.type(type), if (family) Shareable.Own(default) else Shareable.Shared, *comment,
-            check = { if (family && it == Shareable.Shared) "can't be shared here: this is the setting the plugins share" else null },
+            check = if (family) SettingCheck(CHECK_OWN) else null,
         )
 
     public companion object {
         /** A style written as tags, as the theme's settings are: see [Theme.style]. */
-        public val STYLE: ConfigType<Style> = ConfigType.scalar("style", ::tags) { Theme.style(it) }
+        public val STYLE: ConfigType<Style> = StyleType
 
         /** [style] as the tags that make it, `<#b48cff><bold>`: what [Theme.style] reads back. */
         public fun tags(style: Style): String = buildString {
@@ -247,7 +247,7 @@ public class StorageSection(parent: ConfigGroup, prefix: String) : ConfigSection
     public val tablePrefix: ConfigKey<String> = key(
         "table-prefix", ConfigType.STRING, prefix,
         "Put in front of every table's name, so plugins and servers can share one database.",
-        check = { if (Sql.validPrefix(it)) null else "should be lower-case letters, digits and _, at most 32" },
+        check = SettingCheck(CHECK_PREFIX),
     )
     public val mysql: MySqlSection = MySqlSection(this)
     public val pool: PoolSection = PoolSection(this)
@@ -369,6 +369,15 @@ public object FamilyConfig : ConfigSchema(
             "when needed; without one, only these are kept.",
             min = 100, max = 1_000_000,
         )
+
+        // Here rather than a section of its own, and whole minutes rather than a duration: no class
+        // that every plugin's startup doesn't already load (an int key's are).
+        public val afkAfterMinutes: ConfigKey<Int> = int(
+            "afk-after-minutes", 5,
+            "Minutes a player can go without turning their camera before they're AFK, for every",
+            "Xena plugin that asks (xUtilities' /afk, xStats' %xstats_afk%), so they agree.",
+            min = 1, max = 1440,
+        )
     }
 
     /** `/<plugin> debug`'s report, for every Xena plugin. */
@@ -380,4 +389,33 @@ public object FamilyConfig : ConfigSchema(
             "-Dxena.debug.paste=false on the server's command line turns uploads off too.",
         )
     }
+}
+
+/**
+ * The checks of the family's settings (a setting of the family's own that can't be `shared`, a
+ * table prefix), as one class rather than a lambda each: each would be a class of its own made
+ * as every plugin reads its config (decisions/2026-11-25-a-lighter-core.md). Outside the family's
+ * own file, a shareable setting has no check, as nothing there refuses `shared`.
+ */
+private class SettingCheck<T>(private val kind: Int) : (T) -> String? {
+    override fun invoke(value: T): String? = when (kind) {
+        CHECK_OWN -> if (value == Shareable.Shared) "can't be shared here: this is the setting the plugins share" else null
+        else -> if (Sql.validPrefix(value as String)) null else "should be lower-case letters, digits and _, at most 32"
+    }
+}
+
+// SettingCheck's kinds: constants of the file, not of a companion, which would be a class too.
+private const val CHECK_OWN = 0
+private const val CHECK_PREFIX = 1
+
+/** [ThemeSection.STYLE]: a style written as tags. A type of its own, not two lambdas. */
+private object StyleType : ConfigType<Style>() {
+    override val name: String get() = "style"
+
+    override fun decode(node: YamlNode, context: ConfigContext): Outcome<Style, String> = when (node) {
+        is YamlNode.Scalar -> Theme.style(node.content)
+        else -> Outcome.Err(ConfigType.SINGLE)
+    }
+
+    override fun encode(value: Style): YamlNode = YamlNode.Scalar(ThemeSection.tags(value))
 }

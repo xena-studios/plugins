@@ -46,6 +46,7 @@ import co.xenastudios.xteleport.api.HomeProvider
 import co.xenastudios.xteleport.api.Names
 import co.xenastudios.xteleport.api.RtpSettings
 import co.xenastudios.xteleport.api.TeleportOptions
+import co.xenastudios.xteleport.api.CombatHook
 import co.xenastudios.xteleport.api.TeleportResult
 import co.xenastudios.xteleport.api.TeleportType
 import co.xenastudios.xteleport.api.VisibilityHook
@@ -333,7 +334,15 @@ public class XTeleportPlugin(
     private fun wanted(): Map<String, () -> Module> {
         val s = XTeleportConfig.spawn
         val spawn = config[s.onFirstJoin] || config[s.onEveryJoin] || config[s.onRespawn]
-        return if (spawn) mapOf("players" to PLAYERS, "spawn" to SPAWN) else mapOf("players" to PLAYERS)
+        val c = XTeleportConfig.combat
+        // xTeleport's own combat tag, only with no combat plugin to ask instead.
+        val tag = config[c.enabled] && config[c.ownTag] > 0 && server.combatPlugins().isEmpty()
+        if (!spawn && !tag) return mapOf("players" to PLAYERS)
+        val out = LinkedHashMap<String, () -> Module>()
+        out["players"] = PLAYERS
+        if (spawn) out["spawn"] = SPAWN
+        if (tag) out["combat-tag"] = COMBAT_TAG
+        return out
     }
 
     // The two modules' makers, as one class told apart by kind, rather than a lambda each.
@@ -343,18 +352,29 @@ public class XTeleportPlugin(
 
     private val PLAYERS = Make(0)
     private val SPAWN = Make(1)
+    private val COMBAT_TAG = Make(2)
 
-    /** The players' listener (homes read as they join, everything forgotten as they leave), or the spawn's. */
-    private inner class Listen(private val kind: Int) : Module, PlayerEvents, SpawnEvents {
+    /** The players' listener (homes read as they join, everything forgotten as they leave), the spawn's, or the own combat tag's. */
+    private inner class Listen(private val kind: Int) : Module, PlayerEvents, SpawnEvents, (PlayerRef, PlayerRef) -> Unit {
         private var handle: AutoCloseable? = null
 
         override fun enable(context: ModuleContext) {
-            handle = if (kind == 0) server.watchPlayers(this) else server.watchSpawn(this)
+            handle = when (kind) {
+                0 -> server.watchPlayers(this)
+                1 -> server.watchSpawn(this)
+                else -> server.watchPvp(this)
+            }
         }
 
         override fun disable() {
             handle?.close()
             handle = null
+            if (kind == 2) teleporter.combatIfMade?.clearTags()
+        }
+
+        // The own combat tag: [hurt] was hurt by [by].
+        override fun invoke(hurt: PlayerRef, by: PlayerRef) {
+            teleporter.combat.hit(hurt, by)
         }
 
         override fun joined(player: PlayerRef, name: String) {
@@ -367,6 +387,7 @@ public class XTeleportPlugin(
             homeLimits.forget(player)
             requests.forget(player)
             madeTeleporter?.cooldowns?.prune()
+            madeTeleporter?.combatIfMade?.forget(player)
         }
 
         // Off the server's threads, before the player is in the world: reads only memory.
@@ -488,7 +509,7 @@ public class XTeleportPlugin(
     // ---- the API ----
 
     private fun options(options: TeleportOptions): Trip =
-        Trip(TeleportType.PLUGIN, options.cooldownKey, options.cooldownSeconds, options.cost, options.warmupSeconds, options.checkSafe)
+        Trip(TeleportType.PLUGIN, options.cooldownKey, options.cooldownSeconds, options.cost, options.warmupSeconds, options.checkSafe, checkCombat = options.checkCombat)
 
     override fun teleport(player: PlayerRef, destination: Location, options: TeleportOptions): Pending<TeleportResult> =
         request(player, options) { pendingOf(destination) }
@@ -572,7 +593,14 @@ public class XTeleportPlugin(
         visibility[hook] = owner
     }
 
+    override fun registerCombat(owner: String, hook: CombatHook) {
+        teleporter.combat.register(owner, hook)
+    }
+
+    override fun inCombat(player: PlayerRef): Boolean = teleporter.combat.inCombat(player)
+
     override fun unregisterAll(owner: String) {
+        madeTeleporter?.combatIfMade?.unregisterAll(owner)
         for ((name, entry) in destinations.entries.toList()) if (entry.first == owner) destinations.remove(name)
         for ((provider, of) in homeProviders.entries.toList()) if (of == owner) homeProviders.remove(provider)
         for ((hook, of) in visibility.entries.toList()) if (of == owner) visibility.remove(hook)

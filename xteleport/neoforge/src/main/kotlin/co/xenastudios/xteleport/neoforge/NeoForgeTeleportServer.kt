@@ -25,6 +25,10 @@ import co.xenastudios.xteleport.SpawnEvents
 import co.xenastudios.xteleport.TeleportServer
 import co.xenastudios.xteleport.WorldInfo
 import co.xenastudios.xteleport.XMoneyEconomy
+import co.xenastudios.xteleport.config.BarColor
+import co.xenastudios.xteleport.config.BarStyle
+import net.minecraft.server.level.ServerBossEvent
+import net.minecraft.world.BossEvent
 import net.neoforged.bus.api.EventPriority
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.player.PlayerEvent
@@ -59,10 +63,13 @@ import net.minecraft.world.entity.Relative
  */
 internal class NeoForgeTeleportServer(private val platform: NeoForgePlatform) : TeleportServer {
 
-    override val features: Features = Features(actionBar = true, loading = "in the background (Minecraft's chunk system)", spawnOnJoin = false)
+    override val features: Features = Features(actionBar = true, loading = "in the background (Minecraft's chunk system)", spawnOnJoin = false, bossBar = true)
 
     @Volatile
     private var damage: ((PlayerRef) -> Unit)? = null
+
+    @Volatile
+    private var pvp: ((PlayerRef, PlayerRef) -> Unit)? = null
 
     @Volatile
     private var spawns: SpawnEvents? = null
@@ -78,6 +85,10 @@ internal class NeoForgeTeleportServer(private val platform: NeoForgePlatform) : 
             val hurt = damage
             val entity = event.entity
             if (hurt != null && entity is ServerPlayer) hurt(entity.ref)
+            // The player who hurt them, an arrow's shooter too ([watchPvp]).
+            val hit = pvp
+            val by = event.source.entity
+            if (hit != null && entity is ServerPlayer && by is ServerPlayer) hit(entity.ref, by.ref)
         }
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerEvent.PlayerRespawnEvent::class.java) { event ->
             val listener = spawns
@@ -307,6 +318,49 @@ internal class NeoForgeTeleportServer(private val platform: NeoForgePlatform) : 
     override fun watchDamage(hurt: (PlayerRef) -> Unit): AutoCloseable {
         damage = hurt
         return AutoCloseable { damage = null }
+    }
+
+    override fun watchPvp(hit: (hurt: PlayerRef, by: PlayerRef) -> Unit): AutoCloseable {
+        pvp = hit
+        return AutoCloseable { pvp = null }
+    }
+
+    override fun lowestNumber(player: PlayerRef, prefix: String, candidates: IntArray): Int? {
+        val p = player(player) ?: return null
+        fun has(node: String) = platform.permissions.has(p, node)
+        for (n in candidates) if (has("$prefix$n")) return n
+        return null
+    }
+
+    override fun meta(player: PlayerRef, key: String): String? = platform.meta.value(player, key)
+
+    // No combat mod or plugin here has an API to ask: an add-on's CombatHook, or the own tag (combat.own-tag).
+    override fun combatPlugins(): List<String> = emptyList()
+
+    override fun inCombat(player: PlayerRef): Boolean = false
+
+    override fun bossBar(player: PlayerRef, title: Component, progress: Float, color: BarColor, style: BarStyle): TeleportServer.Bar? {
+        val p = player(player) ?: return null
+        //? if overlay_message {
+        // 26.1 gave a boss bar its uuid (the constant marks the 26.1 line).
+        val bar = ServerBossEvent(java.util.UUID.randomUUID(), MinecraftRenderer.draw(title), BossEvent.BossBarColor.valueOf(color.name), BossEvent.BossBarOverlay.valueOf(style.name))
+        //?} else
+        //val bar = ServerBossEvent(MinecraftRenderer.draw(title), BossEvent.BossBarColor.valueOf(color.name), BossEvent.BossBarOverlay.valueOf(style.name))
+        bar.progress = progress.coerceIn(0f, 1f)
+        bar.addPlayer(p)
+        return object : TeleportServer.Bar {
+            override fun update(title: Component?, progress: Float) {
+                val text = title?.let { MinecraftRenderer.draw(it) }
+                onServer {
+                    if (text != null) bar.name = text
+                    bar.progress = progress.coerceIn(0f, 1f)
+                }
+            }
+
+            override fun hide() {
+                onServer { bar.removeAllPlayers() }
+            }
+        }
     }
 
     // xMoney's API, found as a cost is first needed: NeoForge's mods share one class loader.

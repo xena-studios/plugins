@@ -58,6 +58,8 @@ core.command.error: "<prefix><error>执行该命令时出错；详情见控制�
 info: "<prefix>xTeleport <highlight><version></highlight>，运行于 <platform>，<storage> 中有 <warps> 个传送点。<gray>/xteleport reload | debug | import | rtpcheck"
 teleport.warmup: "<prefix><highlight><seconds> 秒</highlight>后传送，请不要移动。"
 teleport.countdown: "<highlight><seconds></highlight> 秒后传送..."
+teleport.countdown-boss-bar: "<highlight><seconds></highlight> 秒后传送..."
+teleport.in-combat: "<prefix><error>战斗中无法传送。"
 teleport.moved-cancelled: "<prefix><error>传送已取消：你移动了。"
 teleport.damage-cancelled: "<prefix><error>传送已取消：你受到了伤害。"
 teleport.cooldown: "<prefix><error><highlight><time></highlight>后才能再次使用。"

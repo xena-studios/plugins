@@ -153,8 +153,23 @@ commands:
 
 # How every teleport behaves.
 teleports:
-  # Seconds to stand still before teleporting. 0 teleports at once. xteleport.warmup.bypass skips it.
+  # Seconds to stand still before teleporting. 0 teleports at once. xteleport.warmup.bypass
+  # skips it. Ranks can have their own, as can each command, from their permissions plugin:
+  # the meta values xteleport-warmup and xteleport-warmup-<command> (LuckPerms:
+  # /lp group vip meta set xteleport-warmup 2), or else the permissions
+  # xteleport.warmup.<command>.<seconds> and xteleport.warmup.<seconds> (the lowest wins).
+  # Commands' cooldowns likewise: xteleport-cooldown, xteleport-cooldown-<command>,
+  # xteleport.cooldown.<command>.<seconds> and xteleport.cooldown.<seconds>.
   warmup: 3
+  # How the warmup counts down: action-bar (lang/: teleport.countdown), boss-bar (a bar that
+  # empties as it counts, lang/: teleport.countdown-boss-bar), both, or none. Where the server
+  # has no boss bars (Spigot before 1.9, Hytale), boss-bar shows the action bar instead.
+  countdown: "action-bar"
+  # The countdown boss bar's colour: pink, blue, red, green, yellow, purple or white.
+  boss-bar-color: "yellow"
+  # The countdown boss bar's style: progress (one bar), or notched-6, notched-10, notched-12 or
+  # notched-20 (that many segments).
+  boss-bar-style: "progress"
   # Whether taking damage during the warmup cancels it, as moving does.
   cancel-on-damage: true
   # Refuse to send players somewhere that is now in lava, inside blocks, over the void,
@@ -271,6 +286,18 @@ rtp:
       min-radius: 1100
       max-radius: 4000
       allow-main-island: false
+
+# Players in combat can't teleport: commands, menus, /rtp, accepting a /tpa, and other
+# plugins' teleports through xTeleport's API (unless they ask for an immediate one).
+# xteleport.combat.bypass skips it.
+combat:
+  # Refuse teleports while a combat plugin says the player is in combat: on Bukkit CombatLogX,
+  # PvPManager, DeluxeCombat and CombatTagPlus, and anywhere a plugin that hooks xTeleport's API.
+  # A warmup running as they're tagged is cancelled at its end.
+  enabled: true
+  # With no combat plugin installed, xTeleport's own simple tag: seconds after hitting another
+  # player or being hit by one (arrows too) that a player counts as in combat. 0 is off.
+  own-tag: 0
 
 # Where this plugin keeps its data. Read at startup only: restart after changing it.
 storage:

@@ -1,5 +1,10 @@
 # For the family test with xMoney (boot.sh --xmoney): /spawn costs 5, taken through xMoney's API.
+# The warmup counts down on a boss bar too, and a hit tags players for 5 seconds (no combat plugin here).
 config-version: 2
 commands:
   spawn:
     cost: 5
+teleports:
+  countdown: both
+combat:
+  own-tag: 5

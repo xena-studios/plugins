@@ -17,7 +17,9 @@ Homes, warps, the spawn, `/tpa`, `/tpahere` and the other requests, `/back`, `/r
 
 - **Worlds** are Hytale's, by name. `world`, the name the config gives the main world, is Hytale's default world (`default` on a new server) unless one is called `world`; add other worlds under `rtp.worlds` by their names. A world's spawn is the first of its spawn points.
 - **`/rtp`** loads each spot's column through the world's chunk store, generating what isn't there (`only-generated` asks for loaded columns only), and reads its blocks on the world's thread: a solid block to stand on, nothing that hurts, no fluid over the head. Hytale's worlds are 320 blocks high.
-- **Warm-ups** stop when the player moves or is hurt, as everywhere, but there's **no countdown**: it's shown in the action bar, which Hytale hasn't.
+- **Warm-ups** stop when the player moves or is hurt, as everywhere, but there's **no countdown**: it's shown in the action bar or a boss bar, and Hytale has neither for plugins.
+- **Combat:** no Hytale combat plugin has an API xTeleport asks; `combat.own-tag` (xTeleport's own tag, from players hurting players) works, as does an add-on's `registerCombat`.
+- **Warmups and cooldowns by rank:** numbered permissions (`xteleport.warmup.2`), through Hytale's permissions; meta values only where LuckPerms runs on the server and xTeleport can see it.
 - **Respawning** at a home or the spawn (`respawn` settings) happens just after Hytale's own respawn.
 - **Not on Hytale:** `/rtp`'s `blocked-biomes` (Hytale's biomes aren't Minecraft's), the world border (there's none a plugin reads, so `/rtp`'s radius is the limit), beds as homes or spawns, and the EssentialsX import (a Bukkit plugin's homes and warps are in Minecraft's worlds).
 - **No update notices** on Hytale yet. bStats reports as on the other platforms; `enabled=false` in `bstats.txt`, in the server's folder, turns it off for every plugin ([Privacy](/start/privacy/#bstats)).

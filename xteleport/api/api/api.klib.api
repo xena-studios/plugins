@@ -11,6 +11,7 @@ final enum class co.xenastudios.xteleport.api/TeleportResult : kotlin/Enum<co.xe
     enum entry CANCELLED // co.xenastudios.xteleport.api/TeleportResult.CANCELLED|null[0]
     enum entry CANT_AFFORD // co.xenastudios.xteleport.api/TeleportResult.CANT_AFFORD|null[0]
     enum entry FAILED // co.xenastudios.xteleport.api/TeleportResult.FAILED|null[0]
+    enum entry IN_COMBAT // co.xenastudios.xteleport.api/TeleportResult.IN_COMBAT|null[0]
     enum entry ON_COOLDOWN // co.xenastudios.xteleport.api/TeleportResult.ON_COOLDOWN|null[0]
     enum entry TELEPORTED // co.xenastudios.xteleport.api/TeleportResult.TELEPORTED|null[0]
     enum entry UNSAFE // co.xenastudios.xteleport.api/TeleportResult.UNSAFE|null[0]
@@ -38,6 +39,10 @@ final enum class co.xenastudios.xteleport.api/TeleportType : kotlin/Enum<co.xena
     final fun values(): kotlin/Array<co.xenastudios.xteleport.api/TeleportType> // co.xenastudios.xteleport.api/TeleportType.values|values#static(){}[0]
 }
 
+abstract fun interface co.xenastudios.xteleport.api/CombatHook { // co.xenastudios.xteleport.api/CombatHook|null[0]
+    abstract fun inCombat(co.xenastudios.core.api/PlayerRef): kotlin/Boolean // co.xenastudios.xteleport.api/CombatHook.inCombat|inCombat(co.xenastudios.core.api.PlayerRef){}[0]
+}
+
 abstract fun interface co.xenastudios.xteleport.api/DestinationProvider { // co.xenastudios.xteleport.api/DestinationProvider|null[0]
     abstract fun destination(co.xenastudios.core.api/PlayerRef): co.xenastudios.core.api/Pending<co.xenastudios.core.api/Location?> // co.xenastudios.xteleport.api/DestinationProvider.destination|destination(co.xenastudios.core.api.PlayerRef){}[0]
 }
@@ -63,6 +68,8 @@ abstract interface co.xenastudios.xteleport.api/XTeleportApi { // co.xenastudios
     abstract fun findSafeLocation(co.xenastudios.core.api/WorldRef, co.xenastudios.xteleport.api/RtpSettings): co.xenastudios.core.api/Pending<co.xenastudios.core.api/Location?> // co.xenastudios.xteleport.api/XTeleportApi.findSafeLocation|findSafeLocation(co.xenastudios.core.api.WorldRef;co.xenastudios.xteleport.api.RtpSettings){}[0]
     abstract fun homeLimit(co.xenastudios.core.api/PlayerRef): kotlin/Int // co.xenastudios.xteleport.api/XTeleportApi.homeLimit|homeLimit(co.xenastudios.core.api.PlayerRef){}[0]
     abstract fun homes(co.xenastudios.core.api/PlayerRef): co.xenastudios.core.api/Pending<kotlin.collections/List<co.xenastudios.xteleport.api/Home>> // co.xenastudios.xteleport.api/XTeleportApi.homes|homes(co.xenastudios.core.api.PlayerRef){}[0]
+    abstract fun inCombat(co.xenastudios.core.api/PlayerRef): kotlin/Boolean // co.xenastudios.xteleport.api/XTeleportApi.inCombat|inCombat(co.xenastudios.core.api.PlayerRef){}[0]
+    abstract fun registerCombat(kotlin/String, co.xenastudios.xteleport.api/CombatHook) // co.xenastudios.xteleport.api/XTeleportApi.registerCombat|registerCombat(kotlin.String;co.xenastudios.xteleport.api.CombatHook){}[0]
     abstract fun registerDestination(kotlin/String, kotlin/String, co.xenastudios.xteleport.api/DestinationProvider) // co.xenastudios.xteleport.api/XTeleportApi.registerDestination|registerDestination(kotlin.String;kotlin.String;co.xenastudios.xteleport.api.DestinationProvider){}[0]
     abstract fun registerHomes(kotlin/String, co.xenastudios.xteleport.api/HomeProvider) // co.xenastudios.xteleport.api/XTeleportApi.registerHomes|registerHomes(kotlin.String;co.xenastudios.xteleport.api.HomeProvider){}[0]
     abstract fun registerVisibility(kotlin/String, co.xenastudios.xteleport.api/VisibilityHook) // co.xenastudios.xteleport.api/XTeleportApi.registerVisibility|registerVisibility(kotlin.String;co.xenastudios.xteleport.api.VisibilityHook){}[0]
@@ -179,8 +186,10 @@ final class co.xenastudios.xteleport.api/RtpSettings { // co.xenastudios.xtelepo
 }
 
 final class co.xenastudios.xteleport.api/TeleportOptions { // co.xenastudios.xteleport.api/TeleportOptions|null[0]
-    constructor <init>(kotlin/Int = ..., kotlin/String = ..., kotlin/Int = ..., kotlin/Double = ..., kotlin/Boolean = ...) // co.xenastudios.xteleport.api/TeleportOptions.<init>|<init>(kotlin.Int;kotlin.String;kotlin.Int;kotlin.Double;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/Int = ..., kotlin/String = ..., kotlin/Int = ..., kotlin/Double = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // co.xenastudios.xteleport.api/TeleportOptions.<init>|<init>(kotlin.Int;kotlin.String;kotlin.Int;kotlin.Double;kotlin.Boolean;kotlin.Boolean){}[0]
 
+    final val checkCombat // co.xenastudios.xteleport.api/TeleportOptions.checkCombat|{}checkCombat[0]
+        final fun <get-checkCombat>(): kotlin/Boolean // co.xenastudios.xteleport.api/TeleportOptions.checkCombat.<get-checkCombat>|<get-checkCombat>(){}[0]
     final val checkSafe // co.xenastudios.xteleport.api/TeleportOptions.checkSafe|{}checkSafe[0]
         final fun <get-checkSafe>(): kotlin/Boolean // co.xenastudios.xteleport.api/TeleportOptions.checkSafe.<get-checkSafe>|<get-checkSafe>(){}[0]
     final val cooldownKey // co.xenastudios.xteleport.api/TeleportOptions.cooldownKey|{}cooldownKey[0]
@@ -193,6 +202,7 @@ final class co.xenastudios.xteleport.api/TeleportOptions { // co.xenastudios.xte
         final fun <get-warmupSeconds>(): kotlin/Int // co.xenastudios.xteleport.api/TeleportOptions.warmupSeconds.<get-warmupSeconds>|<get-warmupSeconds>(){}[0]
 
     final fun toString(): kotlin/String // co.xenastudios.xteleport.api/TeleportOptions.toString|toString(){}[0]
+    final fun withCheckCombat(kotlin/Boolean): co.xenastudios.xteleport.api/TeleportOptions // co.xenastudios.xteleport.api/TeleportOptions.withCheckCombat|withCheckCombat(kotlin.Boolean){}[0]
     final fun withCheckSafe(kotlin/Boolean): co.xenastudios.xteleport.api/TeleportOptions // co.xenastudios.xteleport.api/TeleportOptions.withCheckSafe|withCheckSafe(kotlin.Boolean){}[0]
     final fun withCooldown(kotlin/String, kotlin/Int): co.xenastudios.xteleport.api/TeleportOptions // co.xenastudios.xteleport.api/TeleportOptions.withCooldown|withCooldown(kotlin.String;kotlin.Int){}[0]
     final fun withCost(kotlin/Double): co.xenastudios.xteleport.api/TeleportOptions // co.xenastudios.xteleport.api/TeleportOptions.withCost|withCost(kotlin.Double){}[0]

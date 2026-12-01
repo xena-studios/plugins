@@ -58,6 +58,8 @@ core.command.error: "<prefix><error>Une erreur est survenue en exécutant cette 
 info: "<prefix>xTeleport <highlight><version></highlight> sur <platform>, avec <warps> warps dans <storage>. <gray>/xteleport reload | debug | import | rtpcheck"
 teleport.warmup: "<prefix>Téléportation dans <highlight><seconds>s</highlight>. Ne bouge pas."
 teleport.countdown: "Téléportation dans <highlight><seconds></highlight>..."
+teleport.countdown-boss-bar: "Téléportation dans <highlight><seconds></highlight>..."
+teleport.in-combat: "<prefix><error>Tu ne peux pas te téléporter pendant un combat."
 teleport.moved-cancelled: "<prefix><error>Téléportation annulée : tu as bougé."
 teleport.damage-cancelled: "<prefix><error>Téléportation annulée : tu as subi des dégâts."
 teleport.cooldown: "<prefix><error>Tu pourras recommencer dans <highlight><time></highlight>."

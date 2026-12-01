@@ -58,6 +58,8 @@ core.command.error: "<prefix><error>Coś poszło nie tak podczas wykonywania kom
 info: "<prefix>xTeleport <highlight><version></highlight> na <platform>, z <warps> warpami w <storage>. <gray>/xteleport reload | debug | import | rtpcheck"
 teleport.warmup: "<prefix>Teleport za <highlight><seconds>s</highlight>. Nie ruszaj się."
 teleport.countdown: "Teleport za <highlight><seconds></highlight>..."
+teleport.countdown-boss-bar: "Teleport za <highlight><seconds></highlight>..."
+teleport.in-combat: "<prefix><error>Nie możesz się teleportować podczas walki."
 teleport.moved-cancelled: "<prefix><error>Teleport anulowany: ruszyłeś się."
 teleport.damage-cancelled: "<prefix><error>Teleport anulowany: otrzymałeś obrażenia."
 teleport.cooldown: "<prefix><error>Możesz to zrobić ponownie za <highlight><time></highlight>."

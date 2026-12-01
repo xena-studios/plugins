@@ -58,6 +58,8 @@ core.command.error: "<prefix><error>Beim Ausführen des Befehls ist etwas schief
 info: "<prefix>xTeleport <highlight><version></highlight> auf <platform>, mit <warps> Warps in <storage>. <gray>/xteleport reload | debug | import | rtpcheck"
 teleport.warmup: "<prefix>Teleport in <highlight><seconds>s</highlight>. Nicht bewegen."
 teleport.countdown: "Teleport in <highlight><seconds></highlight>..."
+teleport.countdown-boss-bar: "Teleport in <highlight><seconds></highlight>..."
+teleport.in-combat: "<prefix><error>Du kannst dich im Kampf nicht teleportieren."
 teleport.moved-cancelled: "<prefix><error>Teleport abgebrochen: Du hast dich bewegt."
 teleport.damage-cancelled: "<prefix><error>Teleport abgebrochen: Du hast Schaden genommen."
 teleport.cooldown: "<prefix><error>Das geht wieder in <highlight><time></highlight>."

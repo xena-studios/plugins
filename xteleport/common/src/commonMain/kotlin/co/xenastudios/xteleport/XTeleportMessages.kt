@@ -33,6 +33,14 @@ public object XTeleportMessages : MessageBundle() {
         "teleport.countdown", "Teleporting in <highlight><seconds></highlight>...",
         "On the action bar each second of the warmup. Blank for none. Spigot before 1.9 has no action bar, so none there.", placeholders = listOf("seconds"),
     )
+    public val countdownBossBar: MessageKey = message(
+        "teleport.countdown-boss-bar", "Teleporting in <highlight><seconds></highlight>...",
+        "The boss bar's title during the warmup, with teleports.countdown: boss-bar or both.", placeholders = listOf("seconds"),
+    )
+    public val inCombat: MessageKey = message(
+        "teleport.in-combat", "<prefix><error>You can't teleport while you're in combat.",
+        "A player in combat tried to teleport (combat: in config.yml).",
+    )
     public val movedCancelled: MessageKey = message("teleport.moved-cancelled", "<prefix><error>Teleport cancelled: you moved.")
     public val damageCancelled: MessageKey = message("teleport.damage-cancelled", "<prefix><error>Teleport cancelled: you took damage.")
     public val cooldown: MessageKey = message("teleport.cooldown", "<prefix><error>You can do that again in <highlight><time></highlight>.", "<time> until it can be used again.", placeholders = listOf("time"))

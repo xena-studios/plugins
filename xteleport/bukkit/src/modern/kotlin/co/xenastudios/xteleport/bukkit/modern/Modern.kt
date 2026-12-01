@@ -104,3 +104,37 @@ internal class AsyncSpawn(private val place: (java.util.UUID, Boolean) -> Locati
         place(event.connection.profile.id ?: return, event.isNewPlayer)?.let { event.spawnLocation = it }
     }
 }
+
+/**
+ * 1.9 on: a boss bar for [player] alone, with [title] as `§` text, [color] and [style] by
+ * position in Bukkit's enums (the same order as xTeleport's), [progress] from 0 to 1. [draw]
+ * makes a new title's `§` text.
+ */
+internal fun bossBar(
+    server: org.bukkit.Server,
+    player: Player,
+    title: String,
+    color: Int,
+    style: Int,
+    progress: Float,
+    draw: (co.xenastudios.core.common.text.Component) -> String,
+): co.xenastudios.xteleport.TeleportServer.Bar {
+    val bar = server.createBossBar(title, org.bukkit.boss.BarColor.values()[color], org.bukkit.boss.BarStyle.values()[style])
+    bar.progress = progress.toDouble().coerceIn(0.0, 1.0)
+    bar.addPlayer(player)
+    return Bar(bar, draw)
+}
+
+private class Bar(
+    private val bar: org.bukkit.boss.BossBar,
+    private val draw: (co.xenastudios.core.common.text.Component) -> String,
+) : co.xenastudios.xteleport.TeleportServer.Bar {
+    override fun update(title: co.xenastudios.core.common.text.Component?, progress: Float) {
+        if (title != null) bar.setTitle(draw(title))
+        bar.progress = progress.toDouble().coerceIn(0.0, 1.0)
+    }
+
+    override fun hide() {
+        bar.removeAll()
+    }
+}

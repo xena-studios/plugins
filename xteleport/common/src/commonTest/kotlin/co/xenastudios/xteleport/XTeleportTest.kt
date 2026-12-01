@@ -337,4 +337,194 @@ class XTeleportTest {
     }
 
     private val PlayerRef.name: String get() = toString()
+
+    // ---- combat (#402) ----
+
+    private fun homeAway() {
+        run(steve, "sethome")
+        server.walk(steve.player!!, Location(world, 40.5, 64.0, 40.5))
+    }
+
+    private val inCombat = "» You can't teleport while you're in combat."
+
+    @Test
+    fun aPlayerACombatPluginTagsCantTeleport() {
+        homeAway()
+        server.combatPlugins += "CombatLogX"
+        server.fighting += steve.player!!
+        run(steve, "home")
+        assertEquals(listOf(inCombat), heard(steve))
+        run(steve, "spawn")
+        assertEquals(listOf(inCombat), heard(steve))
+        // The bypass, and the setting off.
+        steve.permissions += "xteleport.combat.bypass"
+        run(steve, "home")
+        assertEquals(listOf("» Teleporting in 3s. Don't move."), heard(steve))
+        steve.permissions -= "xteleport.combat.bypass"
+        reconfigure("combat:\n  enabled: false\n")
+        server.walk(steve.player!!, Location(world, 40.5, 64.0, 40.5))
+        run(steve, "home")
+        platform.scheduler.advance(3.seconds)
+        assertEquals(0.5, server.where[steve.player!!]!!.x)
+    }
+
+    @Test
+    fun taggedDuringTheWarmupIsRefusedAtItsEnd() {
+        homeAway()
+        run(steve, "home")
+        platform.scheduler.advance(1.seconds)
+        server.fighting += steve.player!!
+        platform.scheduler.advance(3.seconds)
+        assertEquals(40.5, server.where[steve.player!!]!!.x)
+        assertTrue(inCombat in server.sent[steve.player!!].orEmpty(), server.sent.toString())
+    }
+
+    @Test
+    fun tpaAcceptedByOneInCombatDoesntMoveThem() {
+        server.fighting += steve.player!!
+        // Steve can't ask to go to Alex.
+        run(steve, "tpa Alex")
+        assertEquals(listOf(inCombat), heard(steve))
+        // Steve asks Alex to come to him: Steve isn't moving, so he may ask.
+        run(steve, "tpahere Alex")
+        assertTrue(steve.replies.single().contains("Alex"), steve.replies.toString())
+        // Alex asks to come to Steve, then is tagged: accepting doesn't move him.
+        server.fighting.clear()
+        run(alex, "tpa Steve")
+        server.fighting += alex.player!!
+        run(steve, "tpaccept Alex")
+        assertTrue(server.sent[alex.player!!].orEmpty().contains(inCombat), server.sent.toString())
+        assertEquals(100.5, server.where[alex.player!!]!!.x)
+    }
+
+    @Test
+    fun theOwnTagCountsHitsOnlyWithoutACombatPlugin() {
+        homeAway()
+        assertNull(server.pvp, "off by default")
+        reconfigure("combat:\n  own-tag: 10\n")
+        val hit = assertNotNull(server.pvp)
+        platform.scheduler.runAs(Where.on(alex.player!!)) { hit(alex.player!!, steve.player!!) }
+        run(steve, "home")
+        assertEquals(listOf(inCombat), heard(steve))
+        run(alex, "spawn")
+        assertEquals(listOf(inCombat), heard(alex))
+        platform.scheduler.advance(11.seconds)
+        run(steve, "home")
+        assertEquals(listOf("» Teleporting in 3s. Don't move."), heard(steve))
+        // A combat plugin installed: it decides, and the own tag's listener goes.
+        server.combatPlugins += "PvPManager"
+        reconfigure("combat:\n  own-tag: 10\n  enabled: true\n")
+        assertNull(server.pvp)
+    }
+
+    @Test
+    fun theApisTeleportsCheckCombatUnlessImmediate() {
+        homeAway()
+        val api = XTeleport.api()
+        api.registerCombat("Arena") { it == steve.player }
+        assertTrue(api.inCombat(steve.player!!))
+        val refused = api.teleport(steve.player!!, Location(world, 0.5, 64.0, 0.5), TeleportOptions.defaults())
+        platform.scheduler.tick(2)
+        assertEquals(TeleportResult.IN_COMBAT, refused.settled())
+        val sent = api.teleport(steve.player!!, Location(world, 0.5, 64.0, 0.5), TeleportOptions.immediate())
+        platform.scheduler.tick(4)
+        assertEquals(TeleportResult.TELEPORTED, sent.settled())
+        api.unregisterAll("Arena")
+        assertTrue(!api.inCombat(steve.player!!))
+    }
+
+    // ---- warmups and cooldowns by rank (#403) ----
+
+    @Test
+    fun aRanksMetaValueSetsTheWarmupAndTheCommandsOwnWins() {
+        homeAway()
+        server.meta[steve.player!!] = mutableMapOf("xteleport-warmup" to "1")
+        run(steve, "home")
+        assertEquals(listOf("» Teleporting in 1s. Don't move."), heard(steve))
+        platform.scheduler.advance(1.seconds)
+        assertEquals(0.5, server.where[steve.player!!]!!.x)
+        server.walk(steve.player!!, Location(world, 40.5, 64.0, 40.5))
+        server.meta[steve.player!!]!!["xteleport-warmup-home"] = "0"
+        run(steve, "home")
+        assertEquals(0.5, server.where[steve.player!!]!!.x, "no warmup for /home")
+        // Not a number: the config's.
+        server.meta[steve.player!!] = mutableMapOf("xteleport-warmup" to "soon")
+        server.walk(steve.player!!, Location(world, 40.5, 64.0, 40.5))
+        run(steve, "home")
+        assertEquals(listOf("» Teleporting in 3s. Don't move."), heard(steve))
+    }
+
+    @Test
+    fun numberedPermissionsWhenThereIsNoMetaTheLowestWins() {
+        homeAway()
+        steve.permissions += listOf("xteleport.warmup.5", "xteleport.warmup.2", "xteleport.warmup.bogus")
+        run(steve, "home")
+        assertEquals(listOf("» Teleporting in 2s. Don't move."), heard(steve))
+        platform.scheduler.advance(3.seconds)
+        steve.permissions += "xteleport.warmup.spawn.1"
+        run(steve, "spawn")
+        assertEquals(listOf("» Teleporting in 1s. Don't move."), heard(steve))
+        // A meta value beats any numbered permission.
+        platform.scheduler.advance(2.seconds)
+        server.meta[steve.player!!] = mutableMapOf("xteleport-warmup" to "4")
+        run(steve, "home")
+        assertEquals(listOf("» Teleporting in 4s. Don't move."), heard(steve))
+    }
+
+    @Test
+    fun aRanksCooldownStartsOnArrival() {
+        homeAway()
+        server.meta[steve.player!!] = mutableMapOf("xteleport-cooldown-home" to "30", "xteleport-warmup" to "0")
+        run(steve, "home")
+        assertEquals(0.5, server.where[steve.player!!]!!.x)
+        run(steve, "home")
+        assertEquals(listOf("» You can do that again in 30 seconds."), heard(steve))
+        assertTrue(XTeleport.api().cooldownMillis(steve.player!!, "home") in 29_000L..30_000L)
+        // Other commands keep the config's (none).
+        run(steve, "spawn")
+        assertEquals(0, heard(steve).count { "again in" in it })
+    }
+
+    // ---- the warmup's boss bar (#404) ----
+
+    @Test
+    fun theBossBarEmptiesAndGoesAway() {
+        homeAway()
+        reconfigure("teleports:\n  countdown: boss-bar\n  boss-bar-color: red\n")
+        run(steve, "home")
+        val bar = server.bossBars.single()
+        assertEquals(co.xenastudios.xteleport.config.BarColor.RED, bar.color)
+        assertEquals("Teleporting in 3...", bar.titles.first())
+        platform.scheduler.advance(1.seconds)
+        assertEquals("Teleporting in 2...", bar.titles.last())
+        assertTrue(bar.progress.zipWithNext().all { (a, b) -> b <= a }, bar.progress.toString())
+        assertTrue(bar.progress.last() < 0.7f)
+        assertNull(server.bars[steve.player!!], "no action bar with boss-bar alone")
+        platform.scheduler.advance(2.seconds)
+        assertTrue(bar.hidden)
+        assertEquals(0.5, server.where[steve.player!!]!!.x)
+    }
+
+    @Test
+    fun theBossBarGoesWhenTheWarmupIsCancelledAndBothShowsBoth() {
+        homeAway()
+        reconfigure("teleports:\n  countdown: both\n")
+        run(steve, "home")
+        platform.scheduler.advance(1.seconds)
+        assertEquals("Teleporting in 2...", server.bars[steve.player!!]?.last())
+        server.walk(steve.player!!, Location(world, 42.5, 64.0, 40.5))
+        platform.scheduler.advance(1.seconds)
+        assertTrue(server.bossBars.single().hidden)
+    }
+
+    @Test
+    fun aServerWithoutBossBarsKeepsTheActionBar() {
+        homeAway()
+        server.hasBossBars = false
+        reconfigure("teleports:\n  countdown: boss-bar\n")
+        run(steve, "home")
+        platform.scheduler.advance(1.seconds)
+        assertTrue(server.bossBars.isEmpty())
+        assertEquals("Teleporting in 2...", server.bars[steve.player!!]?.last())
+    }
 }

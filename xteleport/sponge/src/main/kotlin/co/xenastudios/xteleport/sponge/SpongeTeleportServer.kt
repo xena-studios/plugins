@@ -25,6 +25,8 @@ import co.xenastudios.xteleport.SpawnEvents
 import co.xenastudios.xteleport.TeleportServer
 import co.xenastudios.xteleport.WorldInfo
 import co.xenastudios.xteleport.XMoneyEconomy
+import co.xenastudios.xteleport.config.BarColor
+import co.xenastudios.xteleport.config.BarStyle
 import org.spongepowered.api.Sponge
 import org.spongepowered.api.block.BlockState
 import org.spongepowered.api.block.BlockType
@@ -60,10 +62,13 @@ import kotlin.concurrent.Volatile
  */
 internal class SpongeTeleportServer(private val platform: SpongePlatform) : TeleportServer {
 
-    override val features: Features = Features(actionBar = true, loading = "on the server thread, one chunk a tick (SpongeAPI loads chunks only there)", spawnOnJoin = false)
+    override val features: Features = Features(actionBar = true, loading = "on the server thread, one chunk a tick (SpongeAPI loads chunks only there)", spawnOnJoin = false, bossBar = true)
 
     @Volatile
     private var damage: ((PlayerRef) -> Unit)? = null
+
+    @Volatile
+    private var pvp: ((PlayerRef, PlayerRef) -> Unit)? = null
 
     @Volatile
     private var spawns: SpawnEvents? = null
@@ -73,9 +78,9 @@ internal class SpongeTeleportServer(private val platform: SpongePlatform) : Tele
         // no one listens ([watchDamage], [watchSpawn]).
         val hurt = Damage.type
         if (hurt == null) {
-            platform.listen(DamageEntityEvent::class.java) { event -> hurt(event.entity()) }
+            platform.listen(DamageEntityEvent::class.java) { event -> hurt(event.entity(), event) }
         } else {
-            platform.listen(hurt) { event -> hurt(Damage.entity(event)) }
+            platform.listen(hurt) { event -> hurt(Damage.entity(event), event) }
         }
         platform.listen(RespawnPlayerEvent.Recreate::class.java) { event ->
             val listener = spawns ?: return@listen
@@ -89,9 +94,11 @@ internal class SpongeTeleportServer(private val platform: SpongePlatform) : Tele
         }
     }
 
-    private fun hurt(entity: Entity?) {
-        val listener = damage ?: return
-        if (entity is ServerPlayer) listener(entity.ref)
+    private fun hurt(entity: Entity?, event: Event) {
+        if (entity !is ServerPlayer) return
+        damage?.invoke(entity.ref)
+        val hit = pvp ?: return
+        Damage.attacker(event)?.let { hit(entity.ref, it.ref) }
     }
 
     private fun player(ref: PlayerRef): ServerPlayer? = if (Sponge.isServerAvailable()) Sponge.server().player(ref) else null
@@ -244,6 +251,44 @@ internal class SpongeTeleportServer(private val platform: SpongePlatform) : Tele
         return AutoCloseable { damage = null }
     }
 
+    override fun watchPvp(hit: (hurt: PlayerRef, by: PlayerRef) -> Unit): AutoCloseable {
+        pvp = hit
+        return AutoCloseable { pvp = null }
+    }
+
+    override fun lowestNumber(player: PlayerRef, prefix: String, candidates: IntArray): Int? {
+        val p = player(player) ?: return null
+        fun has(node: String) = platform.permissions.has(p, node)
+        for (n in candidates) if (has("$prefix$n")) return n
+        return null
+    }
+
+    override fun meta(player: PlayerRef, key: String): String? = platform.meta.value(player, key)
+
+    // No combat mod or plugin here has an API to ask: an add-on's CombatHook, or the own tag (combat.own-tag).
+    override fun combatPlugins(): List<String> = emptyList()
+
+    override fun inCombat(player: PlayerRef): Boolean = false
+
+    override fun bossBar(player: PlayerRef, title: Component, progress: Float, color: BarColor, style: BarStyle): TeleportServer.Bar? {
+        val p = player(player) ?: return null
+        val bar = net.kyori.adventure.bossbar.BossBar.bossBar(
+            AdventureRenderer.draw(title), progress.coerceIn(0f, 1f),
+            net.kyori.adventure.bossbar.BossBar.Color.valueOf(color.name), net.kyori.adventure.bossbar.BossBar.Overlay.valueOf(style.name),
+        )
+        p.showBossBar(bar)
+        return object : TeleportServer.Bar {
+            override fun update(title: Component?, progress: Float) {
+                title?.let { bar.name(AdventureRenderer.draw(it)) }
+                bar.progress(progress.coerceIn(0f, 1f))
+            }
+
+            override fun hide() {
+                platform.scheduler.run(Where.Global) { player(player)?.hideBossBar(bar) }
+            }
+        }
+    }
+
     // xMoney's API, found as a cost is first needed: Sponge plugins share one class loader.
     @Volatile
     private var economy: XMoneyEconomy? = null
@@ -294,6 +339,33 @@ internal class SpongeTeleportServer(private val platform: SpongePlatform) : Tele
         private val handle: MethodHandle? = type?.let { MethodHandles.publicLookup().findVirtual(it, "entity", MethodType.methodType(Entity::class.java)) }
 
         fun entity(event: Event): Entity? = handle?.invoke(event) as Entity?
+
+        /**
+         * The player who did the damage, an arrow's shooter too: the damage source in the event's
+         * cause, read by name, as its methods changed in API 17 (`source()` and `indirectSource()`
+         * return an entity before, an Optional after).
+         */
+        fun attacker(event: Event): ServerPlayer? {
+            for (part in event.cause().all()) {
+                for (name in SOURCES) {
+                    val method = try {
+                        part.javaClass.getMethod(name)
+                    } catch (_: NoSuchMethodException) {
+                        continue
+                    }
+                    val value = try {
+                        method.invoke(part)
+                    } catch (_: ReflectiveOperationException) {
+                        continue
+                    }
+                    val entity = if (value is java.util.Optional<*>) value.orElse(null) else value
+                    if (entity is ServerPlayer) return entity
+                }
+            }
+            return null
+        }
+
+        private val SOURCES = listOf("indirectSource", "source")
     }
 
     private companion object {

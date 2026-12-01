@@ -21,6 +21,9 @@ public object Legacy {
     // The 1.x config's message sections: before MOVED, which reads it as the object is made.
     private val SECTIONS = setOf("teleport", "homes", "tpa", "warps", "spawn", "rtp")
 
+    // Messages 2.0 added in those sections, which 1.x never had.
+    private val NEW = setOf("teleport.countdown-boss-bar", "teleport.in-combat")
+
     /** Every 1.x message setting, with its 1.0.0 and 1.0.1 default (the same in both). */
     public val MOVED: List<Moved> = buildList {
         fun add(path: String, to: MessageKey, shipped: String) {
@@ -35,7 +38,7 @@ public object Legacy {
         // English here. The import and rtpcheck messages were 1.x's code, not its config.
         for (key in XTeleportMessages.messages) {
             val section = key.key.substringBefore('.')
-            if (section in SECTIONS) add(key.key, key, key.english)
+            if (section in SECTIONS && key.key !in NEW) add(key.key, key, key.english)
         }
     }
 

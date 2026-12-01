@@ -10,6 +10,9 @@ import co.xenastudios.core.common.text.Component
 import co.xenastudios.zchat.ChatServer
 import co.xenastudios.zchat.ChatText
 import co.xenastudios.zchat.bukkit.modern.select
+import co.xenastudios.zchat.HeldItem
+import co.xenastudios.core.common.menu.MenuStack
+import co.xenastudios.core.common.menu.Menus
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -26,6 +29,9 @@ import kotlin.concurrent.Volatile
  */
 internal class BukkitChatServer(private val plugin: Plugin, private val platform: BukkitPlatform) : ChatServer, Listener {
     private val bukkit = plugin.server
+
+    // 1.13 on: items have namespaced ids. Before, the hover shows the item's name as text.
+    private val itemIds = platform.server.atLeast(1, 13)
 
     private val selectors = platform.threading != co.xenastudios.core.common.platform.Threading.REGIONS && platform.server.atLeast(1, 12, 2)
 
@@ -80,17 +86,38 @@ internal class BukkitChatServer(private val plugin: Plugin, private val platform
         return select(sender, selector).map { it.ref }
     }
 
+    // [item], [inv] and [ender]: their own class, made on the first tag, so the server's menus and
+    // what reads items never load with zChat.
+    @Volatile
+    private var madeItems: BukkitChatItems? = null
+
+    private fun items(): BukkitChatItems = madeItems ?: BukkitChatItems(platform, itemIds).also { madeItems = it }
+
+    override val menus: Menus get() = items().menus
+
+    @Volatile
+    private var interactiveChat = bukkit.pluginManager.isPluginEnabled(INTERACTIVE_CHAT)
+
+    override val otherChatItems: String? get() = if (interactiveChat) INTERACTIVE_CHAT else null
+
+    override fun heldItem(player: PlayerRef): HeldItem? = player(player)?.let { items().held(it) }
+
+    override fun inventory(player: PlayerRef, ender: Boolean): List<MenuStack?>? = player(player)?.let { items().inventory(it, ender) }
+
     @EventHandler
     fun onEnable(event: PluginEnableEvent) {
         if (event.plugin.name == PAPI) papi = true
+        if (event.plugin.name == INTERACTIVE_CHAT) interactiveChat = true
     }
 
     @EventHandler
     fun onDisable(event: PluginDisableEvent) {
         if (event.plugin.name == PAPI) papi = false
+        if (event.plugin.name == INTERACTIVE_CHAT) interactiveChat = false
     }
 
     private companion object {
         const val PAPI = "PlaceholderAPI"
+        const val INTERACTIVE_CHAT = "InteractiveChat"
     }
 }

@@ -169,3 +169,67 @@ public class FilterMatchEvent(
         public val TYPE: EventType<FilterMatchEvent> = EventType.of("zchat:filter_match")
     }
 }
+
+/**
+ * zChat's advertising check found a server address or IP in a chat message or private message,
+ * and is about to censor or block it (`filter.advertising.action`) and alert staff. Cancel it to
+ * let the message through as it is, with no alert: for an address another plugin knows is fine.
+ *
+ * Fired on the thread the message was sent from, only when something listens.
+ *
+ * @since 4.0.0
+ */
+public class AdvertisingEvent(
+    /** Who sent it. */
+    public val player: PlayerRef,
+    /** A chat message or a private message. */
+    public val kind: MessageKind,
+    /** The message, as the check read it. */
+    public val message: String,
+    /** The addresses found, as written (`play.example.net`, `1.2.3.4:25565`): never empty. */
+    public val addresses: List<String>,
+    /** Whether the message will be blocked rather than censored. */
+    public val blocked: Boolean,
+) : CancellableEvent() {
+    public companion object {
+        /** Subscribe to it on [co.xenastudios.zchat.api.ZChatApi.events]. */
+        @JvmField
+        public val TYPE: EventType<AdvertisingEvent> = EventType.of("zchat:advertising")
+    }
+}
+
+/** What a chat tag shows: [ChatItemEvent]'s kind. */
+public enum class ChatItemKind {
+    /** `[item]`: the item in the player's main hand. */
+    ITEM,
+
+    /** `[inv]`: a view of the player's inventory. */
+    INVENTORY,
+
+    /** `[ender]`: a view of the player's ender chest. */
+    ENDER_CHEST,
+}
+
+/**
+ * A player wrote a tag (`[item]`, `[inv]`, `[ender]`) in chat, and zChat is about to show what
+ * it names. Cancel it to leave the tag as the text they wrote.
+ *
+ * Fired on the thread chat arrived on, once per tag kind in a message, only when something
+ * listens.
+ *
+ * @since 4.0.0
+ */
+public class ChatItemEvent(
+    /** Who wrote it. */
+    public val player: PlayerRef,
+    /** What it shows. */
+    public val kind: ChatItemKind,
+    /** For [ChatItemKind.ITEM], the item's id (`minecraft:diamond_sword`); empty for the others, or where the platform has no ids. */
+    public val item: String,
+) : CancellableEvent() {
+    public companion object {
+        /** Subscribe to it on [co.xenastudios.zchat.api.ZChatApi.events]. */
+        @JvmField
+        public val TYPE: EventType<ChatItemEvent> = EventType.of("zchat:chat_item")
+    }
+}

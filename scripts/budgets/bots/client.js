@@ -278,6 +278,62 @@ async function zchat () {
     friend.chat('/msg @a to everyone')
     check("a non-operator's \"@a\" is a name, not everyone", await friendHears('No player called @a is online.', from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
   }
+  // Caps and advertising (#408), on Friend, who has neither bypass. Past the cooldown first.
+  await sleep(3500)
+  mine = heard.length
+  friend.chat('WHY IS EVERYONE SO QUIET')
+  check('a message in capitals is lowered', await hear('Friend: why is everyone so quiet', mine) != null, `heard ${JSON.stringify(heard.slice(mine))}`)
+  await sleep(3500)
+  mine = heard.length
+  friend.chat('join play.other.net now')
+  check('an address is censored', await hear('Friend: join ************** now', mine) != null, `heard ${JSON.stringify(heard.slice(mine))}`)
+  check('staff are alerted to it, in their language', await hear(de('Friend wollte play.other.net bewerben', 'Friend tried to advertise play.other.net'), mine) != null, `heard ${JSON.stringify(heard.slice(mine))}`)
+  // [item] and [inv] (#407): Minestom's test server has no /give, nor menus.
+  if (!onMinestom) {
+    bot.chat(`/give ${username} diamond_sword`)
+    let sword = null
+    for (let waited = 0; waited < 8000 && !sword; waited += 200) {
+      await sleep(200)
+      sword = bot.inventory.items().find((i) => i.name === 'diamond_sword')
+    }
+    check('the client is given a sword to hold', sword != null, `has ${JSON.stringify(bot.inventory.items().map((i) => i.name))}`)
+    if (sword) bot.setQuickBarSlot(sword.slot - 36)
+    await sleep(1000)
+    from = friendHeard.length
+    const raw = []
+    const listen = (msg) => raw.push(JSON.stringify((msg.unsigned || msg).json))
+    friend.on('message', listen)
+    bot.chat('look [item]')
+    check('[item] shows the held item to another player', await friendHears(`${username}: look [Diamond Sword]`, from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
+    // Before 1.13 Spigot can't write an item's data, so the hover is the item's name as text (docs: Items in chat).
+    const [itemMajor, itemMinor] = (bot.version || '1.8').split('.').map(Number)
+    const itemHover = itemMajor > 1 || itemMinor >= 13
+      ? (j) => j.includes('show_item') && j.includes('diamond_sword')
+      : (j) => j.includes('show_text') && j.includes('Diamond Sword')
+    check("[item]'s line carries the item's hover", raw.some(itemHover), `lines ${raw.join(' | ').slice(0, 600)}`)
+    raw.length = 0
+    from = friendHeard.length
+    bot.chat('my stuff [inv]')
+    check('[inv] shows a link to the inventory', await friendHears(`${username}: my stuff [${username}'s inventory]`, from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
+    const view = raw.map((j) => j.match(/\/zchat view (\d+)/)).find((m) => m)
+    check("[inv]'s link runs /zchat view", view != null, `lines ${raw.join(' | ').slice(0, 600)}`)
+    friend.removeListener('message', listen)
+    if (view) {
+      const opened = new Promise((resolve) => { friend.once('windowOpen', resolve); setTimeout(() => resolve(null), 8000) })
+      friend.chat(`/zchat view ${view[1]}`)
+      const window = await opened
+      const items = window ? window.slots.slice(0, 45).filter(Boolean).map((i) => i.name) : []
+      check('the view opens for another player with what the sender carried', items.includes('diamond_sword'), `window ${window?.title}, items ${JSON.stringify(items)}`)
+      if (window) {
+        // Read-only: taking the sword leaves it where it was.
+        const slot = window.slots.findIndex((i, n) => i && n < 45 && i.name === 'diamond_sword')
+        try { await friend.clickWindow(slot, 0, 0) } catch {}
+        await sleep(1000)
+        check('nothing can be taken from the view', !friend.inventory.items().some((i) => i.name === 'diamond_sword'), `Friend has ${JSON.stringify(friend.inventory.items().map((i) => i.name))}`)
+        try { friend.closeWindow(window) } catch {}
+      }
+    }
+  }
   // A reply from zChat's lang/de.yml.
   await command('/togglechat', de('ausgeblendet', 'hidden'), "/togglechat answers in the client's language (German)")
   await command('/togglechat', de('angezeigt', 'shown'), '/togglechat again shows chat')

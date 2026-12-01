@@ -64,8 +64,10 @@ formatting:
       format: "<red>[Admin] <player></red> <dark_gray>»</dark_gray> <white><message></white>"
 
 # Catches words you don't want in chat and private messages. Players with
-# zchat.bypass.filter skip it.
+# zchat.bypass.filter skip it. caps and advertising below are checks of their own, each
+# with its own enabled and bypass.
 filter:
+  # The words and patterns below.
   enabled: true
   # censor hides what matched and lets the message through; block stops the message.
   mode: "censor"
@@ -80,6 +82,29 @@ filter:
   # Regular expressions, matched anywhere in the message as typed, ignoring case.
   # For anything words can't express. Not smart.
   patterns: []
+
+  # Messages mostly in capitals, in chat and private messages. zchat.bypass.caps skips it.
+  caps:
+    enabled: true
+    # A message counts as caps when more than this many of its letters, in percent, are capitals.
+    percent: 70
+    # Only messages with at least this many letters are checked, so "OK" and "GG" pass.
+    min-letters: 8
+    # lowercase sends the message in lower case; block stops it.
+    action: "lowercase"
+
+  # Server addresses and IPs (play.example.net, 1.2.3.4:25565, and dodges such as
+  # "example dot net" or "1 . 2 . 3 . 4"), in chat and private messages.
+  # zchat.bypass.advertising skips it.
+  advertising:
+    enabled: true
+    # censor hides the address and lets the message through; block stops the message.
+    action: "censor"
+    # Your own domains and IPs, never caught. A domain allows its subdomains too:
+    # example.net allows play.example.net. Put your server's here.
+    allowed: ["example.net"]
+    # Tell staff with zchat.alert.advertising, and the console, who tried and what they wrote.
+    alert: true
 
   # /filter: add, remove and list words, and test a message, in game.
   command:
@@ -113,6 +138,42 @@ mentions:
   # Players with this permission can write @everyone to mention everyone. Blank lets
   # nobody.
   everyone-permission: "zchat.mention.everyone"
+
+# Tags players write in chat to show what they hold or carry. [item] (or [i]) becomes the
+# item in their main hand, with its tooltip on hover; [inv] and [ender] become a link to
+# a view of their inventory or ender chest, as it was, that anyone can open but nobody
+# can take from, for a while after. The item's name goes through the filter. Each tag
+# needs its permission. Leave this off if another plugin (InteractiveChat) shows items.
+chat-items:
+  enabled: true
+  # Seconds between one player's messages with tags. zchat.bypass.chat-items skips it.
+  cooldown: 10
+  # How long an [inv] or [ender] link opens its view after the message.
+  seconds: 300
+
+  # [item]: the item in the player's main hand. <item> is its name (its own, if it was
+  # renamed), <amount> how many. The item's own colours win over the format's.
+  item:
+    # What players write, in any case.
+    tags: ["[item]", "[i]"]
+    format: "<white>[<item>]</white>"
+    # How more than one shows.
+    format-many: "<white>[<item> x<amount>]</white>"
+    permission: "zchat.chat-items.item"
+
+  # [inv]: a link to a view of the player's inventory. <player> is their name.
+  inventory:
+    # What players write, in any case.
+    tags: ["[inv]", "[inventory]"]
+    format: "<aqua>[<player>'s inventory]</aqua>"
+    permission: "zchat.chat-items.inventory"
+
+  # [ender]: a link to a view of the player's ender chest. <player> is their name.
+  enderchest:
+    # What players write, in any case.
+    tags: ["[ender]", "[echest]"]
+    format: "<dark_purple>[<player>'s ender chest]</dark_purple>"
+    permission: "zchat.chat-items.enderchest"
 
 # Every command has the same settings:
 #   enabled     false removes the command entirely

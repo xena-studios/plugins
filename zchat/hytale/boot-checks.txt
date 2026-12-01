@@ -37,6 +37,16 @@ expect: That passes the filter.
 run: filter list
 expect: Filtered words (2): badword1, badword2
 
+# Caps and advertising (#408), in /filter test, which runs every check as no one in particular.
+run: filter test JOIN PLAY.OTHER.NET NOW
+expect: That would show as: join ************** now
+expect: Caught by: caps, advertising
+run: filter test come to play.example.net
+expect: That passes the filter.
+# [inv]'s and [ender]'s views open for players only.
+run: zchat view 1
+expect: Only players can use this command.
+
 # Reloading rebuilds the commands while the server runs: the rebuilt ones answer.
 run: zc reload
 expect: Reloaded zChat: 1 module on.

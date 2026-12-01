@@ -42,12 +42,15 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **Translations:** zChat's messages in German, Spanish, French, Brazilian Portuguese, Russian, Polish and Simplified Chinese, each player in their client's language.
 - **`/zchat debug`** (health checks and a report to share) and **`/zchat forget <player>`**.
 - **For other plugins:** a vanish plugin can hide players from mentions, `/msg` and its completion, and a plugin can give chat formats tags of its own (`<balance>`).
+- **Items in chat:** `[item]` (or `[i]`) shows the item a player holds, with its tooltip on hover; `[inv]` and `[ender]` link to a view of their inventory or ender chest as it was, which anyone can open for 5 minutes and nobody can take from. A permission per tag, a cooldown, and the item's name goes through the filter. While InteractiveChat is enabled, zChat leaves the tags to it. Not on Hytale; `[inv]` and `[ender]` not on Minestom. See [Items in chat](https://plugins.xenastudios.co/zchat/items/).
+- **Caps and advertising checks** in the filter, in chat and private messages: a message mostly in capitals is lowered or blocked (`filter.caps`), and other servers' addresses and IPs, dodges like `example dot net` included, are censored or blocked, with an allow list for your own and an alert to staff with `zchat.alert.advertising` (`filter.advertising`). `/filter test` shows every check and which caught a message. Bypasses: `zchat.bypass.caps`, `zchat.bypass.advertising`.
+- **For other plugins:** `AdvertisingEvent` lets an address through, and `ChatItemEvent` stops an item tag (with `BukkitAdvertisingEvent` and `BukkitChatItemEvent` on Bukkit).
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity, BungeeCord and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 - **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Changed
 
-- A message another chat plugin changed before zChat (an `[item]` tag) is shown with its text, but without the hover it added, once zChat draws the format: the core's chat bridge works on text on every platform.
+- A message another chat plugin changed before zChat (an `[item]` tag) is shown with its text, but without the hover it added, once zChat draws the format: the core's chat bridge works on text on every platform. zChat's own `[item]` has its hover (above).
 - On Spigot 1.19 and newer and on Fabric, NeoForge and Forge, a formatted line is sent as the server's own message, unsigned, as those servers do for any chat a plugin changes. Paper and Folia keep the player's signature.
 
 ## 3.2.0

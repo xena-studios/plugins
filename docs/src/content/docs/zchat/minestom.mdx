@@ -26,5 +26,6 @@ Call `ZChatMinestom.start()` after `MinecraftServer.init()` and before `server.s
 Everything but network chat: the formats, the filter and anti-spam, mentions and their sound, `/msg` and `/reply`, `/togglechat`, `/socialspy`, `/mutechat`, `/clearchat`, `/filter` and the admin commands, in each player's own language.
 
 - **Not on Minestom: network chat.** The proxy layer has no Minestom end yet, so a server behind Velocity keeps its chat to itself, and the console says so if `network.enabled` is on.
+- **`[item]` but not `[inv]` or `[ender]`:** the core has no menus on Minestom yet, so those two stay text ([Items in chat](/zchat/items/#on-each-platform)).
 - **No `%placeholders%`:** there's no placeholder plugin on Minestom; other plugins can still give formats tags through the [API](/zchat/developer-api/#placeholders).
 - **No update notices:** the library's updates come through your build, from Maven Central, where Renovate and Dependabot see them.

@@ -118,19 +118,22 @@
 # startup list and the proxy layer's server end), over the 500 KiB target with the reason recorded in
 # decisions/2026-11-25-zchat-4.md, so its line is size + about 10%; 506-520 KiB on Fabric, shrunk
 # before Loom remaps it, lines size + 5%. 612 KiB on Bukkit with the lighter core
-# (decisions/2026-11-25-a-lighter-core.md), which cut its metaspace, not its jar.
-:zchat:bukkit 673
-:core:platform-fabric:zchat:1.20.1 531
-:core:platform-fabric:zchat:1.21.11 532
-:core:platform-fabric:zchat:26.3 546
+# (decisions/2026-11-25-a-lighter-core.md), which cut its metaspace, not its jar. [item], [inv] and
+# the caps and advertising checks (#407/#408) brought the core's menus and item hovers in: 685 KiB on
+# Bukkit, 567-580 KiB on Fabric, 571 KiB on NeoForge and Forge; the lines below are those + about 5%.
+:zchat:bukkit 720
+:core:platform-fabric:zchat:1.20.1 597
+:core:platform-fabric:zchat:1.21.11 595
+:core:platform-fabric:zchat:26.3 609
 # On NeoForge and Forge 1.20.1, 520 KiB a line, shrunk, its core relocated (xena.neoforge-mod;
 # Forge's measured before the SRG remap), as on Fabric; lines size + about 8%.
-:core:platform-neoforge:zchat:1.20.1-forge 566
-:core:platform-neoforge:zchat:1.21.1 566
-:core:platform-neoforge:zchat:1.21.11 566
-:core:platform-neoforge:zchat:26.3 566
+:core:platform-neoforge:zchat:1.20.1-forge 600
+:core:platform-neoforge:zchat:1.21.1 600
+:core:platform-neoforge:zchat:1.21.11 600
+:core:platform-neoforge:zchat:26.3 600
 # zChat's relay on the proxies, shrunk: 390 KiB on Velocity, 386 KiB on BungeeCord; lines size + 10%.
-:zchat:velocity 425
+# 426 KiB on Velocity with #407/#408's settings, so its line is 450.
+:zchat:velocity 450
 :zchat:bungee 420
 # On Sponge, 869 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.

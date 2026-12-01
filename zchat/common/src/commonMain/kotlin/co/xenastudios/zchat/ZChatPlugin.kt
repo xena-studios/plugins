@@ -39,7 +39,9 @@ import co.xenastudios.zchat.api.MuteProvider
 import co.xenastudios.zchat.api.ZChat
 import co.xenastudios.zchat.api.ZChatApi
 import co.xenastudios.zchat.config.ZChatConfig
+import co.xenastudios.zchat.filter.Caps
 import co.xenastudios.zchat.filter.ChatFilter
+import co.xenastudios.core.common.locked
 import kotlin.concurrent.Volatile
 
 /** What the plugin's files said when they were last read: the config, the lang files, and the problems found. */
@@ -118,7 +120,27 @@ public class ZChatPlugin(
     public val platformName: String get() = platform.name
 
     /** The config and what's compiled from it, swapped whole on reload: chat reads one snapshot per message. */
-    public class Compiled(public val config: Config, public val theme: Theme, public val formats: Formats, public val filter: ChatFilter)
+    public class Compiled(
+        public val config: Config,
+        public val theme: Theme,
+        public val formats: Formats,
+        public val filter: ChatFilter,
+        /** `filter.advertising.allowed`, or `null` while the check is off. */
+        private val advertisingAllowed: List<String>? = null,
+    ) {
+        @Volatile
+        private var madeAdvertising: co.xenastudios.zchat.filter.Advertising? = null
+
+        /**
+         * `filter.advertising`, or `null` while it's off: made on the first message it checks, so
+         * its patterns aren't compiled as the server starts.
+         */
+        public val advertising: co.xenastudios.zchat.filter.Advertising?
+            get() {
+                val allowed = advertisingAllowed ?: return null
+                return madeAdvertising ?: co.xenastudios.zchat.filter.Advertising(allowed).also { madeAdvertising = it }
+            }
+    }
 
     /** The config in use, with its formats and filter. */
     @Volatile
@@ -267,7 +289,8 @@ public class ZChatPlugin(
             config[f.enabled], config[f.mode] == ZChatConfig.FilterMode.CENSOR, config[f.censorChar], config[f.smart],
             config[f.words], config[f.patterns], warnings,
         )
-        return Compiled(config, theme, Formats.compile(config, theme, warnings), filter)
+        val ads = ZChatConfig.filter.advertising
+        return Compiled(config, theme, Formats.compile(config, theme, warnings), filter, if (config[ads.enabled]) config[ads.allowed] else null)
     }
 
     private fun wanted(): Map<String, () -> Module> = mapOf("chat" to { ChatModule(this, bridges).also { chat = it } })
@@ -291,6 +314,7 @@ public class ZChatPlugin(
     public fun quit(player: PlayerRef) {
         state.quit(player)
         chat?.quit(player)
+        chatItems?.quit(player)
     }
 
     /** Keeps [player]'s hidden chat and spying, as the config says to remember them. */
@@ -324,21 +348,124 @@ public class ZChatPlugin(
     // Chat.
 
     /** What [typed] comes to through the filter, for [player]'s chat or private message. */
-    internal fun screen(player: PlayerRef, typed: String, kind: MessageKind): Screen {
+    internal fun screen(player: PlayerRef, typed: String, kind: MessageKind): Screen = check(player, typed, kind)
+
+    /**
+     * The filter's checks, cheapest first: caps, the words and patterns, advertising. With no
+     * [player] it's `/filter test`: every check runs, nobody's bypass counts, and nothing fires
+     * or alerts.
+     */
+    internal fun check(player: PlayerRef?, typed: String, kind: MessageKind): Screen {
         val compiled = compiled
-        val styled = compiled.formats.mayStyle(player, server)
-        val plain = if (styled) ChatText.withoutStyles(typed) else typed
+        val config = compiled.config
+        val styled = player != null && compiled.formats.mayStyle(player, server)
+        var text = typed
+        var plain = if (styled) ChatText.withoutStyles(typed) else typed
+        val caught = ArrayList<String>(1)
+
+        val caps = ZChatConfig.filter.caps
+        if (config[caps.enabled] && Caps.shouting(plain, config[caps.percent], config[caps.minLetters]) &&
+            (player == null || !server.has(player, ZChatPermissions.BYPASS_CAPS))
+        ) {
+            caught += "caps"
+            if (config[caps.action] == ZChatConfig.CapsAction.BLOCK) return Screen(true, plain, Component.EMPTY, ZChatMessages.capsBlocked, caught)
+            text = text.lowercase()
+            plain = plain.lowercase()
+        }
+
+        var censored = false
+        if (!compiled.filter.isEmpty && (player == null || !server.has(player, ZChatPermissions.BYPASS_FILTER))) {
+            val result = compiled.filter.apply(plain)
+            if (result.matched) {
+                caught += "words"
+                val block = config[ZChatConfig.filter.mode] == ZChatConfig.FilterMode.BLOCK
+                if (player != null) filterMatched(player, kind, plain, result.matches(plain), block)
+                if (block) return Screen(true, plain, Component.EMPTY, ZChatMessages.filterBlocked, caught)
+                plain = result.text
+                censored = true
+            }
+        }
+
+        val ads = compiled.advertising
+        if (ads != null && (player == null || !server.has(player, ZChatPermissions.BYPASS_ADVERTISING))) {
+            val found = ads.find(plain)
+            if (found.isNotEmpty()) {
+                val block = config[ZChatConfig.filter.advertising.action] == ZChatConfig.FilterMode.BLOCK
+                if (player == null || advertised(player, kind, plain, found, block)) {
+                    caught += "advertising"
+                    if (block) return Screen(true, plain, Component.EMPTY, ZChatMessages.advertisingBlocked, caught)
+                    plain = co.xenastudios.zchat.filter.Advertising.censor(plain, found, config[ZChatConfig.filter.censorChar])
+                    censored = true
+                }
+            }
+        }
+        // Censored text loses its styles: they can't be lined up with what was hidden.
+        return Screen(false, plain, if (censored) Component.text(plain) else ChatText.player(text, styled), null, caught)
+    }
+
+    /**
+     * [player] wrote [found]: `false` if a plugin let it through ([AdvertisingEvent] cancelled),
+     * else staff are told, if `filter.advertising.alert` says to.
+     */
+    private fun advertised(player: PlayerRef, kind: MessageKind, plain: String, found: List<co.xenastudios.zchat.filter.Advertising.Found>, block: Boolean): Boolean {
+        val addresses = found.map { it.written }
+        if (bus.hasListeners(co.xenastudios.zchat.api.event.AdvertisingEvent.TYPE) &&
+            bus.fire(co.xenastudios.zchat.api.event.AdvertisingEvent.TYPE, co.xenastudios.zchat.api.event.AdvertisingEvent(player, kind, plain, addresses, block)).isCancelled
+        ) return false
+        if (!config[ZChatConfig.filter.advertising.alert]) return true
+        val name = state.name(player) ?: server.name(player) ?: return true
+        val values = arrayOf<Pair<String, Any>>("player" to name, "address" to addresses.joinToString(", "), "message" to plain)
+        for (staff in state.online()) {
+            if (staff != player && server.has(staff, ZChatPermissions.ALERT_ADVERTISING)) texts.render(staff, ZChatMessages.advertisingAlert, *values)?.let { server.send(staff, it) }
+        }
+        texts.render(null, ZChatMessages.advertisingAlert, *values)?.let(server::console)
+        return true
+    }
+
+    /**
+     * An item's own name, through the words and advertising checks as [player]'s chat would be
+     * (no events, no alert): the name, censored if it was, or `null` if it would be blocked.
+     */
+    internal fun checkName(player: PlayerRef, name: String): String? {
+        val compiled = compiled
+        val config = compiled.config
+        var plain = name
         if (!compiled.filter.isEmpty && !server.has(player, ZChatPermissions.BYPASS_FILTER)) {
             val result = compiled.filter.apply(plain)
             if (result.matched) {
-                val block = compiled.config[ZChatConfig.filter.mode] == ZChatConfig.FilterMode.BLOCK
-                filterMatched(player, kind, plain, result.matches(plain), block)
-                if (block) return Screen(true, plain, Component.EMPTY)
-                // Censored text loses its styles: they can't be lined up with what was hidden.
-                return Screen(false, result.text, Component.text(result.text))
+                if (config[ZChatConfig.filter.mode] == ZChatConfig.FilterMode.BLOCK) return null
+                plain = result.text
             }
         }
-        return Screen(false, plain, ChatText.player(typed, styled))
+        val ads = compiled.advertising
+        if (ads != null && !server.has(player, ZChatPermissions.BYPASS_ADVERTISING)) {
+            val found = ads.find(plain)
+            if (found.isNotEmpty()) {
+                if (config[ZChatConfig.filter.advertising.action] == ZChatConfig.FilterMode.BLOCK) return null
+                plain = co.xenastudios.zchat.filter.Advertising.censor(plain, found, config[ZChatConfig.filter.censorChar])
+            }
+        }
+        return plain
+    }
+
+    // [item], [inv] and [ender]: made on the first message with a "[".
+    @Volatile
+    private var chatItems: ChatItems? = null
+
+    private fun chatItems(): ChatItems = chatItems ?: locked(this) { chatItems ?: ChatItems(this).also { chatItems = it } }
+
+    /** [message] with [sender]'s chat tags shown, if it has any. On the thread chat arrived on. */
+    internal fun showItems(sender: PlayerRef, name: String, message: Component, plain: String): Component {
+        if (!ChatItems.mayHave(plain) || !config[ZChatConfig.chatItems.enabled]) return message
+        return chatItems().apply(sender, name, message, plain)
+    }
+
+    /** `/zchat view <id>`: an [inv] or [ender] view, opened on [viewer]'s thread. */
+    internal fun openView(viewer: PlayerRef, id: String) {
+        val number = ChatItems.id(id)
+        onPlayer(viewer) {
+            if (number == null) tell(viewer, ZChatMessages.chatItemsExpired) else chatItems().open(viewer, number)
+        }
     }
 
     /** One chat line in [format], for [sender] (called [name]) saying [message]. */

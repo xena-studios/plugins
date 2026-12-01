@@ -10,6 +10,12 @@ import co.xenastudios.core.sponge.SpongeText
 import co.xenastudios.core.sponge.player
 import co.xenastudios.core.sponge.ref
 import co.xenastudios.zchat.ChatServer
+import co.xenastudios.zchat.HeldItem
+import co.xenastudios.core.common.menu.MenuStack
+import co.xenastudios.core.common.menu.Menus
+import org.spongepowered.api.data.type.HandTypes
+import org.spongepowered.api.item.inventory.ItemStack
+import org.spongepowered.api.registry.RegistryTypes
 import net.kyori.adventure.key.Key
 import org.spongepowered.api.Sponge
 import org.spongepowered.api.command.selector.Selector
@@ -66,4 +72,30 @@ internal class SpongeChatServer(private val platform: SpongePlatform) : ChatServ
         }
         return found.filterIsInstance<ServerPlayer>().map { it.ref }
     }
+
+    override val menus: Menus get() = platform.menus
+
+    override fun heldItem(player: PlayerRef): HeldItem? {
+        val stack = player(player)?.itemInHand(HandTypes.MAIN_HAND.get()) ?: return null
+        if (stack.isEmpty) return null
+        val copy = stack.copy()
+        val id = id(copy)
+        val custom = copy.get(Keys.CUSTOM_NAME).map { Component.text(SpongeText.plain(it)) }.orElse(null)
+        return HeldItem(id, HeldItem.nameOf(id), copy.quantity(), custom, copy)
+    }
+
+    // The game's slot order: the hotbar, the 27 inside, armour from the feet up, the off hand.
+    override fun inventory(player: PlayerRef, ender: Boolean): List<MenuStack?>? {
+        val p = player(player) ?: return null
+        val stacks: List<ItemStack> = if (ender) {
+            p.enderChestInventory().slots().map { it.peek() }
+        } else {
+            val primary = p.inventory().primary()
+            primary.hotbar().slots().map { it.peek() } + primary.storage().slots().map { it.peek() } +
+                listOf(p.feet(), p.legs(), p.chest(), p.head(), p.itemInHand(HandTypes.OFF_HAND.get()))
+        }
+        return stacks.map { stack -> if (stack.isEmpty) null else stack.copy().let { MenuStack(id(it), it.quantity(), it) } }
+    }
+
+    private fun id(stack: ItemStack): String = RegistryTypes.ITEM_TYPE.get().valueKey(stack.type()).formatted()
 }

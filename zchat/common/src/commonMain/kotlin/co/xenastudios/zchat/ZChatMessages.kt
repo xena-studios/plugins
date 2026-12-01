@@ -73,6 +73,39 @@ public object ZChatMessages : MessageBundle() {
         "/filter add or remove couldn't write config.yml.",
     )
 
+    public val filterTestCaught: MessageKey = message(
+        "filter.test-caught", "<gray>Caught by: <checks>",
+        "/filter test <message>, after its answer when something caught it. <checks> names the checks (words, caps, advertising).",
+        placeholders = listOf("checks"),
+    )
+    public val capsBlocked: MessageKey = message(
+        "caps.blocked", "<prefix><error>Please don't write in capitals.", "A message mostly in capitals, stopped (filter.caps.action: block).",
+    )
+    public val advertisingBlocked: MessageKey = message(
+        "advertising.blocked", "<prefix><error>Your message was blocked: no advertising other servers.",
+        "A message with another server's address, stopped (filter.advertising.action: block).",
+    )
+    public val advertisingAlert: MessageKey = message(
+        "advertising.alert", "<prefix><highlight><player></highlight> tried to advertise <highlight><address></highlight>: <gray><message>",
+        "To staff with zchat.alert.advertising and the console. <player> is who, <address> what was found, <message> what they wrote.",
+        placeholders = listOf("player", "address", "message"),
+    )
+
+    public val chatItemsCooldown: MessageKey = message(
+        "chat-items.cooldown", "<prefix><error>Wait <highlight><seconds>s</highlight> before showing items again.",
+        "A chat tag ([item], [inv]) too soon after the last. The message goes out with the tag as text. <seconds> is the whole seconds left.",
+        placeholders = listOf("seconds"),
+    )
+    public val chatItemsExpired: MessageKey = message(
+        "chat-items.expired", "<prefix><error>That view has closed.", "Clicking an [inv] or [ender] link after chat-items.seconds, or from another server.",
+    )
+    public val chatItemsInventoryTitle: MessageKey = message(
+        "chat-items.inventory-title", "<player>'s inventory", "The title of an [inv] view. <player> is whose.", placeholders = listOf("player"),
+    )
+    public val chatItemsEnderchestTitle: MessageKey = message(
+        "chat-items.enderchest-title", "<player>'s ender chest", "The title of an [ender] view. <player> is whose.", placeholders = listOf("player"),
+    )
+
     public val cooldownWait: MessageKey = message(
         "cooldown.wait", "<prefix><error>Wait <highlight><seconds>s</highlight> before chatting again.",
         "Chatting again too soon. <seconds> is the whole seconds left.", placeholders = listOf("seconds"),

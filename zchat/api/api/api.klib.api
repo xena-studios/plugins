@@ -6,6 +6,18 @@
 // - Show declarations: true
 
 // Library unique name: <co.xenastudios:api>
+final enum class co.xenastudios.zchat.api.event/ChatItemKind : kotlin/Enum<co.xenastudios.zchat.api.event/ChatItemKind> { // co.xenastudios.zchat.api.event/ChatItemKind|null[0]
+    enum entry ENDER_CHEST // co.xenastudios.zchat.api.event/ChatItemKind.ENDER_CHEST|null[0]
+    enum entry INVENTORY // co.xenastudios.zchat.api.event/ChatItemKind.INVENTORY|null[0]
+    enum entry ITEM // co.xenastudios.zchat.api.event/ChatItemKind.ITEM|null[0]
+
+    final val entries // co.xenastudios.zchat.api.event/ChatItemKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.xenastudios.zchat.api.event/ChatItemKind> // co.xenastudios.zchat.api.event/ChatItemKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.xenastudios.zchat.api.event/ChatItemKind // co.xenastudios.zchat.api.event/ChatItemKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.xenastudios.zchat.api.event/ChatItemKind> // co.xenastudios.zchat.api.event/ChatItemKind.values|values#static(){}[0]
+}
+
 final enum class co.xenastudios.zchat.api/MessageKind : kotlin/Enum<co.xenastudios.zchat.api/MessageKind> { // co.xenastudios.zchat.api/MessageKind|null[0]
     enum entry CHAT // co.xenastudios.zchat.api/MessageKind.CHAT|null[0]
     enum entry PRIVATE_MESSAGE // co.xenastudios.zchat.api/MessageKind.PRIVATE_MESSAGE|null[0]
@@ -50,6 +62,42 @@ abstract interface co.xenastudios.zchat.api/ZChatApi { // co.xenastudios.zchat.a
     final object Companion { // co.xenastudios.zchat.api/ZChatApi.Companion|null[0]
         final const val DEFAULT_FORMAT // co.xenastudios.zchat.api/ZChatApi.Companion.DEFAULT_FORMAT|{}DEFAULT_FORMAT[0]
             final fun <get-DEFAULT_FORMAT>(): kotlin/String // co.xenastudios.zchat.api/ZChatApi.Companion.DEFAULT_FORMAT.<get-DEFAULT_FORMAT>|<get-DEFAULT_FORMAT>(){}[0]
+    }
+}
+
+final class co.xenastudios.zchat.api.event/AdvertisingEvent : co.xenastudios.core.api.event/CancellableEvent { // co.xenastudios.zchat.api.event/AdvertisingEvent|null[0]
+    constructor <init>(co.xenastudios.core.api/PlayerRef, co.xenastudios.zchat.api/MessageKind, kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/Boolean) // co.xenastudios.zchat.api.event/AdvertisingEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;co.xenastudios.zchat.api.MessageKind;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.Boolean){}[0]
+
+    final val addresses // co.xenastudios.zchat.api.event/AdvertisingEvent.addresses|{}addresses[0]
+        final fun <get-addresses>(): kotlin.collections/List<kotlin/String> // co.xenastudios.zchat.api.event/AdvertisingEvent.addresses.<get-addresses>|<get-addresses>(){}[0]
+    final val blocked // co.xenastudios.zchat.api.event/AdvertisingEvent.blocked|{}blocked[0]
+        final fun <get-blocked>(): kotlin/Boolean // co.xenastudios.zchat.api.event/AdvertisingEvent.blocked.<get-blocked>|<get-blocked>(){}[0]
+    final val kind // co.xenastudios.zchat.api.event/AdvertisingEvent.kind|{}kind[0]
+        final fun <get-kind>(): co.xenastudios.zchat.api/MessageKind // co.xenastudios.zchat.api.event/AdvertisingEvent.kind.<get-kind>|<get-kind>(){}[0]
+    final val message // co.xenastudios.zchat.api.event/AdvertisingEvent.message|{}message[0]
+        final fun <get-message>(): kotlin/String // co.xenastudios.zchat.api.event/AdvertisingEvent.message.<get-message>|<get-message>(){}[0]
+    final val player // co.xenastudios.zchat.api.event/AdvertisingEvent.player|{}player[0]
+        final fun <get-player>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.zchat.api.event/AdvertisingEvent.player.<get-player>|<get-player>(){}[0]
+
+    final object Companion { // co.xenastudios.zchat.api.event/AdvertisingEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.zchat.api.event/AdvertisingEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.zchat.api.event/AdvertisingEvent> // co.xenastudios.zchat.api.event/AdvertisingEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
+    }
+}
+
+final class co.xenastudios.zchat.api.event/ChatItemEvent : co.xenastudios.core.api.event/CancellableEvent { // co.xenastudios.zchat.api.event/ChatItemEvent|null[0]
+    constructor <init>(co.xenastudios.core.api/PlayerRef, co.xenastudios.zchat.api.event/ChatItemKind, kotlin/String) // co.xenastudios.zchat.api.event/ChatItemEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;co.xenastudios.zchat.api.event.ChatItemKind;kotlin.String){}[0]
+
+    final val item // co.xenastudios.zchat.api.event/ChatItemEvent.item|{}item[0]
+        final fun <get-item>(): kotlin/String // co.xenastudios.zchat.api.event/ChatItemEvent.item.<get-item>|<get-item>(){}[0]
+    final val kind // co.xenastudios.zchat.api.event/ChatItemEvent.kind|{}kind[0]
+        final fun <get-kind>(): co.xenastudios.zchat.api.event/ChatItemKind // co.xenastudios.zchat.api.event/ChatItemEvent.kind.<get-kind>|<get-kind>(){}[0]
+    final val player // co.xenastudios.zchat.api.event/ChatItemEvent.player|{}player[0]
+        final fun <get-player>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.zchat.api.event/ChatItemEvent.player.<get-player>|<get-player>(){}[0]
+
+    final object Companion { // co.xenastudios.zchat.api.event/ChatItemEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.zchat.api.event/ChatItemEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.zchat.api.event/ChatItemEvent> // co.xenastudios.zchat.api.event/ChatItemEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
     }
 }
 

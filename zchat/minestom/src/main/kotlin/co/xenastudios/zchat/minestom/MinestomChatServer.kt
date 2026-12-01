@@ -8,6 +8,8 @@ import co.xenastudios.core.minestom.MinestomRenderer
 import co.xenastudios.core.minestom.MinestomText
 import co.xenastudios.core.minestom.onlinePlayer
 import co.xenastudios.zchat.ChatServer
+import co.xenastudios.zchat.HeldItem
+import net.minestom.server.component.DataComponents
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound as AdventureSound
 
@@ -47,5 +49,15 @@ internal class MinestomChatServer(private val platform: MinestomPlatform) : Chat
             return
         }
         p.playSound(AdventureSound.sound(key, AdventureSound.Source.PLAYER, sound.volume, sound.pitch))
+    }
+
+    // Minestom's items don't change once made, so the stack itself is the copy. No menus in
+    // platform-minestom, so [inv] and [ender] stay text here.
+    override fun heldItem(player: PlayerRef): HeldItem? {
+        val stack = onlinePlayer(player)?.itemInMainHand ?: return null
+        if (stack.isAir) return null
+        val id = stack.material().key().asString()
+        val custom = stack.get(DataComponents.CUSTOM_NAME)?.let { Component.text(MinestomText.plain(it)) }
+        return HeldItem(id, HeldItem.nameOf(id), stack.amount(), custom, stack)
     }
 }

@@ -130,7 +130,7 @@
   "commands": [
     {
       "path": "zchat",
-      "usage": "/zchat [info|reload|debug|forget]",
+      "usage": "/zchat [info|view|reload|debug|forget]",
       "aliases": [
         "zc"
       ],
@@ -148,6 +148,27 @@
           "description": "Shows zChat's version.",
           "playerOnly": false,
           "arguments": [],
+          "executable": true,
+          "confirm": false,
+          "builtIn": false,
+          "subcommands": []
+        },
+        {
+          "path": "zchat view",
+          "usage": "/zchat view <id>",
+          "aliases": [],
+          "description": "Opens a view of an inventory shown in chat with [inv] or [ender].",
+          "playerOnly": true,
+          "arguments": [
+            {
+              "name": "id",
+              "type": "text",
+              "required": true,
+              "greedy": true,
+              "description": "The view's number, from the link.",
+              "choices": []
+            }
+          ],
           "executable": true,
           "confirm": false,
           "builtIn": false,
@@ -457,6 +478,38 @@
       "builtIn": false
     },
     {
+      "node": "zchat.bypass.caps",
+      "description": "Write in capitals: skip filter.caps.",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "zchat.bypass.advertising",
+      "description": "Write server addresses: skip filter.advertising.",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "zchat.bypass.chat-items",
+      "description": "Show items in chat without chat-items.cooldown.",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "zchat.alert.advertising",
+      "description": "See who tried to advertise another server.",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
       "node": "zchat.chat.color",
       "description": "Use colour and style tags in your own chat messages.",
       "default": "op",
@@ -468,6 +521,30 @@
       "node": "zchat.mention.everyone",
       "description": "Mention everyone with @everyone.",
       "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "zchat.chat-items.item",
+      "description": "Show the item you hold in chat with [item].",
+      "default": "everyone",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "zchat.chat-items.inventory",
+      "description": "Show your inventory in chat with [inv].",
+      "default": "everyone",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "zchat.chat-items.enderchest",
+      "description": "Show your ender chest in chat with [ender].",
+      "default": "everyone",
       "children": {},
       "commands": [],
       "builtIn": false
@@ -813,14 +890,17 @@
         "type": "section",
         "comment": [
           "Catches words you don't want in chat and private messages. Players with",
-          "zchat.bypass.filter skip it."
+          "zchat.bypass.filter skip it. caps and advertising below are checks of their own, each",
+          "with its own enabled and bypass."
         ],
         "choices": [],
         "entries": [
           {
             "path": "filter.enabled",
             "type": "boolean",
-            "comment": [],
+            "comment": [
+              "The words and patterns below."
+            ],
             "default": true,
             "defaultText": "true",
             "choices": [],
@@ -888,6 +968,125 @@
             "defaultText": "[]",
             "choices": [],
             "entries": []
+          },
+          {
+            "path": "filter.caps",
+            "type": "section",
+            "comment": [
+              "Messages mostly in capitals, in chat and private messages. zchat.bypass.caps skips it."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "filter.caps.enabled",
+                "type": "boolean",
+                "comment": [],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "filter.caps.percent",
+                "type": "integer",
+                "comment": [
+                  "A message counts as caps when more than this many of its letters, in percent, are capitals."
+                ],
+                "default": 70,
+                "defaultText": "70",
+                "choices": [],
+                "min": 1,
+                "max": 100,
+                "entries": []
+              },
+              {
+                "path": "filter.caps.min-letters",
+                "type": "integer",
+                "comment": [
+                  "Only messages with at least this many letters are checked, so \"OK\" and \"GG\" pass."
+                ],
+                "default": 8,
+                "defaultText": "8",
+                "choices": [],
+                "min": 1,
+                "max": 256,
+                "entries": []
+              },
+              {
+                "path": "filter.caps.action",
+                "type": "enum",
+                "comment": [
+                  "lowercase sends the message in lower case; block stops it."
+                ],
+                "default": "lowercase",
+                "defaultText": "\"lowercase\"",
+                "choices": [
+                  "lowercase",
+                  "block"
+                ],
+                "entries": []
+              }
+            ]
+          },
+          {
+            "path": "filter.advertising",
+            "type": "section",
+            "comment": [
+              "Server addresses and IPs (play.example.net, 1.2.3.4:25565, and dodges such as",
+              "\"example dot net\" or \"1 . 2 . 3 . 4\"), in chat and private messages.",
+              "zchat.bypass.advertising skips it."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "filter.advertising.enabled",
+                "type": "boolean",
+                "comment": [],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "filter.advertising.action",
+                "type": "enum",
+                "comment": [
+                  "censor hides the address and lets the message through; block stops the message."
+                ],
+                "default": "censor",
+                "defaultText": "\"censor\"",
+                "choices": [
+                  "censor",
+                  "block"
+                ],
+                "entries": []
+              },
+              {
+                "path": "filter.advertising.allowed",
+                "type": "list<string>",
+                "comment": [
+                  "Your own domains and IPs, never caught. A domain allows its subdomains too:",
+                  "example.net allows play.example.net. Put your server's here."
+                ],
+                "default": [
+                  "example.net"
+                ],
+                "defaultText": "[\"example.net\"]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "filter.advertising.alert",
+                "type": "boolean",
+                "comment": [
+                  "Tell staff with zchat.alert.advertising, and the console, who tried and what they wrote."
+                ],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              }
+            ]
           },
           {
             "path": "filter.command",
@@ -1058,6 +1257,193 @@
             "defaultText": "\"zchat.mention.everyone\"",
             "choices": [],
             "entries": []
+          }
+        ]
+      },
+      {
+        "path": "chat-items",
+        "type": "section",
+        "comment": [
+          "Tags players write in chat to show what they hold or carry. [item] (or [i]) becomes the",
+          "item in their main hand, with its tooltip on hover; [inv] and [ender] become a link to",
+          "a view of their inventory or ender chest, as it was, that anyone can open but nobody",
+          "can take from, for a while after. The item's name goes through the filter. Each tag",
+          "needs its permission. Leave this off if another plugin (InteractiveChat) shows items."
+        ],
+        "choices": [],
+        "entries": [
+          {
+            "path": "chat-items.enabled",
+            "type": "boolean",
+            "comment": [],
+            "default": true,
+            "defaultText": "true",
+            "choices": [],
+            "entries": []
+          },
+          {
+            "path": "chat-items.cooldown",
+            "type": "integer",
+            "comment": [
+              "Seconds between one player's messages with tags. zchat.bypass.chat-items skips it."
+            ],
+            "default": 10,
+            "defaultText": "10",
+            "choices": [],
+            "min": 0,
+            "max": 3600,
+            "entries": []
+          },
+          {
+            "path": "chat-items.seconds",
+            "type": "integer",
+            "comment": [
+              "How long an [inv] or [ender] link opens its view after the message."
+            ],
+            "default": 300,
+            "defaultText": "300",
+            "choices": [],
+            "min": 10,
+            "max": 86400,
+            "entries": []
+          },
+          {
+            "path": "chat-items.item",
+            "type": "section",
+            "comment": [
+              "[item]: the item in the player's main hand. <item> is its name (its own, if it was",
+              "renamed), <amount> how many. The item's own colours win over the format's."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "chat-items.item.tags",
+                "type": "list<string>",
+                "comment": [
+                  "What players write, in any case."
+                ],
+                "default": [
+                  "[item]",
+                  "[i]"
+                ],
+                "defaultText": "[\"[item]\", \"[i]\"]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "chat-items.item.format",
+                "type": "string",
+                "comment": [],
+                "default": "<white>[<item>]</white>",
+                "defaultText": "\"<white>[<item>]</white>\"",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "chat-items.item.format-many",
+                "type": "string",
+                "comment": [
+                  "How more than one shows."
+                ],
+                "default": "<white>[<item> x<amount>]</white>",
+                "defaultText": "\"<white>[<item> x<amount>]</white>\"",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "chat-items.item.permission",
+                "type": "permission",
+                "comment": [],
+                "default": "zchat.chat-items.item",
+                "defaultText": "\"zchat.chat-items.item\"",
+                "choices": [],
+                "entries": []
+              }
+            ]
+          },
+          {
+            "path": "chat-items.inventory",
+            "type": "section",
+            "comment": [
+              "[inv]: a link to a view of the player's inventory. <player> is their name."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "chat-items.inventory.tags",
+                "type": "list<string>",
+                "comment": [
+                  "What players write, in any case."
+                ],
+                "default": [
+                  "[inv]",
+                  "[inventory]"
+                ],
+                "defaultText": "[\"[inv]\", \"[inventory]\"]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "chat-items.inventory.format",
+                "type": "string",
+                "comment": [],
+                "default": "<aqua>[<player>'s inventory]</aqua>",
+                "defaultText": "\"<aqua>[<player>'s inventory]</aqua>\"",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "chat-items.inventory.permission",
+                "type": "permission",
+                "comment": [],
+                "default": "zchat.chat-items.inventory",
+                "defaultText": "\"zchat.chat-items.inventory\"",
+                "choices": [],
+                "entries": []
+              }
+            ]
+          },
+          {
+            "path": "chat-items.enderchest",
+            "type": "section",
+            "comment": [
+              "[ender]: a link to a view of the player's ender chest. <player> is their name."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "chat-items.enderchest.tags",
+                "type": "list<string>",
+                "comment": [
+                  "What players write, in any case."
+                ],
+                "default": [
+                  "[ender]",
+                  "[echest]"
+                ],
+                "defaultText": "[\"[ender]\", \"[echest]\"]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "chat-items.enderchest.format",
+                "type": "string",
+                "comment": [],
+                "default": "<dark_purple>[<player>'s ender chest]</dark_purple>",
+                "defaultText": "\"<dark_purple>[<player>'s ender chest]</dark_purple>\"",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "chat-items.enderchest.permission",
+                "type": "permission",
+                "comment": [],
+                "default": "zchat.chat-items.enderchest",
+                "defaultText": "\"zchat.chat-items.enderchest\"",
+                "choices": [],
+                "entries": []
+              }
+            ]
           }
         ]
       },
@@ -2248,6 +2634,82 @@
         "/filter add or remove couldn't write config.yml."
       ],
       "placeholders": []
+    },
+    {
+      "key": "filter.test-caught",
+      "english": "<gray>Caught by: <checks>",
+      "comment": [
+        "/filter test <message>, after its answer when something caught it. <checks> names the checks (words, caps, advertising)."
+      ],
+      "placeholders": [
+        "checks"
+      ]
+    },
+    {
+      "key": "caps.blocked",
+      "english": "<prefix><error>Please don't write in capitals.",
+      "comment": [
+        "A message mostly in capitals, stopped (filter.caps.action: block)."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "advertising.blocked",
+      "english": "<prefix><error>Your message was blocked: no advertising other servers.",
+      "comment": [
+        "A message with another server's address, stopped (filter.advertising.action: block)."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "advertising.alert",
+      "english": "<prefix><highlight><player></highlight> tried to advertise <highlight><address></highlight>: <gray><message>",
+      "comment": [
+        "To staff with zchat.alert.advertising and the console. <player> is who, <address> what was found, <message> what they wrote."
+      ],
+      "placeholders": [
+        "player",
+        "address",
+        "message"
+      ]
+    },
+    {
+      "key": "chat-items.cooldown",
+      "english": "<prefix><error>Wait <highlight><seconds>s</highlight> before showing items again.",
+      "comment": [
+        "A chat tag ([item], [inv]) too soon after the last. The message goes out with the tag as text. <seconds> is the whole seconds left."
+      ],
+      "placeholders": [
+        "seconds"
+      ]
+    },
+    {
+      "key": "chat-items.expired",
+      "english": "<prefix><error>That view has closed.",
+      "comment": [
+        "Clicking an [inv] or [ender] link after chat-items.seconds, or from another server."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "chat-items.inventory-title",
+      "english": "<player>'s inventory",
+      "comment": [
+        "The title of an [inv] view. <player> is whose."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "chat-items.enderchest-title",
+      "english": "<player>'s ender chest",
+      "comment": [
+        "The title of an [ender] view. <player> is whose."
+      ],
+      "placeholders": [
+        "player"
+      ]
     },
     {
       "key": "cooldown.wait",

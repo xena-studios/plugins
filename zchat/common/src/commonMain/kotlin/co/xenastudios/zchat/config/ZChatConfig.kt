@@ -36,6 +36,9 @@ public object ZChatConfig : ConfigSchema(
     public val antiRepeat: AntiRepeat = AntiRepeat(this)
     public val mentions: Mentions = Mentions(this)
 
+    /** `chat-items:` `[item]`, `[inv]` and `[ender]` in chat. */
+    public val chatItems: ChatItems = ChatItems(this)
+
     public val clearchat: ClearChat = ClearChat(this)
     public val mutechat: CommandSettings = CommandSettings(
         this, "mutechat", listOf("mc"),
@@ -93,9 +96,10 @@ public object ZChatConfig : ConfigSchema(
     public class Filter(parent: ConfigGroup) : ConfigSection(
         parent, "filter",
         "Catches words you don't want in chat and private messages. Players with",
-        "zchat.bypass.filter skip it.",
+        "zchat.bypass.filter skip it. caps and advertising below are checks of their own, each",
+        "with its own enabled and bypass.",
     ) {
-        public val enabled: ConfigKey<Boolean> = boolean("enabled", true)
+        public val enabled: ConfigKey<Boolean> = boolean("enabled", true, "The words and patterns below.")
         public val mode: ConfigKey<FilterMode> = enum(
             "mode", FilterMode.CENSOR, FilterMode.entries,
             "censor hides what matched and lets the message through; block stops the message.",
@@ -117,10 +121,55 @@ public object ZChatConfig : ConfigSchema(
             "Regular expressions, matched anywhere in the message as typed, ignoring case.",
             "For anything words can't express. Not smart.",
         )
+        public val caps: Caps = Caps(this)
+        public val advertising: Advertising = Advertising(this)
         public val command: CommandSettings = CommandSettings(
             this, "command", listOf("chatfilter"),
             "/filter: add, remove and list words, and test a message, in game.",
             name = "filter", permission = "zchat.command.filter",
+        )
+    }
+
+    /** `filter.caps:` messages in capitals. */
+    public class Caps(parent: ConfigGroup) : ConfigSection(
+        parent, "caps",
+        "Messages mostly in capitals, in chat and private messages. zchat.bypass.caps skips it.",
+    ) {
+        public val enabled: ConfigKey<Boolean> = boolean("enabled", true)
+        public val percent: ConfigKey<Int> = int(
+            "percent", 70, "A message counts as caps when more than this many of its letters, in percent, are capitals.",
+            min = 1, max = 100,
+        )
+        public val minLetters: ConfigKey<Int> = int(
+            "min-letters", 8, "Only messages with at least this many letters are checked, so \"OK\" and \"GG\" pass.",
+            min = 1, max = 256,
+        )
+        public val action: ConfigKey<CapsAction> = enum(
+            "action", CapsAction.LOWERCASE, CapsAction.entries,
+            "lowercase sends the message in lower case; block stops it.",
+        )
+    }
+
+    /** `filter.advertising:` other servers' addresses. */
+    public class Advertising(parent: ConfigGroup) : ConfigSection(
+        parent, "advertising",
+        "Server addresses and IPs (play.example.net, 1.2.3.4:25565, and dodges such as",
+        "\"example dot net\" or \"1 . 2 . 3 . 4\"), in chat and private messages.",
+        "zchat.bypass.advertising skips it.",
+    ) {
+        public val enabled: ConfigKey<Boolean> = boolean("enabled", true)
+        public val action: ConfigKey<FilterMode> = enum(
+            "action", FilterMode.CENSOR, FilterMode.entries,
+            "censor hides the address and lets the message through; block stops the message.",
+        )
+        public val allowed: ConfigKey<List<String>> = stringList(
+            "allowed", listOf("example.net"),
+            "Your own domains and IPs, never caught. A domain allows its subdomains too:",
+            "example.net allows play.example.net. Put your server's here.",
+        )
+        public val alert: ConfigKey<Boolean> = boolean(
+            "alert", true,
+            "Tell staff with zchat.alert.advertising, and the console, who tried and what they wrote.",
         )
     }
 
@@ -165,6 +214,56 @@ public object ZChatConfig : ConfigSchema(
             "Players with this permission can write @everyone to mention everyone. Blank lets",
             "nobody.",
         )
+    }
+
+    /** `chat-items:` a player's item or inventory, shown in chat. */
+    public class ChatItems(parent: ConfigGroup) : ConfigSection(
+        parent, "chat-items",
+        "Tags players write in chat to show what they hold or carry. [item] (or [i]) becomes the",
+        "item in their main hand, with its tooltip on hover; [inv] and [ender] become a link to",
+        "a view of their inventory or ender chest, as it was, that anyone can open but nobody",
+        "can take from, for a while after. The item's name goes through the filter. Each tag",
+        "needs its permission. Leave this off if another plugin (InteractiveChat) shows items.",
+    ) {
+        public val enabled: ConfigKey<Boolean> = boolean("enabled", true)
+        public val cooldown: ConfigKey<Int> = int(
+            "cooldown", 10, "Seconds between one player's messages with tags. zchat.bypass.chat-items skips it.",
+            min = 0, max = 3600,
+        )
+        public val seconds: ConfigKey<Int> = int(
+            "seconds", 300, "How long an [inv] or [ender] link opens its view after the message.",
+            min = 10, max = 86400,
+        )
+        public val item: ItemTag = ItemTag(
+            this, "item", listOf("[item]", "[i]"), "<white>[<item>]</white>", "zchat.chat-items.item", "<white>[<item> x<amount>]</white>",
+            "[item]: the item in the player's main hand. <item> is its name (its own, if it was",
+            "renamed), <amount> how many. The item's own colours win over the format's.",
+        )
+        public val inventory: ItemTag = ItemTag(
+            this, "inventory", listOf("[inv]", "[inventory]"), "<aqua>[<player>'s inventory]</aqua>", "zchat.chat-items.inventory", null,
+            "[inv]: a link to a view of the player's inventory. <player> is their name.",
+        )
+        public val enderchest: ItemTag = ItemTag(
+            this, "enderchest", listOf("[ender]", "[echest]"), "<dark_purple>[<player>'s ender chest]</dark_purple>", "zchat.chat-items.enderchest", null,
+            "[ender]: a link to a view of the player's ender chest. <player> is their name.",
+        )
+    }
+
+    /** `chat-items.item:`, `chat-items.inventory:` and `chat-items.enderchest:`: one class, as they're alike. */
+    public class ItemTag(
+        parent: ConfigGroup,
+        section: String,
+        defaultTags: List<String>,
+        defaultFormat: String,
+        defaultPermission: String,
+        /** `[item]`'s `format-many`, for more than one; `null` for the others. */
+        defaultFormatMany: String?,
+        vararg comment: String,
+    ) : ConfigSection(parent, section, *comment) {
+        public val tags: ConfigKey<List<String>> = stringList("tags", defaultTags, "What players write, in any case.")
+        public val format: ConfigKey<String> = string("format", defaultFormat)
+        public val formatMany: ConfigKey<String>? = defaultFormatMany?.let { string("format-many", it, "How more than one shows.") }
+        public val permission: ConfigKey<String> = key("permission", ConfigTypes.PERMISSION, defaultPermission)
     }
 
     /** `clearchat:` */
@@ -237,8 +336,11 @@ public object ZChatConfig : ConfigSchema(
         )
     }
 
-    /** What `filter.mode` can be. */
+    /** What `filter.mode` and `filter.advertising.action` can be. */
     public enum class FilterMode { CENSOR, BLOCK }
+
+    /** What `filter.caps.action` can be. */
+    public enum class CapsAction { LOWERCASE, BLOCK }
 }
 
 /**

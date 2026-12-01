@@ -178,10 +178,44 @@ public class ZChatBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener
             val to = if (event.network) null else sender(event.recipient)
             bukkit.pluginManager.callEvent(BukkitPrivateMessageEvent(async(), from, to, event))
         }
+        // The newer two through one class that loads their Bukkit events only when one fires.
+        val later = LaterEvents(bukkit)
+        zchat.bus.bridge(co.xenastudios.zchat.api.event.AdvertisingEvent.TYPE, forward = later)
+        zchat.bus.bridge(co.xenastudios.zchat.api.event.ChatItemEvent.TYPE, forward = later)
         zchat.bus.bridge(FilterMatchEvent.TYPE) { event ->
             if (BukkitFilterMatchEvent.getHandlerList().registeredListeners.isEmpty()) return@bridge
             val player = player(event.player) ?: return@bridge
             bukkit.pluginManager.callEvent(BukkitFilterMatchEvent(async(), player, event))
+        }
+    }
+}
+
+/**
+ * Fires [co.xenastudios.zchat.api.event.AdvertisingEvent] and
+ * [co.xenastudios.zchat.api.event.ChatItemEvent] as Bukkit events. One class for both, which
+ * hands each to [LaterEventsFire]: the Bukkit event classes load the first time one fires, not as
+ * zChat starts.
+ */
+internal class LaterEvents(private val server: org.bukkit.Server) : (co.xenastudios.core.api.event.Event) -> Unit {
+    override fun invoke(event: co.xenastudios.core.api.event.Event) {
+        LaterEventsFire.fire(server, event)
+    }
+}
+
+internal object LaterEventsFire {
+    fun fire(server: org.bukkit.Server, event: co.xenastudios.core.api.event.Event) {
+        val async = !Bukkit.isPrimaryThread()
+        when (event) {
+            is co.xenastudios.zchat.api.event.AdvertisingEvent -> {
+                if (co.xenastudios.zchat.api.bukkit.BukkitAdvertisingEvent.getHandlerList().registeredListeners.isEmpty()) return
+                val player = event.player.online(server) ?: return
+                server.pluginManager.callEvent(co.xenastudios.zchat.api.bukkit.BukkitAdvertisingEvent(async, player, event))
+            }
+            is co.xenastudios.zchat.api.event.ChatItemEvent -> {
+                if (co.xenastudios.zchat.api.bukkit.BukkitChatItemEvent.getHandlerList().registeredListeners.isEmpty()) return
+                val player = event.player.online(server) ?: return
+                server.pluginManager.callEvent(co.xenastudios.zchat.api.bukkit.BukkitChatItemEvent(async, player, event))
+            }
         }
     }
 }

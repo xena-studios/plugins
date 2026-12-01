@@ -22,13 +22,14 @@ import org.bukkit.Server
  */
 internal class EventBridge(private val server: Server, private val bus: SimpleEventBus) : () -> Unit {
     override fun invoke() {
-        for (kind in 0..4) {
+        for (kind in 0..5) {
             val forward = Forward(server, kind)
             when (kind) {
                 0 -> bus.bridge(PunishEvent.TYPE, forward = forward)
                 1 -> bus.bridge(PunishedEvent.TYPE, forward = forward)
                 2 -> bus.bridge(PardonEvent.TYPE, forward = forward)
                 3 -> bus.bridge(PardonedEvent.TYPE, forward = forward)
+                5 -> bus.bridge(co.xenastudios.xbans.api.event.ReportEvent.TYPE, forward = forward)
                 else -> bus.bridge(LoginDeniedEvent.TYPE, forward = forward)
             }
         }
@@ -50,6 +51,7 @@ internal class EventBridge(private val server: Server, private val bus: SimpleEv
                 1 -> if (BukkitPunishedEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitPunishedEvent(event as PunishedEvent, async)
                 2 -> if (BukkitPardonEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitPardonEvent(event as PardonEvent, async)
                 3 -> if (BukkitPardonedEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitPardonedEvent(event as PardonedEvent, async)
+                5 -> if (co.xenastudios.xbans.api.bukkit.BukkitReportEvent.getHandlerList().registeredListeners.isEmpty()) return else co.xenastudios.xbans.api.bukkit.BukkitReportEvent(event as co.xenastudios.xbans.api.event.ReportEvent, async)
                 else -> if (BukkitLoginDeniedEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitLoginDeniedEvent(event as LoginDeniedEvent, async)
             }
             server.pluginManager.callEvent(bukkit)

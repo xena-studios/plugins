@@ -122,6 +122,27 @@ public final class co/xenastudios/xbans/api/Removal {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class co/xenastudios/xbans/api/Report {
+	public fun <init> (JLco/xenastudios/core/api/PlayerRef;Ljava/lang/String;Lco/xenastudios/core/api/PlayerRef;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Instant;Lco/xenastudios/core/api/PlayerRef;Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClaimedBy ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getClaimedByName ()Ljava/lang/String;
+	public final fun getClosed ()Lkotlin/time/Instant;
+	public final fun getClosedByName ()Ljava/lang/String;
+	public final fun getCreated ()Lkotlin/time/Instant;
+	public final fun getId ()J
+	public final fun getNote ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getReporter ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getReporterName ()Ljava/lang/String;
+	public final fun getServer ()Ljava/lang/String;
+	public final fun getTarget ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getTargetName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isOpen ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class co/xenastudios/xbans/api/XBans {
 	public static final field INSTANCE Lco/xenastudios/xbans/api/XBans;
 	public static final field STAFF_PERMISSION Ljava/lang/String;
@@ -142,8 +163,10 @@ public abstract interface class co/xenastudios/xbans/api/XBansApi {
 	public abstract fun isStaff (Lco/xenastudios/core/api/PlayerRef;)Z
 	public abstract fun notifyStaff (Ljava/lang/String;Z)V
 	public abstract fun onlineStaff ()Ljava/util/List;
+	public abstract fun openReports (I)Ljava/util/concurrent/CompletableFuture;
 	public abstract fun pardon (Lco/xenastudios/core/api/PlayerRef;Lco/xenastudios/xbans/api/PunishmentType;Lco/xenastudios/core/api/PlayerRef;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
 	public abstract fun punish (Lco/xenastudios/xbans/api/PunishRequest;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun reportsAbout (Lco/xenastudios/core/api/PlayerRef;)Ljava/util/concurrent/CompletableFuture;
 	public abstract fun staffHistory (Lco/xenastudios/core/api/PlayerRef;II)Ljava/util/concurrent/CompletableFuture;
 }
 
@@ -217,6 +240,21 @@ public final class co/xenastudios/xbans/api/event/PunishedEvent : co/xenastudios
 }
 
 public final class co/xenastudios/xbans/api/event/PunishedEvent$Companion {
+}
+
+public final class co/xenastudios/xbans/api/event/ReportEvent : co/xenastudios/core/api/event/CancellableEvent {
+	public static final field Companion Lco/xenastudios/xbans/api/event/ReportEvent$Companion;
+	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
+	public fun <init> (Lco/xenastudios/core/api/PlayerRef;Ljava/lang/String;Lco/xenastudios/core/api/PlayerRef;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getReporter ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getReporterName ()Ljava/lang/String;
+	public final fun getServer ()Ljava/lang/String;
+	public final fun getTarget ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getTargetName ()Ljava/lang/String;
+}
+
+public final class co/xenastudios/xbans/api/event/ReportEvent$Companion {
 }
 
 public final class co/xenastudios/xbans/api/event/StaffNotifyEvent : co/xenastudios/core/api/event/CancellableEvent {

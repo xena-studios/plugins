@@ -58,6 +58,17 @@ xbans.alts(player);                  // accounts that shared an IP, the most rec
 
 The API never shows IP addresses.
 
+## Reports
+
+```java
+xbans.openReports(50).thenAccept(reports -> {
+    for (Report r : reports) { /* newest first: r.getReporterName(), r.getTargetName(), r.getReason(), r.getServer() */ }
+});
+xbans.reportsAbout(player);          // every report about them, open or closed (getClosed(), getNote())
+```
+
+From the database, so a network's servers all see the same ones. Reading them makes the reports' table if it isn't there yet (see [Reports](/xbans/reports/#the-database)).
+
 ## The staff layer
 
 For vanish, staff chat and moderation plugins to build on:
@@ -83,8 +94,9 @@ Fired on xBans' bus (`api.getEvents()`), only when something listens, on the thr
 | `PardonedEvent` | A punishment was lifted. | No |
 | `LoginDeniedEvent` | A banned player was turned away at login, here or (`getProxy()`) at the proxy, with their ban (`null` while the database is still opening). | No: a ban plugin's refusal isn't another plugin's to undo; lift the ban instead. |
 | `StaffNotifyEvent` | Staff are about to be told something. | Yes, and its recipients can be changed. |
+| `ReportEvent` | A player is about to report another (`/report`), after the cooldown and limits. | Yes: it isn't saved, and the reporter is told another plugin stopped it. |
 
-On Bukkit each is also a Bukkit event, for plugins and Skript scripts that listen the Bukkit way: `BukkitPunishEvent`, `BukkitPunishedEvent`, `BukkitPardonEvent`, `BukkitPardonedEvent` and `BukkitLoginDeniedEvent` in `co.xenastudios.xbans.api.bukkit`, async when fired off the server thread. Cancelling one cancels xBans' own.
+On Bukkit each is also a Bukkit event, for plugins and Skript scripts that listen the Bukkit way: `BukkitPunishEvent`, `BukkitPunishedEvent`, `BukkitPardonEvent`, `BukkitPardonedEvent`, `BukkitLoginDeniedEvent` and `BukkitReportEvent` in `co.xenastudios.xbans.api.bukkit`, async when fired off the server thread. Cancelling one cancels xBans' own.
 
 <Reference plugin="xbans" show="events" />
 

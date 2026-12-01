@@ -581,6 +581,8 @@ async function xbans () {
   check('an unmuted player is heard again', (await hear('free at last', mine, 8000)) != null, `heard ${JSON.stringify(heard.slice(mine))}`)
   // /punish (#413): the menu does exactly what the command does, so its broadcast is the command's.
   await xbansPunish()
+  // /report and /reports (#395): Friend reports Joiner, Joiner (staff) hears it and closes it.
+  await xbansReports(friend)
   // A reply in Joiner's language: from the console's side of /history, the chat list (a filter
   // after the name), since /history <player> alone opens the menu for a player.
   await command('/history Friend mutes', de('Verlauf', 'history'), "a lookup answers in the client's language (German)")
@@ -636,6 +638,50 @@ async function xbansPunish () {
   await click(49)
   const byMenu = await hear(warned, from)
   check("the menu's confirm warns Friend, announced as the command's was", byMenu != null && byMenu === byCommand, `command: ${JSON.stringify(byCommand)}, menu: ${JSON.stringify(byMenu)}`)
+}
+
+// xBans' reports (#395): Friend reports Joiner with a reason; Joiner, staff, hears the alert in
+// German, then closes it from /reports' menu (the report, Close, the first note, the confirm). Where
+// there are no menus (Minestom), /reports is the chat list.
+async function xbansReports (friend) {
+  let from = heard.length
+  friend.bot.chat(`/report ${username} testing reports`)
+  check('staff hear a new report', await hear(de('gemeldet', 'reported'), from) != null, `heard ${JSON.stringify(heard.slice(from))}`)
+  await sleep(500)
+  if (onMinestom) return command('/reports', de('Offene Meldungen', 'Open reports'), '/reports lists the open reports in chat')
+  const title = (w) => JSON.stringify(w && w.title)
+  const opened = (ms = 8000) => new Promise((resolve) => {
+    const timer = setTimeout(() => { bot.removeListener('windowOpen', on); resolve(null) }, ms)
+    const on = (w) => { clearTimeout(timer); resolve(w) }
+    bot.once('windowOpen', on)
+  })
+  const click = async (slot) => {
+    try { await bot.clickWindow(slot, 0, 0) } catch (e) { /* the server's answer decides */ }
+  }
+  let next = opened()
+  bot.chat('/reports')
+  let w = await next
+  check('/reports opens the open reports', w != null && title(w).includes(de('Meldungen', 'Reports')), `window ${title(w)}`)
+  if (!w) return
+  next = opened()
+  await click(9)
+  w = await next
+  check('a report says what can be done with it', w != null && title(w).includes('#'), `window ${title(w)}`)
+  if (!w) return
+  // Teleport, Claim, Close, Punish.
+  next = opened()
+  await click(11)
+  w = await next
+  check('closing asks a note', w != null && title(w).includes(de('Notiz', 'Note')), `window ${title(w)}`)
+  if (!w) return
+  next = opened()
+  await click(9)
+  w = await next
+  check('then the confirm', w != null && title(w).includes('#'), `window ${title(w)}`)
+  if (!w) return
+  from = heard.length
+  await click(49)
+  check('the confirm closes the report', await hear(de('geschlossen', 'closed'), from) != null, `heard ${JSON.stringify(heard.slice(from))}`)
 }
 
 // xBans across a network: Joiner on lobby, Friend on game, through the proxy. The proxy's own

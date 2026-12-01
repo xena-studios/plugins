@@ -30,6 +30,11 @@ expect: Steve's history (3)
 # /punish is a player's menu (decisions/2026-11-30-xbans-menus.md): the console uses the commands.
 run: punish Steve
 expect: Only players can use this command.
+# Reports (#395): a player's; the console handles them in chat.
+run: report Steve hacking
+expect: Only players can use this command.
+run: reports list
+expect: No reports.
 
 # Templates, mutes and warnings.
 run: mute Alex spam

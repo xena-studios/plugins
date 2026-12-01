@@ -34,8 +34,10 @@ abstract interface co.xenastudios.xbans.api/XBansApi { // co.xenastudios.xbans.a
     abstract fun isStaff(co.xenastudios.core.api/PlayerRef): kotlin/Boolean // co.xenastudios.xbans.api/XBansApi.isStaff|isStaff(co.xenastudios.core.api.PlayerRef){}[0]
     abstract fun notifyStaff(kotlin/String, kotlin/Boolean) // co.xenastudios.xbans.api/XBansApi.notifyStaff|notifyStaff(kotlin.String;kotlin.Boolean){}[0]
     abstract fun onlineStaff(): kotlin.collections/List<co.xenastudios.core.api/PlayerRef> // co.xenastudios.xbans.api/XBansApi.onlineStaff|onlineStaff(){}[0]
+    abstract fun openReports(kotlin/Int): co.xenastudios.core.api/Pending<kotlin.collections/List<co.xenastudios.xbans.api/Report>> // co.xenastudios.xbans.api/XBansApi.openReports|openReports(kotlin.Int){}[0]
     abstract fun pardon(co.xenastudios.core.api/PlayerRef, co.xenastudios.xbans.api/PunishmentType, co.xenastudios.core.api/PlayerRef?, kotlin/String, kotlin/String): co.xenastudios.core.api/Pending<co.xenastudios.xbans.api/PunishResult> // co.xenastudios.xbans.api/XBansApi.pardon|pardon(co.xenastudios.core.api.PlayerRef;co.xenastudios.xbans.api.PunishmentType;co.xenastudios.core.api.PlayerRef?;kotlin.String;kotlin.String){}[0]
     abstract fun punish(co.xenastudios.xbans.api/PunishRequest): co.xenastudios.core.api/Pending<co.xenastudios.xbans.api/PunishResult> // co.xenastudios.xbans.api/XBansApi.punish|punish(co.xenastudios.xbans.api.PunishRequest){}[0]
+    abstract fun reportsAbout(co.xenastudios.core.api/PlayerRef): co.xenastudios.core.api/Pending<kotlin.collections/List<co.xenastudios.xbans.api/Report>> // co.xenastudios.xbans.api/XBansApi.reportsAbout|reportsAbout(co.xenastudios.core.api.PlayerRef){}[0]
     abstract fun staffHistory(co.xenastudios.core.api/PlayerRef?, kotlin/Int, kotlin/Int): co.xenastudios.core.api/Pending<co.xenastudios.xbans.api/HistoryPage> // co.xenastudios.xbans.api/XBansApi.staffHistory|staffHistory(co.xenastudios.core.api.PlayerRef?;kotlin.Int;kotlin.Int){}[0]
     open fun isBanned(co.xenastudios.core.api/PlayerRef): kotlin/Boolean // co.xenastudios.xbans.api/XBansApi.isBanned|isBanned(co.xenastudios.core.api.PlayerRef){}[0]
     open fun isMuted(co.xenastudios.core.api/PlayerRef): kotlin/Boolean // co.xenastudios.xbans.api/XBansApi.isMuted|isMuted(co.xenastudios.core.api.PlayerRef){}[0]
@@ -132,6 +134,28 @@ final class co.xenastudios.xbans.api.event/PunishedEvent : co.xenastudios.core.a
     final object Companion { // co.xenastudios.xbans.api.event/PunishedEvent.Companion|null[0]
         final val TYPE // co.xenastudios.xbans.api.event/PunishedEvent.Companion.TYPE|{}TYPE[0]
             final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xbans.api.event/PunishedEvent> // co.xenastudios.xbans.api.event/PunishedEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
+    }
+}
+
+final class co.xenastudios.xbans.api.event/ReportEvent : co.xenastudios.core.api.event/CancellableEvent { // co.xenastudios.xbans.api.event/ReportEvent|null[0]
+    constructor <init>(co.xenastudios.core.api/PlayerRef, kotlin/String, co.xenastudios.core.api/PlayerRef, kotlin/String, kotlin/String, kotlin/String) // co.xenastudios.xbans.api.event/ReportEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;kotlin.String;co.xenastudios.core.api.PlayerRef;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val reason // co.xenastudios.xbans.api.event/ReportEvent.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String // co.xenastudios.xbans.api.event/ReportEvent.reason.<get-reason>|<get-reason>(){}[0]
+    final val reporter // co.xenastudios.xbans.api.event/ReportEvent.reporter|{}reporter[0]
+        final fun <get-reporter>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xbans.api.event/ReportEvent.reporter.<get-reporter>|<get-reporter>(){}[0]
+    final val reporterName // co.xenastudios.xbans.api.event/ReportEvent.reporterName|{}reporterName[0]
+        final fun <get-reporterName>(): kotlin/String // co.xenastudios.xbans.api.event/ReportEvent.reporterName.<get-reporterName>|<get-reporterName>(){}[0]
+    final val server // co.xenastudios.xbans.api.event/ReportEvent.server|{}server[0]
+        final fun <get-server>(): kotlin/String // co.xenastudios.xbans.api.event/ReportEvent.server.<get-server>|<get-server>(){}[0]
+    final val target // co.xenastudios.xbans.api.event/ReportEvent.target|{}target[0]
+        final fun <get-target>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xbans.api.event/ReportEvent.target.<get-target>|<get-target>(){}[0]
+    final val targetName // co.xenastudios.xbans.api.event/ReportEvent.targetName|{}targetName[0]
+        final fun <get-targetName>(): kotlin/String // co.xenastudios.xbans.api.event/ReportEvent.targetName.<get-targetName>|<get-targetName>(){}[0]
+
+    final object Companion { // co.xenastudios.xbans.api.event/ReportEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.xbans.api.event/ReportEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xbans.api.event/ReportEvent> // co.xenastudios.xbans.api.event/ReportEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
     }
 }
 
@@ -312,6 +336,43 @@ final class co.xenastudios.xbans.api/Removal { // co.xenastudios.xbans.api/Remov
     final fun equals(kotlin/Any?): kotlin/Boolean // co.xenastudios.xbans.api/Removal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // co.xenastudios.xbans.api/Removal.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // co.xenastudios.xbans.api/Removal.toString|toString(){}[0]
+}
+
+final class co.xenastudios.xbans.api/Report { // co.xenastudios.xbans.api/Report|null[0]
+    constructor <init>(kotlin/Long, co.xenastudios.core.api/PlayerRef, kotlin/String, co.xenastudios.core.api/PlayerRef, kotlin/String, kotlin/String, kotlin/String, kotlin.time/Instant, co.xenastudios.core.api/PlayerRef?, kotlin/String?, kotlin.time/Instant?, kotlin/String?, kotlin/String?) // co.xenastudios.xbans.api/Report.<init>|<init>(kotlin.Long;co.xenastudios.core.api.PlayerRef;kotlin.String;co.xenastudios.core.api.PlayerRef;kotlin.String;kotlin.String;kotlin.String;kotlin.time.Instant;co.xenastudios.core.api.PlayerRef?;kotlin.String?;kotlin.time.Instant?;kotlin.String?;kotlin.String?){}[0]
+
+    final val claimedBy // co.xenastudios.xbans.api/Report.claimedBy|{}claimedBy[0]
+        final fun <get-claimedBy>(): co.xenastudios.core.api/PlayerRef? // co.xenastudios.xbans.api/Report.claimedBy.<get-claimedBy>|<get-claimedBy>(){}[0]
+    final val claimedByName // co.xenastudios.xbans.api/Report.claimedByName|{}claimedByName[0]
+        final fun <get-claimedByName>(): kotlin/String? // co.xenastudios.xbans.api/Report.claimedByName.<get-claimedByName>|<get-claimedByName>(){}[0]
+    final val closed // co.xenastudios.xbans.api/Report.closed|{}closed[0]
+        final fun <get-closed>(): kotlin.time/Instant? // co.xenastudios.xbans.api/Report.closed.<get-closed>|<get-closed>(){}[0]
+    final val closedByName // co.xenastudios.xbans.api/Report.closedByName|{}closedByName[0]
+        final fun <get-closedByName>(): kotlin/String? // co.xenastudios.xbans.api/Report.closedByName.<get-closedByName>|<get-closedByName>(){}[0]
+    final val created // co.xenastudios.xbans.api/Report.created|{}created[0]
+        final fun <get-created>(): kotlin.time/Instant // co.xenastudios.xbans.api/Report.created.<get-created>|<get-created>(){}[0]
+    final val id // co.xenastudios.xbans.api/Report.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // co.xenastudios.xbans.api/Report.id.<get-id>|<get-id>(){}[0]
+    final val isOpen // co.xenastudios.xbans.api/Report.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // co.xenastudios.xbans.api/Report.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final val note // co.xenastudios.xbans.api/Report.note|{}note[0]
+        final fun <get-note>(): kotlin/String? // co.xenastudios.xbans.api/Report.note.<get-note>|<get-note>(){}[0]
+    final val reason // co.xenastudios.xbans.api/Report.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String // co.xenastudios.xbans.api/Report.reason.<get-reason>|<get-reason>(){}[0]
+    final val reporter // co.xenastudios.xbans.api/Report.reporter|{}reporter[0]
+        final fun <get-reporter>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xbans.api/Report.reporter.<get-reporter>|<get-reporter>(){}[0]
+    final val reporterName // co.xenastudios.xbans.api/Report.reporterName|{}reporterName[0]
+        final fun <get-reporterName>(): kotlin/String // co.xenastudios.xbans.api/Report.reporterName.<get-reporterName>|<get-reporterName>(){}[0]
+    final val server // co.xenastudios.xbans.api/Report.server|{}server[0]
+        final fun <get-server>(): kotlin/String // co.xenastudios.xbans.api/Report.server.<get-server>|<get-server>(){}[0]
+    final val target // co.xenastudios.xbans.api/Report.target|{}target[0]
+        final fun <get-target>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xbans.api/Report.target.<get-target>|<get-target>(){}[0]
+    final val targetName // co.xenastudios.xbans.api/Report.targetName|{}targetName[0]
+        final fun <get-targetName>(): kotlin/String // co.xenastudios.xbans.api/Report.targetName.<get-targetName>|<get-targetName>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.xenastudios.xbans.api/Report.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.xenastudios.xbans.api/Report.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.xenastudios.xbans.api/Report.toString|toString(){}[0]
 }
 
 final object co.xenastudios.xbans.api/XBans { // co.xenastudios.xbans.api/XBans|null[0]

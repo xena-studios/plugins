@@ -17,6 +17,7 @@ internal class Startup private constructor(private val kind: Int) : (Any?) -> An
         WRITE_LENGTH -> (value as Length).typed()
         READ_LENGTH -> Length.typeRead(value as String)
         TABLES -> Tables.statements(value as Sql)
+        REPORTS -> co.xenastudios.xbans.store.reportTables(value as Sql)
         else -> Legacy.toTwo(value as MigrationScope)
     }
 
@@ -26,10 +27,12 @@ internal class Startup private constructor(private val kind: Int) : (Any?) -> An
         private const val READ_LENGTH = 1
         private const val TABLES = 2
         private const val CONFIG_ONE = 3
+        private const val REPORTS = 4
 
         val writeLength: (Length) -> String get() = Startup(WRITE_LENGTH) as (Length) -> String
         val readLength: (String) -> Outcome<Length, String> get() = Startup(READ_LENGTH) as (String) -> Outcome<Length, String>
         val tables: (Sql) -> List<co.xenastudios.core.common.db.Statement> get() = Startup(TABLES) as (Sql) -> List<co.xenastudios.core.common.db.Statement>
+        val reports: (Sql) -> List<co.xenastudios.core.common.db.Statement> get() = Startup(REPORTS) as (Sql) -> List<co.xenastudios.core.common.db.Statement>
         val configOne: MigrationScope.() -> Unit get() = Startup(CONFIG_ONE) as MigrationScope.() -> Unit
     }
 }

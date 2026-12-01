@@ -67,6 +67,19 @@ public interface XBansApi {
     /** Every other account that has shared an IP with [player], the most recent first. From the database. */
     public fun alts(player: PlayerRef): Pending<List<Alt>>
 
+    // ---- reports ----
+
+    /**
+     * The reports that aren't closed (`/report`), newest first, [limit] at most, from every server
+     * sharing the database. Empty where nobody has reported anyone yet.
+     *
+     * @since 2.0.0
+     */
+    public fun openReports(limit: Int): Pending<List<Report>>
+
+    /** Every report about [player], open or closed, newest first. From the database. @since 2.0.0 */
+    public fun reportsAbout(player: PlayerRef): Pending<List<Report>>
+
     // ---- the staff layer ----
 
     /**

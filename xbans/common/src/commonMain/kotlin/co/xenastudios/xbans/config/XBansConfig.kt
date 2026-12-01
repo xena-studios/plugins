@@ -53,6 +53,8 @@ public object XBansConfig : ConfigSchema(
         "staff-limits like typed ones, unless they have xbans.limit.bypass-templates.",
     )
 
+    public val reports: Reports = Reports(this)
+
     public val staffLimits: StaffLimits = StaffLimits(this)
     public val ips: Ips = Ips(this)
     public val scopes: Scopes = Scopes(this)
@@ -115,6 +117,8 @@ public object XBansConfig : ConfigSchema(
                 "no menus (proxies, Minestom, Hytale) it says which command to use.",
             ),
         )
+        public val report: Cmd = Cmd(this, "report", comment = arrayOf("/report <player> [reason]: everyone's by default. Without a reason, a menu of reasons."))
+        public val reports: Cmd = Cmd(this, "reports", comment = arrayOf("/reports: the open reports, to claim, close or punish from."))
     }
 
     public class Punishing(parent: ConfigGroup) : ConfigSection(parent, "punishing", "How punishing works.") {
@@ -148,6 +152,30 @@ public object XBansConfig : ConfigSchema(
             ),
             "Commands the console runs when a player reaches a number of active warnings. <player>",
             "is their name; each key is the count.",
+        )
+    }
+
+    public class Reports(parent: ConfigGroup) : ConfigSection(
+        parent, "reports",
+        "/report: players report others to staff, who hear of it on every server (xbans.report.notify)",
+        "and handle it with /reports. Kept in xBans' database.",
+    ) {
+        public val enabled: ConfigKey<Boolean> = boolean("enabled", true, "Off: /report and /reports say reports are off.")
+        public val reasons: ConfigKey<List<String>> = stringList(
+            "reasons", listOf("Hacking", "Spamming", "Griefing", "Harassment", "Bad language", "Advertising"),
+            "The reasons /report offers in its menu (\"type one\" takes any other).",
+        )
+        public val cooldown: ConfigKey<Int> = int("cooldown", 60, "Seconds a player waits between two reports.", min = 0, max = 86_400)
+        public val maxOpen: ConfigKey<Int> = int(
+            "max-open-per-player", 5,
+            "Open reports one player can have against them at once; more are refused until staff close",
+            "some. A reporter has one open report on a player at a time either way.",
+            min = 1, max = 1000,
+        )
+        public val webhook: ConfigKey<String> = string(
+            "discord-webhook", "",
+            "A Discord webhook's address (Server Settings, Integrations, Webhooks) to post each new",
+            "report to; empty for none. Sent off the server's threads; it's kept out of /xbans debug.",
         )
     }
 

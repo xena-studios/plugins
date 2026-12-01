@@ -283,6 +283,14 @@ internal class FabricBansServer(private val platform: FabricPlatform) : BansServ
 
     override fun utcOffsetSeconds(epochMillis: Long): Int = zone.rules.getOffset(java.time.Instant.ofEpochMilli(epochMillis)).totalSeconds
 
+    // The player's own command, with their permission level: a menu's "teleport to them".
+    override fun runAs(player: PlayerRef, line: String): Boolean {
+        val server = server() ?: return false
+        val p = player(player) ?: return false
+        server.commands.performPrefixedCommand(p.createCommandSourceStack(), line)
+        return true
+    }
+
     // Through an object of its own, so the platform's menus class isn't loaded to check this one as the server starts.
     override fun menus(): co.xenastudios.core.common.menu.Menus? = FabricBansMenus.of(platform)
 

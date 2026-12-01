@@ -109,6 +109,8 @@ internal class BukkitBansServer(private val platform: BukkitPlatform) : BansServ
     // Through a class of its own, so BukkitMenus isn't loaded to check this class as the server starts.
     override fun menus(): co.xenastudios.core.common.menu.Menus? = BukkitBansMenus.of(platform)
 
+    override fun runAs(player: PlayerRef, line: String): Boolean = player.online(server)?.performCommand(line) ?: false
+
     override fun canSee(viewer: PlayerRef, target: PlayerRef): Boolean? {
         val looking = viewer.online(server) ?: return null
         val seen = target.online(server) ?: return null

@@ -1,5 +1,6 @@
 package co.xenastudios.xbans
 
+import co.xenastudios.core.api.onSettled
 import co.xenastudios.core.common.Outcome
 import co.xenastudios.core.common.command.Argument
 import co.xenastudios.core.common.command.ArgumentError
@@ -35,6 +36,7 @@ public class XBansPermissions internal constructor(private val admin: Permission
     public val notifySilent: Permission = permission("notify.silent", "Hear silent punishments (-s).")
     public val notifyBannedJoin: Permission = permission("notify.banned-join", "Hear when a banned player tries to join.")
     public val notifyAlts: Permission = permission("notify.alts", "Hear when a player joins who shares an IP with a banned account.")
+    public val reportNotify: Permission = permission("report.notify", "Hear new reports (/report), from every server of a network.")
     public val exempt: Permission = permission("exempt", "Can't be punished. Not for operators unless given.", PermissionDefault.NOBODY)
     public val bypassTemplates: Permission = permission("limit.bypass-templates", "A template's own lengths aren't held to your staff-limits group.", PermissionDefault.NOBODY)
     public val override: Permission = permission("unban.override", "Lift (or replace) any punishment, whoever gave it.")
@@ -162,6 +164,20 @@ internal class Commands(private val plugin: XBansPlugin) {
             add(c.punish, "Punish a player through a menu: a template, or the type, length and reason, then confirm.", PermissionDefault.OP) {
                 executes(Run(PUNISH_MENU, optional("player", Words(plugin, Words.PLAYERS), "The player; without one, pick them in the menu.")))
             }
+            add(c.report, "Report a player to staff. Without a reason, a menu of reasons.", PermissionDefault.EVERYONE) {
+                val target = optional("player", Words(plugin, Words.PLAYERS), "The player; without one, pick them in the menu.")
+                executes(Run(REPORT, target, optional("reason", Words(plugin, Words.REASON), "Why.")))
+            }
+            add(c.reports, "The open reports: claim, close or punish from them.", PermissionDefault.OP) {
+                executes(Run(REPORTS))
+                literal("list", "The open reports in chat, newest first.") { executes(Run(REPORTS_LIST, optional("page", ArgumentTypes.integer(1, 999_999), "Which page."))) }
+                literal("closed", "The closed reports in chat, newest first.") { executes(Run(REPORTS_CLOSED, optional("page", ArgumentTypes.integer(1, 999_999), "Which page."))) }
+                literal("claim", "Claim a report: you're looking into it.") { executes(Run(REPORTS_CLAIM, argument("id", ArgumentTypes.integer(1, Int.MAX_VALUE), "The report's number."))) }
+                literal("close", "Close a report, with a note.") {
+                    val id = argument("id", ArgumentTypes.integer(1, Int.MAX_VALUE), "The report's number.")
+                    executes(Run(REPORTS_CLOSE, id, optional("note", Words(plugin, Words.REASON), "What was done.")))
+                }
+            }
         }
         // 1.x's nodes, declared with their defaults.
         for ((_, limit) in config[XBansConfig.staffLimits.groups]) perms.of(limit.permission, "Held to a staff-limits group's longest ban and mute.", PermissionDefault.NOBODY)
@@ -229,7 +245,7 @@ internal class Commands(private val plugin: XBansPlugin) {
                     a.alts(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
                 }
                 IPHISTORY -> a.ipHistory(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
-                // 2.0's menus, in a class of their own made with their first use.
+                // 2.0's menus and reports, in a class of their own made with their first use.
                 else -> LateCommands.run(plugin, id, context.source, if (args.isNotEmpty()) arg<Any>(context, 0) else null, if (args.size > 1) arg<Any>(context, 1) else null)
             }
         }
@@ -272,6 +288,12 @@ internal class Commands(private val plugin: XBansPlugin) {
         const val ALTS = 10
         const val IPHISTORY = 11
         const val PUNISH_MENU = 12
+        const val REPORT = 13
+        const val REPORTS = 14
+        const val REPORTS_LIST = 15
+        const val REPORTS_CLOSED = 16
+        const val REPORTS_CLAIM = 17
+        const val REPORTS_CLOSE = 18
 
         /** The proxy's own root command, so a player's `/xbans reload` still reaches their server. */
         const val PROXY_ROOT = "xbansproxy"
@@ -298,7 +320,7 @@ internal class Words(private val plugin: XBansPlugin, private val kind: Int, pri
             PLAYERS -> plugin.players.names(source)
             BANNED, MUTED -> plugin.backend?.active?.names(if (kind == BANNED) PunishmentType.BAN else PunishmentType.MUTE, now, 50) ?: plugin.players.names(source)
             WARNED -> if (source.hasPermission(plugin.permissions.warningsOthers.node)) plugin.players.names(source) else emptyList()
-            TYPES -> listOf("bans", "mutes", "warnings", "kicks")
+            TYPES -> listOf("bans", "mutes", "warnings", "kicks", "reports")
             PRUNE -> listOf("30d", "confirm")
             FLAGS -> listOf("-s")
             else -> {

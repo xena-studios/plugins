@@ -40,6 +40,32 @@ public class BukkitPunishEvent(private val event: PunishEvent, async: Boolean) :
     }
 }
 
+/**
+ * [co.xenastudios.xbans.api.event.ReportEvent] as a Bukkit event: a player is about to report
+ * another. Cancelling it stops it, as cancelling xBans' own event does.
+ *
+ * @since 2.0.0
+ */
+public class BukkitReportEvent(private val event: co.xenastudios.xbans.api.event.ReportEvent, async: Boolean) : Event(async), Cancellable {
+    /** xBans' own event, with who reports whom and why. */
+    public fun getEvent(): co.xenastudios.xbans.api.event.ReportEvent = event
+
+    override fun isCancelled(): Boolean = event.isCancelled
+
+    override fun setCancelled(cancel: Boolean) {
+        event.isCancelled = cancel
+    }
+
+    override fun getHandlers(): HandlerList = HANDLERS
+
+    public companion object {
+        private val HANDLERS = HandlerList()
+
+        @JvmStatic
+        public fun getHandlerList(): HandlerList = HANDLERS
+    }
+}
+
 /** [PunishedEvent] as a Bukkit event: a punishment was made, here or on another server. 1.x's `PunishedEvent`. @since 2.0.0 */
 public class BukkitPunishedEvent(private val event: PunishedEvent, async: Boolean) : Event(async) {
     public fun getPunishment(): Punishment = event.punishment

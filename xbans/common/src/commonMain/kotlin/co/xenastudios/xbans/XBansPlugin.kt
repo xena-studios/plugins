@@ -249,6 +249,7 @@ public class XBansPlugin(
     private inner class Opening(private val db: Database, private val config: Config, private val ticket: Int) :
         (Any?, Throwable?) -> Unit, (Task) -> Unit {
         private var step = 0
+        private var withReports = false
         private var keys: co.xenastudios.xbans.ip.IpKeys? = null
         private var feed: ChangeFeed? = null
         private var fresh: Backend? = null
@@ -260,6 +261,12 @@ public class XBansPlugin(
         override fun invoke(value: Any?, error: Throwable?) {
             when (step++) {
                 0 -> {
+                    // A database with reports' table (schema 2) is opened with it too.
+                    if (!withReports && ((value as? Outcome.Err<*>)?.error as? DbError)?.kind == DbError.Kind.NEWER_SCHEMA) {
+                        withReports = true
+                        step = 0
+                        return db.migrate(Tables.REPORTS).onSettled(this)
+                    }
                     if (value !is Outcome.Ok<*>) return fail("couldn't bring ${db.description}'s tables up to date: ${(value as? Outcome.Err<*>)?.error ?: error}")
                     db.session(IpStep(this@XBansPlugin, db, config[XBansConfig.ips.hash])).onSettled(this)
                 }
@@ -283,6 +290,7 @@ public class XBansPlugin(
                     if (value !is Outcome.Ok<*>) return fail("couldn't start network mode: ${(value as? Outcome.Err<*>)?.error ?: error}")
                     feed = (value.value as? ChangeFeed)?.takeIf { it.isOn }
                     val backend = Backend(db, feed, Active(), keys!!)
+                    backend.reports = withReports
                     fresh = backend
                     db.read(InForce(backend, now())).onSettled(this)
                 }
@@ -524,6 +532,14 @@ public class XBansPlugin(
     /** What the commands do, made the first time one runs. */
     internal fun actions(): Actions = madeActions ?: locked(this) { madeActions ?: Actions(this).also { madeActions = it } }
 
+    // ---- reports ----
+
+    @Volatile
+    private var madeReports: Reports? = null
+
+    /** `/report` and `/reports`, made with the first report made or read: nothing of them loads at startup. */
+    internal fun reports(): Reports = madeReports ?: locked(this) { madeReports ?: Reports(this).also { madeReports = it } }
+
     // ---- the menus ----
 
     @Volatile
@@ -556,6 +572,10 @@ public class XBansPlugin(
     override fun staffHistory(staff: PlayerRef?, page: Int, perPage: Int): Pending<HistoryPage> = actions().historyPage(Backend.Filter.staff(staff, null), page, perPage)
 
     override fun alts(player: PlayerRef): Pending<List<Alt>> = Calls.alts(this, player)
+
+    override fun openReports(limit: Int): Pending<List<co.xenastudios.xbans.api.Report>> = Calls.reports(this, null, limit)
+
+    override fun reportsAbout(player: PlayerRef): Pending<List<co.xenastudios.xbans.api.Report>> = Calls.reports(this, player, 0)
 
     override fun isStaff(player: PlayerRef): Boolean = Calls.isStaff(this, player)
 

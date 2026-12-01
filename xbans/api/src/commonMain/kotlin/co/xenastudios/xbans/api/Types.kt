@@ -189,6 +189,39 @@ public class Alt(public val player: PlayerRef, public val name: String, public v
 }
 
 /**
+ * A player's report of another (`/report`): who and why, where it was made, and what staff did
+ * with it. [closed] is when it was closed (`null` while it's open), with who closed it and their
+ * note; [claimedBy] the staff member looking into it.
+ *
+ * @since 2.0.0
+ */
+public class Report(
+    public val id: Long,
+    public val reporter: PlayerRef,
+    public val reporterName: String,
+    public val target: PlayerRef,
+    public val targetName: String,
+    public val reason: String,
+    /** The server it was made on, as `scopes.server-name` calls it. */
+    public val server: String,
+    public val created: Instant,
+    public val claimedBy: PlayerRef?,
+    public val claimedByName: String?,
+    public val closed: Instant?,
+    public val closedByName: String?,
+    public val note: String?,
+) {
+    /** Whether it isn't closed. */
+    public val isOpen: Boolean get() = closed == null
+
+    override fun equals(other: Any?): Boolean = other is Report && other.id == id && other.claimedBy == claimedBy && other.closed == closed
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Report(#$id $reporterName on $targetName: $reason${if (closed == null) "" else ", closed"})"
+}
+
+/**
  * What became of [XBansApi.punish] or [XBansApi.pardon]: [DONE] with what was made or lifted,
  * or why not, as the command's sender would have been told ([message], in English).
  *

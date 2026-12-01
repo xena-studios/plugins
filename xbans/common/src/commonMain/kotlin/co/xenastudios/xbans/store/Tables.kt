@@ -22,6 +22,14 @@ public object Tables {
         Migration(1, "the first tables", co.xenastudios.xbans.Startup.tables),
     )
 
+    /**
+     * Schema 2 (2.0): `reports`. Made the first time a report is made or read, not as the database
+     * opens, so one never used for reports stays at 1.x's schema 1, which 1.0.1 still opens
+     * (decisions/2026-11-30-xbans-reports.md); one already at 2 is opened with this.
+     */
+    public val REPORTS: List<Migration> get() = MIGRATIONS + Migration(2, "reports", co.xenastudios.xbans.Startup.reports)
+
+
     private val STEP_1 = listOf(
         // type: 1 ban, 2 mute, 3 warn, 4 kick. imported: where an imported row came from, such as
         // "litebans:bans:12", so importing twice adds nothing. staff_weight: the weight of whoever

@@ -48,6 +48,10 @@ import co.xenastudios.xbans.reply
 import co.xenastudios.xbans.store.alts
 import co.xenastudios.xbans.store.newest
 import co.xenastudios.xbans.store.record
+import co.xenastudios.xbans.store.reportList
+import co.xenastudios.xbans.Reports
+import co.xenastudios.xbans.send
+import co.xenastudios.core.api.onSettled
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -530,7 +534,130 @@ internal class BansMenus(private val plugin: XBansPlugin) {
         }
     }
 
+    // ---- /report and /reports ----
+
+    private val reportFlow: Flow by lazy {
+        Flow.build("/" + XBansConfig.commands.report.command + " <player> <reason>", { ctx ->
+            val target = ctx.picks[TARGET]
+            if (target == null) line(ctx.viewer, XBansMenuMessages.reportTitleNone) else line(ctx.viewer, XBansMenuMessages.reportTitle, "player" to target.name)
+        }) {
+            step(Steps.player(TARGET, { line(it.viewer, XBansMenuMessages.stepPlayer) }, directory))
+            step(Steps.reason(REASON, { line(it.viewer, XBansMenuMessages.stepReason) }, presets = { config[XBansConfig.reports.reasons] }, required = true))
+            // What /report <player> <reason> does, as the viewer.
+            confirm { ctx ->
+                val target = ctx.picks[TARGET]!!
+                plugin.reports().report(source(ctx.viewer), target.player.toString(), ctx.picks[REASON].orEmpty()).map { done -> done?.let { why(ctx.viewer, it) } }
+            }
+        }
+    }
+
+    /** `/report [player]` without a reason: the reasons from the config, or one typed, then the confirm. */
+    fun openReport(source: CommandSource, name: String?) {
+        val viewer = source.player ?: return
+        if (name == null) {
+            flows.start(viewer, reportFlow)
+            return
+        }
+        plugin.actions().resolve(source, name, ips = false, ids = false) { target ->
+            val id = target.id ?: return@resolve
+            plugin.platform.scheduler.run(Where.on(viewer)) { flows.start(viewer, reportFlow, TARGET.picked(PickedPlayer(id, target.name), Component.text(target.name))) }
+        }
+    }
+
+    /** `/reports`: the open reports, newest first (or the closed ones); clicking one says what can be done with it. */
+    fun openReports(source: CommandSource) {
+        val viewer = source.player ?: return
+        reports(viewer, closed = false)
+    }
+
+    fun reports(viewer: PlayerRef, closed: Boolean): Boolean {
+        val filterIcon = Icon(
+            item(XBansMenusConfig.items.filter),
+            name = line(viewer, XBansMenuMessages.filter, "what" to line(viewer, if (closed) XBansMenuMessages.filterClosed else XBansMenuMessages.filterOpen)),
+            lore = listOf(line(viewer, XBansMenuMessages.filterHint)),
+        )
+        val screen = ListScreen<co.xenastudios.xbans.api.Report>(
+            line(viewer, XBansMenuMessages.reportsTitle),
+            choices = { ctx -> reportChoices(ctx.viewer, closed) },
+            controls = listOf(ListControl(settings[XBansMenusConfig.lookups.filterSlot], filterIcon) { ctx -> reports(ctx.viewer, !closed) }),
+        ) { ctx, choice, _ ->
+            val report = choice.value ?: return@ListScreen
+            reportActions(ctx.viewer, report)
+        }
+        return flows.list(viewer, screen, "/" + XBansConfig.commands.reports.command + " list")
+    }
+
+    private fun reportChoices(viewer: PlayerRef, closed: Boolean): Pending<List<Choice<co.xenastudios.xbans.api.Report>>> {
+        val backend = plugin.backend ?: return pendingOf(emptyList())
+        val language = plugin.texts.language(viewer)
+        return backend.reportList(closed, Reports.LIMIT).map { read ->
+            (read as? Outcome.Ok)?.value.orEmpty().map { report ->
+                val placeholders = plugin.reports().placeholders(report)
+                val lore = arrayListOf(
+                    line(language, XBansMenuMessages.reportsReason, placeholders),
+                    line(language, XBansMenuMessages.reportsBy, placeholders),
+                    line(language, XBansMenuMessages.reportsWhere, placeholders),
+                )
+                report.claimedByName?.let { lore += line(language, XBansMenuMessages.reportsClaimed, listOf("staff" to it)) }
+                if (!report.isOpen) lore += line(language, XBansMenuMessages.reportsClosedBy, placeholders)
+                if (report.isOpen) lore += line(language, XBansMenuMessages.reportsHint, emptyList())
+                val name = line(language, XBansMenuMessages.reportsEntry, placeholders)
+                val icon = Icon.head(report.target, report.targetName, name = name, lore = lore)
+                if (report.isOpen) Choice(report, icon, name, words = report.targetName + " " + report.reporterName + " " + report.reason) else Choice(null, icon, name)
+            }
+        }
+    }
+
+    // One open report: teleport to them, claim it, close it (with a note), or punish them through /punish.
+    private fun reportActions(viewer: PlayerRef, report: co.xenastudios.xbans.api.Report) {
+        val placeholders = arrayOf<Pair<String, Any>>("player" to report.targetName, "id" to report.id.toString())
+        val choices = listOf(
+            Choice(TELEPORT, Icon("minecraft:ender_pearl", name = line(viewer, XBansMenuMessages.reportTeleport, *placeholders))),
+            Choice(CLAIM, Icon("minecraft:name_tag", name = line(viewer, XBansMenuMessages.reportClaim))),
+            Choice(CLOSE, Icon("minecraft:lime_dye", name = line(viewer, XBansMenuMessages.reportClose))),
+            Choice(PUNISH, Icon(item(XBansMenusConfig.items.ban), name = line(viewer, XBansMenuMessages.reportPunish, *placeholders))),
+        )
+        val screen = ListScreen<String>(
+            line(viewer, XBansMenuMessages.reportActions, *placeholders),
+            choices = { pendingOf(choices) },
+            searchable = false,
+            back = { ctx -> reports(ctx.viewer, closed = false) },
+        ) { ctx, choice, _ ->
+            val who = ctx.viewer
+            when (choice.value) {
+                TELEPORT -> {
+                    menus?.viewing(who)?.close()
+                    // The viewer's own /tp, with their own permission.
+                    if (!server.runAs(who, "tp " + report.targetName)) plugin.texts.send(who, XBansMenuMessages.reportCantTeleport, "player" to report.targetName)
+                }
+                CLAIM -> plugin.reports().claim(source(who), report.id).onSettled { done, _ ->
+                    if (done != null) plugin.actions().tell(source(who), done)
+                    plugin.platform.scheduler.run(Where.on(who)) { reports(who, closed = false) }
+                }
+                CLOSE -> closeReport(who, report)
+                PUNISH -> punishFor(who, PickedPlayer(report.target, report.targetName))
+            }
+        }
+        flows.list(viewer, screen, "/" + XBansConfig.commands.reports.command + " list")
+    }
+
+    // Closing a report: a note (or none), then the confirm, as /reports close <id> [note].
+    private fun closeReport(viewer: PlayerRef, report: co.xenastudios.xbans.api.Report) {
+        val flow = Flow.build("/" + XBansConfig.commands.reports.command + " close " + report.id + " [note]", { ctx -> line(ctx.viewer, XBansMenuMessages.reportCloseTitle, "id" to report.id.toString()) }) {
+            step(Steps.reason(REASON, { line(it.viewer, XBansMenuMessages.reportNote) }, presets = { settings[XBansMenusConfig.punish.closeNotes] }, required = false))
+            confirm { ctx ->
+                plugin.reports().close(source(ctx.viewer), report.id, ctx.picks[REASON]).map { done -> done?.let { why(ctx.viewer, it) } }
+            }
+        }
+        flows.start(viewer, flow)
+    }
+
     companion object {
+        private const val TELEPORT = "teleport"
+        private const val CLAIM = "claim"
+        private const val CLOSE = "close"
+        private const val PUNISH = "punish"
+
         /**
          * xBans' own copy of a core menu word ([MenuMessages], `core.menu.*`), which is what its
          * `lang/` files and translations hold (decisions/2026-11-30-xbans-menus.md); xBans' own as they are.

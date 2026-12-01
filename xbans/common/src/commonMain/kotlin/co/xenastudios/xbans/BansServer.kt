@@ -80,4 +80,11 @@ public interface BansServer {
      * family's vanished flag (xVanish) decides. On the viewer's thread.
      */
     public fun canSee(viewer: PlayerRef, target: PlayerRef): Boolean? = null
+
+    /**
+     * Runs [line] (no slash) as online [player] typed it, with their own permissions: a menu's
+     * "teleport to them" runs their `/tp`. `false` where the server can't, and the menu says what
+     * to type. On the player's thread.
+     */
+    public fun runAs(player: PlayerRef, line: String): Boolean = false
 }

@@ -203,4 +203,51 @@ class BukkitMenusTest {
         menus.open(ref, Menu(Component.text("A title that is far too long for a 1.8 chest"), 1, emptyList(), Clicks()))
         assertEquals(1, opened.size)
     }
+
+    @Test
+    fun theFlowsDefaultItemsShowOn18WithoutAPluginsNames() {
+        menus.legacyItems = { null }
+        menus.open(ref, Menu(Component.text("Flow"), 1, listOf(Icon("minecraft:gray_stained_glass_pane"), Icon("minecraft:arrow"), Icon.head(ref, "Steve")), Clicks()))
+        val top = opened.single()
+        assertEquals(Material.STAINED_GLASS_PANE to 7.toShort(), top.getItem(0)?.let { it.type to it.durability })
+        assertEquals(Material.ARROW, top.getItem(1)?.type)
+        assertEquals(Material.SKULL_ITEM to 3.toShort(), top.getItem(2)?.let { it.type to it.durability })
+    }
+
+    // Chat is heard off the server thread, as Bukkit fires it.
+    private fun chat(event: org.bukkit.event.Event) {
+        val thread = Thread { FakeServer.plugins.callEvent(event) }
+        thread.start()
+        thread.join()
+    }
+
+    @Test
+    fun aQuestionTakesTheNextChatLineOutOfChatAndTimesOut() {
+        val scheduler = co.xenastudios.core.testing.VirtualScheduler(co.xenastudios.core.common.platform.Threading.MAIN_THREAD)
+        scheduler.spawn(ref.uuid, co.xenastudios.core.api.Location(co.xenastudios.core.api.WorldRef.of("world"), 0.0, 0.0, 0.0))
+        menus = BukkitMenus(FakeServer.plugin(), text, BukkitServer.detect({ false }, "1.8.8", "CraftBukkit", adventure = false), log, scheduler)
+        val answers = ArrayList<String?>()
+        assertTrue(menus.ask(ref, kotlin.time.Duration.parse("10s")) { answers += it })
+        val recipients = HashSet<Player>(listOf(steve))
+        val line = org.bukkit.event.player.AsyncPlayerChatEvent(true, steve, "3d", recipients)
+        chat(line)
+        assertTrue(line.isCancelled)
+        assertTrue(recipients.isEmpty(), "sent to no one")
+        assertTrue(answers.isEmpty(), "answered on the player's thread, not chat's")
+        scheduler.tick()
+        assertEquals(listOf<String?>("3d"), answers)
+        // The next line is chat again.
+        val next = org.bukkit.event.player.AsyncPlayerChatEvent(true, steve, "hello", HashSet<Player>(listOf(steve)))
+        chat(next)
+        assertFalse(next.isCancelled)
+        // No answer in time.
+        menus.ask(ref, kotlin.time.Duration.parse("10s")) { answers += it }
+        scheduler.advance(kotlin.time.Duration.parse("11s"))
+        assertEquals(listOf("3d", null), answers)
+        // Leaving answers nothing; closing everything forgets the question.
+        menus.ask(ref, kotlin.time.Duration.parse("10s")) { answers += "late" }
+        menus.closeAll()
+        scheduler.advance(kotlin.time.Duration.parse("11s"))
+        assertEquals(listOf("3d", null), answers)
+    }
 }

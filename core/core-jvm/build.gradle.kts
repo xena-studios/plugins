@@ -29,6 +29,8 @@ dependencies {
     compileOnly(libs.brigadier)
     compileOnly(libs.slf4j.api)
     testImplementation(libs.brigadier)
+    // Cumulus' forms, which BedrockForms builds by name: its tests build and answer real ones.
+    testImplementation(libs.cumulus)
     // Reads the renderer's class files, to keep it to what Spigot 1.8.8's chat API has.
     testImplementation(libs.asm.tree)
 }
@@ -38,6 +40,10 @@ tasks.test {
     val pins = isolated.rootProject.projectDirectory.file("gradle/library-pins.txt")
     inputs.file(pins).withPropertyName("libraryPins").withPathSensitivity(PathSensitivity.NONE)
     systemProperty("xena.libraryPins", pins.asFile.absolutePath)
+    // The menu words every language has, which plugins with menus copy (MenuLangTest).
+    val menuLang = isolated.rootProject.projectDirectory.dir("core/lang/menu")
+    inputs.dir(menuLang).withPropertyName("menuLang").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("xena.menuLang", menuLang.asFile.absolutePath)
     // CI sets it to its MariaDB (plugins.yml); the MySQL tests are skipped without it. Declared
     // here so a change to it runs the tests again rather than reusing the last result.
     environment("XR_MYSQL", System.getenv("XR_MYSQL") ?: "")

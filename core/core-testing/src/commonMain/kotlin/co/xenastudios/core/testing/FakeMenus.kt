@@ -3,17 +3,21 @@ package co.xenastudios.core.testing
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.common.menu.Click
 import co.xenastudios.core.common.menu.DepositHandler
+import co.xenastudios.core.common.menu.Forms
 import co.xenastudios.core.common.menu.Icon
 import co.xenastudios.core.common.menu.Menu
 import co.xenastudios.core.common.menu.MenuStack
 import co.xenastudios.core.common.menu.MenuView
 import co.xenastudios.core.common.menu.Menus
 import co.xenastudios.core.common.text.Component
+import kotlin.time.Duration
 
 /**
  * [Menus] for tests: what each player sees, as icons a test reads and clicks ([click]), and
  * deposits a test fills and closes ([closeDeposit]). Stacks are [FakeStack]s, and what's given
- * back is in [given]. Players are online unless [offline] says otherwise.
+ * back is in [given]. Players are online unless [offline] says otherwise. A chat question
+ * ([ask]) waits for a test to [say] the answer (or [timeOut]); Bedrock players' forms are
+ * [forms] ([FakeForms]) once a test sets them.
  *
  * ```kotlin
  * val menus = FakeMenus()
@@ -85,8 +89,43 @@ public class FakeMenus : Menus {
 
     override fun closeAll() {
         closedAll = true
+        asking.clear()
         for (open in views.values.toList()) end(open, online = open.viewer !in offline)
     }
+
+    private val asking = HashMap<PlayerRef, (String?) -> Unit>()
+
+    /** How long the last question asked of each player waits. */
+    public val waits: MutableMap<PlayerRef, Duration> = HashMap()
+
+    override fun ask(viewer: PlayerRef, timeout: Duration, answer: (String?) -> Unit): Boolean {
+        if (viewer in offline) return false
+        asking[viewer] = answer
+        waits[viewer] = timeout
+        return true
+    }
+
+    override fun stopAsking(viewer: PlayerRef) {
+        asking.remove(viewer)
+    }
+
+    /** Whether a question waits for [viewer]'s answer in chat. */
+    public fun isAsking(viewer: PlayerRef): Boolean = viewer in asking
+
+    /** [viewer] says [line] in chat, answering the question waiting; `false` if none was (it would go to chat). */
+    public fun say(viewer: PlayerRef, line: String): Boolean {
+        val answer = asking.remove(viewer) ?: return false
+        answer(line)
+        return true
+    }
+
+    /** The question waiting for [viewer] runs out of time (or they leave). */
+    public fun timeOut(viewer: PlayerRef) {
+        asking.remove(viewer)?.invoke(null)
+    }
+
+    /** Bedrock players' forms; `null`, as on a server without Floodgate or Geyser, until a test sets some. */
+    override var forms: Forms? = null
 
     /** The title of what [viewer] has open, as plain text; `null` for nothing. */
     public fun title(viewer: PlayerRef): String? = views[viewer]?.title?.plain()

@@ -2,6 +2,8 @@ package co.xenastudios.core.common.menu
 
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.common.text.Component
+import kotlin.jvm.JvmStatic
+import kotlin.time.Duration
 
 /*
  * Chest menus, the same on every platform (DECISIONS.md, "Menus in the core"): a plugin's shared
@@ -35,13 +37,37 @@ public class Icon(
     /** Whether it shines as an enchanted item does. */
     public val glow: Boolean = false,
     public val data: String? = null,
+    /** Whose head it is, for a player's head ([Icon.head]): the platform draws their skin. */
+    public val head: Head? = null,
 ) {
     /** The same icon with another [name] and [lore]. */
-    public fun named(name: Component?, lore: List<Component>): Icon = Icon(item, amount, name, lore, glow, data)
+    public fun named(name: Component?, lore: List<Component>): Icon = Icon(item, amount, name, lore, glow, data, head)
 
     /** The same icon, [amount] of it (1 to 64, as a slot shows). */
-    public fun times(amount: Int): Icon = Icon(item, amount.coerceIn(1, 64), name, lore, glow, data)
+    public fun times(amount: Int): Icon = Icon(item, amount.coerceIn(1, 64), name, lore, glow, data, head)
+
+    /** The same icon, shining or not. */
+    public fun glowing(glow: Boolean): Icon = Icon(item, amount, name, lore, glow, data, head)
+
+    public companion object {
+        /** A player head's id, which [head] shows. */
+        public const val PLAYER_HEAD: String = "minecraft:player_head"
+
+        /**
+         * [player]'s head, with their skin: [owner] is their name, which servers before 1.12
+         * draw the skin from, and the icon's [name] unless another is given. The platform never
+         * looks a skin up on the server thread: an online player's own profile is used as it is,
+         * and anyone else's skin is filled in by the server's or client's own lookup, off the
+         * server thread, so it may show as the default skin at first.
+         */
+        @JvmStatic
+        public fun head(player: PlayerRef, owner: String?, name: Component? = owner?.let(Component::text), lore: List<Component> = emptyList()): Icon =
+            Icon(PLAYER_HEAD, 1, name, lore, head = Head(player, owner))
+    }
 }
+
+/** Whose head an [Icon] shows: a player, by UUID, and their name if it's known. */
+public class Head(public val player: PlayerRef, public val owner: String?)
 
 /** How a slot was clicked, as every platform tells it. */
 public enum class Click {
@@ -152,7 +178,27 @@ public interface Menus {
 
     /**
      * Closes every menu and deposit of this plugin, each deposit's items handed to its handler,
-     * and stops listening: as the plugin stops. On the platform's main or global thread.
+     * and stops listening: as the plugin stops. On the platform's main or global thread. Chat
+     * prompts ([ask]) waiting are dropped, unanswered.
      */
     public fun closeAll()
+
+    /**
+     * Waits for the next line [viewer] sends in chat, for [timeout] at most, and calls [answer]
+     * with it on their thread: `null` if time ran out or they left. The line is kept out of
+     * chat: it's cancelled before any other plugin's chat handler (at Bukkit's lowest priority),
+     * and sent to no one. A second [ask] replaces the first, which is never answered. `false`
+     * if they aren't online or this platform can't hear chat, and [answer] is never called.
+     * Flows ask through this ([Flows]), which handles `cancel` and the timeout's message.
+     */
+    public fun ask(viewer: PlayerRef, timeout: Duration, answer: (String?) -> Unit): Boolean = false
+
+    /** Stops waiting for [viewer]'s answer, if [ask] is: it's never answered. */
+    public fun stopAsking(viewer: PlayerRef) {}
+
+    /**
+     * Bedrock players' forms, when Floodgate or Geyser is installed beside the plugin; `null`
+     * where neither is. Found the first time it's asked for, never at startup.
+     */
+    public val forms: Forms? get() = null
 }

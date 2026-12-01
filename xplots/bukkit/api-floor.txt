@@ -54,6 +54,7 @@ org/bukkit/inventory/meta/ItemMeta.getCustomModelData()I
 org/bukkit/inventory/meta/ItemMeta.getPersistentDataContainer()Lorg/bukkit/persistence/PersistentDataContainer;
 org/bukkit/inventory/meta/ItemMeta.hasCustomModelData()Z
 org/bukkit/inventory/meta/ItemMeta.setCustomModelData(Ljava/lang/Integer;)V
+org/bukkit/inventory/meta/ItemMeta.setEnchantmentGlintOverride(Ljava/lang/Boolean;)V
 org/bukkit/persistence/PersistentDataContainer
 org/bukkit/persistence/PersistentDataType
 org/bukkit/plugin/Plugin.getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;

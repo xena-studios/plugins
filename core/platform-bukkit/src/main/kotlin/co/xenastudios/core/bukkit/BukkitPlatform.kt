@@ -198,7 +198,7 @@ public class BukkitPlatform private constructor(
      * handed to its handler first.
      */
     public val menus: BukkitMenus
-        get() = madeMenus ?: synchronized(this) { madeMenus ?: BukkitMenus(plugin, text, server, log).also { madeMenus = it } }
+        get() = madeMenus ?: synchronized(this) { madeMenus ?: BukkitMenus(plugin, text, server, log, scheduler).also { madeMenus = it } }
 
     private val channels = ArrayList<ProxyChannel>()
 

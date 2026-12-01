@@ -60,10 +60,11 @@
 # 404-419 KiB with the world hooks and their mixins, which WorldCheck uses (worldHooks = true; a
 # mod without it has none of them): "The world hooks". About 35 KiB more with the gift menu, the
 # core's menu flows and chest menus (decisions/2026-11-30-menu-flows.md; 494 KiB on 26.3), which
-# only a mod with menus carries.
-:core:platform-fabric:sandbox:1.20.1 485
-:core:platform-fabric:sandbox:1.21.11 485
-:core:platform-fabric:sandbox:26.3 500
+# only a mod with menus carries. Those lines had no margin left (1.20.1 485.0 KiB), so the
+# family's AFK key and accessors (#400, under 1 KiB here) went over: 5 KiB more each.
+:core:platform-fabric:sandbox:1.20.1 490
+:core:platform-fabric:sandbox:1.21.11 490
+:core:platform-fabric:sandbox:26.3 505
 # xTwin on Fabric, the family test's second mod, packaged as every mod is (xena.fabric-mod):
 # its core relocated to co.xenastudios.xtwin.core, then shrunk: 358-373 KiB, 269-283 KiB as
 # xSample's above. Never released.

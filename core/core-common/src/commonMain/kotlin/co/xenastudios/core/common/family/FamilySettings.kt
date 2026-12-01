@@ -369,6 +369,15 @@ public object FamilyConfig : ConfigSchema(
             "when needed; without one, only these are kept.",
             min = 100, max = 1_000_000,
         )
+
+        // Here rather than a section of its own, and whole minutes rather than a duration: no class
+        // that every plugin's startup doesn't already load (an int key's are).
+        public val afkAfterMinutes: ConfigKey<Int> = int(
+            "afk-after-minutes", 5,
+            "Minutes a player can go without turning their camera before they're AFK, for every",
+            "Xena plugin that asks (xUtilities' /afk, xStats' %xstats_afk%), so they agree.",
+            min = 1, max = 1440,
+        )
     }
 
     /** `/<plugin> debug`'s report, for every Xena plugin. */

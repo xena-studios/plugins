@@ -74,8 +74,11 @@ public class BukkitPlatform private constructor(
     /** `plugins/<Plugin>/`. */
     override val storage: Storage = FolderStorage(plugin.dataFolder.toPath())
 
+    // The online players, and the scheduler's entities by UUID: by the server from 1.11.
+    private val people = BukkitPlayers(plugin.server, byServer = server.atLeast(1, 11))
+
     private val main: MainThreadScheduler? =
-        if (threading == Threading.REGIONS) null else MainThreadScheduler(plugin, BukkitPlayers.entities(plugin.server, server), AsyncExecutor(plugin.name, log))
+        if (threading == Threading.REGIONS) null else MainThreadScheduler(plugin, people, AsyncExecutor(plugin.name, log))
 
     override val scheduler: Scheduler = main ?: folia()
 
@@ -85,7 +88,7 @@ public class BukkitPlatform private constructor(
     private val locales: ClientLocales = ClientLocales.pick(server, plugin, scheduler)
 
     /** The online players each command source can see, for the `player` argument. */
-    public val players: OnlinePlayers = BukkitPlayers(plugin.server)
+    public val players: OnlinePlayers = people
 
     /** The plugin's commands, on Bukkit's command map. */
     public val commands: BukkitCommands = BukkitCommands.create(plugin, plugin.server, text, log, refreshes = server.atLeast(1, 13))

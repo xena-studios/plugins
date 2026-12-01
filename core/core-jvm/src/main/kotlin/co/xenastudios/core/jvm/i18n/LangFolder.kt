@@ -147,12 +147,14 @@ public class LangFolder(
         @JvmStatic
         public fun shipped(loader: ClassLoader, tags: List<LanguageTag>): Map<LanguageTag, String> {
             val out = LinkedHashMap<LanguageTag, String>()
-            val bundle by lazy { loader.getResourceAsStream(BUNDLE)?.use { bundle(String(it.readBytes(), StandardCharsets.UTF_8)) }.orEmpty() }
+            // Read when the first file isn't there: a variable, not a lazy, whose lambda would be a class made at startup.
+            var bundle: Map<String, String>? = null
             for (tag in tags) {
                 if (tag == LanguageTag.ENGLISH) continue
                 val stream = loader.getResourceAsStream("lang/$tag.yml")
                 if (stream == null) {
-                    bundle[tag.toString()]?.let { out[tag] = it }
+                    val all = bundle ?: loader.getResourceAsStream(BUNDLE)?.use { bundle(String(it.readBytes(), StandardCharsets.UTF_8)) }.orEmpty().also { bundle = it }
+                    all[tag.toString()]?.let { out[tag] = it }
                     continue
                 }
                 out[tag] = stream.use { String(it.readBytes(), StandardCharsets.UTF_8) }

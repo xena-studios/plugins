@@ -30,8 +30,14 @@ public object JvmYaml : YamlReader {
     private const val MAX_DEPTH = 64
 
     // Made by the first read, which is off the server thread: the platform names JvmYaml as it
-    // starts, and the parser's settings load its schema and resolver classes.
-    private val settings by lazy { LoadSettings(maxAliasesForCollections = 100) }
+    // starts, and the parser's settings load its schema and resolver classes. A field, not a
+    // lazy, whose lambda would be a class of its own made as every plugin starts; made twice by
+    // two first reads at once, the same settings.
+    @Volatile
+    private var madeSettings: LoadSettings? = null
+
+    private val settings: LoadSettings
+        get() = madeSettings ?: LoadSettings(maxAliasesForCollections = 100).also { madeSettings = it }
 
     private class Failure(message: String, val line: Int, val column: Int = 0) : Exception(message)
 

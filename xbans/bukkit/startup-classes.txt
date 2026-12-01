@@ -104,11 +104,12 @@ co.xenastudios.xbans.core.bukkit.BukkitPlatform
 co.xenastudios.xbans.core.common.scheduler.Scheduler
 co.xenastudios.xbans.core.common.text.TextRenderer
 co.xenastudios.xbans.core.bukkit.ClientLocales
-co.xenastudios.xbans.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xbans.core.bukkit.ClientLocales$Modern
 co.xenastudios.xbans.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xbans.core.bukkit.BukkitServer$Companion
+co.xenastudios.xbans.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xbans.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -157,7 +158,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xbans.core.common.i18n.Delivery
 co.xenastudios.xbans.core.bukkit.modern.ModernLocales
-co.xenastudios.xbans.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xbans.core.bukkit.BukkitPlayers
 co.xenastudios.xbans.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xbans.core.common.command.CommandRegistrar
@@ -174,6 +174,7 @@ co.xenastudios.xbans.core.common.permission.PermissionDefault
 co.xenastudios.xbans.core.bukkit.BukkitEvents
 co.xenastudios.xbans.core.common.family.Family
 co.xenastudios.xbans.core.common.config.ConfigGroup
+co.xenastudios.xbans.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xbans.core.common.config.ConfigSchema
 co.xenastudios.xbans.core.common.family.FamilyConfig
 co.xenastudios.xbans.core.common.family.StorageType
@@ -203,7 +204,7 @@ co.xenastudios.xbans.core.common.db.Table
 co.xenastudios.xbans.core.common.family.PlayerStore
 co.xenastudios.xbans.core.common.family.PlayerStore$InFile
 co.xenastudios.xbans.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xbans.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xbans.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xbans.BansServer
 co.xenastudios.xbans.bukkit.BukkitBansServer
@@ -215,6 +216,7 @@ co.xenastudios.xbans.core.common.config.ConfigType
 co.xenastudios.xbans.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xbans.core.common.config.ConfigType$Builtin
 co.xenastudios.xbans.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xbans.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -259,7 +261,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xbans.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xbans.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xbans.core.common.text.Theme
 co.xenastudios.xbans.core.common.text.Style
@@ -303,6 +305,7 @@ co.xenastudios.xbans.config.XBansConfig$Scopes
 co.xenastudios.xbans.config.XBansConfig$DefaultScope
 co.xenastudios.xbans.config.XBansConfig$Lists
 co.xenastudios.xbans.core.common.family.StorageSection
+co.xenastudios.xbans.core.common.family.SettingCheck
 co.xenastudios.xbans.core.common.db.Sql
 co.xenastudios.xbans.core.common.db.Sql$Companion
 co.xenastudios.xbans.core.common.family.MySqlSection
@@ -483,7 +486,7 @@ co.xenastudios.xbans.FileImports
 co.xenastudios.xbans.core.common.admin.RecentErrors
 co.xenastudios.xbans.core.common.admin.AdminText
 co.xenastudios.xbans.Texts
-co.xenastudios.xbans.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xbans.core.common.command.Feedback
 co.xenastudios.xbans.core.common.event.SimpleEventBus
 co.xenastudios.xbans.core.common.module.ModuleSet
 co.xenastudios.xbans.core.api.Pending_jvmKt
@@ -543,7 +546,7 @@ co.xenastudios.xbans.core.common.family.PlayerStore$None
 co.xenastudios.xbans.core.common.scheduler.SchedulerKt
 co.xenastudios.xbans.core.bukkit.BukkitUpdates
 co.xenastudios.xbans.core.common.platform.StorageKt
-co.xenastudios.xbans.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xbans.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xbans.core.common.db.Database
 co.xenastudios.xbans.core.jvm.db.JdbcDatabase
 co.xenastudios.xbans.core.common.update.ModrinthReleases
@@ -555,7 +558,6 @@ co.xenastudios.xbans.core.common.db.SqlSession
 co.xenastudios.xbans.core.common.update.UpdateChecker
 co.xenastudios.xbans.core.common.db.DbError
 co.xenastudios.xbans.core.common.db.DbError$Kind
-co.xenastudios.xbans.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xbans.core.common.text.Theme$Companion
 co.xenastudios.xbans.core.common.family.FamilyLoad
 co.xenastudios.xbans.core.bukkit.BukkitUpdates$Metrics
@@ -632,6 +634,7 @@ co.xenastudios.xbans.core.common.db.Migration
 co.xenastudios.xbans.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xbans.core.common.db.Migrations
+co.xenastudios.xbans.core.common.db.MigrationStep
 co.xenastudios.xbans.core.common.db.Where
 co.xenastudios.xbans.core.common.db.Row
 kotlin.collections.IntIterator

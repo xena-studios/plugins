@@ -102,11 +102,12 @@ co.xenastudios.xvanish.core.bukkit.BukkitPlatform
 co.xenastudios.xvanish.core.common.scheduler.Scheduler
 co.xenastudios.xvanish.core.common.text.TextRenderer
 co.xenastudios.xvanish.core.bukkit.ClientLocales
-co.xenastudios.xvanish.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xvanish.core.bukkit.ClientLocales$Modern
 co.xenastudios.xvanish.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xvanish.core.bukkit.BukkitServer$Companion
+co.xenastudios.xvanish.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xvanish.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -156,7 +157,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xvanish.core.common.i18n.Delivery
 co.xenastudios.xvanish.core.bukkit.modern.ModernLocales
-co.xenastudios.xvanish.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xvanish.core.bukkit.BukkitPlayers
 co.xenastudios.xvanish.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xvanish.core.bukkit.BukkitCommands
@@ -171,6 +171,7 @@ co.xenastudios.xvanish.core.bukkit.BukkitEvents
 co.xenastudios.xvanish.core.common.family.Family
 co.xenastudios.xvanish.core.common.config.YamlReader
 co.xenastudios.xvanish.core.common.config.ConfigGroup
+co.xenastudios.xvanish.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xvanish.core.common.config.ConfigSchema
 co.xenastudios.xvanish.core.common.family.FamilyConfig
 co.xenastudios.xvanish.core.common.platform.StoragePath
@@ -198,7 +199,7 @@ co.xenastudios.xvanish.core.common.family.PlayerCache
 co.xenastudios.xvanish.core.common.family.PlayerStore
 co.xenastudios.xvanish.core.common.family.PlayerStore$InFile
 co.xenastudios.xvanish.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xvanish.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xvanish.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xvanish.bukkit.BukkitVanishServer
 co.xenastudios.xvanish.bukkit.BukkitVanishServer$Paths
@@ -217,6 +218,7 @@ co.xenastudios.xvanish.core.common.config.ConfigType
 co.xenastudios.xvanish.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xvanish.core.common.config.ConfigType$Builtin
 co.xenastudios.xvanish.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xvanish.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -262,7 +264,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xvanish.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xvanish.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xvanish.core.common.text.Theme
 co.xenastudios.xvanish.core.common.text.Style
@@ -288,6 +290,7 @@ co.xenastudios.xvanish.config.XVanishConfig$WhileVanished
 co.xenastudios.xvanish.config.XVanishConfig$SilentContainers
 co.xenastudios.xvanish.config.XVanishConfig$Chat
 co.xenastudios.xvanish.core.common.family.StorageSection
+co.xenastudios.xvanish.core.common.family.SettingCheck
 co.xenastudios.xvanish.core.common.db.Sql
 co.xenastudios.xvanish.core.common.db.Sql$Companion
 co.xenastudios.xvanish.core.common.family.StorageType
@@ -310,7 +313,7 @@ co.xenastudios.xvanish.core.common.admin.RecentErrors
 co.xenastudios.xvanish.Texts
 co.xenastudios.xvanish.core.common.admin.AdminText
 co.xenastudios.xvanish.core.common.i18n.MessageKey
-co.xenastudios.xvanish.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xvanish.core.common.command.Feedback
 co.xenastudios.xvanish.core.common.event.SimpleEventBus
 co.xenastudios.xvanish.core.common.module.ModuleSet
 co.xenastudios.xvanish.core.common.scheduler.Where$Global
@@ -533,13 +536,12 @@ co.xenastudios.xvanish.core.common.update.UpdateSettings
 co.xenastudios.xvanish.core.api.Pending_jvmKt
 co.xenastudios.xvanish.core.common.scheduler.SchedulerKt
 co.xenastudios.xvanish.core.bukkit.BukkitUpdates
-co.xenastudios.xvanish.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xvanish.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xvanish.core.common.update.ModrinthReleases
 co.xenastudios.xvanish.JvmNetwork
 co.xenastudios.xvanish.core.jvm.update.JvmHttp
 co.xenastudios.xvanish.core.common.update.UpdateChecker
 co.xenastudios.xvanish.core.common.family.DatabaseSection
-co.xenastudios.xvanish.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xvanish.core.common.family.FamilyConfig$Players
 co.xenastudios.xvanish.core.common.update.ModrinthReleases$Companion
 co.xenastudios.xvanish.core.common.text.Theme$Companion

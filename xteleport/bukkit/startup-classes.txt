@@ -102,11 +102,12 @@ co.xenastudios.xteleport.core.bukkit.BukkitPlatform
 co.xenastudios.xteleport.core.common.scheduler.Scheduler
 co.xenastudios.xteleport.core.common.text.TextRenderer
 co.xenastudios.xteleport.core.bukkit.ClientLocales
-co.xenastudios.xteleport.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xteleport.core.bukkit.ClientLocales$Modern
 co.xenastudios.xteleport.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xteleport.core.bukkit.BukkitServer$Companion
+co.xenastudios.xteleport.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xteleport.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -155,7 +156,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xteleport.core.common.i18n.Delivery
 co.xenastudios.xteleport.core.bukkit.modern.ModernLocales
-co.xenastudios.xteleport.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xteleport.core.bukkit.BukkitPlayers
 co.xenastudios.xteleport.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xteleport.core.bukkit.BukkitCommands
@@ -170,6 +170,7 @@ co.xenastudios.xteleport.core.bukkit.BukkitEvents
 co.xenastudios.xteleport.core.common.family.Family
 co.xenastudios.xteleport.core.common.config.YamlReader
 co.xenastudios.xteleport.core.common.config.ConfigGroup
+co.xenastudios.xteleport.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xteleport.core.common.config.ConfigSchema
 co.xenastudios.xteleport.core.common.family.FamilyConfig
 co.xenastudios.xteleport.core.common.platform.StoragePath
@@ -197,7 +198,7 @@ co.xenastudios.xteleport.core.common.db.Table
 co.xenastudios.xteleport.core.common.family.PlayerStore
 co.xenastudios.xteleport.core.common.family.PlayerStore$InFile
 co.xenastudios.xteleport.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xteleport.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xteleport.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xteleport.TeleportServer
 co.xenastudios.xteleport.bukkit.BukkitTeleportServer
@@ -213,6 +214,7 @@ co.xenastudios.xteleport.core.common.config.ConfigType
 co.xenastudios.xteleport.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xteleport.core.common.config.ConfigType$Builtin
 co.xenastudios.xteleport.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xteleport.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -256,7 +258,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xteleport.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xteleport.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xteleport.core.common.text.Theme
 co.xenastudios.xteleport.core.common.text.Style
@@ -291,6 +293,7 @@ co.xenastudios.xteleport.config.XTeleportConfig$Spawn
 co.xenastudios.xteleport.config.XTeleportConfig$Rtp
 co.xenastudios.xteleport.config.RtpWorld
 co.xenastudios.xteleport.core.common.family.StorageSection
+co.xenastudios.xteleport.core.common.family.SettingCheck
 co.xenastudios.xteleport.core.common.db.Sql
 co.xenastudios.xteleport.core.common.db.Migrations$Meta
 co.xenastudios.xteleport.core.common.db.Sql$Companion
@@ -312,7 +315,7 @@ co.xenastudios.xteleport.core.common.admin.RecentErrors
 co.xenastudios.xteleport.Texts
 co.xenastudios.xteleport.core.common.admin.AdminText
 co.xenastudios.xteleport.core.common.i18n.MessageKey
-co.xenastudios.xteleport.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xteleport.core.common.command.Feedback
 co.xenastudios.xteleport.core.common.event.SimpleEventBus
 co.xenastudios.xteleport.core.common.module.ModuleSet
 co.xenastudios.xteleport.core.api.Pending_jvmKt
@@ -538,14 +541,13 @@ co.xenastudios.xteleport.core.jvm.db.JdbcDatabase
 co.xenastudios.xteleport.core.jvm.db.JdbcDatabase$Job
 co.xenastudios.xteleport.core.bukkit.BukkitUpdates
 co.xenastudios.xteleport.core.jvm.db.JdbcDatabase$Work
-co.xenastudios.xteleport.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xteleport.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xteleport.core.common.update.ModrinthReleases
 co.xenastudios.xteleport.core.common.db.SqlSession
 co.xenastudios.xteleport.core.jvm.update.JvmHttp
 co.xenastudios.xteleport.core.common.db.DbError
 co.xenastudios.xteleport.core.common.db.DbError$Kind
 co.xenastudios.xteleport.core.common.update.UpdateChecker
-co.xenastudios.xteleport.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xteleport.core.jvm.db.JdbcDatabase$Companion
 co.xenastudios.xteleport.core.common.db.Dialect
 co.xenastudios.xteleport.core.common.db.Dialect$Sqlite
@@ -610,6 +612,7 @@ co.xenastudios.xteleport.XTeleportPlugin$Opening
 co.xenastudios.xteleport.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xteleport.core.common.db.Migrations
+co.xenastudios.xteleport.core.common.db.MigrationStep
 co.xenastudios.xteleport.core.common.family.PlayerStore$None
 co.xenastudios.xteleport.core.common.db.Where
 co.xenastudios.xteleport.core.common.db.Row

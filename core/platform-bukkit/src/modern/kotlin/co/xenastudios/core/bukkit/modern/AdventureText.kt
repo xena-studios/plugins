@@ -13,8 +13,13 @@ import java.util.function.BiConsumer
  * [Audience.sendMessage] with a component is called, which Adventure 4.7.0 (Paper 1.16.5's)
  * already has.
  */
-internal object AdventureText {
+internal object AdventureText : BiConsumer<CommandSender, Any> {
     val renderer: TextRenderer<Any> = AdventureRenderer
 
-    val send: BiConsumer<CommandSender, Any> = BiConsumer { target, text -> (target as Audience).sendMessage(text as Component) }
+    // Itself the send, not a lambda: one class fewer as every plugin starts.
+    val send: BiConsumer<CommandSender, Any> get() = this
+
+    override fun accept(target: CommandSender, text: Any) {
+        (target as Audience).sendMessage(text as Component)
+    }
 }

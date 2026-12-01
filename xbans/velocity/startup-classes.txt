@@ -143,6 +143,7 @@ co.xenastudios.xbans.core.velocity.VelocityListeners
 co.xenastudios.xbans.core.api.event.Event
 co.xenastudios.xbans.core.common.family.Family
 co.xenastudios.xbans.core.common.config.ConfigGroup
+co.xenastudios.xbans.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xbans.core.common.config.ConfigSchema
 co.xenastudios.xbans.core.common.family.FamilyConfig
 co.xenastudios.xbans.core.common.family.StorageType
@@ -244,6 +245,7 @@ co.xenastudios.xbans.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xbans.core.common.config.ConfigType$Builtin
 co.xenastudios.xbans.core.common.time.DurationError$Kind
 co.xenastudios.xbans.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xbans.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -278,7 +280,7 @@ co.xenastudios.xbans.core.common.family.Shareable$Companion
 co.xenastudios.xbans.core.common.config.ConfigKey
 co.xenastudios.xbans.core.common.family.ThemeSection
 co.xenastudios.xbans.core.common.family.ThemeSection$Companion
-co.xenastudios.xbans.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xbans.core.common.family.StyleType
 co.xenastudios.xbans.core.common.text.Theme
 co.xenastudios.xbans.core.common.text.Style
 co.xenastudios.xbans.core.common.text.TextColor
@@ -325,6 +327,7 @@ co.xenastudios.xbans.config.XBansConfig$Scopes
 co.xenastudios.xbans.config.XBansConfig$DefaultScope
 co.xenastudios.xbans.config.XBansConfig$Lists
 co.xenastudios.xbans.core.common.family.StorageSection
+co.xenastudios.xbans.core.common.family.SettingCheck
 co.xenastudios.xbans.core.common.db.Sql
 co.xenastudios.xbans.core.common.db.Sql$Companion
 co.xenastudios.xbans.core.common.family.MySqlSection
@@ -380,7 +383,7 @@ co.xenastudios.xbans.Importer
 co.xenastudios.xbans.core.common.admin.RecentErrors
 co.xenastudios.xbans.core.common.admin.AdminText
 co.xenastudios.xbans.Texts
-co.xenastudios.xbans.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xbans.core.common.command.Feedback
 co.xenastudios.xbans.core.common.module.ModuleSet
 co.xenastudios.xbans.core.common.scheduler.WrongThreadException
 co.xenastudios.xbans.core.api.Pending_jvmKt

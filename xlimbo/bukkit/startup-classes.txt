@@ -104,11 +104,12 @@ co.xenastudios.xlimbo.core.bukkit.BukkitPlatform
 co.xenastudios.xlimbo.core.common.scheduler.Scheduler
 co.xenastudios.xlimbo.core.common.text.TextRenderer
 co.xenastudios.xlimbo.core.bukkit.ClientLocales
-co.xenastudios.xlimbo.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xlimbo.core.bukkit.ClientLocales$Modern
 co.xenastudios.xlimbo.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xlimbo.core.bukkit.BukkitServer$Companion
+co.xenastudios.xlimbo.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xlimbo.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -157,7 +158,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xlimbo.core.common.i18n.Delivery
 co.xenastudios.xlimbo.core.bukkit.modern.ModernLocales
-co.xenastudios.xlimbo.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xlimbo.core.bukkit.BukkitPlayers
 co.xenastudios.xlimbo.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xlimbo.core.bukkit.BukkitCommands
@@ -172,6 +172,7 @@ co.xenastudios.xlimbo.core.bukkit.BukkitEvents
 co.xenastudios.xlimbo.core.common.family.Family
 co.xenastudios.xlimbo.core.common.config.YamlReader
 co.xenastudios.xlimbo.core.common.config.ConfigGroup
+co.xenastudios.xlimbo.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xlimbo.core.common.config.ConfigSchema
 co.xenastudios.xlimbo.core.common.family.FamilyConfig
 co.xenastudios.xlimbo.core.common.platform.StoragePath
@@ -199,7 +200,7 @@ co.xenastudios.xlimbo.core.common.family.PlayerCache
 co.xenastudios.xlimbo.core.common.family.PlayerStore
 co.xenastudios.xlimbo.core.common.family.PlayerStore$InFile
 co.xenastudios.xlimbo.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xlimbo.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xlimbo.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xlimbo.bukkit.BukkitLimboServer
 co.xenastudios.xlimbo.bukkit.Listeners$Protection
@@ -226,6 +227,7 @@ co.xenastudios.xlimbo.core.common.config.ConfigType
 co.xenastudios.xlimbo.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xlimbo.core.common.config.ConfigType$Builtin
 co.xenastudios.xlimbo.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xlimbo.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -269,7 +271,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xlimbo.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xlimbo.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xlimbo.core.common.text.Theme
 co.xenastudios.xlimbo.core.common.text.Style
@@ -321,7 +323,7 @@ co.xenastudios.xlimbo.core.common.admin.RecentErrors
 co.xenastudios.xlimbo.Texts
 co.xenastudios.xlimbo.core.common.admin.AdminText
 co.xenastudios.xlimbo.core.common.i18n.MessageKey
-co.xenastudios.xlimbo.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xlimbo.core.common.command.Feedback
 co.xenastudios.xlimbo.core.common.event.SimpleEventBus
 co.xenastudios.xlimbo.core.common.module.ModuleSet
 co.xenastudios.xlimbo.ReturnHistory
@@ -527,14 +529,13 @@ co.xenastudios.xlimbo.core.common.update.UpdateSettings
 co.xenastudios.xlimbo.core.common.family.PlayerStore$None
 co.xenastudios.xlimbo.core.api.Pending_jvmKt
 co.xenastudios.xlimbo.core.bukkit.BukkitUpdates
-co.xenastudios.xlimbo.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xlimbo.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xlimbo.core.common.platform.StorageKt
 co.xenastudios.xlimbo.core.common.update.ModrinthReleases
 co.xenastudios.xlimbo.core.jvm.update.JvmHttp
 co.xenastudios.xlimbo.core.common.family.DatabaseSection
 co.xenastudios.xlimbo.core.common.update.UpdateChecker
 co.xenastudios.xlimbo.core.common.family.StorageType
-co.xenastudios.xlimbo.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xlimbo.core.common.family.MySqlSection
 co.xenastudios.xlimbo.core.common.family.PoolSection
 co.xenastudios.xlimbo.core.common.family.FamilyConfig$Players

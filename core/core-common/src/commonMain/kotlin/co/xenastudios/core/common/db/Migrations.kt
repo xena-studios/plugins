@@ -75,8 +75,9 @@ public object Migrations {
     }
 
     /** The version [session]'s database is at: 0 if it has no tables of this plugin's yet. */
+    @Suppress("UNCHECKED_CAST")
     public fun version(session: SqlSession, sql: Sql): Outcome<Int, DbError> =
-        when (val row = session.queryOne(sql.select(Meta, Meta.key eq SCHEMA, listOf(Meta.value))) { it[Meta.value] }) {
+        when (val row = session.queryOne(sql.select(Meta, Meta.key eq SCHEMA, listOf(Meta.value)), MigrationStep(null, null) as (Row) -> String)) {
             is Outcome.Ok -> {
                 val text = row.value ?: return Outcome.Ok(0)
                 text.toIntOrNull()?.let { Outcome.Ok(it) }
@@ -92,4 +93,14 @@ public object Migrations {
         }
         return Outcome.Ok(Unit)
     }
+}
+
+/**
+ * [Database.migrate]'s session, which runs the [migrations], and with none the reader of the
+ * version's row: one class rather than a lambda each (each a class of its own, made as every
+ * plugin opens its database: decisions/2026-11-25-a-lighter-core.md).
+ */
+internal class MigrationStep(private val sql: Sql?, private val migrations: List<Migration>?) : (Any?) -> Any? {
+    override fun invoke(value: Any?): Any? =
+        if (migrations != null) Migrations.run(value as SqlSession, sql!!, migrations) else (value as Row)[Migrations.Meta.value]
 }

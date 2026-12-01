@@ -178,6 +178,16 @@ public class ZChatBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener
             val to = if (event.network) null else sender(event.recipient)
             bukkit.pluginManager.callEvent(BukkitPrivateMessageEvent(async(), from, to, event))
         }
+        zchat.bus.bridge(co.xenastudios.zchat.api.event.AdvertisingEvent.TYPE) { event ->
+            if (co.xenastudios.zchat.api.bukkit.BukkitAdvertisingEvent.getHandlerList().registeredListeners.isEmpty()) return@bridge
+            val player = player(event.player) ?: return@bridge
+            bukkit.pluginManager.callEvent(co.xenastudios.zchat.api.bukkit.BukkitAdvertisingEvent(async(), player, event))
+        }
+        zchat.bus.bridge(co.xenastudios.zchat.api.event.ChatItemEvent.TYPE) { event ->
+            if (co.xenastudios.zchat.api.bukkit.BukkitChatItemEvent.getHandlerList().registeredListeners.isEmpty()) return@bridge
+            val player = player(event.player) ?: return@bridge
+            bukkit.pluginManager.callEvent(co.xenastudios.zchat.api.bukkit.BukkitChatItemEvent(async(), player, event))
+        }
         zchat.bus.bridge(FilterMatchEvent.TYPE) { event ->
             if (BukkitFilterMatchEvent.getHandlerList().registeredListeners.isEmpty()) return@bridge
             val player = player(event.player) ?: return@bridge

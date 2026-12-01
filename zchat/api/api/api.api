@@ -47,6 +47,41 @@ public final class co/xenastudios/zchat/api/ZChatApi$Companion {
 	public static final field DEFAULT_FORMAT Ljava/lang/String;
 }
 
+public final class co/xenastudios/zchat/api/event/AdvertisingEvent : co/xenastudios/core/api/event/CancellableEvent {
+	public static final field Companion Lco/xenastudios/zchat/api/event/AdvertisingEvent$Companion;
+	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
+	public fun <init> (Lco/xenastudios/core/api/PlayerRef;Lco/xenastudios/zchat/api/MessageKind;Ljava/lang/String;Ljava/util/List;Z)V
+	public final fun getAddresses ()Ljava/util/List;
+	public final fun getBlocked ()Z
+	public final fun getKind ()Lco/xenastudios/zchat/api/MessageKind;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPlayer ()Lco/xenastudios/core/api/PlayerRef;
+}
+
+public final class co/xenastudios/zchat/api/event/AdvertisingEvent$Companion {
+}
+
+public final class co/xenastudios/zchat/api/event/ChatItemEvent : co/xenastudios/core/api/event/CancellableEvent {
+	public static final field Companion Lco/xenastudios/zchat/api/event/ChatItemEvent$Companion;
+	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
+	public fun <init> (Lco/xenastudios/core/api/PlayerRef;Lco/xenastudios/zchat/api/event/ChatItemKind;Ljava/lang/String;)V
+	public final fun getItem ()Ljava/lang/String;
+	public final fun getKind ()Lco/xenastudios/zchat/api/event/ChatItemKind;
+	public final fun getPlayer ()Lco/xenastudios/core/api/PlayerRef;
+}
+
+public final class co/xenastudios/zchat/api/event/ChatItemEvent$Companion {
+}
+
+public final class co/xenastudios/zchat/api/event/ChatItemKind : java/lang/Enum {
+	public static final field ENDER_CHEST Lco/xenastudios/zchat/api/event/ChatItemKind;
+	public static final field INVENTORY Lco/xenastudios/zchat/api/event/ChatItemKind;
+	public static final field ITEM Lco/xenastudios/zchat/api/event/ChatItemKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/xenastudios/zchat/api/event/ChatItemKind;
+	public static fun values ()[Lco/xenastudios/zchat/api/event/ChatItemKind;
+}
+
 public final class co/xenastudios/zchat/api/event/ChatMessageEvent : co/xenastudios/core/api/event/CancellableEvent {
 	public static final field Companion Lco/xenastudios/zchat/api/event/ChatMessageEvent$Companion;
 	public static final field TYPE Lco/xenastudios/core/api/event/EventType;

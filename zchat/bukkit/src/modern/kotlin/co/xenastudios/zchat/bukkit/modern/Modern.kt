@@ -21,3 +21,6 @@ internal fun legacyChoices(plugin: Plugin, player: Player): Pair<Boolean, Boolea
     val data = player.persistentDataContainer
     return data.has(NamespacedKey(plugin, "chat_hidden"), PersistentDataType.BYTE) to data.has(NamespacedKey(plugin, "social_spy"), PersistentDataType.BYTE)
 }
+
+/** 1.13 on: [material]'s namespaced id, `minecraft:diamond_sword`. */
+internal fun itemId(material: org.bukkit.Material): String = material.key.toString()

@@ -102,7 +102,7 @@ internal class ChatModule(private val plugin: ZChatPlugin, private val bridges: 
         }
 
         val screen = plugin.screen(sender, chat.message, MessageKind.CHAT)
-        if (screen.blocked) return refuse(chat, ZChatMessages.filterBlocked)
+        if (screen.blocked) return refuse(chat, screen.reason ?: ZChatMessages.filterBlocked)
 
         val antiRepeat = ZChatConfig.antiRepeat
         var key: String? = null
@@ -118,7 +118,7 @@ internal class ChatModule(private val plugin: ZChatPlugin, private val bridges: 
         }
         val sent = if (key != null) ChatState.Recent(now, key, now) else ChatState.Recent(now, recent?.key, recent?.keyAt ?: 0)
 
-        var message = screen.message
+        var message = plugin.showItems(sender, chat.senderName, screen.message, screen.plain)
         var mentions: Mentions.Applied? = null
         val mentionSettings = ZChatConfig.mentions
         if (config[mentionSettings.enabled]) {
@@ -204,7 +204,15 @@ internal class ChatModule(private val plugin: ZChatPlugin, private val bridges: 
  * it was [blocked], the words as the filter and anti-repeat see them ([plain], censored if it
  * was), and how it shows ([message]).
  */
-public class Screen(public val blocked: Boolean, public val plain: String, public val message: Component)
+public class Screen(
+    public val blocked: Boolean,
+    public val plain: String,
+    public val message: Component,
+    /** What to tell the player when it's [blocked]: which check stopped it. */
+    public val reason: MessageKey? = null,
+    /** The checks that caught something (`caps`, `words`, `advertising`), for `/filter test`. */
+    public val caught: List<String> = emptyList(),
+)
 
 /** Fires [FilterMatchEvent] for a match, if something listens. */
 internal fun ZChatPlugin.filterMatched(player: PlayerRef, kind: MessageKind, checked: String, matches: List<String>, blocked: Boolean) {

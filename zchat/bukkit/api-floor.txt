@@ -20,11 +20,13 @@ io/papermc/paper/threadedregions/scheduler/EntityScheduler
 io/papermc/paper/threadedregions/scheduler/GlobalRegionScheduler
 io/papermc/paper/threadedregions/scheduler/ScheduledTask
 net/kyori/adventure/audience/Audience
+net/kyori/adventure/key/Key
 net/kyori/adventure/text/Component
 net/kyori/adventure/text/TextComponent
 net/kyori/adventure/text/TextComponent$Builder
 net/kyori/adventure/text/event/ClickEvent
 net/kyori/adventure/text/event/HoverEvent
+net/kyori/adventure/text/event/HoverEventSource
 net/kyori/adventure/text/format/NamedTextColor
 net/kyori/adventure/text/format/Style
 net/kyori/adventure/text/format/Style$Builder
@@ -33,6 +35,7 @@ net/kyori/adventure/text/format/TextDecoration
 net/kyori/adventure/text/format/TextDecoration$State
 net/kyori/adventure/text/logger/slf4j/ComponentLogger
 org/bukkit/Bukkit.selectEntities(Lorg/bukkit/command/CommandSender;Ljava/lang/String;)Ljava/util/List;
+org/bukkit/Material.getKey()Lorg/bukkit/NamespacedKey;
 org/bukkit/NamespacedKey
 org/bukkit/Server.getAsyncScheduler()Lio/papermc/paper/threadedregions/scheduler/AsyncScheduler;
 org/bukkit/Server.getEntity(Ljava/util/UUID;)Lorg/bukkit/entity/Entity;

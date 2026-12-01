@@ -50,4 +50,31 @@ public interface ChatServer {
      * Sponge); `null` where it hasn't, so the selector is read as a name. Throws [IllegalArgumentException] for one it can't read.
      */
     public fun select(source: CommandSource, selector: String): List<PlayerRef>? = null
+
+    /**
+     * The item in [player]'s main hand, for `[item]`: a copy, read on the thread chat arrived on;
+     * `null` if their hand is empty, they're offline, or the platform can't say.
+     */
+    public fun heldItem(player: PlayerRef): HeldItem? = null
+
+    /**
+     * What [player] carries, for `[inv]` (or their ender chest, with [ender]), by the game's own
+     * slot numbers: 0 to 8 the hotbar, 9 to 35 inside, 36 to 39 armour from the feet up, 40 the
+     * off hand; an ender chest's 0 to 26. Each a copy, `null` for an empty slot. On [player]'s
+     * thread; `null` if they're offline or the platform can't say.
+     */
+    public fun inventory(player: PlayerRef, ender: Boolean): List<co.xenastudios.core.common.menu.MenuStack?>? = null
+
+    /**
+     * The platform's menus, for `[inv]` and `[ender]`'s views: made the first time they're asked
+     * for, never at startup; `null` where the platform has none (Minestom, Hytale), so those
+     * tags stay text there.
+     */
+    public val menus: co.xenastudios.core.common.menu.Menus? get() = null
+
+    /**
+     * Another plugin that shows items in chat (InteractiveChat on Bukkit), if one is enabled: zChat
+     * then leaves `[item]`, `[inv]` and `[ender]` to it, so the two don't both draw them.
+     */
+    public val otherChatItems: String? get() = null
 }

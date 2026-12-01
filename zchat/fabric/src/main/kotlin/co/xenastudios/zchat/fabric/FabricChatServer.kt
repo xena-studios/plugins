@@ -9,6 +9,12 @@ import co.xenastudios.core.fabric.MinecraftRenderer
 import co.xenastudios.core.fabric.player
 import co.xenastudios.core.fabric.ref
 import co.xenastudios.zchat.ChatServer
+import co.xenastudios.zchat.HeldItem
+import co.xenastudios.core.common.menu.MenuStack
+import co.xenastudios.core.common.menu.Menus
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.Container
+import net.minecraft.world.item.ItemStack
 import com.mojang.brigadier.StringReader
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import net.minecraft.commands.arguments.selector.EntitySelectorParser
@@ -74,6 +80,27 @@ internal class FabricChatServer(private val platform: FabricPlatform) : ChatServ
             return parsed.findPlayers(allowed).map { it.ref }
         } catch (e: CommandSyntaxException) {
             throw IllegalArgumentException(e.message, e)
+        }
+    }
+
+    override val menus: Menus get() = platform.menus
+
+    // Chat is on the server thread here, so the stack is read where it lives; a copy goes out. Its
+    // name is the server's (English for a type's own name), checked by the filter as any name is.
+    override fun heldItem(player: PlayerRef): HeldItem? {
+        val stack = player(player)?.mainHandItem ?: return null
+        if (stack.isEmpty) return null
+        val copy = stack.copy()
+        val id = BuiltInRegistries.ITEM.getKey(copy.item).toString()
+        return HeldItem(id, HeldItem.nameOf(id), copy.count, Component.text(copy.hoverName.string), copy)
+    }
+
+    override fun inventory(player: PlayerRef, ender: Boolean): List<MenuStack?>? {
+        val p = player(player) ?: return null
+        val container: Container = if (ender) p.enderChestInventory else p.inventory
+        return List(if (ender) 27 else 41) { slot ->
+            val stack = if (slot < container.containerSize) container.getItem(slot) else ItemStack.EMPTY
+            if (stack.isEmpty) null else MenuStack(BuiltInRegistries.ITEM.getKey(stack.item).toString(), stack.count, stack.copy())
         }
     }
 }

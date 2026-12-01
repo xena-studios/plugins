@@ -1,6 +1,9 @@
 package co.xenastudios.zchat.api.bukkit
 
 import co.xenastudios.zchat.api.MessageKind
+import co.xenastudios.zchat.api.event.AdvertisingEvent
+import co.xenastudios.zchat.api.event.ChatItemEvent
+import co.xenastudios.zchat.api.event.ChatItemKind
 import co.xenastudios.zchat.api.event.ChatMessageEvent
 import co.xenastudios.zchat.api.event.ChatMessageSentEvent
 import co.xenastudios.zchat.api.event.FilterMatchEvent
@@ -161,6 +164,60 @@ public class BukkitFilterMatchEvent(async: Boolean, private val player: Player, 
     public fun isBlocked(): Boolean = event.blocked
     public fun getEvent(): FilterMatchEvent = event
 
+    override fun getHandlers(): HandlerList = HANDLERS
+
+    public companion object {
+        private val HANDLERS = HandlerList()
+
+        @JvmStatic
+        public fun getHandlerList(): HandlerList = HANDLERS
+    }
+}
+
+/**
+ * [AdvertisingEvent] as a Bukkit event: the advertising check found an address and is about to
+ * censor or block it. Cancelling it lets the message through, with no alert.
+ *
+ * @since 4.0.0
+ */
+public class BukkitAdvertisingEvent(async: Boolean, private val player: Player, private val event: AdvertisingEvent) : Event(async), Cancellable {
+    public fun getPlayer(): Player = player
+    public fun getKind(): MessageKind = event.kind
+    public fun getMessage(): String = event.message
+    public fun getAddresses(): List<String> = event.addresses
+    public fun isBlocked(): Boolean = event.blocked
+    public fun getEvent(): AdvertisingEvent = event
+
+    override fun isCancelled(): Boolean = event.isCancelled
+    override fun setCancelled(cancel: Boolean) {
+        event.isCancelled = cancel
+    }
+    override fun getHandlers(): HandlerList = HANDLERS
+
+    public companion object {
+        private val HANDLERS = HandlerList()
+
+        @JvmStatic
+        public fun getHandlerList(): HandlerList = HANDLERS
+    }
+}
+
+/**
+ * [ChatItemEvent] as a Bukkit event: a player wrote `[item]`, `[inv]` or `[ender]` and zChat is
+ * about to show it. Cancelling it leaves the tag as text. Usually async.
+ *
+ * @since 4.0.0
+ */
+public class BukkitChatItemEvent(async: Boolean, private val player: Player, private val event: ChatItemEvent) : Event(async), Cancellable {
+    public fun getPlayer(): Player = player
+    public fun getKind(): ChatItemKind = event.kind
+    public fun getItem(): String = event.item
+    public fun getEvent(): ChatItemEvent = event
+
+    override fun isCancelled(): Boolean = event.isCancelled
+    override fun setCancelled(cancel: Boolean) {
+        event.isCancelled = cancel
+    }
     override fun getHandlers(): HandlerList = HANDLERS
 
     public companion object {

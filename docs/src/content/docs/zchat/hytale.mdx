@@ -17,6 +17,6 @@ Chat formats per group, the filter, anti-spam and anti-repeat, mentions, `/msg`,
 
 - **Who sees whom:** a player Hytale hides from another (as a vanish plugin does) isn't mentioned to them and can't be messaged by them, as on Bukkit.
 - **Names:** Hytale has no display names, so `<name>` and `<displayname>` are both the player's username.
-- **Not on Hytale:** network chat (no proxy of ours runs in front of Hytale) and `%placeholders%` (no placeholder plugin; other plugins can still give formats tags through the [API](/zchat/developer-api/#placeholders)).
+- **Not on Hytale:** `[item]`, `[inv]` and `[ender]` ([Items in chat](/zchat/items/#on-each-platform): Hytale's chat runs off the world's thread, where a player's inventory can't be read, and Hytale has no hovers or menus), network chat (no proxy of ours runs in front of Hytale) and `%placeholders%` (no placeholder plugin; other plugins can still give formats tags through the [API](/zchat/developer-api/#placeholders)).
 - **Sounds:** the defaults are Minecraft's, which Hytale hasn't, so they play nothing. Give a mention or message sound a Hytale sound event's id (such as `SFX_Sleep_Success`) to hear one.
 - **No update notices** on Hytale yet. bStats reports as on the other platforms; `enabled=false` in `bstats.txt`, in the server's folder, turns it off for every plugin ([Privacy](/start/privacy/#bstats)).

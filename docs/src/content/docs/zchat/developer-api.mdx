@@ -51,13 +51,13 @@ An owner then writes `<balance>` in a format. The value is zChat's markup with o
 
 ## Events
 
-Fired on zChat's bus (`api.getEvents()`), only when something listens. `ChatMessageEvent`, `MentionEvent` and `PrivateMessageEvent` can be cancelled; `ChatMessageEvent` can add tags for one message, and `PrivateMessageEvent` can change the message.
+Fired on zChat's bus (`api.getEvents()`), only when something listens. `ChatMessageEvent`, `MentionEvent`, `PrivateMessageEvent`, `AdvertisingEvent` (cancel it to let an address through, with no alert) and `ChatItemEvent` (cancel it to leave an `[item]`, `[inv]` or `[ender]` tag as text) can be cancelled; `ChatMessageEvent` can add tags for one message, and `PrivateMessageEvent` can change the message.
 
 ```java
 api.getEvents().subscribe(ChatMessageEvent.TYPE, event -> event.placeholder("clan", clanOf(event.getPlayer())));
 ```
 
-On Bukkit, each is also fired as a Bukkit event, for plugins and Skript scripts that listen the Bukkit way: `BukkitChatMessageEvent`, `BukkitChatMessageSentEvent`, `BukkitMentionEvent`, `BukkitPrivateMessageEvent` and `BukkitFilterMatchEvent` in `co.xenastudios.zchat.api.bukkit`, with Bukkit's `Player`. Cancelling one cancels zChat's own.
+On Bukkit, each is also fired as a Bukkit event, for plugins and Skript scripts that listen the Bukkit way: `BukkitChatMessageEvent`, `BukkitChatMessageSentEvent`, `BukkitMentionEvent`, `BukkitPrivateMessageEvent`, `BukkitFilterMatchEvent`, `BukkitAdvertisingEvent` and `BukkitChatItemEvent` in `co.xenastudios.zchat.api.bukkit`, with Bukkit's `Player`. Cancelling one cancels zChat's own.
 
 <Reference plugin="zchat" show="events" />
 

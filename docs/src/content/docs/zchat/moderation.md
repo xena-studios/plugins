@@ -53,7 +53,7 @@ When someone finds a new word to dodge with, staff can add it without opening th
 | `/filter add <word>` | Adds the word. It applies at once. |
 | `/filter remove <word>` | Removes it. |
 | `/filter list` | Shows the words, to you only. |
-| `/filter test <message>` | Shows what the filter would do to a message, without sending it. Handy to check a new word catches what you meant. |
+| `/filter test <message>` | Shows what the filter, [caps](#caps) and [advertising](#advertising) checks would do to a message, without sending it, and which caught it. Handy to check a new word catches what you meant. |
 
 The words are saved to `filter.words` in `config.yml`, the same list you'd edit by hand, with your comments kept. A word is one word, lowercased, with `*` only at its start or end; anything else belongs in `patterns`. Adding a word without `*` reminds you that it won't catch plurals (turn that off by blanking `filter.added-tip` in `lang/`). If `config.yml` isn't valid YAML, `/filter` changes nothing and says so in the console.
 
@@ -68,6 +68,43 @@ Words and patterns are compiled when the config loads, not per message. Players 
 :::note[Secure chat]
 Players who turn on Minecraft's **Only Show Secure Chat** see messages as the player signed them, before zChat changed them, so they see censored words uncensored. `block` mode isn't affected. This is how Minecraft's chat signing works, for every chat plugin.
 :::
+
+## Caps
+
+Lowers or blocks messages mostly in capitals, in chat and private messages.
+
+```yaml
+filter:
+  caps:
+    enabled: true
+    percent: 70        # more than this many of the letters, in percent, are capitals
+    min-letters: 8     # in a message of at least this many letters
+    action: "lowercase"  # lowercase, or block
+```
+
+- **`lowercase`** sends the message in lower case.
+- **`block`** stops it and tells the player `caps.blocked` (in [`lang/`](/zchat/messages/)).
+
+Only letters count, so numbers and punctuation don't push a message over, and short ones (`GG`, `OK`) pass with `min-letters`. It has its own `enabled`, apart from the words filter's. Players with `zchat.bypass.caps` skip it.
+
+## Advertising
+
+Catches other servers' addresses and IPs, in chat and private messages: `play.example.net`, `1.2.3.4:25565`, and the usual dodges, spaces around the dots (`example . net`), the dot written out (`example dot net`, `example(dot)net`, `example[.]net`) and full-width dots.
+
+```yaml
+filter:
+  advertising:
+    enabled: true
+    action: "censor"   # censor, or block
+    allowed: ["example.net"]
+    alert: true
+```
+
+- **`censor`** hides the address with `filter.censor-char` and lets the message through; **`block`** stops the message and tells the player `advertising.blocked`.
+- **`allowed`** are your own domains and IPs, never caught. A domain allows its subdomains: `example.net` allows `play.example.net` and `store.example.net`. Put your server's here (`example.net` is a placeholder).
+- **`alert`** tells staff with `zchat.alert.advertising` (`op` by default), in their language, and the console, who tried and what they wrote (`advertising.alert` in `lang/`).
+
+A domain counts only when it ends in a known top-level domain (servers' usual ones, `.com`, `.net`, `.gg`, `.io`, `.me`... and every country's), so `i.e.`, `lol.ok` or a version like `1.21.11` pass; two-letter ones that are everyday English words (`.is`, `.it`, `.to`, `.no`...) aren't looked for. An IP is four numbers of 0 to 255. Players with `zchat.bypass.advertising` skip it, and another plugin can let an address through with the API's `AdvertisingEvent` ([Developer API](/zchat/developer-api/#events)). The same check runs on a renamed item's name in [`[item]`](/zchat/items/).
 
 ## Cooldown
 

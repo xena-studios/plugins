@@ -16,6 +16,9 @@ class FakeServer : ChatServer, LanguageSource {
         var locale: String? = null
         var displayName: Component? = null
         val hidden = HashSet<PlayerRef>()
+        var held: HeldItem? = null
+        val inventory = HashMap<Int, co.xenastudios.core.common.menu.MenuStack>()
+        val ender = HashMap<Int, co.xenastudios.core.common.menu.MenuStack>()
 
         /** Everything they were sent, as plain text: messages and command replies. */
         val lines: List<String> get() = messages.map { it.plain() } + source.replies
@@ -47,6 +50,15 @@ class FakeServer : ChatServer, LanguageSource {
     override fun placeholder(player: PlayerRef, identifier: String): String? = values[identifier]
     override val placeholders: Boolean get() = values.isNotEmpty()
     override fun select(source: CommandSource, selector: String): List<PlayerRef>? = this.selector?.invoke(source, selector)
+
+    var fakeMenus: co.xenastudios.core.testing.FakeMenus? = co.xenastudios.core.testing.FakeMenus()
+    override val menus: co.xenastudios.core.common.menu.Menus? get() = fakeMenus
+    override fun heldItem(player: PlayerRef): HeldItem? = players[player]?.held
+    override fun inventory(player: PlayerRef, ender: Boolean): List<co.xenastudios.core.common.menu.MenuStack?>? {
+        val p = players[player] ?: return null
+        val slots = if (ender) p.ender else p.inventory
+        return List(if (ender) 27 else 41) { slots[it] }
+    }
 
     override fun clientLocale(player: PlayerRef): String? = players[player]?.locale
 }

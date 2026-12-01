@@ -34,6 +34,10 @@ public class ZChatPermissions internal constructor(private val admin: Permission
         permission("bypass.filter", "Skip the chat filter, in chat and private messages.")
         permission("bypass.anti-repeat", "Say the same thing twice in a row.")
         permission("bypass.clearchat", "Keep your chat when /clearchat clears everyone's.")
+        permission("bypass.caps", "Write in capitals: skip filter.caps.")
+        permission("bypass.advertising", "Write server addresses: skip filter.advertising.")
+        permission("bypass.chat-items", "Show items in chat without chat-items.cooldown.")
+        permission("alert.advertising", "See who tried to advertise another server.")
     }
 
     internal fun of(node: String, description: String, default: PermissionDefault = PermissionDefault.OP): Permission? {
@@ -48,6 +52,10 @@ public class ZChatPermissions internal constructor(private val admin: Permission
         public const val BYPASS_FILTER: String = "zchat.bypass.filter"
         public const val BYPASS_ANTI_REPEAT: String = "zchat.bypass.anti-repeat"
         public const val BYPASS_CLEARCHAT: String = "zchat.bypass.clearchat"
+        public const val BYPASS_CAPS: String = "zchat.bypass.caps"
+        public const val BYPASS_ADVERTISING: String = "zchat.bypass.advertising"
+        public const val BYPASS_CHAT_ITEMS: String = "zchat.bypass.chat-items"
+        public const val ALERT_ADVERTISING: String = "zchat.alert.advertising"
 
         /** Minecraft's own permission for target selectors; operators have it by default. */
         public const val SELECTORS: String = "minecraft.command.selector"
@@ -73,6 +81,10 @@ internal class Commands(private val plugin: ZChatPlugin) {
         val f = ZChatConfig.formatting
         perms.of(config[f.colorPermission], "Use colour and style tags in your own chat messages.")
         perms.of(config[ZChatConfig.mentions.everyonePermission], "Mention everyone with @everyone.")
+        val items = ZChatConfig.chatItems
+        perms.of(config[items.item.permission], "Show the item you hold in chat with [item].", PermissionDefault.EVERYONE)
+        perms.of(config[items.inventory.permission], "Show your inventory in chat with [inv].", PermissionDefault.EVERYONE)
+        perms.of(config[items.enderchest.permission], "Show your ender chest in chat with [ender].", PermissionDefault.EVERYONE)
         // Groups are given out on purpose, so operators don't all get the admin format.
         for ((name, group) in config[f.groups]) perms.of(group.permission(name), "Chat in the $name format.", PermissionDefault.NOBODY)
 
@@ -85,6 +97,12 @@ internal class Commands(private val plugin: ZChatPlugin) {
             root(ZChatPlugin.PLUGIN_ID, "Shows zChat's version, and holds its admin subcommands.", aliases = listOf("zc")) {
                 executes { ctx -> info(ctx) }
                 literal("info", "Shows zChat's version.") { executes { ctx -> info(ctx) } }
+                // What an [inv] or [ender] link runs; anyone who sees the link may open it.
+                literal("view", "Opens a view of an inventory shown in chat with [inv] or [ender].") {
+                    playerOnly()
+                    val id = argument("id", ArgumentTypes.text, "The view's number, from the link.")
+                    executes { ctx -> plugin.openView(ctx.player, ctx[id]) }
+                }
                 mount(plugin.admin)
             }
 
@@ -146,13 +164,14 @@ internal class Commands(private val plugin: ZChatPlugin) {
                 literal("test", "See what the filter would do to a message.") {
                     val text = argument("message", ArgumentTypes.text, "The message to test.")
                     executes { ctx ->
-                        val result = plugin.compiled.filter.apply(ctx[text])
+                        val tested = plugin.check(null, ctx[text], MessageKind.CHAT)
                         val reply = when {
-                            !result.matched -> ZChatMessages.filterTestPasses
-                            plugin.compiled.config[ZChatConfig.filter.mode] == ZChatConfig.FilterMode.BLOCK -> ZChatMessages.filterTestBlocked
+                            tested.caught.isEmpty() -> ZChatMessages.filterTestPasses
+                            tested.blocked -> ZChatMessages.filterTestBlocked
                             else -> ZChatMessages.filterTestCensored
                         }
-                        plugin.texts.reply(ctx.source, reply, "message" to result.text)
+                        plugin.texts.reply(ctx.source, reply, "message" to tested.plain)
+                        if (tested.caught.isNotEmpty()) plugin.texts.reply(ctx.source, ZChatMessages.filterTestCaught, "checks" to tested.caught.joinToString(", "))
                     }
                 }
             }
@@ -319,7 +338,7 @@ internal class PrivateMessages(private val plugin: ZChatPlugin) {
         var plain = text
         if (from != null) {
             val screen = plugin.screen(from, text, MessageKind.PRIVATE_MESSAGE)
-            if (screen.blocked) fail(ctx, ZChatMessages.filterBlocked)
+            if (screen.blocked) fail(ctx, screen.reason ?: ZChatMessages.filterBlocked)
             message = screen.message
             plain = screen.plain
         }
@@ -359,7 +378,7 @@ internal class PrivateMessages(private val plugin: ZChatPlugin) {
         val network = remote() ?: fail(ctx, CoreMessages.commandUnknownPlayer, "player" to toName)
         val from = source.player ?: fail(ctx, CoreMessages.commandPlayersOnly)
         val screen = plugin.screen(from, text, MessageKind.PRIVATE_MESSAGE)
-        if (screen.blocked) fail(ctx, ZChatMessages.filterBlocked)
+        if (screen.blocked) fail(ctx, screen.reason ?: ZChatMessages.filterBlocked)
         var message = screen.message
         var plain = screen.plain
         val bus = plugin.bus

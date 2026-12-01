@@ -58,8 +58,21 @@ class TopVotersTest {
     }
 
     private fun votes(h: Harness, name: String, count: Int) {
+        val before = written(h, name)
         repeat(count) { assertEquals(VoteResult.COUNTED, h.vote(name, site = "site$it.example")) }
+        // The votes are written on the database's own thread; the period's end is decided from what's
+        // written, so wait for it before a test moves the clock past the end (weeksWorkTheSameWay
+        // once decided an empty week on a busy CI machine).
+        h.platform.until("$name's $count votes written") { written(h, name) >= before + count }
     }
+
+    private fun written(h: Harness, name: String): Int =
+        DriverManager.getConnection("jdbc:sqlite:" + h.folder.resolve("votes.db")).use { c ->
+            c.prepareStatement("SELECT COUNT(*) FROM xvote_votes WHERE name = ?").use { s ->
+                s.setString(1, name)
+                s.executeQuery().use { r -> if (r.next()) r.getInt(1) else 0 }
+            }
+        }
 
     private fun paid(h: Harness, name: String): List<Double> = h.economy.paid.filter { it.first == FakeVoteServer.ref(name) }.map { it.second }
 

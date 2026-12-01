@@ -20,7 +20,7 @@ if [[ ! -x $asprof ]]; then
   mkdir -p "$cache/async-profiler"
   archive="$cache/async-profiler/$ap_file"
   echo "Downloading $ap_file"
-  curl -fsSL -o "$archive" "https://github.com/async-profiler/async-profiler/releases/download/v$ap_version/$ap_file" ||
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$archive" "https://github.com/async-profiler/async-profiler/releases/download/v$ap_version/$ap_file" ||
     broken "couldn't download $ap_file"
   echo "$ap_sha  $archive" | shasum -a 256 -c - >/dev/null || { rm -f "$archive"; broken "$ap_file doesn't match its pinned SHA-256"; }
   case $ap_file in

@@ -107,7 +107,7 @@ sha=$(grep -o '"sha256":"[^"]*"' <<<"$build" | head -1 | cut -d'"' -f4)
 paper="$cache/servers/${url##*/}"
 if [[ ! -f $paper ]]; then
   echo "Downloading ${url##*/}"
-  curl -fsSL -o "$paper.part" "$url" || broken "couldn't download $url"
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$paper.part" "$url" || broken "couldn't download $url"
   mv "$paper.part" "$paper"
 fi
 echo "$sha  $paper" | shasum -a 256 -c - >/dev/null || broken "$paper doesn't match PaperMC's SHA-256"

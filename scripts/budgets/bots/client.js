@@ -583,7 +583,7 @@ async function xbans () {
   await xbansPunish()
   // A reply in Joiner's language: from the console's side of /history, the chat list (a filter
   // after the name), since /history <player> alone opens the menu for a player.
-  await command('/history Friend warnings', de('Verlauf', 'history'), "a lookup answers in the client's language (German)")
+  await command('/history Friend mutes', de('Verlauf', 'history'), "a lookup answers in the client's language (German)")
   bot.chat('/kick Friend bye for now')
   check('a kick takes Friend off with the kick screen', await friend.until(() => friend.kicked != null) && /kicked/i.test(friend.kicked), `kicked: ${friend.kicked}`)
   finish()

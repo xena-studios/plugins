@@ -22,7 +22,10 @@ import kotlin.uuid.toKotlinUuid
  * kicks on each player's own thread (Folia's), and the server's command map for mutes. Kick
  * screens are `§` text, which every Bukkit since 1.8.8 takes, with RGB from 1.16.
  */
-internal class BukkitBansServer(private val platform: BukkitPlatform) : BansServer {
+internal class BukkitBansServer(private val platform: BukkitPlatform) : BansServer, () -> Map<String, String> {
+    /** What `/xbans debug`'s report says about the server: the adapter itself, not a function reference, so one class fewer at startup. */
+    override fun invoke(): Map<String, String> = platform.about()
+
     private val server = platform.plugin.server
     private val zone = ZoneId.systemDefault()
 

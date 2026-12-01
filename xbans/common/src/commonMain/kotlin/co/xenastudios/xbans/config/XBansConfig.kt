@@ -70,7 +70,9 @@ public object XBansConfig : ConfigSchema(
 
     init {
         // 2.0: messages go to lang/ (Legacy carries the edited ones there), the theme into messages.
-        migrate(1, co.xenastudios.xbans.Startup.configOne)
+        @Suppress("UNCHECKED_CAST")
+        val toTwo = co.xenastudios.xbans.Startup(co.xenastudios.xbans.STARTUP_CONFIG_ONE) as co.xenastudios.core.common.config.MigrationScope.() -> Unit
+        migrate(1, toTwo)
     }
 
     /** `screens:` what's left of 1.x's screens once the messages moved to lang/. */

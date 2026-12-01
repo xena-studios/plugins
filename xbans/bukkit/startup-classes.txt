@@ -287,7 +287,6 @@ co.xenastudios.xbans.config.XBansConfig$Punishing
 co.xenastudios.xbans.config.XBansConfig$Mutes
 co.xenastudios.xbans.config.XBansConfig$Warnings
 co.xenastudios.xbans.model.Length
-co.xenastudios.xbans.Startup$Companion
 co.xenastudios.xbans.Startup
 co.xenastudios.xbans.model.Length$Companion
 kotlin.math.MathKt__MathHKt
@@ -479,7 +478,6 @@ co.xenastudios.xbans.core.loader.OnDemandLibraries
 co.xenastudios.xbans.core.api.event.EventBus
 co.xenastudios.xbans.core.common.command.AdminCommands$declared$1
 co.xenastudios.xbans.JvmDatabase
-co.xenastudios.xbans.bukkit.XBansBukkit$enable$xbans$1
 co.xenastudios.xbans.FileImports
 co.xenastudios.xbans.core.common.admin.RecentErrors
 co.xenastudios.xbans.core.common.admin.AdminText

@@ -21,6 +21,10 @@ public class Rewards private constructor(
     private val streak: Map<Int, List<String>>,
     private val total: Map<Int, List<String>>,
     public val party: List<String>,
+    /** `top-voters.monthly`: the rewards for each place, by place from 1. */
+    public val topMonthly: Map<Int, List<String>>,
+    /** `top-voters.weekly`, the same for weeks. */
+    public val topWeekly: Map<Int, List<String>>,
     private val unlistedCooldown: Long,
     /** The longest cooldown of any site: how far back each player's last vote per site is kept. */
     public val longestCooldown: Long,
@@ -92,6 +96,9 @@ public class Rewards private constructor(
 
     public fun reward(name: String): RewardEntry? = rewards[name]
 
+    /** Whether any top-voter rewards are set, so the payout runs. */
+    public val topVoters: Boolean get() = topMonthly.isNotEmpty() || topWeekly.isNotEmpty()
+
     /** The names of the rewards a counted vote earns, in the order they're given. */
     public fun earned(facts: Facts): MutableList<String> {
         val earned = ArrayList(everyVote)
@@ -105,7 +112,7 @@ public class Rewards private constructor(
 
     public companion object {
         /** No sites, no rewards: before the config is read, and on a proxy. */
-        public val NONE: Rewards = Rewards(emptyList(), emptyMap(), emptyMap(), emptyMap(), emptyList(), emptyList(), emptyMap(), emptyMap(), emptyMap(), emptyList(), 0, 0)
+        public val NONE: Rewards = Rewards(emptyList(), emptyMap(), emptyMap(), emptyMap(), emptyList(), emptyList(), emptyMap(), emptyMap(), emptyMap(), emptyList(), emptyMap(), emptyMap(), 0, 0)
 
         /** A service name from the network made safe to put in a command. */
         public fun safe(service: String): String {
@@ -168,9 +175,11 @@ public class Rewards private constructor(
             val streak = numbered(config[t.streak], "triggers.streak")
             val total = numbered(config[t.total], "triggers.total")
             val party = known(config[XVoteConfig.party.rewards], "party.rewards")
+            val topMonthly = numbered(config[XVoteConfig.topVoters.monthly], "top-voters.monthly")
+            val topWeekly = numbered(config[XVoteConfig.topVoters.weekly], "top-voters.weekly")
             for (site in sites) known(site.rewards, "sites.${site.key}.rewards")
             val unlisted = config[XVoteConfig.counting.unlistedCooldownHours] * 3_600_000L
-            return Rewards(sites, byService, byKey, rewards, everyVote, firstOfDay, every, streak, total, party, unlisted, maxOf(longest, unlisted))
+            return Rewards(sites, byService, byKey, rewards, everyVote, firstOfDay, every, streak, total, party, topMonthly, topWeekly, unlisted, maxOf(longest, unlisted))
         }
     }
 }

@@ -108,6 +108,26 @@ internal class Actions private constructor(private val plugin: XVotePlugin) {
         }
     }
 
+    // ---- /vote winners [month|week] ----
+
+    /** The last month's (or week's) top voters, as kept when it was decided. */
+    fun winners(source: CommandSource, which: String?) {
+        val rewards = plugin.rewards
+        val period = when (which?.lowercase()) {
+            null -> if (rewards.topMonthly.isEmpty() && rewards.topWeekly.isNotEmpty()) Period.WEEK else Period.MONTH
+            "month" -> Period.MONTH
+            "week" -> Period.WEEK
+            else -> return texts.reply(source, CoreMessages.commandUsage, "usage" to "/vote winners [month|week]")
+        }
+        TopVoters.latest(plugin, period).onSettled { latest, _ ->
+            val winners = latest?.second
+            if (latest == null || winners.isNullOrEmpty()) return@onSettled texts.reply(source, XVoteMessages.winnersNone)
+            val label = latest.first.substringAfter(':')
+            texts.reply(source, if (period == Period.WEEK) XVoteMessages.winnersWeek else XVoteMessages.winnersMonth, "period" to label)
+            for (w in winners) texts.reply(source, XVoteMessages.winnersLine, "place" to w.place, "player" to w.name, "votes" to w.votes)
+        }
+    }
+
     // ---- /vote claim ----
 
     fun claim(source: CommandSource) {

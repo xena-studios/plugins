@@ -5,6 +5,8 @@ import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.common.manifest.EventInfo
 import co.xenastudios.core.common.manifest.ManifestSource
 import co.xenastudios.core.common.manifest.PluginReference
+import co.xenastudios.xvote.api.event.TopVoterRewardEvent
+import co.xenastudios.xvote.api.event.TopVotersEvent
 import co.xenastudios.xvote.api.event.VoteCountedEvent
 import co.xenastudios.xvote.api.event.VotePartyEvent
 import co.xenastudios.xvote.api.event.VoteReceivedEvent
@@ -42,6 +44,8 @@ object XVoteReference : ManifestSource {
                     EventInfo.of(VoteRewardEvent.TYPE, "A player is about to be rewarded for a vote, on their server. Change the rewards, or cancel it.", since = "1.0.0"),
                     EventInfo.of(VoteRewardedEvent.TYPE, "A player was given a vote's rewards.", since = "2.0.0"),
                     EventInfo.of(VotePartyEvent.TYPE, "The vote party is about to reward this server's players. Change who, or cancel it.", since = "1.0.0"),
+                    EventInfo.of(TopVotersEvent.TYPE, "Last month's (or week's) top voters were decided and kept: once on the whole network.", since = "2.0.0"),
+                    EventInfo.of(TopVoterRewardEvent.TYPE, "A top voter is about to get their place's rewards, on their server. Change the rewards, or cancel it.", since = "2.0.0"),
                 ),
             ).also { plugin.stop() }
         }

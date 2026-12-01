@@ -17,6 +17,7 @@ The config is `plugins/xVote/config.yml` (`plugins/xvote/` on Velocity, `config/
 | `rewards` | What can be given, by name. |
 | `triggers` | Which rewards which votes earn. |
 | `party` | The vote party. Its broadcasts are in `lang/`. |
+| `top-voters` | Rewards for last month's (or week's) top voters, by place: see [Top voters](/xvote/top-voters/). |
 | `reminders` | Telling players they can vote. The words are in `lang/`. |
 | `counting` | The time zone, the day weeks start, the Bedrock prefix, and how long votes for unknown names wait. |
 | `storage` | Where votes are kept: SQLite in the plugin's folder (`votes.db`), MySQL/MariaDB, or the family's shared database. |
@@ -25,7 +26,7 @@ The config is `plugins/xVote/config.yml` (`plugins/xvote/` on Velocity, `config/
 
 ## Rewards and triggers
 
-A reward is defined once, by name, and used by triggers, sites and the party:
+A reward is defined once, by name, and used by triggers, sites, the party and the [top voters](/xvote/top-voters/):
 
 ```yaml
 rewards:

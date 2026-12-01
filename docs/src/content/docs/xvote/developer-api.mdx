@@ -27,6 +27,12 @@ for (TopVoter top : xvote.top(Period.MONTH, 3)) { /* rank, player, name, votes *
 
 `stats`, `top` and `party` answer from memory, cheaply enough for a scoreboard. Totals for a day, week or month that's over read 0.
 
+`winners(Period.MONTH)` (or `WEEK`) gives last month's [top voters](/xvote/top-voters/) as they were kept, from the database, so it's a `CompletableFuture`:
+
+```java
+xvote.winners(Period.MONTH).thenAccept(winners -> { /* each TopVoter's rank is their place */ });
+```
+
 ## Votes from elsewhere
 
 `submitVote(site, username, address)` counts a vote through the same ledger, checks and rewards as one from a list: a website's webhook, a Discord bot. It returns a `CompletableFuture<VoteResult>`: `COUNTED`, `WAITING` (the name hasn't joined yet), `DUPLICATE`, `INVALID`, `CANCELLED` or `FAILED`.
@@ -48,6 +54,8 @@ On xVote's own bus (`xvote.getEvents()`), the same everywhere, and on Bukkit as 
 - `VoteRewardEvent` (cancellable): a player is about to be rewarded, on their server; change its reward names.
 - `VoteRewardedEvent`: the rewards were given.
 - `VotePartyEvent` (cancellable): the party is about to reward this server's players; change who.
+- `TopVotersEvent`: last month's (or week's) [top voters](/xvote/top-voters/) were decided, once on the whole network: for announcing them elsewhere.
+- `TopVoterRewardEvent` (cancellable): a top voter is about to get their place's rewards, on their server; change its reward names.
 
 <Reference plugin="xvote" show="events" />
 

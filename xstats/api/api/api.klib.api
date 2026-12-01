@@ -58,6 +58,8 @@ abstract interface co.xenastudios.xstats.api/XStatsApi { // co.xenastudios.xstat
     abstract val version // co.xenastudios.xstats.api/XStatsApi.version|{}version[0]
         abstract fun <get-version>(): kotlin/String // co.xenastudios.xstats.api/XStatsApi.version.<get-version>|<get-version>(){}[0]
 
+    abstract fun afkSince(co.xenastudios.core.api/PlayerRef): kotlin/Long // co.xenastudios.xstats.api/XStatsApi.afkSince|afkSince(co.xenastudios.core.api.PlayerRef){}[0]
+    abstract fun isAfk(co.xenastudios.core.api/PlayerRef): kotlin/Boolean // co.xenastudios.xstats.api/XStatsApi.isAfk|isAfk(co.xenastudios.core.api.PlayerRef){}[0]
     abstract fun isPrivate(co.xenastudios.core.api/PlayerRef): kotlin/Boolean // co.xenastudios.xstats.api/XStatsApi.isPrivate|isPrivate(co.xenastudios.core.api.PlayerRef){}[0]
     abstract fun profile(co.xenastudios.core.api/PlayerRef): co.xenastudios.core.api/Pending<co.xenastudios.xstats.api/StatsProfile?> // co.xenastudios.xstats.api/XStatsApi.profile|profile(co.xenastudios.core.api.PlayerRef){}[0]
     abstract fun rank(co.xenastudios.core.api/PlayerRef, kotlin/String, co.xenastudios.xstats.api/Period): kotlin/Int // co.xenastudios.xstats.api/XStatsApi.rank|rank(co.xenastudios.core.api.PlayerRef;kotlin.String;co.xenastudios.xstats.api.Period){}[0]
@@ -71,6 +73,22 @@ abstract interface co.xenastudios.xstats.api/XStatsApi { // co.xenastudios.xstat
     abstract fun value(co.xenastudios.core.api/PlayerRef, kotlin/String, co.xenastudios.xstats.api/Period): kotlin/Long // co.xenastudios.xstats.api/XStatsApi.value|value(co.xenastudios.core.api.PlayerRef;kotlin.String;co.xenastudios.xstats.api.Period){}[0]
     open fun registerStat(kotlin/String, kotlin/String, kotlin/String, co.xenastudios.xstats.api/StatUnit): co.xenastudios.xstats.api/CustomStat // co.xenastudios.xstats.api/XStatsApi.registerStat|registerStat(kotlin.String;kotlin.String;kotlin.String;co.xenastudios.xstats.api.StatUnit){}[0]
     open fun registerStat(kotlin/String, kotlin/String, kotlin/String, co.xenastudios.xstats.api/StatUnit, kotlin/Boolean): co.xenastudios.xstats.api/CustomStat // co.xenastudios.xstats.api/XStatsApi.registerStat|registerStat(kotlin.String;kotlin.String;kotlin.String;co.xenastudios.xstats.api.StatUnit;kotlin.Boolean){}[0]
+}
+
+final class co.xenastudios.xstats.api.event/AfkChangeEvent : co.xenastudios.core.api.event/Event { // co.xenastudios.xstats.api.event/AfkChangeEvent|null[0]
+    constructor <init>(co.xenastudios.core.api/PlayerRef, kotlin/Boolean, kotlin/Boolean) // co.xenastudios.xstats.api.event/AfkChangeEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val afk // co.xenastudios.xstats.api.event/AfkChangeEvent.afk|{}afk[0]
+        final fun <get-afk>(): kotlin/Boolean // co.xenastudios.xstats.api.event/AfkChangeEvent.afk.<get-afk>|<get-afk>(){}[0]
+    final val manual // co.xenastudios.xstats.api.event/AfkChangeEvent.manual|{}manual[0]
+        final fun <get-manual>(): kotlin/Boolean // co.xenastudios.xstats.api.event/AfkChangeEvent.manual.<get-manual>|<get-manual>(){}[0]
+    final val player // co.xenastudios.xstats.api.event/AfkChangeEvent.player|{}player[0]
+        final fun <get-player>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xstats.api.event/AfkChangeEvent.player.<get-player>|<get-player>(){}[0]
+
+    final object Companion { // co.xenastudios.xstats.api.event/AfkChangeEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.xstats.api.event/AfkChangeEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xstats.api.event/AfkChangeEvent> // co.xenastudios.xstats.api.event/AfkChangeEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
+    }
 }
 
 final class co.xenastudios.xstats.api.event/LeaderboardChangeEvent : co.xenastudios.core.api.event/Event { // co.xenastudios.xstats.api.event/LeaderboardChangeEvent|null[0]

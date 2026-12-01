@@ -80,6 +80,8 @@ internal class SpongeStatsServer(private val platform: SpongePlatform, private v
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.let { platform.permissions.has(it, node) } ?: false
 
+    override fun look(player: PlayerRef): Long = player(player)?.rotation()?.let { co.xenastudios.core.common.family.Afk.look(it.y().toFloat(), it.x().toFloat()) } ?: Long.MIN_VALUE
+
     /** The server's ban service's banned profiles (vanilla's list, unless a plugin provides the service). */
     override fun banned(): Set<PlayerRef> {
         if (!Sponge.isServerAvailable()) return emptySet()

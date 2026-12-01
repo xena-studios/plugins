@@ -146,6 +146,8 @@ public class XStatsPlugin(
     private val makeExtras: (() -> Extras)? = null,
     private val zones: Zones = Zones.UTC_ONLY,
     override val version: String = VERSION,
+    /** The family, whose board holds the AFK state every Xena plugin shares; `null` on the proxy and in tests. */
+    @kotlin.jvm.JvmField internal val family: co.xenastudios.core.common.family.Family? = null,
 ) : XStatsApi, (Task) -> Unit, () -> Unit, (Board, PlayerRecord?) -> Unit {
 
     /** Where the plugin's console lines go; the last 50 warnings and errors are kept for `/xstats debug`. */
@@ -605,6 +607,11 @@ public class XStatsPlugin(
     @Volatile
     private var hadBoards = false
 
+    /** Who's AFK ([away]), made on first use. */
+    @kotlin.jvm.JvmField
+    @Volatile
+    internal var madeAway: Away? = null
+
     // ---- players ----
 
     /** [player] joined, on their thread: a session starts. Before other plugins' join listeners, so their first changes find the player known. */
@@ -612,6 +619,7 @@ public class XStatsPlugin(
         val at = now()
         engine.queue(Event.Joined(player, name, at, firstPlayed, yaw, pitch))
         rewards?.join(player, at)
+        if (madeAway == null) watchAway()
     }
 
     /** [player] is leaving: their last reading, made on their thread. */
@@ -664,6 +672,10 @@ public class XStatsPlugin(
     override fun profile(player: PlayerRef): Pending<StatsProfile?> = profileNow(player)
 
     override fun isPrivate(player: PlayerRef): Boolean = engine.player(player)?.hidden ?: false
+
+    override fun isAfk(player: PlayerRef): Boolean = isAfkNow(player)
+
+    override fun afkSince(player: PlayerRef): Long = afkSinceNow(player)
 
     override fun registerStat(owner: String, id: String, name: String, unit: StatUnit, latest: Boolean, decimals: Int): CustomStat =
         registerStatNow(owner, id, name, unit, latest, decimals)

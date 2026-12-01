@@ -27,6 +27,10 @@ class FakePlayer(val source: FakeCommandSource, var location: Location) {
     var inventory = 10
     var armor = 4
     var ping = 42
+    var yaw = 0f
+    var pitch = 0f
+    var kicked: String? = null
+    var tabMarker: String? = null
     var opened: String? = null
     val sounds = mutableListOf<String>()
     val messages = mutableListOf<String>()
@@ -72,6 +76,15 @@ class FakeServer(override var features: Features = Features()) : Server, OnlineP
         of(player).location = of(player).location.facing(yaw, pitch)
     }
     override fun ping(player: PlayerRef): Int = of(player).ping
+    override fun online(): List<PlayerRef> = players.keys.toList()
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = of(player).source.hasPermission(node)
+    override fun look(player: PlayerRef): Long = players[player]?.let { co.xenastudios.core.common.family.Afk.look(it.yaw, it.pitch) } ?: co.xenastudios.core.common.family.Afk.NO_LOOK
+    override fun kick(player: PlayerRef, reason: Component) {
+        players.remove(player)?.kicked = reason.plain()
+    }
+    override fun tabMarker(player: PlayerRef, marker: Component?) {
+        of(player).tabMarker = marker?.plain()
+    }
     override fun heal(player: PlayerRef, hunger: Boolean, fire: Boolean, harmfulEffects: Boolean): Boolean {
         val p = of(player)
         if (p.dead) return false

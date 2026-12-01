@@ -91,6 +91,7 @@ public object XStatsMinestom {
             makeExtras = { JvmExtras(folder, OldWorld, Paths.get(""), NoNames, XStatsMinestom::class.java.classLoader) },
             zones = JvmZones,
             version = platform.version,
+            family = family.family,
         )
         platform.commands.feedback = xstats.texts.feedback
         xstats.start(config)

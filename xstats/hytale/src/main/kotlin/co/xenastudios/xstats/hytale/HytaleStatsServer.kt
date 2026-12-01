@@ -55,6 +55,8 @@ internal class HytaleStatsServer(
     override fun hasPermission(player: PlayerRef, node: String): Boolean =
         online(player) != null && platform?.permissions?.has(player.javaUuid, node) == true
 
+    override fun look(player: PlayerRef): Long = online(player)?.location?.let { co.xenastudios.core.common.family.Afk.look(it.yaw, it.pitch) } ?: Long.MIN_VALUE
+
     override fun read(player: PlayerRef, stats: Catalog.Snapshot, quit: Boolean, placeholders: Boolean): Event.Sample? {
         val p = online(player) ?: return null
         // Nothing of Minecraft's to read; a placeholder plugin neither.

@@ -137,3 +137,24 @@ public class StreakRewardEvent(
         public val TYPE: EventType<StreakRewardEvent> = EventType.of("xstats:streak_reward")
     }
 }
+
+/**
+ * A player went AFK or came back ([co.xenastudios.xstats.api.XStatsApi.isAfk]): they stopped turning
+ * their camera for `players.afk-after-minutes`, turned it again, or used xUtilities' `/afk`. Not cancellable:
+ * it says what already happened. Fired on the player's thread, within a few seconds of the change,
+ * only when something listens. On Bukkit it's also `co.xenastudios.xstats.api.bukkit.BukkitAfkChangeEvent`.
+ *
+ * @since 2.0.0
+ */
+public class AfkChangeEvent(
+    public val player: PlayerRef,
+    /** `true` when they went AFK, `false` when they came back. */
+    public val afk: Boolean,
+    /** Whether `/afk` did it, rather than their camera. */
+    public val manual: Boolean,
+) : Event {
+    public companion object {
+        @JvmField
+        public val TYPE: EventType<AfkChangeEvent> = EventType.of("xstats:afk_change")
+    }
+}

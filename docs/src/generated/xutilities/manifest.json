@@ -436,6 +436,30 @@
       "subcommands": []
     },
     {
+      "path": "afk",
+      "usage": "/afk [player]",
+      "aliases": [
+        "away"
+      ],
+      "description": "Mark yourself AFK, or back.",
+      "permission": "xutilities.command.afk",
+      "playerOnly": false,
+      "arguments": [
+        {
+          "name": "player",
+          "type": "player",
+          "required": false,
+          "greedy": false,
+          "description": "The player to mark, if not you.",
+          "choices": []
+        }
+      ],
+      "executable": true,
+      "confirm": false,
+      "builtIn": false,
+      "subcommands": []
+    },
+    {
       "path": "back",
       "usage": "/back",
       "aliases": [],
@@ -898,6 +922,32 @@
     {
       "node": "xutilities.command.ping.others",
       "description": "Use /ping on other players.",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "xutilities.command.afk.kick-exempt",
+      "description": "Never kicked for being AFK (commands.afk.kick-after).",
+      "default": "op",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
+      "node": "xutilities.command.afk",
+      "description": "Use /afk.",
+      "default": "everyone",
+      "children": {},
+      "commands": [
+        "afk"
+      ],
+      "builtIn": false
+    },
+    {
+      "node": "xutilities.command.afk.others",
+      "description": "Use /afk on other players.",
       "default": "op",
       "children": {},
       "commands": [],
@@ -1772,6 +1822,91 @@
                 "comment": [],
                 "default": "xutilities.command.ping.others",
                 "defaultText": "\"xutilities.command.ping.others\"",
+                "choices": [],
+                "entries": []
+              }
+            ]
+          },
+          {
+            "path": "commands.afk",
+            "type": "section",
+            "comment": [
+              "/afk [player]: marks you AFK, or back. Everyone has it by default. A player is also AFK",
+              "once they haven't turned their camera for players.afk-after-minutes in plugins/Xena/config.yml",
+              "(5 minutes), the same for every Xena plugin; turning it, or /afk again, brings them back."
+            ],
+            "choices": [],
+            "entries": [
+              {
+                "path": "commands.afk.enabled",
+                "type": "boolean",
+                "comment": [],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.afk.aliases",
+                "type": "list<alias>",
+                "comment": [],
+                "default": [
+                  "away"
+                ],
+                "defaultText": "[\"away\"]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.afk.permission",
+                "type": "permission",
+                "comment": [],
+                "default": "xutilities.command.afk",
+                "defaultText": "\"xutilities.command.afk\"",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.afk.permission-others",
+                "type": "permission",
+                "comment": [],
+                "default": "xutilities.command.afk.others",
+                "defaultText": "\"xutilities.command.afk.others\"",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.afk.announce",
+                "type": "boolean",
+                "comment": [
+                  "Tell everyone else when a player goes AFK and comes back."
+                ],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.afk.tab-marker",
+                "type": "boolean",
+                "comment": [
+                  "Put afk.marker from lang/ before an AFK player's name in the tab list, where the server",
+                  "can (not on Fabric or Hytale). Off if another plugin sets tab-list names."
+                ],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.afk.kick-after",
+                "type": "duration",
+                "comment": [
+                  "Kick a player who has been AFK this long, such as 30m; 0s never kicks. Players with",
+                  "xutilities.command.afk.kick-exempt are never kicked."
+                ],
+                "default": "0s",
+                "defaultText": "\"0s\"",
                 "choices": [],
                 "entries": []
               }
@@ -3440,6 +3575,58 @@
         "player",
         "ping"
       ]
+    },
+    {
+      "key": "afk.on-self",
+      "english": "<prefix>You're now AFK.",
+      "comment": [
+        "/afk, or not turning for players.afk-after-minutes, to the player."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "afk.off-self",
+      "english": "<prefix>You're no longer AFK.",
+      "comment": [
+        "Back from AFK, to the player."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "afk.now",
+      "english": "<prefix><highlight><player></highlight> is now AFK.",
+      "comment": [
+        "To everyone else as a player goes AFK (commands.afk.announce), and to whoever ran /afk <player>."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "afk.back",
+      "english": "<prefix><highlight><player></highlight> is no longer AFK.",
+      "comment": [
+        "To everyone else as a player comes back (commands.afk.announce), and to whoever ran /afk <player>."
+      ],
+      "placeholders": [
+        "player"
+      ]
+    },
+    {
+      "key": "afk.kicked",
+      "english": "You were AFK for too long.",
+      "comment": [
+        "The kick's reason, after commands.afk.kick-after."
+      ],
+      "placeholders": []
+    },
+    {
+      "key": "afk.marker",
+      "english": "<gray>[AFK]</gray> ",
+      "comment": [
+        "Put before an AFK player's name in the tab list (commands.afk.tab-marker), in default-language."
+      ],
+      "placeholders": []
     },
     {
       "key": "back.done",

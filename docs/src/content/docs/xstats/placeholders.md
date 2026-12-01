@@ -18,6 +18,7 @@ With [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) installed on B
 | `%xstats_top_<stat>_<n>_name%` | Who's in place `n`: `%xstats_top_kills_1_name%`. Add a period: `%xstats_top_kills_monthly_1_name%`. |
 | `%xstats_top_<stat>_<n>_value%`, `%xstats_top_<stat>_<n>_raw%` | Their value, written out (in the stat's `colour`, if it has one) or as a bare number. |
 | `%xstats_kd%` | Kills per death, from the `kills` and `deaths` stats: `2.50`. |
+| `%xstats_afk%` | `true` while the player is AFK, else `false`: the same AFK state as xUtilities' `/afk` (see [the API](/xstats/developer-api/#afk)). |
 | `%xstats_streak%`, `%xstats_streak_best%` | Their [login streak](/xstats/rewards/#login-streaks) in days, and their longest. Blank while `streaks.enabled` is off. |
 
 Leaderboard placeholders reach as far as `leaderboards.size` (100 places). A place nobody has yet, or past that, shows `leaderboards.empty-name` and `empty-value` (blank unless you set them, such as `---` and `-`); `_raw` stays blank.

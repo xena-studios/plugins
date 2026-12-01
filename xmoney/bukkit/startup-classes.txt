@@ -204,6 +204,7 @@ kotlin.Unit
 co.xenastudios.xmoney.bukkit.BukkitMoneyServer
 co.xenastudios.xmoney.JvmFiles
 co.xenastudios.xmoney.config.XMoneyConfig
+co.xenastudios.xmoney.Startup
 co.xenastudios.xmoney.core.common.i18n.LanguageTag
 co.xenastudios.xmoney.core.common.config.ConfigType$Companion
 co.xenastudios.xmoney.core.common.config.ConfigType
@@ -301,7 +302,6 @@ co.xenastudios.xmoney.core.api.event.EventBus
 co.xenastudios.xmoney.core.common.permission.PermissionSet
 co.xenastudios.xmoney.XMoneyPermissions
 co.xenastudios.xmoney.core.common.command.AdminCommands$declared$1
-co.xenastudios.xmoney.bukkit.XMoneyBukkit$enable$xmoney$1
 co.xenastudios.xmoney.core.common.admin.RecentErrors
 co.xenastudios.xmoney.Texts
 co.xenastudios.xmoney.core.common.admin.AdminText
@@ -320,10 +320,7 @@ co.xenastudios.xmoney.core.common.command.AdminSubcommand
 co.xenastudios.xmoney.core.common.command.ArgumentType
 co.xenastudios.xmoney.core.common.command.CommandHandler
 co.xenastudios.xmoney.core.common.command.ModuleReloader
-co.xenastudios.xmoney.XMoneyPlugin$admin$1
-co.xenastudios.xmoney.XMoneyPlugin$admin$2
-co.xenastudios.xmoney.XMoneyPlugin$admin$3
-co.xenastudios.xmoney.XMoneyPlugin$admin$4
+co.xenastudios.xmoney.XMoneyPlugin$Part
 co.xenastudios.xmoney.core.common.permission.Permission
 co.xenastudios.xmoney.bukkit.XMoneyBukkit$Steps$0
 kotlin.collections.EmptySet

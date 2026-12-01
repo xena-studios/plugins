@@ -10,11 +10,9 @@ import co.xenastudios.core.api.pendingOf
 import co.xenastudios.core.api.reject
 import co.xenastudios.core.api.resolve
 import co.xenastudios.core.common.Outcome as DbOutcome
-import co.xenastudios.core.common.admin.Debug
 import co.xenastudios.core.common.admin.HealthChecks
 import co.xenastudios.core.common.admin.PasteService
 import co.xenastudios.core.common.admin.PlayerData
-import co.xenastudios.core.common.admin.PlayerDataRegistry
 import co.xenastudios.core.common.admin.PlayerLookup
 import co.xenastudios.core.common.family.PlayerCache
 import co.xenastudios.core.common.admin.RecentErrors
@@ -182,17 +180,35 @@ public class XMoneyPlugin(
     /** `/xmoney reload`, `debug`, `migrate` and `forget`. */
     public val admin: AdminCommands = AdminCommands(
         PLUGIN_ID, NAME, platform,
-        ModuleReloader(modules, reloadFiles = ::reload, wanted = ::wanted),
-        // Objects, not lambdas, so neither class loads until the command runs (AdminCommands), and
-        // what they make is in AdminParts, which loads with it.
-        debug = object : () -> Debug {
-            override fun invoke() = AdminParts.debug(this@XMoneyPlugin, about, paste)
-        },
-        playerData = object : () -> PlayerDataRegistry {
-            override fun invoke() = AdminParts.playerData(this@XMoneyPlugin, players)
-        },
+        ModuleReloader(modules, reloadFiles = Part(RELOAD), wanted = Part(WANTED)),
+        // What they make is in AdminParts, which loads with the command's first run (AdminCommands).
+        debug = Part(DEBUG, about, paste),
+        playerData = Part(PLAYER_DATA, players = players),
         text = texts.admin,
     )
+
+    /**
+     * `/xmoney reload`'s and the modules' functions, `debug`'s and `forget`'s parts made when their
+     * command first asks, and the prune module made when the modules want it: one class told apart
+     * by [kind], not a callable, object or lambda each (each would be a class of its own made as
+     * the server starts: decisions/2026-11-25-a-lighter-core.md).
+     */
+    private inner class Part<T>(
+        private val kind: Int,
+        private val about: (() -> Map<String, String>)? = null,
+        private val paste: PasteService? = null,
+        private val players: PlayerCache? = null,
+        private val ledger: Ledger? = null,
+    ) : () -> T {
+        @Suppress("UNCHECKED_CAST")
+        override fun invoke(): T = when (kind) {
+            RELOAD -> reload()
+            WANTED -> wanted()
+            DEBUG -> AdminParts.debug(this@XMoneyPlugin, about!!, paste)
+            PRUNE -> Prune(ledger!!)
+            else -> AdminParts.playerData(this@XMoneyPlugin, players)
+        } as T
+    }
 
     private val commands = Commands(this)
 
@@ -359,7 +375,7 @@ public class XMoneyPlugin(
     private fun wanted(): Map<String, () -> Module> {
         val ledger = ledger ?: return emptyMap()
         if (config[XMoneyConfig.ledger.keepDays] <= 0) return emptyMap()
-        return mapOf("prune" to { Prune(ledger) })
+        return mapOf("prune" to Part(PRUNE, ledger = ledger))
     }
 
     /** Deletes old ledger rows a minute after start and once a day: the only repeating task, and only while keep-days is set. */
@@ -509,6 +525,13 @@ public class XMoneyPlugin(
 
         /** xMoney's version. The adapters' builds check theirs is the same. */
         public const val VERSION: String = "2.0.0"
+
+        // Part's kinds.
+        private const val RELOAD = 0
+        private const val WANTED = 1
+        private const val DEBUG = 2
+        private const val PLAYER_DATA = 3
+        private const val PRUNE = 4
 
         /** History entries a page, in `/eco history` and the API. */
         public const val HISTORY_PAGE: Int = 10

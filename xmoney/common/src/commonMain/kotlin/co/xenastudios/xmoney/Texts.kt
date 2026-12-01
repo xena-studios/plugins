@@ -17,7 +17,7 @@ import kotlin.concurrent.Volatile
  * every reload ([translations]); a player's language is their client's, as the family's player
  * cache has it ([languages]); the console reads `default-language`.
  */
-public class Texts(private val languages: LanguageSource) {
+public class Texts(private val languages: LanguageSource) : AdminText {
     // English until the lang files are loaded, made on first use: not as the plugin is made on a
     // proxy's thread, where the loaded files usually come first.
     @Volatile
@@ -36,9 +36,11 @@ public class Texts(private val languages: LanguageSource) {
         }
 
     /** The admin subcommands' replies, from the same files. */
-    public val admin: AdminText = AdminText { source, message, placeholders ->
+    public val admin: AdminText get() = this
+
+    // Texts is its own AdminText, rather than a lambda: one class fewer at startup.
+    override fun render(source: CommandSource, message: MessageKey, placeholders: Map<String, Any>): Component? =
         render(source.player, message, *placeholders.map { it.key to it.value }.toTypedArray())
-    }
 
     /** What every command's sender is told when it doesn't run (`core.command.*`), from the same files. */
     public val feedback: CommandFeedback = CommandFeedback.of(admin)

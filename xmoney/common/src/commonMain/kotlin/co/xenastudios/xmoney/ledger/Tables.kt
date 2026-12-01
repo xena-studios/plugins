@@ -25,20 +25,24 @@ public object Tables {
 
     /** The schema: 1.x's one step, word for word, so 1.x and 2.0 each see the other's database as current. */
     public val MIGRATIONS: List<Migration> = listOf(
-        Migration(1, "accounts, balances and the ledger") { sql ->
-            fun raw(text: String) = sql.raw(text.replace("{rowid}", rowId(sql.dialect)).replace("{table}", tableOptions(sql.dialect)))
-            listOf(
-                raw("CREATE TABLE IF NOT EXISTS {p}accounts (uuid CHAR(36) PRIMARY KEY, name VARCHAR($NAME_LENGTH) NOT NULL, player SMALLINT NOT NULL, created BIGINT NOT NULL){table}"),
-                raw("CREATE TABLE IF NOT EXISTS {p}balances (uuid CHAR(36) NOT NULL, currency VARCHAR(32) NOT NULL, balance BIGINT NOT NULL, PRIMARY KEY (uuid, currency)){table}"),
-                raw("CREATE TABLE IF NOT EXISTS {p}transactions (id {rowid}, time BIGINT NOT NULL, uuid CHAR(36) NOT NULL, currency VARCHAR(32) NOT NULL, " +
-                    "amount BIGINT NOT NULL, balance BIGINT NOT NULL, kind VARCHAR(16) NOT NULL, source VARCHAR($SOURCE_LENGTH) NOT NULL, " +
-                    "reason VARCHAR($REASON_LENGTH) NOT NULL, other CHAR(36), commit_id BIGINT){table}"),
-                raw("CREATE INDEX {p}transactions_uuid ON {p}transactions (uuid, id)"),
-                raw("CREATE INDEX {p}transactions_time ON {p}transactions (time)"),
-                raw("CREATE UNIQUE INDEX {p}transactions_commit ON {p}transactions (commit_id)"),
-            )
-        },
+        @Suppress("UNCHECKED_CAST")
+        Migration(1, "accounts, balances and the ledger", co.xenastudios.xmoney.Startup(co.xenastudios.xmoney.STARTUP_TABLES) as (Sql) -> List<Statement>),
     )
+
+    /** Migration 1's statements. */
+    internal fun statements(sql: Sql): List<Statement> {
+        fun raw(text: String) = sql.raw(text.replace("{rowid}", rowId(sql.dialect)).replace("{table}", tableOptions(sql.dialect)))
+        return listOf(
+            raw("CREATE TABLE IF NOT EXISTS {p}accounts (uuid CHAR(36) PRIMARY KEY, name VARCHAR($NAME_LENGTH) NOT NULL, player SMALLINT NOT NULL, created BIGINT NOT NULL){table}"),
+            raw("CREATE TABLE IF NOT EXISTS {p}balances (uuid CHAR(36) NOT NULL, currency VARCHAR(32) NOT NULL, balance BIGINT NOT NULL, PRIMARY KEY (uuid, currency)){table}"),
+            raw("CREATE TABLE IF NOT EXISTS {p}transactions (id {rowid}, time BIGINT NOT NULL, uuid CHAR(36) NOT NULL, currency VARCHAR(32) NOT NULL, " +
+                "amount BIGINT NOT NULL, balance BIGINT NOT NULL, kind VARCHAR(16) NOT NULL, source VARCHAR($SOURCE_LENGTH) NOT NULL, " +
+                "reason VARCHAR($REASON_LENGTH) NOT NULL, other CHAR(36), commit_id BIGINT){table}"),
+            raw("CREATE INDEX {p}transactions_uuid ON {p}transactions (uuid, id)"),
+            raw("CREATE INDEX {p}transactions_time ON {p}transactions (time)"),
+            raw("CREATE UNIQUE INDEX {p}transactions_commit ON {p}transactions (commit_id)"),
+        )
+    }
 
     private fun rowId(dialect: Dialect) = if (dialect is Dialect.Sqlite) "INTEGER PRIMARY KEY" else "BIGINT PRIMARY KEY AUTO_INCREMENT"
 

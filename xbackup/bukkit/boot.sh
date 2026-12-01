@@ -46,7 +46,7 @@ if (($#)) && [[ $1 == --family ]]; then
   if [[ -n $version && $(printf '%s\n1.15.2\n' "$version" | sort -V | head -1) == "$version" && $version != 1.15.2 ]]; then
     vault=$root/.cache/plugins/Vault-1.7.3.jar sum=a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d
     mkdir -p "$(dirname "$vault")"
-    [[ -f $vault ]] || { curl -fsSL -o "$vault.part" https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar && mv "$vault.part" "$vault"; }
+    [[ -f $vault ]] || { curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$vault.part" https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar && mv "$vault.part" "$vault"; }
     got=$( (command -v sha256sum >/dev/null && sha256sum "$vault" || shasum -a 256 "$vault") | cut -d' ' -f1)
     [[ $got == "$sum" ]] || { echo "Vault-1.7.3.jar's sha256 is $got, not $sum" >&2; rm -f "$vault"; exit 2; }
     extra+=("$vault")

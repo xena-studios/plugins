@@ -98,11 +98,11 @@ fetch_checked() {
   local url=$1 file=$2
   if [[ ! -f $file ]]; then
     echo "Downloading ${file##*/}"
-    curl -fsSL -o "$file.part" "$url"
+    curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$file.part" "$url"
     mv "$file.part" "$file"
   fi
   local sha1
-  sha1=$(curl -fsSL "$url.sha1")
+  sha1=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$url.sha1")
   echo "$sha1  $file" | shasum -a 1 -c - >/dev/null || { rm -f "$file"; echo "${file##*/} doesn't match its checksum" >&2; exit 1; }
 }
 
@@ -112,11 +112,11 @@ mods=("$cache/kotlinforforge-$kff-all.jar")
 if [[ $loader == forge ]]; then
   fetch_checked "https://thedarkcolour.github.io/KotlinForForge/thedarkcolour/kotlinforforge/$kff/kotlinforforge-$kff-all.jar" "${mods[0]}"
 elif [[ ! -f ${mods[0]} ]]; then
-  file=$(curl -fsSL "https://api.modrinth.com/v2/project/kotlin-for-forge/version" |
+  file=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "https://api.modrinth.com/v2/project/kotlin-for-forge/version" |
     jq -r --arg v "$kff" '[.[] | select(.version_number == $v and (.loaders | index("neoforge")))][0].files[0] | "\(.url) \(.hashes.sha1)"')
   [[ $file != "null null" && -n $file ]] || { echo "Kotlin for Forge $kff isn't on Modrinth for NeoForge" >&2; exit 1; }
   echo "Downloading kotlinforforge-$kff-all.jar"
-  curl -fsSL -o "${mods[0]}.part" "${file% *}"
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "${mods[0]}.part" "${file% *}"
   echo "${file#* }  ${mods[0]}.part" | shasum -a 1 -c - >/dev/null || { rm -f "${mods[0]}.part"; echo "Kotlin for Forge $kff doesn't match Modrinth's checksum" >&2; exit 1; }
   mv "${mods[0]}.part" "${mods[0]}"
 fi

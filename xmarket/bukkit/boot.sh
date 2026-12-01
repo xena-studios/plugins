@@ -39,7 +39,7 @@ esac
 fetch() {
   local url=$1 sum=$2 name=$3 dir=$root/.cache/plugins
   mkdir -p "$dir"
-  if [[ ! -f $dir/$name ]]; then curl -fsSL -o "$dir/$name.part" "$url" && mv "$dir/$name.part" "$dir/$name"; fi
+  if [[ ! -f $dir/$name ]]; then curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$dir/$name.part" "$url" && mv "$dir/$name.part" "$dir/$name"; fi
   local got
   got=$( (command -v sha256sum >/dev/null && sha256sum "$dir/$name" || shasum -a 256 "$dir/$name") | cut -d' ' -f1)
   [[ $got == "$sum" ]] || { echo "$name's sha256 is $got, not $sum" >&2; rm -f "$dir/$name"; exit 2; }

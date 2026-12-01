@@ -73,10 +73,10 @@ server="$cache/spongevanilla-$version-universal.jar"
 url="https://repo.spongepowered.org/repository/maven-releases/org/spongepowered/spongevanilla/$version/spongevanilla-$version-universal.jar"
 if [[ ! -f $server ]]; then
   echo "Downloading SpongeVanilla $version"
-  curl -fsSL --retry 3 -o "$server.part" "$url"
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$server.part" "$url"
   mv "$server.part" "$server"
 fi
-sha1=$(curl -fsSL --retry 3 "$url.sha1")
+sha1=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$url.sha1")
 echo "$sha1  $server" | shasum -a 1 -c - >/dev/null || { rm -f "$server"; echo "${server##*/} doesn't match its checksum" >&2; exit 1; }
 
 # Our plugins' ids, to spot their warnings: Sponge's console shows each line's logger, the plugin's id.

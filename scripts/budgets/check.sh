@@ -100,7 +100,7 @@ broken() {
 
 # ---- Paper, verified against its checksum ----
 mkdir -p "$cache/servers"
-build=$(curl -fsS "https://fill.papermc.io/v3/projects/paper/versions/$version/builds/latest") ||
+build=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "https://fill.papermc.io/v3/projects/paper/versions/$version/builds/latest") ||
   broken "couldn't ask PaperMC for Paper $version's latest build"
 url=$(grep -o '"url":"[^"]*"' <<<"$build" | head -1 | cut -d'"' -f4)
 sha=$(grep -o '"sha256":"[^"]*"' <<<"$build" | head -1 | cut -d'"' -f4)

@@ -63,7 +63,7 @@ download() {
   local url=$1 file=$2 algorithm=$3 sum=$4
   if [[ ! -f $file ]]; then
     echo "Downloading ${file##*/}" >&2
-    curl -fsSL -o "$file.part" "$url"
+    curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$file.part" "$url"
     mv "$file.part" "$file"
   fi
   if [[ -z $sum ]]; then
@@ -80,8 +80,8 @@ url="" sum="" algorithm=256 file=""
 case $server in
   spigot)
     version=${version:-$(sed -n 's/^xena\.ciNewestMinecraft=//p' "$root/gradle.properties")}
-    spigot=$(curl -fsS "https://hub.spigotmc.org/versions/$version.json" | jq -r .name)
-    tools=$(curl -fsS https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/buildNumber)
+    spigot=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "https://hub.spigotmc.org/versions/$version.json" | jq -r .name)
+    tools=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/buildNumber)
     build="$spigot-bt$tools"
     java=$(java_for "$version")
     file="$jars/spigot-$version-$build.jar" ;;
@@ -89,7 +89,7 @@ case $server in
     # PandaSpigot is 1.8.8 only; it runs on Java 8 to 21 (M0 booted it on 17 and 21).
     version=${version:-1.8.8}
     api="https://downloads.hpfxd.com/v2/projects/pandaspigot/versions/$version"
-    found=$(curl -fsS "$api/builds" | jq -c '.builds | max_by(.build)')
+    found=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api/builds" | jq -c '.builds | max_by(.build)')
     build=$(jq -r .build <<<"$found")
     sum=$(jq -r .downloads.paperclip.sha256 <<<"$found")
     url="$api/builds/$build/downloads/paperclip"
@@ -97,8 +97,8 @@ case $server in
     file="$jars/pandaspigot-$version-$build.jar" ;;
   leaves)
     api=https://api.leavesmc.org/v2/projects/leaves
-    version=${version:-$(curl -fsS "$api" | jq -r '.versions[]' | newest)}
-    found=$(curl -fsS "$api/versions/$version/builds/latest")
+    version=${version:-$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api" | jq -r '.versions[]' | newest)}
+    found=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api/versions/$version/builds/latest")
     build=$(jq -r .build <<<"$found")
     sum=$(jq -r .downloads.application.sha256 <<<"$found")
     url="$api/versions/$version/builds/$build/downloads/application"
@@ -106,9 +106,9 @@ case $server in
     file="$jars/leaves-$version-$build.jar" ;;
   shreddedpaper)
     api=https://api.multipaper.io/v2/projects/shreddedpaper
-    version=${version:-$(curl -fsS "$api" | jq -r '.versions[]' | newest)}
-    build=$(curl -fsS "$api/versions/$version" | jq -r '.builds | max')
-    found=$(curl -fsS "$api/versions/$version/builds/$build")
+    version=${version:-$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api" | jq -r '.versions[]' | newest)}
+    build=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api/versions/$version" | jq -r '.builds | max')
+    found=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api/versions/$version/builds/$build")
     name=$(jq -r .downloads.application.name <<<"$found")
     sum=$(jq -r .downloads.application.sha256 <<<"$found")
     url="$api/versions/$version/builds/$build/downloads/$name"
@@ -117,7 +117,7 @@ case $server in
   leaf)
     # Leaf publishes on GitHub: a release per Minecraft version (ver-26.3), its jar replaced by
     # each build, with GitHub's SHA-256 of the asset.
-    releases=$(curl -fsS ${github[@]+"${github[@]}"} "https://api.github.com/repos/Winds-Studio/Leaf/releases?per_page=30")
+    releases=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 ${github[@]+"${github[@]}"} "https://api.github.com/repos/Winds-Studio/Leaf/releases?per_page=30")
     version=${version:-$(jq -r '.[] | select(.prerelease | not) | .tag_name | select(startswith("ver-")) | ltrimstr("ver-")' <<<"$releases" | newest)}
     asset=$(jq -c --arg tag "ver-$version" '.[] | select(.tag_name == $tag) | .assets[] | select(.name | endswith(".jar"))' <<<"$releases" | head -1)
     [[ -n $asset ]] || { echo "Leaf has no release for $version" >&2; exit 1; }
@@ -147,10 +147,10 @@ case $server in
     if [[ -z $version ]]; then
       case $server in
         paper) version=$(sed -n 's/^xena\.ciNewestMinecraft=//p' "$root/gradle.properties") ;;
-        *) version=$(curl -fsS "$api" | jq -r '[.versions[][]] | map(select(test("SNAPSHOT") | not)) | .[]' | newest) ;;
+        *) version=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api" | jq -r '[.versions[][]] | map(select(test("SNAPSHOT") | not)) | .[]' | newest) ;;
       esac
     fi
-    found=$(curl -fsS "$api/versions/$version/builds/latest")
+    found=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$api/versions/$version/builds/latest")
     build=$(jq -r .id <<<"$found")
     sum=$(jq -r '.downloads["server:default"].checksums.sha256' <<<"$found")
     url=$(jq -r '.downloads["server:default"].url' <<<"$found")
@@ -163,7 +163,7 @@ case $server in
   bungeecord)
     # One line of builds, the newest Minecraft's; BungeeCord needs Java 17 now.
     jenkins=https://hub.spigotmc.org/jenkins/job/BungeeCord
-    build=$(curl -fsSL "$jenkins/lastSuccessfulBuild/buildNumber")
+    build=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$jenkins/lastSuccessfulBuild/buildNumber")
     version=${version:-latest}
     url="$jenkins/$build/artifact/bootstrap/target/BungeeCord.jar"
     sum=""

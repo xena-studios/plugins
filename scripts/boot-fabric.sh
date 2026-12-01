@@ -98,11 +98,11 @@ fetch_checked() {
   local url=$1 file=$2
   if [[ ! -f $file ]]; then
     echo "Downloading ${file##*/}"
-    curl -fsSL -o "$file.part" "$url"
+    curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$file.part" "$url"
     mv "$file.part" "$file"
   fi
   local sha1
-  sha1=$(curl -fsSL "$url.sha1")
+  sha1=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$url.sha1")
   echo "$sha1  $file" | shasum -a 1 -c - >/dev/null || { rm -f "$file"; echo "${file##*/} doesn't match its checksum" >&2; exit 1; }
 }
 
@@ -126,12 +126,12 @@ mkdir -p "$server_dir"
 if [[ $loader == fabric ]]; then
   installer=1.1.2
   launcher="$server_dir/fabric-server-$fabric_loader-$installer.jar"
-  [[ -f $launcher ]] || curl -fsSL -o "$launcher" "https://meta.fabricmc.net/v2/versions/loader/$version/$fabric_loader/$installer/server/jar"
+  [[ -f $launcher ]] || curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$launcher" "https://meta.fabricmc.net/v2/versions/loader/$version/$fabric_loader/$installer/server/jar"
 else
   launcher="$server_dir/quilt-server-launch.jar"
   if [[ ! -f $launcher ]]; then
-    installer=$(curl -fsSL https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/maven-metadata.xml | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')
-    curl -fsSL -o "$cache/quilt-installer.jar" "https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/$installer/quilt-installer-$installer.jar"
+    installer=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/maven-metadata.xml | sed -n 's:.*<release>\(.*\)</release>.*:\1:p')
+    curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$cache/quilt-installer.jar" "https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/$installer/quilt-installer-$installer.jar"
     "$java" -jar "$cache/quilt-installer.jar" install server "$version" --download-server --install-dir="$server_dir" >/dev/null
   fi
 fi

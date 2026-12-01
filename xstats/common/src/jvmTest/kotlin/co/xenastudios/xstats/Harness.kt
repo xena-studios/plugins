@@ -155,6 +155,14 @@ class FakeStatsServer(override val proxy: Boolean = false, private val platform:
     }
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = players[player]?.permissions?.let { node in it || "*" in it } ?: false
+
+    /** Console commands run, in order: milestones' and streaks'. */
+    val dispatched: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+    override fun dispatch(line: String) {
+        dispatched += line
+    }
+
     override fun banned(): Set<PlayerRef> = banned.toSet()
     override val vanilla: VanillaReader? get() = if (proxy) null else this
 

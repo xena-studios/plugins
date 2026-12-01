@@ -31,6 +31,12 @@ public interface StatsServer {
     /** Whether online [player] has [node], as the server's permissions say. */
     public fun hasPermission(player: PlayerRef, node: String): Boolean
 
+    /**
+     * Runs [line] (no slash) as the console, on the thread commands run on: a milestone's or a
+     * streak's command. Where the server can't, it does nothing.
+     */
+    public fun dispatch(line: String) {}
+
     /** How this server reads Minecraft's stats, or `null` where it can't (the proxy, tests). */
     public val vanilla: VanillaReader? get() = null
 

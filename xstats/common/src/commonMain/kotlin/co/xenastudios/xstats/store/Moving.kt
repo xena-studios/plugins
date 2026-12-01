@@ -40,7 +40,11 @@ import co.xenastudios.xstats.config.XStatsConfig
  */
 internal object Moving {
     fun migration(plugin: XStatsPlugin, files: Files, opener: Opener): StorageMigration =
-        StorageMigration(plugin.platform, Switch(plugin, files, opener), TABLES, Tables.MIGRATIONS)
+        if (plugin.schema >= 3) {
+            StorageMigration(plugin.platform, Switch(plugin, files, opener), TABLES + listOf(Rewards, Streaks), Tables.REWARDS)
+        } else {
+            StorageMigration(plugin.platform, Switch(plugin, files, opener), TABLES, Tables.MIGRATIONS)
+        }
 
     // xStats' tables as the migration reads and writes them: their columns, in key order. The
     // tables themselves are made by Tables.MIGRATIONS, with 1.x's own statements.
@@ -125,6 +129,28 @@ internal object Moving {
             val server = column("server", ColumnType.INT)
             column("source", ColumnType.text(2048))
             primaryKey(stat, server)
+        }
+    }
+
+    // Schema 3's, moved only when the database has them.
+    object Rewards : Table("rewards") {
+        init {
+            val player = column("player", ColumnType.INT)
+            val reward = column("reward", ColumnType.text(64))
+            column("given", ColumnType.LONG)
+            column("skipped", ColumnType.INT)
+            primaryKey(player, reward)
+        }
+    }
+
+    object Streaks : Table("streaks") {
+        init {
+            val player = column("player", ColumnType.INT)
+            column("length", ColumnType.INT)
+            column("best", ColumnType.INT)
+            column("last_day", ColumnType.INT)
+            column("started", ColumnType.INT)
+            primaryKey(player)
         }
     }
 

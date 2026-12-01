@@ -24,7 +24,8 @@ Call `XStatsMinestom.start()` after `MinecraftServer.init()` and before `server.
 **Minestom keeps no statistics.** It runs none of vanilla's mechanics, and has no counters of kills, deaths, blocks mined, distance or anything else for xStats to read. So:
 
 - **Kept:** xStats' own `xstats:playtime` (time online, not counting time standing still with the camera unmoved) and `xstats:sessions` (times joined), and the family's stats when your program starts their libraries too: `zchat_messages` ([zChat](/zchat/minestom/)), `xteleport_teleports` ([xTeleport](/xteleport/minestom/)), `xbans_punishments` ([xBans](/xbans/minestom/)), `xmoney_balance` and `xmoney_earned` ([xMoney](/xmoney/minestom/)), and `xvote_votes` ([xVote](/xvote/minestom/)). Every library is on your program's class path, so xStats finds each one's API by name once the server has ticked. Stats your own code adds through xStats' [API](/xstats/developer-api/) are kept the same way, so your program can count what Minestom doesn't.
-- **Leaderboards, `/stats`, `/leaderboard`, the [website](/xstats/website/) and its JSON API** work as everywhere, over those stats.
+- **Leaderboards, `/stats`, `/leaderboard`, the [website](/xstats/website/) and its JSON API** work as everywhere, over those stats, with each stat's `colour` and `format`.
+- **[Milestones and login streaks](/xstats/rewards/)**, their commands run by the server's console (`executeServerCommand`), for the commands your program registers.
 - **Boards in the world** are text displays, placed with `/xstats board add` in an instance: a board names its world by the name your program gave the instance (`MinestomWorlds.name(instance, "lobby")`, from platform-minestom), else its UUID, which changes each start, so name the instances boards stand in. Minestom saves no entities, so each display is made again as xStats starts; placing one loads its chunk.
 
 ## Not on Minestom

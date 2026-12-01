@@ -25,6 +25,10 @@ public class StatDef(
     public val website: Boolean,
     public val owner: String,
     public val source: Source,
+    /** The colour of its numbers on leaderboards (`colour`), or `null` for the message's own. */
+    public val colour: co.xenastudios.core.common.text.TextColor? = null,
+    /** How its numbers are written (`format`), checked: blank for its unit's way. See [Format.value]. */
+    public val format: String = "",
 ) {
     /** Where a stat's numbers come from. */
     public sealed class Source
@@ -105,7 +109,7 @@ public object Definitions {
         val stats = ArrayList<StatDef>()
         for ((id, stat) in settings) {
             try {
-                stats += define(id, stat, catalog, reader, notes)
+                stats += define(id, stat, catalog, reader, notes, warnings)
             } catch (e: IllegalArgumentException) {
                 warnings += "config.yml: stats.$id: ${e.message}. It's left out until that's fixed."
             }
@@ -123,7 +127,14 @@ public object Definitions {
         return stats
     }
 
-    internal fun define(id: String, settings: StatSettings, catalog: Catalog, reader: VanillaReader?, notes: MutableList<String>): StatDef {
+    internal fun define(
+        id: String,
+        settings: StatSettings,
+        catalog: Catalog,
+        reader: VanillaReader?,
+        notes: MutableList<String>,
+        warnings: MutableList<String> = notes,
+    ): StatDef {
         require(ID.matches(id)) { "an id is 1 to 32 lowercase letters, digits and _" }
         clash(id)?.let { throw IllegalArgumentException(it) }
         val source = settings.source.trim()
@@ -175,7 +186,9 @@ public object Definitions {
             }
         }
         if (settings.unit != XStatsConfig.UnitSetting.AUTO) unit = StatUnit.valueOf(settings.unit.name)
-        return StatDef(catalog.index(id), id, name, unit, settings.decimals, settings.periods, settings.inGame, settings.website, owner, parsed)
+        val stat = StatDef(catalog.index(id), id, name, unit, settings.decimals, settings.periods, settings.inGame, settings.website, owner, parsed)
+        // A colour or format, checked where Format is: not loaded as the server starts unless one is set.
+        return if (settings.colour.isEmpty() && settings.format.isEmpty()) stat else Format.styled(stat, settings.colour, settings.format, warnings)
     }
 }
 

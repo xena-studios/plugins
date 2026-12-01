@@ -426,11 +426,14 @@
 :xstats:bukkit 935
 # Its proxy side, the network's view on Velocity (the engine read-only, the network commands, the
 # website): 697 KiB, shrunk; line size + 10%.
-:xstats:velocity 765
+# 2.0's milestones and streaks (#398, #399) are common code the proxy never runs but R8 can't drop
+# (the proxy is told apart at runtime): about 8 KiB. 773 KiB, + about 2%.
+:xstats:velocity 790
 # On Fabric, 752-766 KiB, shrunk before Loom remaps it, its core relocated (xena.fabric-mod); lines size + 10%.
-:core:platform-fabric:xstats:1.20.1 830
-:core:platform-fabric:xstats:1.21.11 830
-:core:platform-fabric:xstats:26.3 840
+# 2.0's milestones, streaks and stat formats (#398, #399, #401) added about 8 KiB (1.20.1: 838 KiB).
+:core:platform-fabric:xstats:1.20.1 850
+:core:platform-fabric:xstats:1.21.11 850
+:core:platform-fabric:xstats:26.3 860
 # On Sponge, 1155 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xstats:sponge 1270

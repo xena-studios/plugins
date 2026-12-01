@@ -121,6 +121,9 @@ public class Engine(
     /** Told on the database thread when someone is hidden from the website or shown again, to make its pages again. */
     @Volatile public var onHiddenChanged: (() -> Unit)? = null
 
+    /** Told on the database thread after each save that reached the database: milestones, when they're on. */
+    @Volatile public var afterWrite: ((Q) -> Unit)? = null
+
     /** Told on the database thread of each board with a new leader, with the one before. */
     @Volatile public var onNewLeader: ((Board, PlayerRecord?) -> Unit)? = null
 

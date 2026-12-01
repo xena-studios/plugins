@@ -35,6 +35,19 @@ internal class HytaleStatsServer(
 
     override fun isOnline(player: PlayerRef): Boolean = online(player) != null
 
+    // A milestone's or streak's command, as the console.
+    override fun dispatch(line: String) {
+        val platform = platform ?: return
+        platform.scheduler.run(co.xenastudios.core.common.scheduler.Where.Global) { _ ->
+            try {
+                com.hypixel.hytale.server.core.command.system.CommandManager.get()
+                    .handleCommand(com.hypixel.hytale.server.core.console.ConsoleSender.INSTANCE, line)
+            } catch (e: Exception) {
+                platform.log.warn("A reward's command failed: $line ($e)")
+            }
+        }
+    }
+
     override fun send(player: PlayerRef, message: Component) {
         platform?.delivery?.deliver(player, HytaleRenderer.draw(message))
     }

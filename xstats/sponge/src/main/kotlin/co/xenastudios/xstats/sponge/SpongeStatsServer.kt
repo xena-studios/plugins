@@ -59,6 +59,18 @@ internal class SpongeStatsServer(private val platform: SpongePlatform, private v
 
     override fun isOnline(player: PlayerRef): Boolean = player(player) != null
 
+    // A milestone's or streak's command, as the console, on the main thread.
+    override fun dispatch(line: String) {
+        if (!Sponge.isServerAvailable()) return
+        Sponge.server().scheduler().executor(platform.bootstrap.container).execute {
+            try {
+                Sponge.server().commandManager().process(line)
+            } catch (e: Exception) {
+                platform.log.warn("A reward's command failed: $line ($e)")
+            }
+        }
+    }
+
     override fun send(player: PlayerRef, message: Component) {
         val text = AdventureRenderer.draw(message)
         if (!Sponge.isServerAvailable()) return

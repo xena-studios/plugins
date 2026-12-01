@@ -244,6 +244,11 @@ internal fun Store.forget(q: Q, uuid: PlayerRef, feed: ChangeFeed?): Long = q.in
     if (id == 0) return@inTransaction 0L
     var deleted = 0L
     for (table in listOf("totals", "daily", "monthly")) deleted += tx.exec("DELETE FROM {p}$table WHERE player = ?", id)
+    // Milestones and streaks, where the database has their tables (schema 3).
+    val schema = co.xenastudios.core.common.db.Migrations.version(tx.session, tx.sql)
+    if (schema is co.xenastudios.core.common.Outcome.Ok && schema.value >= 3) {
+        for (table in listOf("rewards", "streaks")) deleted += tx.exec("DELETE FROM {p}$table WHERE player = ?", id)
+    }
     deleted += tx.exec("DELETE FROM {p}players WHERE id = ?", id)
     tx.publish(feed, "player", uuid.toString())
     deleted

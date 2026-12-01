@@ -58,8 +58,10 @@ On xStats' own bus (`xstats.getEvents()`), the same everywhere, and on Bukkit as
 - `PrivacyChangeEvent` (cancellable): a player is about to go private or public.
 - `StatsSavedEvent`: after each save, with the players saved and how long it took.
 - `LeaderboardChangeEvent`: a leaderboard has a new leader, with the one before. Not fired when a new day empties a board.
+- `MilestoneReachedEvent` (cancellable): a player reached a [milestone](/xstats/rewards/) and is about to get its reward, with the stat, the milestone and their total in the unit xStats keeps (seconds, centimetres). Cancelled, the reward is skipped for good.
+- `StreakRewardEvent` (cancellable): a login streak reached a length with a reward, about to be given. Cancelled, it's skipped for that streak.
 
-`StatsSavedEvent` and `LeaderboardChangeEvent` are fired on xStats' database thread: to touch the world or a player from one, go to the right thread first.
+`StatsSavedEvent`, `LeaderboardChangeEvent`, `MilestoneReachedEvent` and `StreakRewardEvent` are fired on xStats' database thread: to touch the world or a player from one, go to the right thread first.
 
 <Reference plugin="xstats" show="events" />
 

@@ -17,7 +17,9 @@ xStats' tables are documented and kept stable, so you can build your own site or
 | `monthly` | `player`, `stat`, `server`, `month`, `delta` | Daily rows older than `periods.keep-daily-days`, added up per month. `month` is `year * 12 + month - 1`. |
 | `boards` | `id`, `server`, `world`, `x`, `y`, `z`, `yaw`, `stat`, `period` | Leaderboards placed in the world. |
 | `sources` | `stat`, `server`, `source` | Which of Minecraft's counters a stat added up on each server, so a stat whose `source` changes starts again from the new counters' value. |
-| `meta` | `name`, `value` | The schema version, and whether the import ran on each server. |
+| `meta` | `name`, `value` | The schema version, whether the import ran on each server, and each milestone the database has seen (`seen:m:<stat>:<total>`). |
+| `rewards` | `player`, `reward`, `given`, `skipped` | Schema 3. Each [milestone and streak reward](/xstats/rewards/) a player was given, by key: `m:<stat>:<total>` (the total in the stat's unit, such as `m:playtime:3600`) or `s:<days>:<day the streak started>`. `skipped` is 1 for one `past: skip` passed over. |
+| `streaks` | `player`, `length`, `best`, `last_day`, `started` | Schema 3. Each player's login streak: its length, their longest, the last day they joined and the day it started, as days since 1970-01-01 in `periods.timezone`. |
 | `changes` | | Only in network mode: the core's [change feed](/xstats/networks/), pruned to ten minutes. |
 
 Values are in each stat's unit: seconds for times, centimetres for distances, tenths of a health point for damage, and a placeholder stat's `decimals` as whole numbers (12.34 with two decimals is 1234).

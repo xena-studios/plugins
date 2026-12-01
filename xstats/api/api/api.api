@@ -123,6 +123,19 @@ public final class co/xenastudios/xstats/api/event/LeaderboardChangeEvent : co/x
 public final class co/xenastudios/xstats/api/event/LeaderboardChangeEvent$Companion {
 }
 
+public final class co/xenastudios/xstats/api/event/MilestoneReachedEvent : co/xenastudios/core/api/event/CancellableEvent {
+	public static final field Companion Lco/xenastudios/xstats/api/event/MilestoneReachedEvent$Companion;
+	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
+	public fun <init> (Lco/xenastudios/core/api/PlayerRef;Ljava/lang/String;JJ)V
+	public final fun getMilestone ()J
+	public final fun getPlayer ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getStat ()Ljava/lang/String;
+	public final fun getValue ()J
+}
+
+public final class co/xenastudios/xstats/api/event/MilestoneReachedEvent$Companion {
+}
+
 public final class co/xenastudios/xstats/api/event/PrivacyChangeEvent : co/xenastudios/core/api/event/CancellableEvent {
 	public static final field Companion Lco/xenastudios/xstats/api/event/PrivacyChangeEvent$Companion;
 	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
@@ -157,5 +170,17 @@ public final class co/xenastudios/xstats/api/event/StatsSavedEvent : co/xenastud
 }
 
 public final class co/xenastudios/xstats/api/event/StatsSavedEvent$Companion {
+}
+
+public final class co/xenastudios/xstats/api/event/StreakRewardEvent : co/xenastudios/core/api/event/CancellableEvent {
+	public static final field Companion Lco/xenastudios/xstats/api/event/StreakRewardEvent$Companion;
+	public static final field TYPE Lco/xenastudios/core/api/event/EventType;
+	public fun <init> (Lco/xenastudios/core/api/PlayerRef;II)V
+	public final fun getDays ()I
+	public final fun getPlayer ()Lco/xenastudios/core/api/PlayerRef;
+	public final fun getStreak ()I
+}
+
+public final class co/xenastudios/xstats/api/event/StreakRewardEvent$Companion {
 }
 

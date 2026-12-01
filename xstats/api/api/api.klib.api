@@ -95,6 +95,24 @@ final class co.xenastudios.xstats.api.event/LeaderboardChangeEvent : co.xenastud
     }
 }
 
+final class co.xenastudios.xstats.api.event/MilestoneReachedEvent : co.xenastudios.core.api.event/CancellableEvent { // co.xenastudios.xstats.api.event/MilestoneReachedEvent|null[0]
+    constructor <init>(co.xenastudios.core.api/PlayerRef, kotlin/String, kotlin/Long, kotlin/Long) // co.xenastudios.xstats.api.event/MilestoneReachedEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;kotlin.String;kotlin.Long;kotlin.Long){}[0]
+
+    final val milestone // co.xenastudios.xstats.api.event/MilestoneReachedEvent.milestone|{}milestone[0]
+        final fun <get-milestone>(): kotlin/Long // co.xenastudios.xstats.api.event/MilestoneReachedEvent.milestone.<get-milestone>|<get-milestone>(){}[0]
+    final val player // co.xenastudios.xstats.api.event/MilestoneReachedEvent.player|{}player[0]
+        final fun <get-player>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xstats.api.event/MilestoneReachedEvent.player.<get-player>|<get-player>(){}[0]
+    final val stat // co.xenastudios.xstats.api.event/MilestoneReachedEvent.stat|{}stat[0]
+        final fun <get-stat>(): kotlin/String // co.xenastudios.xstats.api.event/MilestoneReachedEvent.stat.<get-stat>|<get-stat>(){}[0]
+    final val value // co.xenastudios.xstats.api.event/MilestoneReachedEvent.value|{}value[0]
+        final fun <get-value>(): kotlin/Long // co.xenastudios.xstats.api.event/MilestoneReachedEvent.value.<get-value>|<get-value>(){}[0]
+
+    final object Companion { // co.xenastudios.xstats.api.event/MilestoneReachedEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.xstats.api.event/MilestoneReachedEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xstats.api.event/MilestoneReachedEvent> // co.xenastudios.xstats.api.event/MilestoneReachedEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
+    }
+}
+
 final class co.xenastudios.xstats.api.event/PrivacyChangeEvent : co.xenastudios.core.api.event/CancellableEvent { // co.xenastudios.xstats.api.event/PrivacyChangeEvent|null[0]
     constructor <init>(co.xenastudios.core.api/PlayerRef, kotlin/Boolean) // co.xenastudios.xstats.api.event/PrivacyChangeEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;kotlin.Boolean){}[0]
 
@@ -140,6 +158,22 @@ final class co.xenastudios.xstats.api.event/StatsSavedEvent : co.xenastudios.cor
     final object Companion { // co.xenastudios.xstats.api.event/StatsSavedEvent.Companion|null[0]
         final val TYPE // co.xenastudios.xstats.api.event/StatsSavedEvent.Companion.TYPE|{}TYPE[0]
             final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xstats.api.event/StatsSavedEvent> // co.xenastudios.xstats.api.event/StatsSavedEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
+    }
+}
+
+final class co.xenastudios.xstats.api.event/StreakRewardEvent : co.xenastudios.core.api.event/CancellableEvent { // co.xenastudios.xstats.api.event/StreakRewardEvent|null[0]
+    constructor <init>(co.xenastudios.core.api/PlayerRef, kotlin/Int, kotlin/Int) // co.xenastudios.xstats.api.event/StreakRewardEvent.<init>|<init>(co.xenastudios.core.api.PlayerRef;kotlin.Int;kotlin.Int){}[0]
+
+    final val days // co.xenastudios.xstats.api.event/StreakRewardEvent.days|{}days[0]
+        final fun <get-days>(): kotlin/Int // co.xenastudios.xstats.api.event/StreakRewardEvent.days.<get-days>|<get-days>(){}[0]
+    final val player // co.xenastudios.xstats.api.event/StreakRewardEvent.player|{}player[0]
+        final fun <get-player>(): co.xenastudios.core.api/PlayerRef // co.xenastudios.xstats.api.event/StreakRewardEvent.player.<get-player>|<get-player>(){}[0]
+    final val streak // co.xenastudios.xstats.api.event/StreakRewardEvent.streak|{}streak[0]
+        final fun <get-streak>(): kotlin/Int // co.xenastudios.xstats.api.event/StreakRewardEvent.streak.<get-streak>|<get-streak>(){}[0]
+
+    final object Companion { // co.xenastudios.xstats.api.event/StreakRewardEvent.Companion|null[0]
+        final val TYPE // co.xenastudios.xstats.api.event/StreakRewardEvent.Companion.TYPE|{}TYPE[0]
+            final fun <get-TYPE>(): co.xenastudios.core.api.event/EventType<co.xenastudios.xstats.api.event/StreakRewardEvent> // co.xenastudios.xstats.api.event/StreakRewardEvent.Companion.TYPE.<get-TYPE>|<get-TYPE>(){}[0]
     }
 }
 

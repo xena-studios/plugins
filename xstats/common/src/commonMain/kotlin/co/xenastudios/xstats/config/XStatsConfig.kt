@@ -38,7 +38,7 @@ public object XStatsConfig : ConfigSchema(
     public val commands: Commands = Commands(this)
 
     public val stats: ConfigKey<Map<String, StatSettings>> = key(
-        "stats", StatsType, defaultStats(),
+        "stats", STATS_TYPE, defaultStats(),
         "The stats xStats keeps, in the order /stats and the website show them. Each has:",
         "  name: what players see.",
         "  source: where the numbers come from:",
@@ -57,10 +57,14 @@ public object XStatsConfig : ConfigSchema(
         "    for stats you want leaderboards of.",
         "  in-game: show it on /stats and /leaderboard. Placeholders always work.",
         "  website: show it on the website and in the web API.",
+        "  colour: of its numbers on leaderboards: gold, #RRGGBB. format: auto, number, compact,",
+        "    time, hours, km, m, hearts, raw, or words around one: \"{compact} coins\". See the docs.",
         "An id is 1 to 32 lowercase letters, digits and _. Placeholders use it: %xstats_kills%.",
     )
 
     public val collecting: Collecting = Collecting(this)
+    public val milestones: RewardSection = RewardSection(this, false)
+    public val streaks: RewardSection = RewardSection(this, true)
     public val leaderboards: Leaderboards = Leaderboards(this)
     public val periods: Periods = Periods(this)
     public val web: Web = Web(this)
@@ -123,6 +127,55 @@ public object XStatsConfig : ConfigSchema(
         )
     }
 
+    /**
+     * `milestones:` and `streaks:` (2.0), one class for both (one class fewer as the server
+     * starts): each has its own keys, `null` in the other. The reward maps are kept as written and
+     * read by the rewards, made only when they're on.
+     */
+    public class RewardSection internal constructor(parent: ConfigGroup, streaks: Boolean) : ConfigSection(
+        parent, if (streaks) "streaks" else "milestones",
+        *if (streaks) {
+            arrayOf(
+                "Login streaks: days in a row with a join, %xstats_streak%. Turning them on makes the",
+                "database schema 3, as milestones do. https://plugins.xenastudios.co/xstats/rewards/",
+            )
+        } else {
+            arrayOf(
+                "Rewards when a stat's all-time total reaches a number, once per player, even on a",
+                "network. Examples: https://plugins.xenastudios.co/xstats/rewards/",
+            )
+        },
+    ) {
+        /** `streaks.enabled`. */
+        public val enabled: ConfigKey<Boolean>? = if (streaks) boolean("enabled", false, "Count login streaks.") else null
+
+        /** `streaks.missed-day`: words, not an enum, for one class fewer; the rewards warn about others. */
+        public val missedDay: ConfigKey<String>? = if (!streaks) null else string(
+            "missed-day", "reset",
+            "reset or lower: a day without a join starts it again, or takes a day off it.",
+        )
+
+        /** `milestones.stats`, as written. */
+        public val stats: ConfigKey<YamlNode>? = if (streaks) null else key(
+            "stats", REWARDS_AS_WRITTEN, YamlNode.Mapping(emptyList()),
+            "By stat id, then the total (1h, 10km, 100), each with commands (the console's), a message",
+            "and a broadcast. <player>, <stat>, <milestone> and <value> are filled in.",
+        )
+
+        /** `milestones.past`: give or skip. */
+        public val past: ConfigKey<String>? = if (streaks) null else string(
+            "past", "give",
+            "give or skip: whether a player already past a new milestone gets it. Milestones make the",
+            "database schema 3, which xStats 1.x can't open: see the upgrade page.",
+        )
+
+        /** `streaks.rewards`, as written. */
+        public val rewards: ConfigKey<YamlNode>? = if (!streaks) null else key(
+            "rewards", REWARDS_AS_WRITTEN, YamlNode.Mapping(emptyList()),
+            "By days, as milestones' rewards, with <streak>. Once per streak.",
+        )
+    }
+
     public class Leaderboards(parent: ConfigGroup) : ConfigSection(parent, "leaderboards") {
         public val size: ConfigKey<Int> = int(
             "size", 100, "Places kept on each leaderboard: for /leaderboard, placeholders and the website.", min = 3, max = 1000,
@@ -134,6 +187,8 @@ public object XStatsConfig : ConfigSchema(
             "given it, operators included. So are players xVanish hides, while they're hidden.",
         )
         public val perPage: ConfigKey<Int> = int("per-page", 10, "Places on each page of /leaderboard.", min = 1, max = 30)
+        public val emptyName: ConfigKey<String> = string("empty-name", "", "What top_<stat>_<n>_name placeholders show for an empty place: \"---\".")
+        public val emptyValue: ConfigKey<String> = string("empty-value", "", "And top_<stat>_<n>_value: \"-\".")
         public val boards: Boards = Boards(this)
     }
 
@@ -335,9 +390,14 @@ public class StatSettings(
     public val periods: Boolean,
     public val inGame: Boolean,
     public val website: Boolean,
+    /** `colour`: a colour name or `#RRGGBB`, or blank for the message's own (2.0). */
+    public val colour: String = "",
+    /** `format`: how its numbers are written, or blank for its unit's way (2.0). */
+    public val format: String = "",
 ) {
     override fun equals(other: Any?): Boolean = other is StatSettings && other.name == name && other.source == source && other.unit == unit &&
-        other.decimals == decimals && other.periods == periods && other.inGame == inGame && other.website == website
+        other.decimals == decimals && other.periods == periods && other.inGame == inGame && other.website == website &&
+        other.colour == colour && other.format == format
 
     override fun hashCode(): Int = (name.hashCode() * 31 + source.hashCode()) * 31 + unit.hashCode()
 
@@ -370,13 +430,27 @@ private fun defaultStats(): Map<String, StatSettings> {
 }
 
 // stats: each entry a section, a missing setting its default (1.x's template), one that isn't a
-// section skipped. An object, so one class.
-private object StatsType : ConfigType<Map<String, StatSettings>>() {
-    override val name: String get() = "stats"
+// section skipped. And (kind 1) milestones' and streaks' rewards, kept as written for the rewards
+// to read when they're on: one class for both.
+private class StatsType<T : Any>(private val kind: Int) : ConfigType<T>() {
+    override val name: String get() = if (kind == 0) "stats" else "rewards"
 
-    override fun empty(): Map<String, StatSettings> = emptyMap()
+    @Suppress("UNCHECKED_CAST")
+    override fun empty(): T = (if (kind == 0) emptyMap<String, StatSettings>() else YamlNode.Mapping(emptyList())) as T
 
-    override fun decode(node: YamlNode, context: ConfigContext): Outcome<Map<String, StatSettings>, String> {
+    @Suppress("UNCHECKED_CAST")
+    override fun decode(node: YamlNode, context: ConfigContext): Outcome<T, String> {
+        if (kind == 1) {
+            return when (node) {
+                is YamlNode.Null -> Outcome.Ok(YamlNode.Mapping(emptyList()) as T)
+                is YamlNode.Mapping -> Outcome.Ok(node as T)
+                else -> Outcome.Err("should be a section of rewards")
+            }
+        }
+        return stats(node) as Outcome<T, String>
+    }
+
+    private fun stats(node: YamlNode): Outcome<Map<String, StatSettings>, String> {
         if (node is YamlNode.Null) return Outcome.Ok(emptyMap())
         if (node !is YamlNode.Mapping) return Outcome.Err("should be a section of stats by id")
         val out = LinkedHashMap<String, StatSettings>()
@@ -387,12 +461,21 @@ private object StatsType : ConfigType<Map<String, StatSettings>>() {
                 text(section, "name") ?: "", text(section, "source") ?: "", unit ?: XStatsConfig.UnitSetting.AUTO,
                 (text(section, "decimals")?.trim()?.toIntOrNull() ?: 0).coerceIn(0, 4),
                 flag(section, "periods", false), flag(section, "in-game", true), flag(section, "website", true),
+                text(section, "colour")?.trim() ?: text(section, "color")?.trim() ?: "", text(section, "format")?.trim() ?: "",
             )
         }
         return Outcome.Ok(out)
     }
 
-    override fun encode(value: Map<String, StatSettings>): YamlNode = YamlNode.Mapping(
+    // No rewards are written as a bare `stats:`, not `{}`: reading a flow mapping loads four parser classes as the server starts.
+    @Suppress("UNCHECKED_CAST")
+    override fun encode(value: T): YamlNode = when {
+        kind == 0 -> encodeStats(value as Map<String, StatSettings>)
+        (value as YamlNode.Mapping).entries.isEmpty() -> YamlNode.Null()
+        else -> value
+    }
+
+    private fun encodeStats(value: Map<String, StatSettings>): YamlNode = YamlNode.Mapping(
         value.map { (id, stat) ->
             YamlNode.Mapping.Entry(
                 id,
@@ -405,6 +488,10 @@ private object StatsType : ConfigType<Map<String, StatSettings>>() {
                         YamlNode.Mapping.Entry("periods", YamlNode.Scalar(stat.periods.toString())),
                         YamlNode.Mapping.Entry("in-game", YamlNode.Scalar(stat.inGame.toString())),
                         YamlNode.Mapping.Entry("website", YamlNode.Scalar(stat.website.toString())),
+                    ) + listOfNotNull(
+                        // Only when set: the default stats don't list them.
+                        stat.colour.takeIf { it.isNotEmpty() }?.let { YamlNode.Mapping.Entry("colour", YamlNode.Scalar(it)) },
+                        stat.format.takeIf { it.isNotEmpty() }?.let { YamlNode.Mapping.Entry("format", YamlNode.Scalar(it)) },
                     ),
                 ),
             )
@@ -433,3 +520,7 @@ private object ColourType : ConfigType<String>() {
 
     override fun encode(value: String): YamlNode = YamlNode.Scalar(value)
 }
+
+// The config's two map types, as values of the file rather than a companion object.
+private val STATS_TYPE: StatsType<Map<String, StatSettings>> = StatsType(0)
+private val REWARDS_AS_WRITTEN: StatsType<YamlNode> = StatsType(1)

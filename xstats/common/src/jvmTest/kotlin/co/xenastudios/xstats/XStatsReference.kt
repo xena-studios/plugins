@@ -6,9 +6,11 @@ import co.xenastudios.core.common.manifest.EventInfo
 import co.xenastudios.core.common.manifest.ManifestSource
 import co.xenastudios.core.common.manifest.PluginReference
 import co.xenastudios.xstats.api.event.LeaderboardChangeEvent
+import co.xenastudios.xstats.api.event.MilestoneReachedEvent
 import co.xenastudios.xstats.api.event.PrivacyChangeEvent
 import co.xenastudios.xstats.api.event.StatChangeEvent
 import co.xenastudios.xstats.api.event.StatsSavedEvent
+import co.xenastudios.xstats.api.event.StreakRewardEvent
 import co.xenastudios.xstats.config.XStatsConfig
 
 /**
@@ -33,6 +35,8 @@ object XStatsReference : ManifestSource {
                     EventInfo.of(PrivacyChangeEvent.TYPE, "A player is about to hide their stats from the website, or show them again. Cancel it to leave them.", since = "2.0.0"),
                     EventInfo.of(StatsSavedEvent.TYPE, "A save finished: what changed is in the database and every leaderboard was worked out again.", since = "1.0.0"),
                     EventInfo.of(LeaderboardChangeEvent.TYPE, "A leaderboard has a new leader, worked out at a save.", since = "1.0.0"),
+                    EventInfo.of(MilestoneReachedEvent.TYPE, "A player reached a milestone and is about to get its reward. Cancel it to skip the reward.", since = "2.0.0"),
+                    EventInfo.of(StreakRewardEvent.TYPE, "A login streak reached a length with a reward, about to be given. Cancel it to skip the reward.", since = "2.0.0"),
                 ),
             ).also { plugin.stop() }
         }

@@ -34,11 +34,11 @@ changing the family's settings or theme.
   lines had them raised: xLimbo on Bukkit (620 to 628 KiB), xTwin (345 to 349), zChat on
   BungeeCord (420 to 445, beside #407/#408's growth), and on Fabric xUtilities 1.20.1 (476 to
   480), xVanish 26.3 (551 to 554) and xSample 1.20.1 and 1.21.11 (485 to 492) and 26.3 (500 to 506), and xSample on NeoForge and Forge (490 to 497).
-- **Metaspace:** no new class is loaded at startup. One class is now kept apart, though: R8 no longer
-  merges the `FamilyBoard` interface into `JvmFamilyBoard`. To pay for it, the `&`-code reader from
-  #394 moved out of `Markup`'s companion into `LegacyCodes`, which loads only when a message or
-  setting has an `&` or `§`. xStats, at the 1.5 MB line on main, measured locally at 1.488–1.503 MB
-  on main and 1.493–1.505 MB with this change.
+- **Metaspace:** no new class is loaded at startup, and R8 still folds `FamilyBoard` into the
+  platform's one board class. It stops doing so if a lambda captures a value typed `FamilyBoard`,
+  so `/xena reload`'s task asks the platform for the board instead. To make room in the plugins
+  at the 1.5 MB line, the `&`-code reader from #394 also moved out of `Markup`'s companion into
+  `LegacyCodes`, which loads only when a message or setting has an `&` or `§`.
 - **Boot checks:** a reload re-arms xBackup's first scheduled backup a minute later. xBackup's boot
   checks now wait for `/backup now`'s reply rather than any "Backed up" line, so a scheduled backup
   running at the same moment can't satisfy them early.

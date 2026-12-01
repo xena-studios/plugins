@@ -13,7 +13,6 @@ import co.xenastudios.core.common.admin.MigrationListener
 import co.xenastudios.core.common.admin.PlayerDataRegistry
 import co.xenastudios.core.common.admin.StorageMigration
 import co.xenastudios.core.common.db.DatabaseSettings
-import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.i18n.CoreMessages
 import co.xenastudios.core.common.i18n.MessageKey
 import co.xenastudios.core.common.isFatal
@@ -65,12 +64,16 @@ internal class AdminRuns(
 
     /**
      * `/xena reload`: on the next tick of the global thread, reloads every plugin that offered
-     * its reload on [board], in name order, and tells [source] how each went as its own `reload`
+     * its reload on the family's board, in name order, and tells [source] how each went as its own `reload`
      * would.
      */
-    fun reloadFamily(source: CommandSource, board: FamilyBoard?) {
+    fun reloadFamily(source: CommandSource) {
         platform.scheduler.global {
-            val map = board?.map(AdminCommands.FAMILY_MAP) ?: return@global
+            // Asked here, not captured: a lambda's captured types are kept as they are, and
+            // FamilyBoard would then stay a class of its own instead of R8 folding it into the
+            // platform's one board class (a class more at every start).
+            val board = platform.familyBoard ?: return@global
+            val map = board.map(AdminCommands.FAMILY_MAP)
             for (key in map.keys().sortedBy { it.lowercase() }) {
                 val entry = map[key] as? Array<*> ?: continue
                 val answer = try {

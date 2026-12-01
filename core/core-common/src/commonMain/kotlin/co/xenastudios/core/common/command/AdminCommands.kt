@@ -226,7 +226,7 @@ public class AdminCommands(
         override fun run(context: CommandContext) {
             val runs = runs()
             when (sub) {
-                null -> runs.reloadFamily(context.source, platform.familyBoard)
+                null -> runs.reloadFamily(context.source)
                 AdminSubcommand.RELOAD -> runs.reload(context.source)
                 AdminSubcommand.DEBUG -> runs.debug(context.source, report())
                 AdminSubcommand.IMPORT -> runs.import(context, imports!!, context[args[0]], context.getOrNull(args[1]) != null)

@@ -409,7 +409,7 @@ private fun defaultStats(): Map<String, StatSettings> {
     val distance = listOf(
         "walk", "sprint", "crouch", "swim", "walk_on_water", "walk_under_water", "climb", "fly", "aviate", "horse",
         "boat", "minecart", "pig", "strider", "happy_ghast", "nautilus",
-    ).joinToString(" + ") { it + "_one_cm" }
+    ).joinToString("_one_cm + ", postfix = "_one_cm") // No transform: a lambda would be a class loaded with the config.
     fun stat(name: String, source: String, periods: Boolean) = StatSettings(name, source, XStatsConfig.UnitSetting.AUTO, 0, periods, true, true)
     return linkedMapOf(
         "playtime" to stat("Playtime", "xstats:playtime", true),

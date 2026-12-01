@@ -160,8 +160,8 @@ public class Q(public val session: SqlSession, public val sql: Sql) {
             else -> SqlValue.Text(arg.toString())
         }
 
-        /** [work] on [session], its error as an [Outcome]. */
-        public fun <T> run(session: SqlSession, sql: Sql, work: (Q) -> T): Outcome<T, DbError> = try {
+        /** [work] on [session], its error as an [Outcome]. Inline, so a caller's block isn't a class of its own. */
+        public inline fun <T> run(session: SqlSession, sql: Sql, work: (Q) -> T): Outcome<T, DbError> = try {
             Outcome.Ok(work(Q(session, sql)))
         } catch (e: DbFailed) {
             Outcome.Err(e.error)

@@ -50,7 +50,7 @@ One jar for every Bukkit-family server from 1.13 to the newest, Folia included, 
 - **Nothing is written per event.** Other plugins' changes and joins wait in memory, and every save is one transaction on the database's own thread.
 - **Leaderboards are worked out during the save** and kept in memory. Placeholders, `/leaderboard`, boards in the world and the website's leaderboard pages never ask the database.
 - **Small database.** Each player has one running total per stat, plus one row per stat for each day it went up (only for stats you give periods). Days older than 90 are added into their month.
-- **AFK-aware playtime** comes from the same save: a player who hasn't moved their camera since the last one isn't counted.
+- **AFK-aware playtime** comes from the same save: a player who hasn't moved their camera since the last one isn't counted, nor one who's AFK then (by `/afk` too). Who's AFK is the family's state, shared with xUtilities' `/afk`: `%xstats_afk%` and the [API](/xstats/developer-api/#afk).
 - **Nothing is lost to a crash** of Minecraft's own stats: xStats keeps the last reading of each counter, and the next reading makes up the difference. Playtime and placeholder stats lose at most one save's worth.
 - **The website** runs on Java's built-in web server, only while it's on, with a limit per visitor and the pages everyone sees made once per save.
 

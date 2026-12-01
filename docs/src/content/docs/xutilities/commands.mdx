@@ -16,6 +16,19 @@ import Reference from "../../../components/reference/Reference.astro";
 - **`/back`** returns you to where you were before your last teleport by a command or plugin, or where you died. Spots are kept in memory only, and forgotten when you leave.
 - **Workstations** (`/anvil`, `/craft`, `/grinder`, `/loom`, `/smith`, `/stonecutter`, `/cartography`) open the real menu with no block. Where a server can't, the command says what it needs: see [where it runs](/xutilities/#where-it-runs).
 - **`/clear` and `/gamemode`** replace Minecraft's own, and give them back when turned off. A command another plugin already has is left to it, with a console warning; ours stays reachable as `/xutilities:<name>`.
+- **`/afk`** marks you AFK, or back; everyone has it. You're also AFK once you haven't turned your camera for `players.afk-after-minutes` in `plugins/Xena/config.yml` (5 minutes), and back as soon as you turn it. Everyone else is told (`commands.afk.announce`), and your name in the tab list gets `afk.marker` (`[AFK]`, `commands.afk.tab-marker`) where the server lets a plugin change it: Bukkit, Sponge, Minestom, NeoForge and Forge, not Fabric or Hytale. `commands.afk.kick-after` (off by default) kicks players AFK that long, except those with `xutilities.command.afk.kick-exempt` (operators). It's the same AFK state xStats' `%xstats_afk%` and `isAfk` read: see [AFK](#afk) below.
 - **Link commands** (`/discord`, `/store`, `/website` and any you add) are everyone's by default: see [Link commands](/xutilities/link-commands/).
 
 <Reference plugin="xutilities" show="commands" />
+
+## AFK
+
+Whether a player is AFK is one answer for every Xena plugin on the server: xUtilities' `/afk` and xStats' `%xstats_afk%`, `isAfk` and `AfkChangeEvent` read and set the same state, kept in the family's shared memory, so they never disagree and neither needs the other. When a player goes AFK is set once, for both, in `plugins/Xena/config.yml`:
+
+```yaml
+players:
+  afk-after-minutes: 5
+```
+
+Only the camera counts: water, pistons and minecarts move a player who isn't there, but only a player turns their own view. Chatting doesn't end AFK; turning the camera or `/afk` does. Each player's camera is read every 5 seconds once someone has joined, so a change shows within a few seconds.
+

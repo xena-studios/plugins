@@ -95,6 +95,7 @@ public object XUtilitiesConfig : ConfigSchema(
             this, "ping", emptyList(), others = true,
             comment = arrayOf("/ping [player]: network latency in milliseconds. Everyone has it by default."),
         )
+        public val afk: Afk = Afk(this)
         public val back: CommandSection = CommandSection(
             this, "back", emptyList(), others = false,
             comment = arrayOf("/back: returns you to where you were before your last teleport, or where you died."),
@@ -130,7 +131,7 @@ public object XUtilitiesConfig : ConfigSchema(
 
         /** Every command's section, in file order. */
         public val all: List<CommandSection> = listOf(
-            survival, creative, adventure, spectator, gamemode, fly, speed, top, setrotation, ping, back,
+            survival, creative, adventure, spectator, gamemode, fly, speed, top, setrotation, ping, afk, back,
             heal, feed, repair, clear, enderchest, anvil, craft, grinder, loom, smith, stonecutter, cartography, trash,
         )
 
@@ -158,6 +159,32 @@ public object XUtilitiesConfig : ConfigSchema(
         public val restoreHunger: ConfigKey<Boolean> = boolean("restore-hunger", true)
         public val extinguishFire: ConfigKey<Boolean> = boolean("extinguish-fire", true)
         public val clearNegativeEffects: ConfigKey<Boolean> = boolean("clear-negative-effects", true)
+    }
+
+    /**
+     * `/afk`'s section. When a player is AFK is the family's (`players.afk-after-minutes` in
+     * `plugins/Xena/config.yml`), so xStats' `%xstats_afk%` says the same.
+     */
+    public class Afk(parent: ConfigGroup) : CommandSection(
+        parent, "afk", listOf("away"), others = true,
+        comment = arrayOf(
+            "/afk [player]: marks you AFK, or back. Everyone has it by default. A player is also AFK",
+            "once they haven't turned their camera for players.afk-after-minutes in plugins/Xena/config.yml",
+            "(5 minutes), the same for every Xena plugin; turning it, or /afk again, brings them back.",
+        ),
+    ) {
+        public val announce: ConfigKey<Boolean> = boolean("announce", true, "Tell everyone else when a player goes AFK and comes back.")
+        public val tabMarker: ConfigKey<Boolean> = boolean(
+            "tab-marker", true,
+            "Put afk.marker from lang/ before an AFK player's name in the tab list, where the server",
+            "can (not on Fabric or Hytale). Off if another plugin sets tab-list names.",
+        )
+        public val kickAfter: ConfigKey<kotlin.time.Duration> = duration(
+            "kick-after", kotlin.time.Duration.ZERO,
+            "Kick a player who has been AFK this long, such as 30m; 0s never kicks. Players with",
+            "xutilities.command.afk.kick-exempt are never kicked.",
+            max = kotlin.time.Duration.parse("7d"),
+        )
     }
 
     /** `/clear`'s section. */

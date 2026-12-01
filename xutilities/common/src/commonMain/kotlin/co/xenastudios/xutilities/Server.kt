@@ -47,6 +47,27 @@ public interface Server {
     /** Turns [player] to face [yaw] and [pitch], where they stand. */
     public fun setRotation(player: PlayerRef, yaw: Float, pitch: Float)
 
+    /** Every online player. Any thread. */
+    public fun online(): List<PlayerRef>
+
+    /** Whether online [player] has [node], as the server's permissions say. */
+    public fun hasPermission(player: PlayerRef, node: String): Boolean
+
+    /**
+     * Where [player] looks, as [co.xenastudios.core.common.family.Afk.look] of their yaw and pitch,
+     * or [co.xenastudios.core.common.family.Afk.NO_LOOK] if they're gone: for `/afk`. On their thread.
+     */
+    public fun look(player: PlayerRef): Long
+
+    /** Disconnects [player] with [reason]. On their thread. */
+    public fun kick(player: PlayerRef, reason: Component)
+
+    /**
+     * Puts [marker] before [player]'s name in the tab list, or with `null` takes it away: `/afk`'s
+     * marker. Only called when [Features.tabMarker] is `null`. On their thread.
+     */
+    public fun tabMarker(player: PlayerRef, marker: Component?) {}
+
     /** [player]'s latency in milliseconds; only called when [Features.ping] is `null`. */
     public fun ping(player: PlayerRef): Int
 
@@ -113,6 +134,8 @@ public class Features(
     public val teleportEvents: Boolean = true,
     /** What `/enderchest` would need here (Minestom keeps no Ender Chests), or `null` if it works. */
     public val enderChest: String? = null,
+    /** What `/afk`'s tab-list marker would need here (Fabric has no tab-list name to change), or `null` if it works. */
+    public val tabMarker: String? = null,
     /**
      * The commands this server hasn't the idea of, by name (`feed`), each with what it lacks, in
      * English (`hunger`): Hytale has no hunger, no Ender Chests, no survival mode. Each is still

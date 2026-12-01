@@ -93,9 +93,11 @@
 # decisions/2026-11-24-xutilities-3-the-pilot.md, so its line is size + about 10%; 453-467 KiB
 # on Fabric, shrunk before Loom remaps it, its core relocated (xena.fabric-mod), lines size + 5%.
 :xutilities:bukkit 560
-:core:platform-fabric:xutilities:1.20.1 476
-:core:platform-fabric:xutilities:1.21.11 477
-:core:platform-fabric:xutilities:26.3 490
+# /afk (#400) added 13 KiB to every jar (the family's AFK state in the core, its watch, the
+# command's config and messages): Fabric's 484, 483 and 496 KiB, lines size + 5% again.
+:core:platform-fabric:xutilities:1.20.1 509
+:core:platform-fabric:xutilities:1.21.11 507
+:core:platform-fabric:xutilities:26.3 521
 # On NeoForge, 461 KiB on every line, shrunk, its core relocated (xena.neoforge-mod), and on Forge
 # 1.20.1 (measured before the SRG remap); lines size + about 10%.
 :core:platform-neoforge:xutilities:1.20.1-forge 505
@@ -428,17 +430,19 @@
 # server and JSON API, the import from stats files, the family's hooks, PlaceholderAPI, the four
 # events and their Bukkit events), 20 KiB the seven translations, 18 KiB the website's own files,
 # 8 KiB bStats, 3 KiB the startup list. Line: size + 10%.
-:xstats:bukkit 935
+# The family's AFK state, isAfk, %xstats_afk% and AfkChangeEvent (#400) added about 10 KiB (933 KiB).
+:xstats:bukkit 960
 # Its proxy side, the network's view on Velocity (the engine read-only, the network commands, the
 # website): 697 KiB, shrunk; line size + 10%.
 # 2.0's milestones and streaks (#398, #399) are common code the proxy never runs but R8 can't drop
 # (the proxy is told apart at runtime): about 8 KiB. 773 KiB, + about 2%.
 :xstats:velocity 790
 # On Fabric, 752-766 KiB, shrunk before Loom remaps it, its core relocated (xena.fabric-mod); lines size + 10%.
-# 2.0's milestones, streaks and stat formats (#398, #399, #401) added about 8 KiB (1.20.1: 838 KiB).
-:core:platform-fabric:xstats:1.20.1 850
-:core:platform-fabric:xstats:1.21.11 850
-:core:platform-fabric:xstats:26.3 860
+# 2.0's milestones, streaks and stat formats (#398, #399, #401) added about 8 KiB (1.20.1: 838 KiB),
+# the AFK state (#400) about 7 KiB more (845, 843 and 856 KiB).
+:core:platform-fabric:xstats:1.20.1 870
+:core:platform-fabric:xstats:1.21.11 870
+:core:platform-fabric:xstats:26.3 880
 # On Sponge, 1155 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :xstats:sponge 1270

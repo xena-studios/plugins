@@ -55,6 +55,8 @@ internal class BukkitStatsServer(private val platform: BukkitPlatform) : StatsSe
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = bukkit.getPlayer(player.javaUuid)?.hasPermission(node) ?: false
 
+    override fun look(player: PlayerRef): Long = bukkit.getPlayer(player.javaUuid)?.location?.let { co.xenastudios.core.common.family.Afk.look(it.yaw, it.pitch) } ?: Long.MIN_VALUE
+
     // A milestone's or streak's command, as the console, on the global thread (the main thread; Folia's global region).
     // A class of its own, loaded with the first reward, not as the server starts.
     override fun dispatch(line: String) {

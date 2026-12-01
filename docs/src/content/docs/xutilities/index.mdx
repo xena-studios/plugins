@@ -40,6 +40,7 @@ A few things depend on the server. xUtilities checks once as it starts, and a co
 | `/anvil`, `/grinder`, `/loom`, `/smith`, `/stonecutter`, `/cartography` on Bukkit | Paper 1.14 or newer, or Spigot 1.21.4 or newer. `/craft` works everywhere but Sponge. Every menu works on Fabric, NeoForge and Forge. Sponge and Minestom have none of them without their block, and Hytale none at all. |
 | `/ping` on Bukkit | Paper, or Spigot 1.17 or newer |
 | `/back` after another plugin's teleport | Bukkit. Fabric has no teleport event without a mixin, NeoForge's and Forge's cover only some teleports, Sponge's fires for every step a player takes, and Minestom and Hytale have none, so there `/back` remembers deaths and xUtilities' own teleports, and other mods' if they tell it through the [API](/xutilities/developer-api/). |
+| `/afk`'s tab-list marker | Bukkit, Sponge, Minestom, NeoForge and Forge 1.20.1. Fabric API can't change tab-list names without a mixin, and Hytale's player list can't be changed by plugins, so there `/afk` does everything but the marker. |
 | Each player's own language | Bukkit from 1.8.8 (Spigot), Fabric, NeoForge, Forge 1.20.1, Sponge, Minestom, Hytale. On CraftBukkit before 1.12, players read `default-language`; on Fabric 1.20.1, for their first moments after joining. |
 
 <CardGrid>

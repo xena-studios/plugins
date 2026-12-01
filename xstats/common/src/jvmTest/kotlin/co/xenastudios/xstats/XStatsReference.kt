@@ -5,6 +5,7 @@ import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.common.manifest.EventInfo
 import co.xenastudios.core.common.manifest.ManifestSource
 import co.xenastudios.core.common.manifest.PluginReference
+import co.xenastudios.xstats.api.event.AfkChangeEvent
 import co.xenastudios.xstats.api.event.LeaderboardChangeEvent
 import co.xenastudios.xstats.api.event.MilestoneReachedEvent
 import co.xenastudios.xstats.api.event.PrivacyChangeEvent
@@ -37,6 +38,7 @@ object XStatsReference : ManifestSource {
                     EventInfo.of(LeaderboardChangeEvent.TYPE, "A leaderboard has a new leader, worked out at a save.", since = "1.0.0"),
                     EventInfo.of(MilestoneReachedEvent.TYPE, "A player reached a milestone and is about to get its reward. Cancel it to skip the reward.", since = "2.0.0"),
                     EventInfo.of(StreakRewardEvent.TYPE, "A login streak reached a length with a reward, about to be given. Cancel it to skip the reward.", since = "2.0.0"),
+                    EventInfo.of(AfkChangeEvent.TYPE, "A player went AFK or came back: the family's AFK state, which xUtilities' /afk shares.", since = "2.0.0"),
                 ),
             ).also { plugin.stop() }
         }

@@ -51,6 +51,11 @@ public class Engine(
     /** How the last save went, for `/xstats status`. */
     public class LastSave(public val at: Long, public val players: Int, public val millis: Long, public val problem: String?)
 
+    /** The family's AFK state once xStats has made it: playtime leaves out a save's minutes while a player is AFK. */
+    @kotlin.jvm.JvmField
+    @Volatile
+    internal var afk: co.xenastudios.core.common.family.Afk? = null
+
     internal val players = concurrentMap<PlayerRef, PlayerRecord>()
     internal val byName = concurrentMap<String, PlayerRecord>()
     @Volatile

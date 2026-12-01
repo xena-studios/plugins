@@ -50,6 +50,10 @@ xstats.registerProfileSection("MyPlugin", "votes", "Voting", (player, staff) -> 
 
 The section shows on `/stats`, the website and the web API's player page. It's asked off the server's threads whenever a profile is shown, so answer from memory: a section that takes over half a second is skipped for that profile, and one that throws is logged once and skipped. `staff` is true when staff with `xstats.staff` look in game, so a section can show them more (a full history, say) and show the public a summary. Lines are plain text everywhere: the website never reads them as HTML. Return an empty list to leave the section out.
 
+## AFK
+
+`xstats.isAfk(player)` says whether a player is AFK, and `afkSince(player)` since when (epoch milliseconds, 0 if they aren't), from any thread. It's the family's AFK state, the one xUtilities' `/afk` sets: a player is AFK after `players.afk-after-minutes` in `plugins/Xena/config.yml` (5 minutes) without turning their camera, or from `/afk` until they turn it. xStats reads it itself from the first join, so it works without xUtilities, and with it both give the same answer. `AfkChangeEvent` (below) says when it changes, and `%xstats_afk%` shows it. On the proxy it's always `false`.
+
 ## Events
 
 On xStats' own bus (`xstats.getEvents()`), the same everywhere, and on Bukkit as Bukkit events too (`co.xenastudios.xstats.api.bukkit.BukkitStatChangeEvent` and the rest), so Skript sees them. Each is fired only when something listens.
@@ -60,6 +64,7 @@ On xStats' own bus (`xstats.getEvents()`), the same everywhere, and on Bukkit as
 - `LeaderboardChangeEvent`: a leaderboard has a new leader, with the one before. Not fired when a new day empties a board.
 - `MilestoneReachedEvent` (cancellable): a player reached a [milestone](/xstats/rewards/) and is about to get its reward, with the stat, the milestone and their total in the unit xStats keeps (seconds, centimetres). Cancelled, the reward is skipped for good.
 - `StreakRewardEvent` (cancellable): a login streak reached a length with a reward, about to be given. Cancelled, it's skipped for that streak.
+- `AfkChangeEvent`: a player went AFK or came back (`isAfk()`), and whether `/afk` did it (`isManual()`). Fired on the player's thread a few seconds after the change; not cancellable, as it reports what already happened.
 
 `StatsSavedEvent`, `LeaderboardChangeEvent`, `MilestoneReachedEvent` and `StreakRewardEvent` are fired on xStats' database thread: to touch the world or a player from one, go to the right thread first.
 

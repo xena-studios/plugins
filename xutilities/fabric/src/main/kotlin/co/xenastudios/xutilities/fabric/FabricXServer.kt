@@ -10,6 +10,7 @@ import co.xenastudios.core.fabric.level
 import co.xenastudios.core.fabric.location
 import co.xenastudios.core.fabric.player
 import co.xenastudios.core.fabric.ref
+import co.xenastudios.core.common.family.Afk
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.xutilities.Column
 import co.xenastudios.xutilities.Features
@@ -66,7 +67,7 @@ import net.minecraft.network.chat.Component as McComponent
  */
 internal class FabricXServer(private val platform: FabricPlatform) : Server {
 
-    override val features: Features = Features(teleportEvents = false)
+    override val features: Features = Features(teleportEvents = false, tabMarker = "a mixin: Fabric API can't change tab-list names")
 
     @Volatile
     private var listener: MoveListener? = null
@@ -95,6 +96,16 @@ internal class FabricXServer(private val platform: FabricPlatform) : Server {
     override fun location(player: PlayerRef): Location? = player(player)?.location
 
     override fun isLoaded(world: WorldRef): Boolean = platform.server?.level(world) != null
+
+    override fun online(): List<PlayerRef> = platform.server?.playerList?.players?.map { it.ref }.orEmpty()
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.let { platform.permissions.has(it, node) } ?: false
+
+    override fun look(player: PlayerRef): Long = player(player)?.let { Afk.look(it.yRot, it.xRot) } ?: Afk.NO_LOOK
+
+    override fun kick(player: PlayerRef, reason: Component) {
+        player(player)?.connection?.disconnect(MinecraftRenderer.draw(reason))
+    }
 
     override fun setGameMode(player: PlayerRef, mode: GameMode) {
         player(player)?.setGameMode(

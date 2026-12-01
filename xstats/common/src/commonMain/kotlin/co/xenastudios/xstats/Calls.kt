@@ -67,6 +67,7 @@ internal fun XStatsPlugin.stopNow(lastReadings: List<Event.Sample>): Pending<Uni
     updates?.close()
     updates = null
     modules.clear()
+    madeAway?.stop()
     collector?.cancel()
     collector = null
     registrar?.clear()

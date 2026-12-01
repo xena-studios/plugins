@@ -10,6 +10,7 @@ import co.xenastudios.core.bukkit.online
 import co.xenastudios.core.bukkit.ref
 import co.xenastudios.core.bukkit.toBukkit
 import co.xenastudios.core.bukkit.toCore
+import co.xenastudios.core.common.family.Afk
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.common.text.LegacyRenderer
 import co.xenastudios.xutilities.Column
@@ -112,6 +113,35 @@ internal class BukkitXServer(private val plugin: Plugin, private val platform: B
             here.pitch = pitch
             p.teleport(here)
         }
+    }
+
+    override fun online(): List<PlayerRef> = bukkit.onlinePlayers.map { it.ref }
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.hasPermission(node) == true
+
+    override fun look(player: PlayerRef): Long {
+        val here = player(player)?.location ?: return Afk.NO_LOOK
+        return Afk.look(here.yaw, here.pitch)
+    }
+
+    override fun kick(player: PlayerRef, reason: Component) {
+        player(player)?.kickPlayer(platform.text.legacy.draw(reason))
+    }
+
+    // The tab-list name before the marker, to put back: only if nothing else changed it since.
+    private val listNames = java.util.concurrent.ConcurrentHashMap<PlayerRef, Pair<String, String>>()
+
+    override fun tabMarker(player: PlayerRef, marker: Component?) {
+        val p = player(player) ?: run { listNames.remove(player); return }
+        if (marker == null) {
+            val (before, set) = listNames.remove(player) ?: return
+            if (p.playerListName == set) p.playerListName = before.takeIf { it != p.name }
+            return
+        }
+        val before = listNames[player]?.first ?: p.playerListName
+        val set = LEGACY.draw(marker) + before
+        p.playerListName = set
+        listNames[player] = before to set
     }
 
     override fun ping(player: PlayerRef): Int {

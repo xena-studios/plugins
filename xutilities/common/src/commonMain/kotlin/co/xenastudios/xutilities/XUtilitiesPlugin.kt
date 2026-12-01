@@ -26,6 +26,7 @@ import co.xenastudios.xutilities.api.XUtilities
 import co.xenastudios.xutilities.api.XUtilitiesApi
 import co.xenastudios.xutilities.config.XUtilitiesConfig
 import kotlin.concurrent.Volatile
+import co.xenastudios.core.common.family.Family
 
 /** What the plugin's files said when they were last read: the config, the lang files, and the problems found. */
 public class Loaded(
@@ -63,6 +64,8 @@ public class XUtilitiesPlugin(
     /** Where `/xutilities debug` uploads its report; `null` to write a file. */
     paste: PasteService? = null,
     override val version: String = VERSION,
+    /** The family: its board holds the AFK state every Xena plugin shares. */
+    family: Family,
 ) : XUtilitiesApi {
 
     /** Where the plugin's console lines go; the last 50 warnings and errors are kept for `/xutilities debug`. */
@@ -78,6 +81,9 @@ public class XUtilitiesPlugin(
 
     /** Where `/back` takes each player. */
     public val spots: BackSpots = BackSpots(bus)
+
+    /** `/afk`: the family's AFK state, made on first use. */
+    public val away: Away = Away(this, platform, family)
 
     /** The modules: `/back`'s listener, while `/back` is on. */
     public val modules: ModuleSet = ModuleSet(platform)
@@ -178,8 +184,16 @@ public class XUtilitiesPlugin(
         "config.yml: commands.${section.command}.sound \"${sound.name}\" isn't a sound this server knows. Only a resource pack that adds it will play it."
     }
 
-    private fun wanted(): Map<String, () -> Module> =
-        if (config[XUtilitiesConfig.commands.back.enabled]) mapOf("back" to { BackModule(server, spots) }) else emptyMap()
+    private fun wanted(): Map<String, () -> Module> {
+        val c = XUtilitiesConfig.commands
+        val back = config[c.back.enabled]
+        val afk = config[c.afk.enabled] && c.afk.command !in server.features.absent
+        if (!back && !afk) return emptyMap()
+        val wanted = HashMap<String, () -> Module>(4)
+        if (back) wanted["back"] = { BackModule(server, spots) }
+        if (afk) wanted["afk"] = { away }
+        return wanted
+    }
 
     // The API.
 

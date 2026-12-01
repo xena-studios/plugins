@@ -40,7 +40,7 @@ class HytaleXServerTest {
     private val console = FakeCommandSource.console()
     private val server = Recording(admin)
     private val loaded = Loaded(XUtilitiesConfig.defaults, Translations.of(XUtilitiesMessages.catalog, emptyMap()))
-    private val plugin = XUtilitiesPlugin(platform, server, server, files = { loaded }, languages = server).also { plugin ->
+    private val plugin = XUtilitiesPlugin(platform, server, server, files = { loaded }, languages = server, family = co.xenastudios.core.testing.FakeFamily().family()).also { plugin ->
         platform.scheduler.spawn(admin.player!!.uuid, Location(WORLD, 0.5, 64.0, 0.5))
         platform.scheduler.runAs(Where.Global) { plugin.start(loaded) }
     }
@@ -128,6 +128,10 @@ class HytaleXServerTest {
         override fun setSpeed(player: PlayerRef, flying: Boolean, speed: Float) { calls += "speed ${if (flying) "fly" else "walk"} $speed" }
         override fun setRotation(player: PlayerRef, yaw: Float, pitch: Float) { calls += "rotate $yaw $pitch" }
         override fun ping(player: PlayerRef): Int = 7.also { calls += "ping" }
+        override fun online(): List<PlayerRef> = listOf(ref)
+        override fun hasPermission(player: PlayerRef, node: String): Boolean = only.hasPermission(node)
+        override fun look(player: PlayerRef): Long = co.xenastudios.core.common.family.Afk.look(0f, 0f)
+        override fun kick(player: PlayerRef, reason: Component) { calls += "kick" }
         override fun heal(player: PlayerRef, hunger: Boolean, fire: Boolean, harmfulEffects: Boolean): Boolean = true.also { calls += "heal" }
         override fun feed(player: PlayerRef) { calls += "feed" }
         override fun repair(player: PlayerRef, all: Boolean): Int = 1.also { calls += if (all) "repair all" else "repair" }

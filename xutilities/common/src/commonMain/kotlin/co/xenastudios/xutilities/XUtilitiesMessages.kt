@@ -88,6 +88,24 @@ public object XUtilitiesMessages : MessageBundle() {
         placeholders = listOf("player", "ping"),
     )
 
+    public val afkOnSelf: MessageKey = message("afk.on-self", "<prefix>You're now AFK.", "/afk, or not turning for players.afk-after-minutes, to the player.")
+    public val afkOffSelf: MessageKey = message("afk.off-self", "<prefix>You're no longer AFK.", "Back from AFK, to the player.")
+    public val afkNow: MessageKey = message(
+        "afk.now", "<prefix><highlight><player></highlight> is now AFK.",
+        "To everyone else as a player goes AFK (commands.afk.announce), and to whoever ran /afk <player>.",
+        placeholders = listOf("player"),
+    )
+    public val afkBack: MessageKey = message(
+        "afk.back", "<prefix><highlight><player></highlight> is no longer AFK.",
+        "To everyone else as a player comes back (commands.afk.announce), and to whoever ran /afk <player>.",
+        placeholders = listOf("player"),
+    )
+    public val afkKicked: MessageKey = message("afk.kicked", "You were AFK for too long.", "The kick's reason, after commands.afk.kick-after.")
+    public val afkMarker: MessageKey = message(
+        "afk.marker", "<gray>[AFK]</gray> ",
+        "Put before an AFK player's name in the tab list (commands.afk.tab-marker), in default-language.",
+    )
+
     public val backDone: MessageKey = message("back.done", "<prefix>Teleported back to your previous location.", "/back took the player back.")
     public val backNone: MessageKey = message("back.none", "<prefix><error>You have nowhere to go back to.", "/back with nothing to go back to.")
 

@@ -4,6 +4,8 @@ import co.xenastudios.core.api.Location
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.WorldRef
 import co.xenastudios.core.common.config.Sound
+import co.xenastudios.core.api.javaUuid
+import co.xenastudios.core.common.family.Afk
 import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.hytale.HytalePlatform
@@ -114,6 +116,22 @@ internal class HytaleXServer(private val platform: HytalePlatform) : Server {
     override fun location(player: PlayerRef): Location? = Universe.get()?.player(player)?.location
 
     override fun isLoaded(world: WorldRef): Boolean = Universe.get()?.world(world)?.isAlive == true
+
+    override fun online(): List<PlayerRef> = Universe.get()?.players.orEmpty().map { it.ref }
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean =
+        Universe.get()?.player(player) != null && platform.permissions.has(player.javaUuid, node)
+
+    override fun look(player: PlayerRef): Long {
+        val at = Universe.get()?.player(player)?.location ?: return Afk.NO_LOOK
+        return Afk.look(at.yaw, at.pitch)
+    }
+
+    // Through the connection, from the plugin's thread, as xBans kicks.
+    override fun kick(player: PlayerRef, reason: Component) {
+        val text = HytaleRenderer.draw(reason)
+        platform.scheduler.run(Where.Global) { Universe.get()?.player(player)?.packetHandler?.disconnect(text) }
+    }
 
     override fun setGameMode(player: PlayerRef, mode: GameMode) {
         val o = on(player) ?: return
@@ -303,6 +321,7 @@ internal class HytaleXServer(private val platform: HytalePlatform) : Server {
         /** What Hytale hasn't. */
         val FEATURES: Features = Features(
             teleportEvents = false,
+            tabMarker = "a player list plugins can change, which Hytale hasn't",
             absent = mapOf(
                 "survival" to "survival mode: Hytale plays in Adventure mode, /adventure",
                 "spectator" to "spectator mode",

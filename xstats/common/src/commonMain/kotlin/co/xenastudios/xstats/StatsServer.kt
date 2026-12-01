@@ -47,6 +47,13 @@ public interface StatsServer {
      */
     public fun read(player: PlayerRef, stats: Catalog.Snapshot, quit: Boolean, placeholders: Boolean): Event.Sample? = null
 
+    /**
+     * Where online [player] looks, as [co.xenastudios.core.common.family.Afk.look] of their yaw and
+     * pitch, for who's AFK; `Long.MIN_VALUE` ([co.xenastudios.core.common.family.Afk.NO_LOOK]) if
+     * they're gone, or where there are no cameras (the proxy). On the player's own thread.
+     */
+    public fun look(player: PlayerRef): Long = Long.MIN_VALUE
+
     /** The server's own ban list. On the global thread. */
     public fun banned(): Set<PlayerRef> = emptySet()
 

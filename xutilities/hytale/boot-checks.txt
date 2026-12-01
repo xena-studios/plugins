@@ -17,6 +17,10 @@ run: top
 expect: Only players can use this command.
 run: ping Nobody
 expect: No player called Nobody is online.
+run: afk Nobody
+expect: No player called Nobody is online.
+run: afk
+expect: Only players can use this command.
 run: fly
 expect: Only players can use this command.
 run: speed 11
@@ -46,7 +50,7 @@ run: trash
 expect: /trash isn't on this server: it has no chest menus.
 # The reload: the rebuilt commands answer through the same bridge.
 run: xu reload
-expect: Reloaded xUtilities: 1 module on.
+expect: Reloaded xUtilities: 2 modules on.
 run: clear Nobody
 expect: No player called Nobody is online.
 run: feed

@@ -1,5 +1,13 @@
 package co.xenastudios.xsample.sponge
 
+import co.xenastudios.core.api.toPlayerRef
+import co.xenastudios.core.common.menu.FlowKit
+import co.xenastudios.core.common.menu.PickedPlayer
+import co.xenastudios.core.common.menu.PlayerDirectory
+import co.xenastudios.core.sample.SampleMenus
+import co.xenastudios.core.api.javaUuid
+import co.xenastudios.core.jvm.text.AdventureRenderer
+import org.spongepowered.api.Sponge
 import co.xenastudios.core.common.admin.AdminText
 import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.sample.SampleConfig
@@ -36,6 +44,13 @@ public class XSampleSponge @Inject constructor(container: PluginContainer) : Spo
             adminText = AdminText.of(translations, platform::locale),
             // The chat format, through Sponge's chat event.
             chat = { platform.chat() },
+            // The gift menu's pieces, made the first time /xsample gift opens: none at startup.
+            menus = {
+                val text = SampleMenus.text(translations, { family.players.clientLocale(it) }) { ref, line -> Sponge.server().player(ref.javaUuid).ifPresent { it.sendMessage(AdventureRenderer.draw(line)) } }
+                val online = { Sponge.server().onlinePlayers().map { PickedPlayer(it.uniqueId().toPlayerRef(), it.name()) } }
+                SampleMenus(FlowKit(platform.menus, platform.scheduler, text, log = platform.log), PlayerDirectory.of(online, family.players))
+            },
+            allowed = { ref, node -> Sponge.server().player(ref.javaUuid).map { platform.permissions.has(it, node) }.orElse(false) },
         )
         platform.permissions.sync(SamplePermissions.permissions + sample.admin.permissions.permissions)
         sample.enable()

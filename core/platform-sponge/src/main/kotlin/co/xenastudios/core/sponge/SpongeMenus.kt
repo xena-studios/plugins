@@ -3,15 +3,24 @@ package co.xenastudios.core.sponge
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.common.menu.Click
 import co.xenastudios.core.common.menu.DepositHandler
+import co.xenastudios.core.common.menu.Forms
+import co.xenastudios.core.common.menu.Head
 import co.xenastudios.core.common.menu.Icon
 import co.xenastudios.core.common.menu.Menu
 import co.xenastudios.core.common.menu.MenuStack
 import co.xenastudios.core.common.menu.MenuView
 import co.xenastudios.core.common.menu.Menus
 import co.xenastudios.core.common.platform.Log
+import co.xenastudios.core.common.scheduler.Task
 import co.xenastudios.core.common.scheduler.Where
+import co.xenastudios.core.common.scheduler.later
 import co.xenastudios.core.common.text.Component
+import co.xenastudios.core.jvm.menu.BedrockForms
 import co.xenastudios.core.jvm.text.AdventureRenderer
+import org.spongepowered.api.event.Cancellable
+import org.spongepowered.api.event.Event
+import org.spongepowered.api.event.message.PlayerChatEvent
+import org.spongepowered.api.profile.GameProfile
 import net.kyori.adventure.text.format.TextDecoration
 import org.spongepowered.api.ResourceKey
 import org.spongepowered.api.data.Key
@@ -40,10 +49,12 @@ import org.spongepowered.api.item.inventory.transaction.InventoryTransactionResu
 import org.spongepowered.api.item.inventory.type.ViewableInventory
 import org.spongepowered.api.registry.RegistryTypes
 import java.lang.invoke.MethodHandle
+import kotlin.time.Duration
 import java.lang.invoke.MethodHandles
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.uuid.toJavaUuid
+import kotlin.uuid.toKotlinUuid
 import net.kyori.adventure.text.Component as AdventureComponent
 
 /**
@@ -78,7 +89,52 @@ public class SpongeMenus internal constructor(private val platform: SpongePlatfo
             val entity = event.entity()
             if (running && entity is ServerPlayer) left(entity.uniqueId(), online = true)
         }
+        // A chat question's answer: first among the chat's listeners (the chat bridge's and every
+        // other plugin's), cancelled there; PlayerChatEvent.Submit from API 17, as SpongeChat hears.
+        val submit = SpongeChat.submitEvent
+        if (submit != null) platform.listen(submit, Order.FIRST) { event -> chat(event) } else platform.listen(PlayerChatEvent::class.java, Order.FIRST) { event -> chat(event) }
     }
+
+    // ---- chat questions ----
+
+    private class Asked(val answer: (String?) -> Unit) {
+        @Volatile
+        var timeout: Task? = null
+    }
+
+    private val prompts = ConcurrentHashMap<UUID, Asked>()
+
+    private fun chat(event: Event) {
+        if (!running) return
+        val sender = event.cause().first(ServerPlayer::class.java).orElse(null) ?: return
+        val asked = prompts.remove(sender.uniqueId()) ?: return
+        (event as Cancellable).isCancelled = true
+        asked.timeout?.cancel()
+        val line = SpongeText.plain((event as PlayerChatEvent).message())
+        platform.scheduler.run(Where.on(PlayerRef.of(sender.uniqueId().toKotlinUuid()))) { asked.answer(line) }
+    }
+
+    override fun ask(viewer: PlayerRef, timeout: Duration, answer: (String?) -> Unit): Boolean {
+        player(viewer) ?: return false
+        val id = viewer.uuid.toJavaUuid()
+        val asked = Asked(answer)
+        prompts.put(id, asked)?.timeout?.cancel()
+        asked.timeout = platform.scheduler.later(Where.on(viewer), timeout) { if (prompts.remove(id, asked)) answer(null) }
+        return true
+    }
+
+    override fun stopAsking(viewer: PlayerRef) {
+        prompts.remove(viewer.uuid.toJavaUuid())?.timeout?.cancel()
+    }
+
+    @Volatile
+    private var foundForms: Any? = null
+
+    override val forms: Forms?
+        get() {
+            val found = foundForms ?: (BedrockForms.find(SpongeMenus::class.java.classLoader) ?: NO_FORMS).also { foundForms = it }
+            return found as? Forms
+        }
 
     // One open menu or deposit.
     private inner class Open(val viewer: PlayerRef, val shown: Menu?, val deposit: DepositHandler?, val inventory: ViewableInventory) : MenuView {
@@ -184,6 +240,8 @@ public class SpongeMenus internal constructor(private val platform: SpongePlatfo
     override fun viewing(viewer: PlayerRef): MenuView? = views[viewer.uuid.toJavaUuid()]?.takeIf { it.shown != null && it.open }
 
     override fun closeAll() {
+        for (asked in prompts.values) asked.timeout?.cancel()
+        prompts.clear()
         running = false
         for (open in views.values.toList()) {
             val player = player(open.viewer)
@@ -201,6 +259,7 @@ public class SpongeMenus internal constructor(private val platform: SpongePlatfo
     /** The item [icon] shows: its full data where it has some and it reads here, else its id. */
     public fun item(icon: Icon): ItemStack? {
         val stack = icon.data?.let(::read) ?: base(icon.item) ?: return null
+        icon.head?.let { head(stack, it) }
         stack.setQuantity(icon.amount.coerceIn(1, 64))
         icon.name?.let { stack.offer(Keys.CUSTOM_NAME, plain(it)) }
         if (icon.lore.isNotEmpty()) stack.offer(Keys.LORE, icon.lore.map(::plain))
@@ -236,6 +295,16 @@ public class SpongeMenus internal constructor(private val platform: SpongePlatfo
         null
     }
 
+    // A player's head: the online player's own profile, skin and all, else their UUID and name.
+    private fun head(stack: ItemStack, head: Head) {
+        try {
+            val profile = player(head.player)?.profile() ?: GameProfile.of(head.player.uuid.toJavaUuid(), head.owner)
+            stack.offer(Keys.GAME_PROFILE, profile)
+        } catch (e: Exception) {
+            // The default head, then.
+        }
+    }
+
     private fun player(ref: PlayerRef): ServerPlayer? = runningServer()?.player(ref.uuid.toJavaUuid())?.orElse(null)
 
     private fun drop(player: ServerPlayer, stack: ItemStack) {
@@ -247,6 +316,12 @@ public class SpongeMenus internal constructor(private val platform: SpongePlatfo
 
     // A player leaving or about to die with a deposit or menu open.
     private fun left(player: UUID, online: Boolean) {
+        if (!online) {
+            prompts.remove(player)?.let { asked ->
+                asked.timeout?.cancel()
+                asked.answer(null)
+            }
+        }
         val open = views[player] ?: return
         ended(open, online)
     }
@@ -291,6 +366,9 @@ public class SpongeMenus internal constructor(private val platform: SpongePlatfo
     }
 
     private companion object {
+        // What forms says where there are none: looked for once.
+        val NO_FORMS = Any()
+
         val CHESTS = listOf(
             ContainerTypes.GENERIC_9X1, ContainerTypes.GENERIC_9X2, ContainerTypes.GENERIC_9X3,
             ContainerTypes.GENERIC_9X4, ContainerTypes.GENERIC_9X5, ContainerTypes.GENERIC_9X6,

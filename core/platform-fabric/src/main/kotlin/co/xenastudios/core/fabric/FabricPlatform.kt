@@ -144,7 +144,7 @@ public class FabricPlatform(
      * closed as the server stops, a deposit's items handed to its handler first.
      */
     public val menus: FabricMenus
-        get() = madeMenus ?: synchronized(this) { madeMenus ?: FabricMenus({ running }, log).also { madeMenus = it } }
+        get() = madeMenus ?: synchronized(this) { madeMenus ?: FabricMenus({ running }, log, scheduler).also { madeMenus = it } }
 
     /**
      * Starts hearing chat for the plugin at [priority] among other mods, through Fabric API's

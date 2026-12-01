@@ -40,8 +40,9 @@
 # xSample on Sponge (core/core-testing/sample/sponge): the same core as on Bukkit without the world
 # hooks or the chat bridge, with the Kotlin stdlib and the YAML parser inside, relocated and shrunk:
 # Sponge has no library loader (xena.sponge-plugin). 687 KiB shrunk (4,293 KiB before R8), about
-# 160 KiB of it the stdlib's and the parser's. Never released.
-:core:core-testing:sample:sponge 760
+# 160 KiB of it the stdlib's and the parser's. Never released. About 40 KiB more with the gift
+# menu's flows (decisions/2026-11-30-menu-flows.md).
+:core:core-testing:sample:sponge 800
 # xSample as a Minestom library (core/core-testing/sample/minestom): the same core as on Sponge,
 # relocated and shrunk, without the stdlib and the YAML parser, which are the library's Maven
 # dependencies (decisions/2026-11-28-platform-minestom.md). Size + about 10%.
@@ -57,10 +58,12 @@
 # 398-412 KiB shrunk before Loom remaps it (2,038-2,090 KiB before, unshrunk with the parser);
 # 431-445 KiB relocated and with the update checker, 332-346 KiB as xSample's Bukkit jar above.
 # 404-419 KiB with the world hooks and their mixins, which WorldCheck uses (worldHooks = true; a
-# mod without it has none of them): "The world hooks".
-:core:platform-fabric:sandbox:1.20.1 445
-:core:platform-fabric:sandbox:1.21.11 445
-:core:platform-fabric:sandbox:26.3 460
+# mod without it has none of them): "The world hooks". About 35 KiB more with the gift menu, the
+# core's menu flows and chest menus (decisions/2026-11-30-menu-flows.md; 494 KiB on 26.3), which
+# only a mod with menus carries.
+:core:platform-fabric:sandbox:1.20.1 485
+:core:platform-fabric:sandbox:1.21.11 485
+:core:platform-fabric:sandbox:26.3 500
 # xTwin on Fabric, the family test's second mod, packaged as every mod is (xena.fabric-mod):
 # its core relocated to co.xenastudios.xtwin.core, then shrunk: 358-373 KiB, 269-283 KiB as
 # xSample's above. Never released.
@@ -71,11 +74,12 @@
 # the adapter and the core relocated, Kotlin for Forge's stdlib and the YAML parser downloaded,
 # 411 KiB with the world hooks and their mixins (WorldCheck), 410 KiB on Forge 1.20.1 with its
 # refmap (its node, measured before the jar is remapped to SRG names, which adds 5-10 KiB). Lines
-# size + about 10%.
-:core:platform-neoforge:sandbox:1.20.1-forge 450
-:core:platform-neoforge:sandbox:1.21.1 450
-:core:platform-neoforge:sandbox:1.21.11 450
-:core:platform-neoforge:sandbox:26.3 450
+# size + about 10%. About 35 KiB more with the gift menu, the core's menu flows and chest menus
+# (decisions/2026-11-30-menu-flows.md), which only a mod with menus carries.
+:core:platform-neoforge:sandbox:1.20.1-forge 490
+:core:platform-neoforge:sandbox:1.21.1 490
+:core:platform-neoforge:sandbox:1.21.11 490
+:core:platform-neoforge:sandbox:26.3 490
 # xTwin on NeoForge, the family test's second mod, packaged as every mod is (xena.neoforge-mod):
 # 280 KiB. Never released.
 :core:platform-neoforge:twin:1.20.1-forge 310

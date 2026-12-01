@@ -3,13 +3,23 @@ package co.xenastudios.core.fabric
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.common.menu.Click
 import co.xenastudios.core.common.menu.DepositHandler
+import co.xenastudios.core.common.menu.Forms
+import co.xenastudios.core.common.menu.Head
 import co.xenastudios.core.common.menu.Icon
 import co.xenastudios.core.common.menu.Menu
 import co.xenastudios.core.common.menu.MenuStack
 import co.xenastudios.core.common.menu.MenuView
 import co.xenastudios.core.common.menu.Menus
 import co.xenastudios.core.common.platform.Log
+import co.xenastudios.core.common.scheduler.Scheduler
+import co.xenastudios.core.common.scheduler.Task
+import co.xenastudios.core.common.scheduler.Where
+import co.xenastudios.core.common.scheduler.later
 import co.xenastudios.core.common.text.Component
+import co.xenastudios.core.jvm.menu.BedrockForms
+import com.mojang.authlib.GameProfile
+import net.fabricmc.fabric.api.event.Event
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.core.registries.BuiltInRegistries
@@ -23,8 +33,10 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration
 import kotlin.uuid.toJavaUuid
 import net.minecraft.network.chat.Component as McComponent
 //? if identifier {
@@ -39,6 +51,7 @@ import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.NbtOps
 import net.minecraft.world.item.component.ItemLore
+import net.minecraft.world.item.component.ResolvableProfile
 //?} else {
 /*import net.minecraft.nbt.ListTag
 import net.minecraft.nbt.StringTag
@@ -60,6 +73,7 @@ import net.minecraft.world.item.enchantment.Enchantments
 public class FabricMenus internal constructor(
     private val server: () -> MinecraftServer?,
     private val log: Log,
+    private val scheduler: Scheduler? = null,
 ) : Menus {
     private val views = ConcurrentHashMap<UUID, Open>()
 
@@ -72,7 +86,51 @@ public class FabricMenus internal constructor(
             if (running && entity is ServerPlayer) left(entity, online = true)
             true
         }
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.addPhaseOrdering(PROMPT, CHAT_FIRST)
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.addPhaseOrdering(PROMPT, Event.DEFAULT_PHASE)
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(PROMPT) { message, sender, _ ->
+            val asked = if (running) prompts.remove(sender.uuid) else null
+            if (asked == null) {
+                true
+            } else {
+                asked.timeout?.cancel()
+                asked.answer(message.signedContent())
+                false
+            }
+        }
     }
+
+    // ---- chat questions ----
+
+    private class Asked(val answer: (String?) -> Unit) {
+        @Volatile
+        var timeout: Task? = null
+    }
+
+    private val prompts = ConcurrentHashMap<UUID, Asked>()
+
+    override fun ask(viewer: PlayerRef, timeout: Duration, answer: (String?) -> Unit): Boolean {
+        val scheduler = scheduler ?: return false
+        player(viewer) ?: return false
+        val id = viewer.uuid.toJavaUuid()
+        val asked = Asked(answer)
+        prompts.put(id, asked)?.timeout?.cancel()
+        asked.timeout = scheduler.later(Where.on(viewer), timeout) { if (prompts.remove(id, asked)) answer(null) }
+        return true
+    }
+
+    override fun stopAsking(viewer: PlayerRef) {
+        prompts.remove(viewer.uuid.toJavaUuid())?.timeout?.cancel()
+    }
+
+    @Volatile
+    private var foundForms: Any? = null
+
+    override val forms: Forms?
+        get() {
+            val found = foundForms ?: (BedrockForms.find(FabricMenus::class.java.classLoader) ?: NO_FORMS).also { foundForms = it }
+            return found as? Forms
+        }
 
     // One open menu or deposit.
     private inner class Open(val viewer: PlayerRef, val shown: Menu?, val deposit: DepositHandler?, val container: SimpleContainer) : MenuView {
@@ -145,6 +203,8 @@ public class FabricMenus internal constructor(
 
     override fun closeAll() {
         running = false
+        for (asked in prompts.values) asked.timeout?.cancel()
+        prompts.clear()
         for (open in views.values.toList()) {
             val player = player(open.viewer)
             if (open.deposit != null) finish(open, online = player != null)
@@ -160,7 +220,7 @@ public class FabricMenus internal constructor(
 
     /** The item [icon] shows: its full data where it has some and it reads here, else its id. */
     public fun item(icon: Icon): ItemStack? {
-        val stack = icon.data?.let(::read) ?: base(icon.item) ?: return null
+        val stack = icon.head?.let(::head) ?: icon.data?.let(::read) ?: base(icon.item) ?: return null
         stack.count = icon.amount.coerceIn(1, 64)
         val name = icon.name?.let(::plain)
         //? if item_components {
@@ -209,6 +269,23 @@ public class FabricMenus internal constructor(
 
     private fun player(ref: PlayerRef): ServerPlayer? = server()?.player(ref)
 
+    // A player's head: the online player's own profile, else their UUID and name.
+    private fun head(head: Head): ItemStack? = try {
+        val stack = ItemStack(Items.PLAYER_HEAD)
+        val online = player(head.player)
+        val profile = online?.gameProfile ?: GameProfile(head.player.uuid.toJavaUuid(), head.owner ?: "")
+        //? if resolved_profile {
+        stack.set(DataComponents.PROFILE, if (online != null) ResolvableProfile.createResolved(profile) else ResolvableProfile.createUnresolved(head.player.uuid.toJavaUuid()))
+        //?} else if item_components {
+        /*stack.set(DataComponents.PROFILE, ResolvableProfile(profile))
+        *///?} else {
+        /*stack.getOrCreateTag().put("SkullOwner", net.minecraft.nbt.NbtUtils.writeGameProfile(net.minecraft.nbt.CompoundTag(), profile))
+        *///?}
+        stack
+    } catch (e: Exception) {
+        null
+    }
+
     private fun drop(player: ServerPlayer, stack: ItemStack) {
         //? if item_prediction {
         player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY)
@@ -218,6 +295,12 @@ public class FabricMenus internal constructor(
 
     // A player leaving or about to die with a deposit or menu open.
     private fun left(player: ServerPlayer, online: Boolean) {
+        if (!online) {
+            prompts.remove(player.uuid)?.let { asked ->
+                asked.timeout?.cancel()
+                asked.answer(null)
+            }
+        }
         val open = views[player.uuid] ?: return
         ended(open, online)
     }
@@ -281,6 +364,18 @@ public class FabricMenus internal constructor(
     }
 
     private companion object {
+        // What forms says where there are none: looked for once.
+        val NO_FORMS = Any()
+
+        // A chat question's phase: before the chat bridge's first (FabricChat) and Fabric's default.
+        val PROMPT = id("xena", "prompt")
+        val CHAT_FIRST = id("xena", "chat_lowest")
+
+        //? if identifier {
+        fun id(namespace: String, path: String): Identifier = Identifier.fromNamespaceAndPath(namespace, path)
+        //?} else
+        //fun id(namespace: String, path: String): ResourceLocation = ResourceLocation(namespace, path)
+
         val TYPES: List<MenuType<ChestMenu>> = listOf(
             MenuType.GENERIC_9x1, MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4, MenuType.GENERIC_9x5, MenuType.GENERIC_9x6,
         )

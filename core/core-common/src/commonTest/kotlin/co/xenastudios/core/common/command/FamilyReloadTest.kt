@@ -35,7 +35,7 @@ class FamilyReloadTest {
         assertNull(chat.tree.root("xena"))
         val reload = bans.tree.root("xena")!!.child("reload")!!
         assertEquals("xena.reload", reload.permission?.node)
-        assertEquals(listOf("@owner", "xBans", "zChat"), platform.family.board.map(AdminCommands.FAMILY_MAP).keys().sorted())
+        assertEquals(listOf("xBans", "zChat"), platform.family.board.map(AdminCommands.FAMILY_MAP).keys().sorted())
         // Building the trees again (a reload) keeps it with the first.
         bans.tree = bans.build("xbans")
         chat.tree = chat.build("zchat")

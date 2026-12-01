@@ -29,7 +29,8 @@
 :core:core-testing:sample:bukkit 640
 # xTwin on Bukkit, the family test's second plugin: the same core with fewer of its parts.
 # 387 KiB shrunk, 400 KiB with its own bStats, 311 KiB as xSample's above. Never released.
-:core:core-testing:twin:bukkit 345
+# Raised from 345 for /xena reload in the core (about 1.5-2.5 KiB a jar, decisions/2026-11-30-one-reload-for-the-family.md).
+:core:core-testing:twin:bukkit 349
 
 # xSample's proxy side (core/core-testing/sample/velocity and bungee): the same core and commands on
 # platform-velocity and platform-bungee, with the proxy layer and the stdlib and YAML parser
@@ -62,9 +63,10 @@
 # core's menu flows and chest menus (decisions/2026-11-30-menu-flows.md; 494 KiB on 26.3), which
 # only a mod with menus carries. Those lines had no margin left (1.20.1 485.0 KiB), so the
 # family's AFK key and accessors (#400, under 1 KiB here) went over: 5 KiB more each.
-:core:platform-fabric:sandbox:1.20.1 490
-:core:platform-fabric:sandbox:1.21.11 490
-:core:platform-fabric:sandbox:26.3 505
+# /xena reload in the core adds about 2.5 KiB more (decisions/2026-11-30-one-reload-for-the-family.md).
+:core:platform-fabric:sandbox:1.20.1 496
+:core:platform-fabric:sandbox:1.21.11 496
+:core:platform-fabric:sandbox:26.3 510
 # xTwin on Fabric, the family test's second mod, packaged as every mod is (xena.fabric-mod):
 # its core relocated to co.xenastudios.xtwin.core, then shrunk: 358-373 KiB, 269-283 KiB as
 # xSample's above. Never released.
@@ -137,7 +139,8 @@
 # zChat's relay on the proxies, shrunk: 390 KiB on Velocity, 386 KiB on BungeeCord; lines size + 10%.
 # 426 KiB on Velocity with #407/#408's settings, so its line is 450.
 :zchat:velocity 450
-:zchat:bungee 420
+# Raised from 420 (424 KiB on CI with #407/#408's settings and /xena reload in the core, decisions/2026-11-30-one-reload-for-the-family.md).
+:zchat:bungee 445
 # On Sponge, 869 KiB shrunk, with the Kotlin stdlib and the YAML parser inside: Sponge has no library
 # loader (decisions/2026-11-28-platform-sponge.md). Over the 500 KiB target for that reason alone. Size + about 10%.
 :zchat:sponge 960
@@ -262,7 +265,8 @@
 # target for the same reason (the decision has the breakdown); lines size + 5% of 1.0's first build.
 :core:platform-fabric:xvanish:1.20.1 556
 :core:platform-fabric:xvanish:1.21.11 558
-:core:platform-fabric:xvanish:26.3 551
+# Raised from 551 for /xena reload in the core (about 1.5-2.5 KiB a jar, decisions/2026-11-30-one-reload-for-the-family.md).
+:core:platform-fabric:xvanish:26.3 554
 # On NeoForge, 530 KiB a line with its two mixins, shrunk, its core relocated
 # (xena.neoforge-mod), as on Fabric, and 530 KiB on Forge 1.20.1 with their refmap (before the SRG
 # remap); lines size + about 8%.

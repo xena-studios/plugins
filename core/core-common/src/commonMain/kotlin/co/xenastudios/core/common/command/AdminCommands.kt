@@ -197,18 +197,15 @@ public class AdminCommands(
     internal fun familyRoot(): CommandNode? {
         val board = platform.familyBoard ?: return null
         val map = board.map(FAMILY_MAP)
-        map.put(pluginName, arrayOf<Any?>(pluginName, board.handle(FAMILY_CALL, familyCall)))
-        val owner = map.putIfAbsent(FAMILY_OWNER, pluginName)
+        map.put(pluginName, arrayOf(pluginName, board.handle(FAMILY_CALL, familyCall)))
+        // Owned by the first plugin, under a key no plugin's name can be.
+        val owner = board.map(FAMILY_OWNER).putIfAbsent(FAMILY_OWNER, pluginName)
         if (owner != null && owner != pluginName) return null
         val name = if (platform.threading == Threading.PROXY) PROXY_ROOT else ROOT
         // `xena.reload`: no plugin declares it, so it's in no plugin's list; operators have it.
-        val permission = Permission(FAMILY_PERMISSION, "Reload every Xena plugin at once with /$name reload.", PermissionDefault.OP, emptyMap(), builtIn = true)
-        val root = CommandBuilder(listOf(name), "The Xena plugins on this ${if (name == ROOT) "server" else "proxy"}, together.", null, emptyList(), builtIn = true)
-        root.child(
-            CommandBuilder(listOf(name, "reload"), "Reloads every Xena plugin here, each as its own reload does.", permission, emptyList(), builtIn = true)
-                .apply { executes(Handler(null)) }.build(),
-        )
-        return root.build()
+        val reload = CommandBuilder(listOf(name, "reload"), "Reloads every Xena plugin.", Permission(FAMILY_PERMISSION, "", PermissionDefault.OP, emptyMap(), true), emptyList(), true)
+        reload.executes(Handler(null))
+        return CommandBuilder(listOf(name), "Every Xena plugin.", null, emptyList(), true).apply { child(reload.build()) }.build()
     }
 
     /**
@@ -261,8 +258,8 @@ public class AdminCommands(
         /** The board's map of the plugins' reloads, by plugin name, each `[name, handle]`. A new layout is a new name. */
         const val FAMILY_MAP = "xena.reload.v1"
 
-        /** The key in [FAMILY_MAP] that names the plugin owning `/xena`: not a plugin's name. */
-        const val FAMILY_OWNER = "@owner"
+        /** The board's map, and its one key, naming the plugin that owns `/xena`. */
+        const val FAMILY_OWNER = "xena.reload-owner.v1"
 
         /** The call each handle answers, and what it's asked. */
         const val FAMILY_CALL = "reload"

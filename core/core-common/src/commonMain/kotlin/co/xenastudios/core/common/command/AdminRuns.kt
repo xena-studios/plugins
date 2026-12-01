@@ -39,32 +39,13 @@ internal class AdminRuns(
     }
 
     fun reload(source: CommandSource) {
-        platform.scheduler.global {
-            val report = try {
-                reloader.reload()
-            } catch (e: Throwable) {
-                if (isFatal(e)) throw e
-                platform.log.error("Reloading $pluginName failed", e)
-                null
-            }
-            if (report == null) {
-                reply(source, CoreMessages.reloadFailed, "plugin" to pluginName)
-                return@global
-            }
-            val count = report.on.size
-            reply(
-                source, CoreMessages.reloadDone, "plugin" to pluginName, "count" to count,
-                "has_one" to Placeholder.section(count == 1), "has_many" to Placeholder.section(count != 1),
-            )
-            report.problems.forEach { reply(source, CoreMessages.reloadProblem, "problem" to it) }
-            report.failed.forEach { (key, failure) -> reply(source, CoreMessages.reloadModuleOff, "module" to key, "reason" to failure.reason) }
-        }
+        platform.scheduler.global { draw(source, pluginName, reloadForFamily()) }
     }
 
     /**
-     * This plugin's reload as `/xena reload` asks for it through the board, on the global
-     * thread: reloads now, and answers in the board's values, `[on, problems, modules, reasons]`
-     * (a boxed count and three `Array<String>`s), or `[null]` if the reload threw.
+     * Reloads now, on the global thread, and says how it went in the board's values (so
+     * `/xena reload` can ask it of another plugin's copy of the core): `[on, problems, modules,
+     * reasons]`, a boxed count and three `Array<String>`s, or `[null]` if the reload threw.
      */
     fun reloadForFamily(): Array<Any?> {
         val report = try {
@@ -84,44 +65,38 @@ internal class AdminRuns(
 
     /**
      * `/xena reload`: on the next tick of the global thread, reloads every plugin that offered
-     * its reload on [board], in name order, and tells [source] how each went in the lines its own
-     * `reload` would have.
+     * its reload on [board], in name order, and tells [source] how each went as its own `reload`
+     * would.
      */
     fun reloadFamily(source: CommandSource, board: FamilyBoard?) {
-        if (board == null) return reply(source, CoreMessages.reloadFailed, "plugin" to "Xena")
         platform.scheduler.global {
-            val map = board.map(AdminCommands.FAMILY_MAP)
-            val names = map.keys().filter { it != AdminCommands.FAMILY_OWNER }.sortedBy { it.lowercase() }
-            for (key in names) {
+            val map = board?.map(AdminCommands.FAMILY_MAP) ?: return@global
+            for (key in map.keys().sortedBy { it.lowercase() }) {
                 val entry = map[key] as? Array<*> ?: continue
-                val plugin = entry.getOrNull(0) as? String ?: key
-                val handle = entry.getOrNull(1) ?: continue
                 val answer = try {
-                    board.call(handle, AdminCommands.FAMILY_CALL, AdminCommands.FAMILY_CALL)
+                    board.call(entry[1]!!, AdminCommands.FAMILY_CALL, AdminCommands.FAMILY_CALL)
                 } catch (e: Throwable) {
                     if (isFatal(e)) throw e
-                    platform.log.error("Reloading $plugin for /xena reload failed", e)
+                    platform.log.error("Reloading $key failed", e)
                     null
                 }
-                val parts = answer as? Array<*>
-                val count = parts?.getOrNull(0) as? Int
-                if (count == null) {
-                    reply(source, CoreMessages.reloadFailed, "plugin" to plugin)
-                    continue
-                }
-                reply(
-                    source, CoreMessages.reloadDone, "plugin" to plugin, "count" to count,
-                    "has_one" to Placeholder.section(count == 1), "has_many" to Placeholder.section(count != 1),
-                )
-                strings(parts.getOrNull(1)).forEach { reply(source, CoreMessages.reloadProblem, "problem" to it) }
-                val modules = strings(parts.getOrNull(2))
-                val reasons = strings(parts.getOrNull(3))
-                modules.forEachIndexed { i, module -> reply(source, CoreMessages.reloadModuleOff, "module" to module, "reason" to reasons.getOrElse(i) { "" }) }
+                draw(source, key, answer)
             }
         }
     }
 
-    private fun strings(value: Any?): List<String> = (value as? Array<*>)?.mapNotNull { it as? String }.orEmpty()
+    /** What a reload answered ([reloadForFamily]), as `reload`'s replies. */
+    private fun draw(source: CommandSource, plugin: String, answer: Any?) {
+        val parts = answer as? Array<*>
+        val count = parts?.get(0) as? Int ?: return reply(source, CoreMessages.reloadFailed, "plugin" to plugin)
+        reply(
+            source, CoreMessages.reloadDone, "plugin" to plugin, "count" to count,
+            "has_one" to Placeholder.section(count == 1), "has_many" to Placeholder.section(count != 1),
+        )
+        for (problem in parts[1] as Array<*>) reply(source, CoreMessages.reloadProblem, "problem" to problem.toString())
+        val reasons = parts[3] as Array<*>
+        (parts[2] as Array<*>).forEachIndexed { i, module -> reply(source, CoreMessages.reloadModuleOff, "module" to module.toString(), "reason" to reasons[i].toString()) }
+    }
 
     fun debug(source: CommandSource, debug: Debug) {
         reply(source, CoreMessages.debugChecking, "plugin" to pluginName)

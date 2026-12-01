@@ -10,7 +10,7 @@ changing the family's settings or theme.
   plugin's own reload would have given (`core.reload.*`, in the sender's language), so no new
   message needed translating.
 - **Who owns it: the first plugin to build its command tree,** the same rule as elsewhere in the
-  family: the `@owner` key of the board's `xena.reload.v1` map, set with `putIfAbsent`. The core
+  family: the board's `xena.reload-owner.v1` map, set with `putIfAbsent`. The core
   adds the root to that plugin's tree (`CommandTreeBuilder`, for a tree with `mount(admin)`),
   never over a root of the plugin's own. Nothing changes in the plugins' code.
 - **How plugins reach each other: the board.** As its tree is built, each plugin puts
@@ -29,5 +29,8 @@ changing the family's settings or theme.
   owning plugin is removed while the server runs (PlugMan-style tools, which the family doesn't
   support), `/xena` is gone until the next restart. A plugin disabled for good while the server
   runs keeps its entry, and its reload is reported as failed if it throws.
-- **Its size:** about 2.5 KiB in each shrunk jar (the owner's command, the board's call, the
-  replies). That tipped xLimbo's Bukkit jar over its line, so it was raised from 620 to 628 KiB.
+- **Its size:** 1.5 to 2.5 KiB in each shrunk jar (the owner's command, the board's call, and
+  the replies, which `reload` and `/xena reload` share). The jars already within that of their
+  lines had them raised: xLimbo on Bukkit (620 to 628 KiB), xTwin (345 to 349), zChat on
+  BungeeCord (420 to 445, beside #407/#408's growth), and on Fabric xUtilities 1.20.1 (476 to
+  480), xVanish 26.3 (551 to 554) and xSample 1.20.1 and 1.21.11 (485 to 492).

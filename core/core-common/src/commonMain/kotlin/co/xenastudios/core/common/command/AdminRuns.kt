@@ -13,6 +13,7 @@ import co.xenastudios.core.common.admin.MigrationListener
 import co.xenastudios.core.common.admin.PlayerDataRegistry
 import co.xenastudios.core.common.admin.StorageMigration
 import co.xenastudios.core.common.db.DatabaseSettings
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.i18n.CoreMessages
 import co.xenastudios.core.common.i18n.MessageKey
 import co.xenastudios.core.common.isFatal
@@ -59,6 +60,68 @@ internal class AdminRuns(
             report.failed.forEach { (key, failure) -> reply(source, CoreMessages.reloadModuleOff, "module" to key, "reason" to failure.reason) }
         }
     }
+
+    /**
+     * This plugin's reload as `/xena reload` asks for it through the board, on the global
+     * thread: reloads now, and answers in the board's values, `[on, problems, modules, reasons]`
+     * (a boxed count and three `Array<String>`s), or `[null]` if the reload threw.
+     */
+    fun reloadForFamily(): Array<Any?> {
+        val report = try {
+            reloader.reload()
+        } catch (e: Throwable) {
+            if (isFatal(e)) throw e
+            platform.log.error("Reloading $pluginName failed", e)
+            return arrayOf(null)
+        }
+        return arrayOf(
+            report.on.size,
+            report.problems.toTypedArray(),
+            report.failed.keys.toTypedArray(),
+            report.failed.values.map { it.reason }.toTypedArray(),
+        )
+    }
+
+    /**
+     * `/xena reload`: on the next tick of the global thread, reloads every plugin that offered
+     * its reload on [board], in name order, and tells [source] how each went in the lines its own
+     * `reload` would have.
+     */
+    fun reloadFamily(source: CommandSource, board: FamilyBoard?) {
+        if (board == null) return reply(source, CoreMessages.reloadFailed, "plugin" to "Xena")
+        platform.scheduler.global {
+            val map = board.map(AdminCommands.FAMILY_MAP)
+            val names = map.keys().filter { it != AdminCommands.FAMILY_OWNER }.sortedBy { it.lowercase() }
+            for (key in names) {
+                val entry = map[key] as? Array<*> ?: continue
+                val plugin = entry.getOrNull(0) as? String ?: key
+                val handle = entry.getOrNull(1) ?: continue
+                val answer = try {
+                    board.call(handle, AdminCommands.FAMILY_CALL, AdminCommands.FAMILY_CALL)
+                } catch (e: Throwable) {
+                    if (isFatal(e)) throw e
+                    platform.log.error("Reloading $plugin for /xena reload failed", e)
+                    null
+                }
+                val parts = answer as? Array<*>
+                val count = parts?.getOrNull(0) as? Int
+                if (count == null) {
+                    reply(source, CoreMessages.reloadFailed, "plugin" to plugin)
+                    continue
+                }
+                reply(
+                    source, CoreMessages.reloadDone, "plugin" to plugin, "count" to count,
+                    "has_one" to Placeholder.section(count == 1), "has_many" to Placeholder.section(count != 1),
+                )
+                strings(parts.getOrNull(1)).forEach { reply(source, CoreMessages.reloadProblem, "problem" to it) }
+                val modules = strings(parts.getOrNull(2))
+                val reasons = strings(parts.getOrNull(3))
+                modules.forEachIndexed { i, module -> reply(source, CoreMessages.reloadModuleOff, "module" to module, "reason" to reasons.getOrElse(i) { "" }) }
+            }
+        }
+    }
+
+    private fun strings(value: Any?): List<String> = (value as? Array<*>)?.mapNotNull { it as? String }.orEmpty()
 
     fun debug(source: CommandSource, debug: Debug) {
         reply(source, CoreMessages.debugChecking, "plugin" to pluginName)

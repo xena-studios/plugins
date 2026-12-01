@@ -52,6 +52,17 @@ class CopiesShareTheBoardTest {
     }
 
     @Test
+    fun twoCopiesOfTheCoreCallEachOtherThroughTheBoard() {
+        val root = JvmFamilyBoard.newRoot()
+        val bans = Plugin(copy(), root, "xbans")
+        val chat = Plugin(copy(), root, "zchat")
+        chat.call("offer")
+        // As /xena reload runs each plugin's reload: a JDK Function, JDK values in and out.
+        assertEquals("zchat|reload", bans.call("ask", "zchat", "reload"))
+        assertEquals("unsupported", bans.call("askUnknown", "zchat"))
+    }
+
+    @Test
     fun theRegistryFindsTheBoardAmongOtherMaps() {
         val other = java.util.concurrent.ConcurrentHashMap<String, Any>()
         val root = JvmFamilyBoard.newRoot()

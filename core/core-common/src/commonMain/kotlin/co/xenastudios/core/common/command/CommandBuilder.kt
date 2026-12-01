@@ -49,17 +49,29 @@ public class CommandTreeBuilder @PublishedApi internal constructor() {
         aliases: List<String> = emptyList(),
         block: CommandBuilder.() -> Unit,
     ) {
-        add(CommandBuilder(listOf(name), description, permission, aliases, builtIn = false).apply(block).build())
+        add(CommandBuilder(listOf(name), description, permission, aliases, builtIn = false).apply(block))
     }
 
+    // The admin subcommands mounted under a root, which may bring `/xena` (AdminCommands.familyRoot).
+    private var admin: AdminCommands? = null
+
     @PublishedApi
-    internal fun add(node: CommandNode) {
+    internal fun add(builder: CommandBuilder) {
+        val node = builder.build()
         checkSiblings(roots, node, "a root command")
         roots += node
+        if (admin == null) admin = builder.mounted
     }
 
     @PublishedApi
-    internal fun tree(): CommandTree = CommandTree(roots.toList())
+    internal fun tree(): CommandTree {
+        // `/xena`, if this plugin is the family's first; never over a root of the plugin's own.
+        admin?.familyRoot()?.let { family ->
+            val words = listOf(family.name) + family.aliases
+            if (roots.none { root -> words.any { it == root.name || it in root.aliases } }) roots += family
+        }
+        return CommandTree(roots.toList())
+    }
 }
 
 /** Declares one command or subcommand. See [commands]. */
@@ -77,6 +89,10 @@ public class CommandBuilder @PublishedApi internal constructor(
     private val hooks = mutableListOf<CommandHook>()
     private var playerOnly = false
     private var handler: CommandHandler? = null
+
+    /** The admin subcommands [mount]ed here, if any. */
+    internal var mounted: AdminCommands? = null
+        private set
 
     init {
         for (word in path + this.aliases) require(WORD.matches(word)) { "${where()}: \"$word\" isn't a command word (lower-case a-z, 0-9, - and _)" }
@@ -136,6 +152,7 @@ public class CommandBuilder @PublishedApi internal constructor(
     public fun mount(admin: AdminCommands) {
         require(path.size == 1) { "${where()}: the admin subcommands go under the plugin's own root command" }
         admin.declare(path).forEach(::child)
+        mounted = admin
     }
 
     @PublishedApi

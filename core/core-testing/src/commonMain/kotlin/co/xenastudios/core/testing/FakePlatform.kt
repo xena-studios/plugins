@@ -1,5 +1,6 @@
 package co.xenastudios.core.testing
 
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.platform.Capability
 import co.xenastudios.core.common.platform.Platform
 import co.xenastudios.core.common.platform.Threading
@@ -37,4 +38,10 @@ public class FakePlatform(
     override val clock: FakeClock = FakeClock(scheduler, start)
     override val storage: MemoryStorage = MemoryStorage()
     override val log: RecordingLog = RecordingLog()
+
+    /**
+     * The board the core's family-wide commands use (`/xena reload`): none unless a test sets it,
+     * usually to [family]'s, so other tests' command trees stay their plugin's own.
+     */
+    override var familyBoard: FamilyBoard? = null
 }

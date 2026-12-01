@@ -17,7 +17,23 @@ import kotlin.time.Duration
  */
 @Suppress("unused") // Called by reflection, from another class loader.
 class FamilyProbe(root: ConcurrentMap<String, Any>, plugin: String) {
-    private val cache = PlayerCache(JvmFamilyBoard(root), PlayerStore.None, Inline, SystemClock, Quiet, plugin)
+    private val board = JvmFamilyBoard(root)
+    private val name = plugin
+    private val cache = PlayerCache(board, PlayerStore.None, Inline, SystemClock, Quiet, plugin)
+
+    /** Offers a call on the board's `test` map that answers `[plugin, argument]`. */
+    fun offer() {
+        board.map("test").put(name, board.handle("echo") { arrayOf(name, it) })
+    }
+
+    /** Calls [plugin]'s offered call with [argument], and says what came back. */
+    fun ask(plugin: String, argument: String): String {
+        val answer = board.call(board.map("test")[plugin]!!, "echo", argument)
+        return (answer as? Array<*>)?.joinToString("|") ?: answer.toString()
+    }
+
+    /** Calls [plugin]'s handle under a name it never offered. */
+    fun askUnknown(plugin: String): String = board.call(board.map("test")[plugin]!!, "nope", null).toString()
 
     fun joined(uuid: String, name: String, locale: String) = cache.joined(PlayerRef.parseOrNull(uuid)!!, name, locale)
 

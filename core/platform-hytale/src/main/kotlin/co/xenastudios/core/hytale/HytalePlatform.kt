@@ -7,6 +7,7 @@ import co.xenastudios.core.api.event.EventType
 import co.xenastudios.core.common.chat.ChatBridge
 import co.xenastudios.core.common.command.CommandSource
 import co.xenastudios.core.common.event.SimpleEventBus
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.i18n.LanguageTag
 import co.xenastudios.core.common.platform.Capability
 import co.xenastudios.core.common.platform.Clock
@@ -124,6 +125,9 @@ public class HytalePlatform(
      * records joins, quits and languages. Made on first use, which is as the plugin sets up.
      */
     public val family: HytaleFamily by lazy { HytaleFamily(this) }
+
+    /** The family's board, for what the core does for every Xena plugin here (`/xena reload`). */
+    override val familyBoard: FamilyBoard get() = family.family.board
 
     private val stopping = AtomicBoolean()
 

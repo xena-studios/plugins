@@ -8,6 +8,7 @@ import co.xenastudios.core.common.command.CommandSource
 import co.xenastudios.core.common.command.OnlinePlayers
 import co.xenastudios.core.common.event.SimpleEventBus
 import co.xenastudios.core.common.family.Family
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.family.PlayerCache
 import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.common.permission.Permission
@@ -109,6 +110,9 @@ public class VelocityPlatform private constructor(
      * the proxy's threads ([Family.load]).
      */
     public val family: Family = Family(FolderStorage(familyFolder()), VelocityFamily.board(this), JvmYaml)
+
+    /** The family's board, for what the core does for every Xena plugin here (`/xena reload`). */
+    override val familyBoard: FamilyBoard get() = family.board
 
     @Volatile
     private var recording: AutoCloseable? = null

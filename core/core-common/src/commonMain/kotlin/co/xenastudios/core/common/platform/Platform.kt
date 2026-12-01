@@ -1,5 +1,6 @@
 package co.xenastudios.core.common.platform
 
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.scheduler.Scheduler
 
 /**
@@ -40,6 +41,13 @@ public interface Platform {
 
     /** Whether the platform has [capability]. */
     public fun has(capability: Capability): Boolean = capability in capabilities
+
+    /**
+     * The board the Xena plugins on this server meet on (the family's, as its adapter found it),
+     * for what the core does for the whole family, such as `/xena reload`; `null` where there's
+     * none, as in most tests.
+     */
+    public val familyBoard: FamilyBoard? get() = null
 }
 
 /**

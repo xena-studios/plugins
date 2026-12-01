@@ -1,5 +1,6 @@
 package co.xenastudios.core.bukkit
 
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.jvm.scheduler.AsyncExecutor
 import co.xenastudios.core.jvm.platform.JulLog
 import co.xenastudios.core.bukkit.modern.FoliaScheduler
@@ -123,6 +124,9 @@ public class BukkitPlatform private constructor(
      * threads ([Family.load]).
      */
     public val family: Family = Family(FolderStorage(plugin.dataFolder.toPath().resolveSibling(FAMILY_FOLDER)), BukkitFamily.board(plugin), JvmYaml)
+
+    /** The family's board, for what the core does for every Xena plugin here (`/xena reload`). */
+    override val familyBoard: FamilyBoard get() = family.board
 
     private val chats = java.util.concurrent.CopyOnWriteArrayList<ChatBridge>()
 

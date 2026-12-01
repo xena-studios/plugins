@@ -28,6 +28,26 @@ public interface FamilyBoard {
      * versions of the core never read each other's values wrong: a new layout is a new name.
      */
     public fun map(name: String): SharedMap
+
+    /**
+     * [call] as a handle another plugin's copy of the core can run with [call], to put on one of
+     * the board's maps: on the JVM the plugin's own board, a JDK `java.util.function.Function`
+     * every copy calls alike. [name] tells a plugin's handles apart; making one again under the
+     * same name replaces it. What goes into [call] and what it answers follow the board's rule:
+     * only text, boxed numbers and booleans, and arrays of those.
+     */
+    public fun handle(name: String, call: (Any?) -> Any?): Any
+
+    /**
+     * Runs [handle], which a plugin's [FamilyBoard.handle] made under [name], with [argument], on
+     * this thread, and gives its answer: [UNSUPPORTED] if it has no call of that name.
+     */
+    public fun call(handle: Any, name: String, argument: Any?): Any?
+
+    public companion object {
+        /** What [call] answers when the handle has no call of that name. */
+        public const val UNSUPPORTED: String = "unsupported"
+    }
 }
 
 /**
@@ -72,6 +92,14 @@ public class MemoryBoard : FamilyBoard {
     private val maps = HashMap<String, SharedMap>()
 
     override fun map(name: String): SharedMap = locked(lock) { maps.getOrPut(name) { MemoryMap() } }
+
+    // In memory every plugin is the same copy, so a handle can be what it calls.
+    override fun handle(name: String, call: (Any?) -> Any?): Any = MemoryHandle(name, call)
+
+    override fun call(handle: Any, name: String, argument: Any?): Any? =
+        if (handle is MemoryHandle && handle.name == name) handle.call(argument) else FamilyBoard.UNSUPPORTED
+
+    private class MemoryHandle(val name: String, val call: (Any?) -> Any?)
 
     private class MemoryMap : SharedMap {
         private val lock = Any()

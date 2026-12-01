@@ -99,13 +99,13 @@ base="$root/build/boot/$project-$version"
 
 # ---- the server jar, verified against Paper's checksum ----
 if [[ -z $server_jar ]]; then
-  build=$(curl -fsS "https://fill.papermc.io/v3/projects/$project/versions/$version/builds/latest")
+  build=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "https://fill.papermc.io/v3/projects/$project/versions/$version/builds/latest")
   url=$(grep -o '"url":"[^"]*"' <<<"$build" | head -1 | cut -d'"' -f4)
   sha=$(grep -o '"sha256":"[^"]*"' <<<"$build" | head -1 | cut -d'"' -f4)
   server_jar="$cache/${url##*/}"
   if [[ ! -f $server_jar ]]; then
     echo "Downloading ${url##*/}"
-    curl -fsSL -o "$server_jar.part" "$url"
+    curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$server_jar.part" "$url"
     mv "$server_jar.part" "$server_jar"
   fi
   echo "$sha  $server_jar" | shasum -a 256 -c - >/dev/null

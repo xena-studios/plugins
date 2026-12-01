@@ -15,13 +15,13 @@ listed=$(sed -n 's/^xena\.gameVersions=//p' "$props")
 newest=${listed##*,}
 
 # Releases only (no -pre, -rc), newer than what's listed, oldest first.
-candidates=$({ echo "$newest"; curl -fsS "$fill" | jq -r '.versions[][]' | grep -E '^[0-9]+(\.[0-9]+)+$'; } |
+candidates=$({ echo "$newest"; curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$fill" | jq -r '.versions[][]' | grep -E '^[0-9]+(\.[0-9]+)+$'; } |
   sort -uV | sed "1,/^${newest//./\\.}\$/d")
 
 # A version counts once Paper has a stable build of it.
 added=()
 for v in $candidates; do
-  channel=$(curl -fsS "$fill/versions/$v/builds/latest" | jq -r '.channel')
+  channel=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 3 "$fill/versions/$v/builds/latest" | jq -r '.channel')
   [[ $channel == STABLE ]] && added+=("$v")
 done
 ((${#added[@]})) || exit 0

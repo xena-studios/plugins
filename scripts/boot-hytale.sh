@@ -61,7 +61,7 @@ if [[ -z $version ]]; then
   [[ -n $version ]] || { echo "gradle/libs.versions.toml has no hytale-server line" >&2; exit 2; }
 fi
 if [[ $version == pre-release ]]; then
-  version=$(curl -fsSL --retry 3 https://maven.hytale.com/pre-release/com/hypixel/hytale/Server/maven-metadata.xml | sed -nE 's#.*<latest>([^<]+)</latest>.*#\1#p')
+  version=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 https://maven.hytale.com/pre-release/com/hypixel/hytale/Server/maven-metadata.xml | sed -nE 's#.*<latest>([^<]+)</latest>.*#\1#p')
   [[ -n $version ]] || { echo "maven.hytale.com names no newest pre-release" >&2; exit 1; }
 fi
 cache="$root/.cache/hytale"
@@ -76,10 +76,10 @@ server="$cache/Server-$version.jar"
 url="https://maven.hytale.com/$channel/com/hypixel/hytale/Server/$version/Server-$version.jar"
 if [[ ! -f $server ]]; then
   echo "Downloading Hytale's server $version"
-  curl -fsSL --retry 3 -o "$server.part" "$url"
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$server.part" "$url"
   mv "$server.part" "$server"
 fi
-sha1=$(curl -fsSL --retry 3 "$url.sha1")
+sha1=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$url.sha1")
 echo "$sha1  $server" | shasum -a 1 -c - >/dev/null || { rm -f "$server"; echo "${server##*/} doesn't match its checksum" >&2; exit 1; }
 
 # Our plugins' names, to spot their warnings: Hytale's console shows each plugin's lines as

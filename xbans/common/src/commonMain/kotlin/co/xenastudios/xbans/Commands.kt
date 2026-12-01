@@ -217,30 +217,23 @@ internal class Commands(private val plugin: XBansPlugin) {
                 REVOKE -> a.revoke(context.source, type!!, listOf(arg<String>(context, 0)!!) + Args.words(arg<String>(context, 1)))
                 HISTORY, STAFFHISTORY -> {
                     val words = Args.words(arg<String>(context, 1))
-                    if (id == HISTORY && words.isEmpty() && menus(context.source)) plugin.menus().openHistory(context.source, arg<String>(context, 0)!!)
-                    else a.history(context.source, arg<String>(context, 0)!!, words, id == STAFFHISTORY)
+                    if (id == STAFFHISTORY || !LateCommands.history(plugin, context.source, arg<String>(context, 0)!!, words)) {
+                        a.history(context.source, arg<String>(context, 0)!!, words, id == STAFFHISTORY)
+                    }
                 }
                 CHECK -> a.check(context.source, arg<String>(context, 0)!!, type!!)
                 WARNINGS -> a.warnings(context.source, arg(context, 0), arg(context, 1))
                 LIST -> a.list(context.source, type!!, arg<Int>(context, 0) ?: 1)
                 PRUNE -> a.prune(context.source, arg<String>(context, 0)!!, Args.words(arg<String>(context, 1)))
-                ALTS -> if (arg<Int>(context, 1) == null && menus(context.source)) plugin.menus().openAlts(context.source, arg<String>(context, 0)!!)
-                    else a.alts(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
-                // Where there are no menus (a proxy, Minestom, Hytale), the command to use, without making
-                // the menus: so a jar whose server never has menus doesn't carry them.
-                PUNISH_MENU -> if (plugin.server.menus() == null) {
-                    plugin.texts.reply(context.source, XBansMessages.catalog["core.menu.unavailable"]!!, "command" to "/" + XBansConfig.commands.ban.command + " <player> [template] [reason]")
-                } else {
-                    plugin.menus().openPunish(context.source, arg(context, 0))
+                ALTS -> if (!LateCommands.alts(plugin, context.source, arg<String>(context, 0)!!, arg<Int>(context, 1))) {
+                    a.alts(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
                 }
                 IPHISTORY -> a.ipHistory(context.source, arg<String>(context, 0)!!, arg<Int>(context, 1) ?: 1)
+                // 2.0's menus, in a class of their own made with their first use.
+                else -> LateCommands.run(plugin, id, context.source, if (args.isNotEmpty()) arg<Any>(context, 0) else null, if (args.size > 1) arg<Any>(context, 1) else null)
             }
         }
     }
-
-    // A player's /history or /alts with nothing after the name opens the menu, where there are menus and menus.yml says so.
-    private fun menus(source: CommandSource): Boolean =
-        source.player != null && plugin.server.menus() != null && plugin.menus().settings[co.xenastudios.xbans.config.XBansMenusConfig.lookups.menus]
 
     internal companion object {
         /** The config section of the command that makes [kind]: its on/off and permission. */

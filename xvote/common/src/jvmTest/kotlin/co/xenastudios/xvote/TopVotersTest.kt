@@ -49,6 +49,10 @@ class TopVotersTest {
             h.platform.until("the top voters' module") { h.plugin.top != null }
             // Its first look: the table made, and December (which ended before it was on) not paid.
             h.platform.advance(2.minutes)
+            // Settled before a test jumps the clock: a look still under way skips each minute's look
+            // in the jump, the period's end among them, and nothing moves the clock after it
+            // (weeksWorkTheSameWay failed so on CI's slower machines).
+            h.platform.until("its first look") { h.plugin.top?.idle == true }
         }
 
     /** [name] has joined once, so votes for the name are theirs, and isn't online. */
@@ -188,6 +192,25 @@ class TopVotersTest {
         val alex = h.join("Alex")
         votes(h, "Alex", 1)
         h.platform.advance(6.days + 12.hours + 2.minutes)
+        h.platform.until("Alex paid for the week") { paid(h, "Alex") == listOf(100.0) }
+        h.platform.until("the broadcast") { alex.received.any { "Top voters of the week from 2026-01-05" in it } }
+    }
+
+    @Test
+    fun aWeekThatEndsBeforeTheFirstLookIsStillPaid() {
+        // Turned on 30 seconds before the week ends: its first look, a minute on, is after the end.
+        // The week ended after it was on, so it's paid (it once counted from the first look, so a
+        // look that ran late, as on a busy CI machine, skipped the week).
+        val h = Harness(config = "top-voters:\n  weekly: {}\n").start()
+        started += h
+        val alex = h.join("Alex")
+        h.platform.advance(6.days + 11.hours + 59.minutes + 30.seconds)
+        votes(h, "Alex", 1)
+        // As /xvote reload does: the files, then the modules they turn on.
+        h.reload(config(weekly = true))
+        h.plugin.modules.sync(h.plugin.wantedModules())
+        h.platform.until("the top voters' module") { h.plugin.top != null }
+        h.platform.advance(2.minutes)
         h.platform.until("Alex paid for the week") { paid(h, "Alex") == listOf(100.0) }
         h.platform.until("the broadcast") { alex.received.any { "Top voters of the week from 2026-01-05" in it } }
     }

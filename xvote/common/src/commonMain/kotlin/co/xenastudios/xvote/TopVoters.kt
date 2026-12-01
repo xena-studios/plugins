@@ -42,6 +42,10 @@ internal class TopVoters(private val plugin: XVotePlugin) : Module, (Task) -> Un
     private var claims = 0L
 
     @Volatile
+    // When this was turned on: periods that end after it are paid ([Winners.decide]'s `since`).
+    private var on = 0L
+
+    @Volatile
     private var made = false
 
     @Volatile
@@ -62,6 +66,7 @@ internal class TopVoters(private val plugin: XVotePlugin) : Module, (Task) -> Un
 
     override fun enable(context: ModuleContext) {
         plugin.top = this
+        on = plugin.now()
         task = plugin.platform.scheduler.run(Where.Async, period = 1.minutes, action = this)
     }
 
@@ -130,7 +135,7 @@ internal class TopVoters(private val plugin: XVotePlugin) : Module, (Task) -> Un
         val db = backend.database
         db.transaction { session ->
             Tx.run(session, db.sql) { tx ->
-                jobs.map { Winners.decide(tx, backend.feed, it.kind, "${it.kind}:${it.label}", it.start, it.end, it.places, share, now) }
+                jobs.map { Winners.decide(tx, backend.feed, it.kind, "${it.kind}:${it.label}", it.start, it.end, it.places, share, now, on) }
             }
         }.onSettled { decided, error ->
             busy = false
@@ -288,6 +293,9 @@ internal class TopVoters(private val plugin: XVotePlugin) : Module, (Task) -> Un
         plugin.log.info("Gave back ${back.size} top-voter rewards that weren't paid yet; they're paid when their player is next online.")
         return giveBack(back, publish = false)
     }
+
+    /** Whether its first look is done and no look is under way, for tests: one under way skips the minute's look. */
+    internal val idle: Boolean get() = made && !busy
 
     /** Places taken to pay and not paid yet, for tests. */
     internal val unpaidCount: Int get() = unpaid.size

@@ -40,9 +40,12 @@ public class BukkitText internal constructor(
     private val toSender: BiConsumer<CommandSender, Any>,
     /** The same text as `§` codes, for what takes only a string: Bukkit's chat format, a console line. */
     public val legacy: LegacyRenderer,
-) {
+) : Delivery<Any> {
     /** Sends what [renderer] drew to the player [viewer] names, if they're online, or to the console when it's `null`. */
-    public val delivery: Delivery<Any> = Delivery { viewer, text ->
+    public val delivery: Delivery<Any> get() = this
+
+    // Itself the delivery, not a lambda: one class fewer as every plugin starts.
+    override fun deliver(viewer: PlayerRef?, text: Any) {
         val target = if (viewer == null) server.consoleSender else viewer.online(server)
         if (target != null) toSender.accept(target, text)
     }

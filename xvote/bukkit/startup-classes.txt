@@ -106,11 +106,12 @@ co.xenastudios.xvote.core.bukkit.BukkitPlatform
 co.xenastudios.xvote.core.common.scheduler.Scheduler
 co.xenastudios.xvote.core.common.text.TextRenderer
 co.xenastudios.xvote.core.bukkit.ClientLocales
-co.xenastudios.xvote.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xvote.core.bukkit.ClientLocales$Modern
 co.xenastudios.xvote.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xvote.core.bukkit.BukkitServer$Companion
+co.xenastudios.xvote.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xvote.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -159,7 +160,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xvote.core.common.i18n.Delivery
 co.xenastudios.xvote.core.bukkit.modern.ModernLocales
-co.xenastudios.xvote.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xvote.core.bukkit.BukkitPlayers
 co.xenastudios.xvote.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xvote.core.bukkit.BukkitCommands
@@ -174,6 +174,7 @@ co.xenastudios.xvote.core.bukkit.BukkitEvents
 co.xenastudios.xvote.core.common.family.Family
 co.xenastudios.xvote.core.common.config.YamlReader
 co.xenastudios.xvote.core.common.config.ConfigGroup
+co.xenastudios.xvote.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xvote.core.common.config.ConfigSchema
 co.xenastudios.xvote.core.common.family.FamilyConfig
 co.xenastudios.xvote.core.common.platform.StoragePath
@@ -201,7 +202,7 @@ co.xenastudios.xvote.core.common.db.Table
 co.xenastudios.xvote.core.common.family.PlayerStore
 co.xenastudios.xvote.core.common.family.PlayerStore$InFile
 co.xenastudios.xvote.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xvote.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xvote.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xvote.bukkit.BukkitVoteServer
 co.xenastudios.xvote.JvmFiles
@@ -212,6 +213,7 @@ co.xenastudios.xvote.core.common.config.ConfigType
 co.xenastudios.xvote.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xvote.core.common.config.ConfigType$Builtin
 co.xenastudios.xvote.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xvote.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -256,7 +258,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xvote.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xvote.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xvote.core.common.text.Theme
 co.xenastudios.xvote.core.common.text.Style
@@ -287,6 +289,7 @@ co.xenastudios.xvote.config.XVoteConfig$Counting
 co.xenastudios.xvote.config.XVoteConfig$WeekDay
 kotlin.collections.AbstractList$IteratorImpl
 co.xenastudios.xvote.core.common.family.StorageSection
+co.xenastudios.xvote.core.common.family.SettingCheck
 co.xenastudios.xvote.core.common.db.Sql
 co.xenastudios.xvote.core.common.db.Sql$Companion
 co.xenastudios.xvote.core.common.family.StorageType
@@ -503,7 +506,7 @@ co.xenastudios.xvote.core.common.command.ArgumentTypes$choice$4
 co.xenastudios.xvote.core.common.command.AdminCommands$Handler
 co.xenastudios.xvote.core.common.command.Confirmation
 co.xenastudios.xvote.core.common.command.CommandTree
-co.xenastudios.xvote.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xvote.core.common.command.Feedback
 co.xenastudios.xvote.bukkit.EventBridge
 co.xenastudios.xvote.Later
 co.xenastudios.xvote.Rewards$Companion
@@ -527,14 +530,13 @@ co.xenastudios.xvote.core.common.platform.StorageKt
 co.xenastudios.xvote.core.bukkit.BukkitUpdates
 co.xenastudios.xvote.core.common.db.DatabaseSettings$MySql
 co.xenastudios.xvote.core.common.family.StoragePlan
-co.xenastudios.xvote.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xvote.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xvote.core.common.db.DatabaseSettings
 co.xenastudios.xvote.core.common.update.ModrinthReleases
 co.xenastudios.xvote.core.jvm.update.JvmHttp
 co.xenastudios.xvote.core.common.update.UpdateChecker
 co.xenastudios.xvote.core.common.db.Database
 co.xenastudios.xvote.core.jvm.db.JdbcDatabase
-co.xenastudios.xvote.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xvote.core.common.db.Migrations$Meta
 co.xenastudios.xvote.core.jvm.db.JdbcDatabase$Job
 co.xenastudios.xvote.core.jvm.db.JdbcDatabase$Work
@@ -613,6 +615,7 @@ co.xenastudios.xvote.core.common.db.Migration
 co.xenastudios.xvote.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xvote.core.common.db.Migrations
+co.xenastudios.xvote.core.common.db.MigrationStep
 co.xenastudios.xvote.core.common.db.Where
 co.xenastudios.xvote.core.common.db.Row
 kotlin.collections.IntIterator

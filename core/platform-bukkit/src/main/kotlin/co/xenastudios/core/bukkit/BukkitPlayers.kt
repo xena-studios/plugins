@@ -7,6 +7,7 @@ import co.xenastudios.core.common.command.OnlinePlayers
 import org.bukkit.Server
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
+import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 
 /**
@@ -14,7 +15,7 @@ import kotlin.uuid.toJavaUuid
  * another (`hidePlayer`, a vanish plugin) can't be named or completed by them. The console sees
  * everyone.
  */
-internal class BukkitPlayers(private val server: Server) : OnlinePlayers {
+internal class BukkitPlayers(private val server: Server, private val byServer: Boolean = true) : OnlinePlayers, Entities {
 
     override fun find(name: String, viewer: CommandSource): PlayerRef? {
         val player = server.getPlayerExact(name) ?: return null
@@ -31,21 +32,23 @@ internal class BukkitPlayers(private val server: Server) : OnlinePlayers {
         return seer.canSee(player)
     }
 
+    /**
+     * Entities by UUID, for the scheduler: by the server from 1.11 ([byServer]), by looking through
+     * the worlds before. This class, not a lambda, so one class fewer as the server starts.
+     */
+    override fun find(uuid: Uuid): Entity? = if (byServer) modern(uuid) else legacy(uuid)
+
+    // Its own function, so only a server with Server.getEntity(UUID) runs the code that calls it.
+    private fun modern(uuid: Uuid): Entity? = server.entityById(uuid.toJavaUuid())?.takeIf(::present)
+
+    // Players are a map lookup; anything else means looking through every world, which only
+    // work tied to a mob does, and only on servers before 1.11.
+    private fun legacy(uuid: Uuid): Entity? {
+        val id = uuid.toJavaUuid()
+        return server.getPlayer(id) ?: server.worlds.firstNotNullOfOrNull { world -> world.entities.firstOrNull { it.uniqueId == id } }?.takeIf(::present)
+    }
+
     companion object {
-        /** How entities are found by UUID here: by the server from 1.11, by looking through the worlds before. */
-        fun entities(server: Server, version: BukkitServer): Entities =
-            if (version.atLeast(1, 11)) modern(server) else legacy(server)
-
-        // Its own function, so only a server with Server.getEntity(UUID) loads the code that calls it.
-        private fun modern(server: Server): Entities = Entities { uuid -> server.entityById(uuid.toJavaUuid())?.takeIf(::present) }
-
-        // Players are a map lookup; anything else means looking through every world, which only
-        // work tied to a mob does, and only on servers before 1.11.
-        private fun legacy(server: Server): Entities = Entities { uuid ->
-            val id = uuid.toJavaUuid()
-            server.getPlayer(id) ?: server.worlds.firstNotNullOfOrNull { world -> world.entities.firstOrNull { it.uniqueId == id } }?.takeIf(::present)
-        }
-
         // A dead player is still there, and respawns; a mob that died or was removed isn't.
         private fun present(entity: Entity): Boolean = entity is Player || entity.isValid
     }

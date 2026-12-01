@@ -101,11 +101,12 @@ co.xenastudios.xplots.core.bukkit.BukkitPlatform
 co.xenastudios.xplots.core.common.scheduler.Scheduler
 co.xenastudios.xplots.core.common.text.TextRenderer
 co.xenastudios.xplots.core.bukkit.ClientLocales
-co.xenastudios.xplots.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xplots.core.bukkit.ClientLocales$Modern
 co.xenastudios.xplots.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xplots.core.bukkit.BukkitServer$Companion
+co.xenastudios.xplots.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xplots.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -154,7 +155,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xplots.core.common.i18n.Delivery
 co.xenastudios.xplots.core.bukkit.modern.ModernLocales
-co.xenastudios.xplots.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xplots.core.bukkit.BukkitPlayers
 co.xenastudios.xplots.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xplots.core.bukkit.BukkitCommands
@@ -169,6 +169,7 @@ co.xenastudios.xplots.core.bukkit.BukkitEvents
 co.xenastudios.xplots.core.common.family.Family
 co.xenastudios.xplots.core.common.config.YamlReader
 co.xenastudios.xplots.core.common.config.ConfigGroup
+co.xenastudios.xplots.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xplots.core.common.config.ConfigSchema
 co.xenastudios.xplots.core.common.family.FamilyConfig
 co.xenastudios.xplots.core.common.platform.StoragePath
@@ -195,7 +196,7 @@ co.xenastudios.xplots.core.common.db.Table
 co.xenastudios.xplots.core.common.family.PlayerStore
 co.xenastudios.xplots.core.common.family.PlayerStore$InFile
 co.xenastudios.xplots.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xplots.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xplots.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xplots.PlotServer
 co.xenastudios.xplots.bukkit.BukkitPlotServer
@@ -209,6 +210,7 @@ co.xenastudios.xplots.core.common.config.ConfigType
 co.xenastudios.xplots.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xplots.core.common.config.ConfigType$Builtin
 co.xenastudios.xplots.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xplots.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -251,7 +253,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xplots.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xplots.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xplots.core.common.text.Theme
 co.xenastudios.xplots.core.common.text.Style
@@ -282,6 +284,7 @@ co.xenastudios.xplots.config.XPlotsConfig$Menus
 co.xenastudios.xplots.config.XPlotsConfig$Buttons
 co.xenastudios.xplots.config.XPlotsConfig$Button
 co.xenastudios.xplots.core.common.family.StorageSection
+co.xenastudios.xplots.core.common.family.SettingCheck
 co.xenastudios.xplots.core.common.db.Sql
 co.xenastudios.xplots.core.common.db.Migrations$Meta
 co.xenastudios.xplots.core.common.db.Sql$Companion
@@ -310,7 +313,7 @@ co.xenastudios.xplots.core.common.admin.RecentErrors
 co.xenastudios.xplots.Texts
 co.xenastudios.xplots.core.common.admin.AdminText
 co.xenastudios.xplots.core.common.i18n.MessageKey
-co.xenastudios.xplots.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xplots.core.common.command.Feedback
 co.xenastudios.xplots.core.common.event.SimpleEventBus
 co.xenastudios.xplots.core.common.module.ModuleSet
 co.xenastudios.xplots.model.Plots
@@ -523,7 +526,7 @@ co.xenastudios.xplots.core.common.scheduler.SchedulerKt
 co.xenastudios.xplots.core.bukkit.BukkitUpdates
 co.xenastudios.xplots.core.common.db.DatabaseSettings$Type
 co.xenastudios.xplots.core.common.db.DatabaseSettings$MySql
-co.xenastudios.xplots.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xplots.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xplots.core.common.family.StoragePlan
 co.xenastudios.xplots.core.common.platform.StorageKt
 co.xenastudios.xplots.core.common.db.DatabaseSettings
@@ -532,7 +535,6 @@ co.xenastudios.xplots.core.jvm.update.JvmHttp
 kotlin.Triple
 co.xenastudios.xplots.core.common.update.UpdateChecker
 co.xenastudios.xplots.core.common.db.Database
-co.xenastudios.xplots.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xplots.core.jvm.db.JdbcDatabase
 co.xenastudios.xplots.core.jvm.db.JdbcDatabase$Job
 co.xenastudios.xplots.core.bukkit.BukkitUpdates$Metrics
@@ -613,6 +615,7 @@ co.xenastudios.xplots.core.common.db.Migration
 co.xenastudios.xplots.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xplots.core.common.db.Migrations
+co.xenastudios.xplots.core.common.db.MigrationStep
 co.xenastudios.xplots.core.common.db.Where
 co.xenastudios.xplots.core.common.db.Row
 kotlin.collections.IntIterator

@@ -116,10 +116,11 @@ co.xenastudios.xbackup.core.bukkit.BukkitPlatform
 co.xenastudios.xbackup.core.common.scheduler.Scheduler
 co.xenastudios.xbackup.core.common.text.TextRenderer
 co.xenastudios.xbackup.core.bukkit.ClientLocales
-co.xenastudios.xbackup.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xbackup.core.bukkit.ClientLocales$Modern
 co.xenastudios.xbackup.core.bukkit.BukkitServer
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xbackup.core.bukkit.BukkitServer$Companion
+co.xenastudios.xbackup.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xbackup.core.bukkit.BukkitServer$Flavor
 co.xenastudios.xbackup.core.bukkit.GameVersion
 co.xenastudios.xbackup.core.bukkit.GameVersion$Companion
@@ -161,7 +162,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xbackup.core.common.i18n.Delivery
 co.xenastudios.xbackup.core.bukkit.modern.ModernLocales
-co.xenastudios.xbackup.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xbackup.core.bukkit.BukkitPlayers
 co.xenastudios.xbackup.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xbackup.core.bukkit.BukkitCommands
@@ -176,6 +176,7 @@ co.xenastudios.xbackup.core.bukkit.BukkitEvents
 co.xenastudios.xbackup.core.common.family.Family
 co.xenastudios.xbackup.core.common.config.YamlReader
 co.xenastudios.xbackup.core.common.config.ConfigGroup
+co.xenastudios.xbackup.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xbackup.core.common.config.ConfigSchema
 co.xenastudios.xbackup.core.common.family.FamilyConfig
 co.xenastudios.xbackup.core.common.platform.StoragePath
@@ -202,7 +203,7 @@ co.xenastudios.xbackup.core.common.family.PlayerCache
 co.xenastudios.xbackup.core.common.family.PlayerStore
 co.xenastudios.xbackup.core.common.family.PlayerStore$InFile
 co.xenastudios.xbackup.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xbackup.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xbackup.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xbackup.bukkit.BukkitBackupServer
 co.xenastudios.xbackup.JvmFiles
@@ -213,6 +214,7 @@ co.xenastudios.xbackup.core.common.config.ConfigType
 co.xenastudios.xbackup.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xbackup.core.common.config.ConfigType$Builtin
 co.xenastudios.xbackup.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xbackup.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -255,7 +257,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xbackup.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xbackup.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xbackup.core.common.text.Theme
 co.xenastudios.xbackup.core.common.text.Style
@@ -355,7 +357,7 @@ co.xenastudios.xbackup.core.common.command.ArgumentTypes$choice$4
 co.xenastudios.xbackup.Words
 co.xenastudios.xbackup.core.common.command.CommandTree
 co.xenastudios.xbackup.XBackupPlugin$IDLE$1
-co.xenastudios.xbackup.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xbackup.core.common.command.Feedback
 co.xenastudios.xbackup.api.event.BackupStartEvent$Companion
 co.xenastudios.xbackup.core.api.event.EventType
 co.xenastudios.xbackup.core.api.event.EventType$Companion
@@ -547,7 +549,7 @@ co.xenastudios.xbackup.core.common.family.PlayerStore$None
 co.xenastudios.xbackup.core.common.update.UpdateSettings
 co.xenastudios.xbackup.core.common.scheduler.SchedulerKt
 co.xenastudios.xbackup.core.bukkit.BukkitUpdates
-co.xenastudios.xbackup.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xbackup.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xbackup.core.common.update.ModrinthReleases
 co.xenastudios.xbackup.core.common.platform.StorageKt
 co.xenastudios.xbackup.core.jvm.update.JvmHttp
@@ -555,7 +557,6 @@ co.xenastudios.xbackup.core.common.family.DatabaseSection
 co.xenastudios.xbackup.core.common.family.StorageType
 co.xenastudios.xbackup.core.common.update.UpdateChecker
 co.xenastudios.xbackup.core.common.family.MySqlSection
-co.xenastudios.xbackup.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xbackup.core.common.family.PoolSection
 co.xenastudios.xbackup.core.common.family.FamilyConfig$Players
 co.xenastudios.xbackup.core.bukkit.BukkitUpdates$Metrics

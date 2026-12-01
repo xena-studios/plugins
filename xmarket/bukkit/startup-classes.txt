@@ -102,11 +102,12 @@ co.xenastudios.xmarket.core.bukkit.BukkitPlatform
 co.xenastudios.xmarket.core.common.scheduler.Scheduler
 co.xenastudios.xmarket.core.common.text.TextRenderer
 co.xenastudios.xmarket.core.bukkit.ClientLocales
-co.xenastudios.xmarket.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xmarket.core.bukkit.ClientLocales$Modern
 co.xenastudios.xmarket.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xmarket.core.bukkit.BukkitServer$Companion
+co.xenastudios.xmarket.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xmarket.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -155,7 +156,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xmarket.core.common.i18n.Delivery
 co.xenastudios.xmarket.core.bukkit.modern.ModernLocales
-co.xenastudios.xmarket.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xmarket.core.bukkit.BukkitPlayers
 co.xenastudios.xmarket.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xmarket.core.common.command.CommandRegistrar
@@ -173,6 +173,7 @@ co.xenastudios.xmarket.core.bukkit.BukkitEvents
 co.xenastudios.xmarket.core.common.family.Family
 co.xenastudios.xmarket.core.common.config.YamlReader
 co.xenastudios.xmarket.core.common.config.ConfigGroup
+co.xenastudios.xmarket.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xmarket.core.common.config.ConfigSchema
 co.xenastudios.xmarket.core.common.family.FamilyConfig
 co.xenastudios.xmarket.core.common.platform.StoragePath
@@ -200,7 +201,7 @@ co.xenastudios.xmarket.core.common.db.Table
 co.xenastudios.xmarket.core.common.family.PlayerStore
 co.xenastudios.xmarket.core.common.family.PlayerStore$InFile
 co.xenastudios.xmarket.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xmarket.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xmarket.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xmarket.MarketServer
 co.xenastudios.xmarket.bukkit.BukkitMarketServer
@@ -213,6 +214,7 @@ co.xenastudios.xmarket.core.common.config.ConfigType
 co.xenastudios.xmarket.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xmarket.core.common.config.ConfigType$Builtin
 co.xenastudios.xmarket.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xmarket.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -256,7 +258,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xmarket.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xmarket.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xmarket.core.common.text.Theme
 co.xenastudios.xmarket.core.common.text.Style
@@ -289,6 +291,7 @@ co.xenastudios.xmarket.price.Currency$Money
 co.xenastudios.xmarket.config.XMarketConfig$Sell
 co.xenastudios.xmarket.config.XMarketConfig$Rules
 co.xenastudios.xmarket.core.common.family.StorageSection
+co.xenastudios.xmarket.core.common.family.SettingCheck
 co.xenastudios.xmarket.core.common.db.Sql
 co.xenastudios.xmarket.core.common.db.Migrations$Meta
 co.xenastudios.xmarket.core.common.db.Sql$Companion
@@ -310,7 +313,7 @@ co.xenastudios.xmarket.core.common.admin.RecentErrors
 co.xenastudios.xmarket.Texts
 co.xenastudios.xmarket.core.common.admin.AdminText
 co.xenastudios.xmarket.core.common.i18n.MessageKey
-co.xenastudios.xmarket.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xmarket.core.common.command.Feedback
 co.xenastudios.xmarket.core.common.event.SimpleEventBus
 co.xenastudios.xmarket.core.common.module.ModuleSet
 co.xenastudios.xmarket.price.PriceList
@@ -530,12 +533,11 @@ co.xenastudios.xmarket.bukkit.XMarketBukkit$Steps
 co.xenastudios.xmarket.core.jvm.scheduler.AsyncExecutor$AsyncTask
 co.xenastudios.xmarket.core.common.update.UpdateSettings
 co.xenastudios.xmarket.core.bukkit.BukkitUpdates
-co.xenastudios.xmarket.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xmarket.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xmarket.core.common.update.ModrinthReleases
 kotlin.jdk7.AutoCloseableKt
 co.xenastudios.xmarket.core.jvm.update.JvmHttp
 co.xenastudios.xmarket.core.common.update.UpdateChecker
-co.xenastudios.xmarket.core.bukkit.BukkitUpdates$joins$listener$1
 it.krzeminski.snakeyaml.engine.kmp.tokens.FlowMappingStartToken
 it.krzeminski.snakeyaml.engine.kmp.parser.ParserImpl$ParseFlowMappingFirstKey
 it.krzeminski.snakeyaml.engine.kmp.parser.ParserImpl$ParseFlowMappingKey
@@ -622,6 +624,7 @@ co.xenastudios.xmarket.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xmarket.core.common.family.PlayerStore$None
 co.xenastudios.xmarket.core.common.db.Migrations
+co.xenastudios.xmarket.core.common.db.MigrationStep
 co.xenastudios.xmarket.core.common.db.Where
 co.xenastudios.xmarket.core.common.db.Row
 kotlin.collections.IntIterator

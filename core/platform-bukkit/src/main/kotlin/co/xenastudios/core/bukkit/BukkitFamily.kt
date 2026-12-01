@@ -6,6 +6,7 @@ import co.xenastudios.core.common.scheduler.Scheduler
 import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.jvm.family.JvmFamilyBoard
 import org.bukkit.entity.Player
+import org.bukkit.event.Event
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
@@ -45,8 +46,25 @@ internal object BukkitFamily {
      * change, the rest find it already there. Returns what to undo it with.
      */
     fun record(plugin: Plugin, cache: PlayerCache, locales: ClientLocales, scheduler: Scheduler): AutoCloseable {
-        val handler = object : Listener {}
-        val listens = locales.listen { player -> locales.of(player)?.let { cache.languageChanged(player.uniqueId.toPlayerRef(), it) } }
+        val recorder = Recorder(cache, locales, scheduler)
+        recorder.listens = locales.listen(recorder)
+        val plugins = plugin.server.pluginManager
+        plugins.registerEvent(PlayerJoinEvent::class.java, recorder, EventPriority.MONITOR, recorder, plugin)
+        plugins.registerEvent(PlayerQuitEvent::class.java, recorder, EventPriority.MONITOR, recorder, plugin)
+        for (player in plugin.server.onlinePlayers) recorder.joined(player)
+        return recorder
+    }
+
+    /**
+     * [record]'s listener, its events' executor, the language changes' callback and what undoes
+     * it, as one class: a lambda or object each would be a class of its own, made as every
+     * plugin starts (decisions/2026-11-25-a-lighter-core.md).
+     */
+    private class Recorder(private val cache: PlayerCache, private val locales: ClientLocales, private val scheduler: Scheduler) :
+        Listener, EventExecutor, AutoCloseable, (Player) -> Unit {
+        @Volatile
+        var listens = false
+
         fun joined(player: Player) {
             val ref = player.uniqueId.toPlayerRef()
             cache.joined(ref, player.name, locales.of(player))
@@ -58,15 +76,19 @@ internal object BukkitFamily {
                 }
             }
         }
-        val plugins = plugin.server.pluginManager
-        plugins.registerEvent(PlayerJoinEvent::class.java, handler, EventPriority.MONITOR, EventExecutor { _, event ->
-            if (event is PlayerJoinEvent) joined(event.player)
-        }, plugin)
-        plugins.registerEvent(PlayerQuitEvent::class.java, handler, EventPriority.MONITOR, EventExecutor { _, event ->
-            if (event is PlayerQuitEvent) cache.left(event.player.uniqueId.toPlayerRef())
-        }, plugin)
-        plugin.server.onlinePlayers.forEach(::joined)
-        return AutoCloseable { HandlerList.unregisterAll(handler) }
+
+        override fun execute(listener: Listener, event: Event) {
+            if (event is PlayerJoinEvent) joined(event.player) else if (event is PlayerQuitEvent) cache.left(event.player.uniqueId.toPlayerRef())
+        }
+
+        // The player's client changed language.
+        override fun invoke(player: Player) {
+            locales.of(player)?.let { cache.languageChanged(player.uniqueId.toPlayerRef(), it) }
+        }
+
+        override fun close() {
+            HandlerList.unregisterAll(this as Listener)
+        }
     }
 
     private val LOCALE_SETTLES = 2.seconds

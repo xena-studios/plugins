@@ -101,11 +101,12 @@ co.xenastudios.xutilities.core.bukkit.BukkitPlatform
 co.xenastudios.xutilities.core.common.scheduler.Scheduler
 co.xenastudios.xutilities.core.common.text.TextRenderer
 co.xenastudios.xutilities.core.bukkit.ClientLocales
-co.xenastudios.xutilities.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xutilities.core.bukkit.ClientLocales$Modern
 co.xenastudios.xutilities.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xutilities.core.bukkit.BukkitServer$Companion
+co.xenastudios.xutilities.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xutilities.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -155,7 +156,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xutilities.core.common.i18n.Delivery
 co.xenastudios.xutilities.core.bukkit.modern.ModernLocales
-co.xenastudios.xutilities.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xutilities.core.bukkit.BukkitPlayers
 co.xenastudios.xutilities.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xutilities.core.bukkit.BukkitCommands
@@ -170,6 +170,7 @@ co.xenastudios.xutilities.core.bukkit.BukkitEvents
 co.xenastudios.xutilities.core.common.family.Family
 co.xenastudios.xutilities.core.common.config.YamlReader
 co.xenastudios.xutilities.core.common.config.ConfigGroup
+co.xenastudios.xutilities.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xutilities.core.common.config.ConfigSchema
 co.xenastudios.xutilities.core.common.family.FamilyConfig
 co.xenastudios.xutilities.core.common.platform.StoragePath
@@ -196,7 +197,7 @@ co.xenastudios.xutilities.core.common.family.PlayerCache
 co.xenastudios.xutilities.core.common.family.PlayerStore
 co.xenastudios.xutilities.core.common.family.PlayerStore$InFile
 co.xenastudios.xutilities.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xutilities.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xutilities.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xutilities.bukkit.BukkitXServer
 co.xenastudios.xutilities.GameMode
@@ -213,6 +214,7 @@ co.xenastudios.xutilities.core.common.config.ConfigType
 co.xenastudios.xutilities.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xutilities.core.common.config.ConfigType$Builtin
 co.xenastudios.xutilities.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xutilities.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -257,7 +259,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xutilities.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xutilities.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xutilities.core.common.text.Theme
 co.xenastudios.xutilities.core.common.text.Style
@@ -320,7 +322,7 @@ co.xenastudios.xutilities.core.common.i18n.Formats
 co.xenastudios.xutilities.core.common.i18n.Formats$Companion
 co.xenastudios.xutilities.core.common.i18n.Translations
 co.xenastudios.xutilities.core.common.admin.AdminText
-co.xenastudios.xutilities.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xutilities.core.common.command.Feedback
 co.xenastudios.xutilities.core.common.event.SimpleEventBus
 co.xenastudios.xutilities.core.api.event.Event
 co.xenastudios.xutilities.core.api.event.Cancellable
@@ -514,11 +516,10 @@ co.xenastudios.xutilities.core.jvm.config.ConfigFile$Loaded
 co.xenastudios.xutilities.Loaded
 co.xenastudios.xutilities.core.common.update.UpdateSettings
 co.xenastudios.xutilities.core.bukkit.BukkitUpdates
-co.xenastudios.xutilities.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xutilities.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xutilities.core.common.update.ModrinthReleases
 co.xenastudios.xutilities.core.jvm.update.JvmHttp
 co.xenastudios.xutilities.core.common.update.UpdateChecker
-co.xenastudios.xutilities.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xutilities.core.jvm.scheduler.AsyncExecutor$AsyncTask
 co.xenastudios.xutilities.core.bukkit.BukkitUpdates$Metrics
 co.xenastudios.xutilities.core.common.update.ModrinthReleases$Companion

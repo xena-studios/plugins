@@ -66,40 +66,13 @@ public fun interface CommandFeedback {
          * the source who ran the command, so the plugin's lang files (and an owner's edits to
          * them) word it. Without a source, English.
          */
-        public fun of(text: AdminText): CommandFeedback = object : CommandFeedback {
-            override fun message(result: CommandResult): Component? = ENGLISH.message(result)
-
-            override fun message(result: CommandResult, source: CommandSource): Component? {
-                fun draw(key: MessageKey, vararg placeholders: Pair<String, Any>) = text.render(source, key, placeholders.toMap())
-                return when (result) {
-                    CommandResult.Ran -> null
-                    CommandResult.Unknown -> draw(CoreMessages.commandUnknown)
-                    is CommandResult.NoPermission -> draw(CoreMessages.commandNoPermission)
-                    CommandResult.PlayersOnly -> draw(CoreMessages.commandPlayersOnly)
-                    is CommandResult.Usage -> draw(CoreMessages.commandUsage, "usage" to result.usage)
-                    is CommandResult.InvalidArgument -> {
-                        val input = result.input
-                        val usage = "usage" to result.usage
-                        when (val error = result.error) {
-                            ArgumentError.UnknownPlayer -> draw(CoreMessages.commandUnknownPlayer, "player" to input)
-                            ArgumentError.NotAnInteger -> draw(CoreMessages.commandNotAnInteger, "input" to input, usage)
-                            ArgumentError.NotANumber -> draw(CoreMessages.commandNotANumber, "input" to input, usage)
-                            is ArgumentError.TooSmall -> draw(CoreMessages.commandTooSmall, "input" to input, "min" to number(error.min), usage)
-                            is ArgumentError.TooLarge -> draw(CoreMessages.commandTooLarge, "input" to input, "max" to number(error.max), usage)
-                            is ArgumentError.NotAChoice -> draw(CoreMessages.commandNotAChoice, "input" to input, "choices" to error.choices.joinToString(", "), usage)
-                            else -> draw(CoreMessages.commandInvalid, "reason" to describe(error, input), usage)
-                        }
-                    }
-                    is CommandResult.OnCooldown -> draw(CoreMessages.commandCooldown, "time" to result.remaining)
-                    is CommandResult.ConfirmNeeded -> draw(CoreMessages.commandConfirm, "line" to result.line, "time" to result.window)
-                    is CommandResult.Failed -> result.message
-                    is CommandResult.Error -> draw(CoreMessages.commandError)
-                }
-            }
-        }
+        public fun of(text: AdminText): CommandFeedback = Feedback(text)
 
         /** Plain English, as today's core says it. */
-        public val ENGLISH: CommandFeedback = CommandFeedback { result ->
+        public val ENGLISH: CommandFeedback = Feedback(null)
+
+        /** [result] in plain English. */
+        internal fun english(result: CommandResult): Component? =
             when (result) {
                 CommandResult.Ran -> null
                 CommandResult.Unknown -> Component.text("Unknown command.")
@@ -113,9 +86,8 @@ public fun interface CommandFeedback {
                 is CommandResult.Failed -> result.message
                 is CommandResult.Error -> Component.text("Something went wrong running that command; the console has the details.")
             }
-        }
 
-        private fun describe(error: ArgumentError, input: String): String = when (error) {
+        internal fun describe(error: ArgumentError, input: String): String = when (error) {
             ArgumentError.NotAnInteger -> "\"$input\" isn't a whole number."
             ArgumentError.NotANumber -> "\"$input\" isn't a number."
             ArgumentError.NotABoolean -> "\"$input\" isn't true or false."
@@ -129,6 +101,44 @@ public fun interface CommandFeedback {
             is ArgumentError.Invalid -> error.reason
         }
 
-        private fun number(value: Double): String = if (value == kotlin.math.floor(value) && kotlin.math.abs(value) < 1e15) value.toLong().toString() else value.toString()
+        internal fun number(value: Double): String = if (value == kotlin.math.floor(value) && kotlin.math.abs(value) < 1e15) value.toLong().toString() else value.toString()
+    }
+}
+
+/**
+ * [CommandFeedback.of] and [CommandFeedback.ENGLISH]: one class for both, with no [text] in plain
+ * English, rather than an object and a lambda (each a class of its own, made as every plugin
+ * starts: decisions/2026-11-25-a-lighter-core.md).
+ */
+private class Feedback(private val text: AdminText?) : CommandFeedback {
+    override fun message(result: CommandResult): Component? = CommandFeedback.english(result)
+
+    override fun message(result: CommandResult, source: CommandSource): Component? {
+        val text = text ?: return CommandFeedback.english(result)
+        fun draw(key: MessageKey, vararg placeholders: Pair<String, Any>) = text.render(source, key, placeholders.toMap())
+        return when (result) {
+            CommandResult.Ran -> null
+            CommandResult.Unknown -> draw(CoreMessages.commandUnknown)
+            is CommandResult.NoPermission -> draw(CoreMessages.commandNoPermission)
+            CommandResult.PlayersOnly -> draw(CoreMessages.commandPlayersOnly)
+            is CommandResult.Usage -> draw(CoreMessages.commandUsage, "usage" to result.usage)
+            is CommandResult.InvalidArgument -> {
+                val input = result.input
+                val usage = "usage" to result.usage
+                when (val error = result.error) {
+                    ArgumentError.UnknownPlayer -> draw(CoreMessages.commandUnknownPlayer, "player" to input)
+                    ArgumentError.NotAnInteger -> draw(CoreMessages.commandNotAnInteger, "input" to input, usage)
+                    ArgumentError.NotANumber -> draw(CoreMessages.commandNotANumber, "input" to input, usage)
+                    is ArgumentError.TooSmall -> draw(CoreMessages.commandTooSmall, "input" to input, "min" to CommandFeedback.number(error.min), usage)
+                    is ArgumentError.TooLarge -> draw(CoreMessages.commandTooLarge, "input" to input, "max" to CommandFeedback.number(error.max), usage)
+                    is ArgumentError.NotAChoice -> draw(CoreMessages.commandNotAChoice, "input" to input, "choices" to error.choices.joinToString(", "), usage)
+                    else -> draw(CoreMessages.commandInvalid, "reason" to CommandFeedback.describe(error, input), usage)
+                }
+            }
+            is CommandResult.OnCooldown -> draw(CoreMessages.commandCooldown, "time" to result.remaining)
+            is CommandResult.ConfirmNeeded -> draw(CoreMessages.commandConfirm, "line" to result.line, "time" to result.window)
+            is CommandResult.Failed -> result.message
+            is CommandResult.Error -> draw(CoreMessages.commandError)
+        }
     }
 }

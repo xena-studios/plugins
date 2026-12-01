@@ -79,11 +79,13 @@ public object TranslationCheck {
      * [interactive], a `<click>` or `<hover>` the English hasn't is fine: an owner may add one.
      */
     internal fun foreignTags(message: MessageKey, text: String, interactive: Boolean = false): List<String> {
-        val english by lazy { MarkupTags.names(message.english).toSet() }
+        // Read when a click or hover needs it: a variable, not a lazy, whose lambda would be a
+        // class of its own made as the plugin reads its lang files.
+        var english: Set<String>? = null
         return MarkupTags.names(text).distinct().filter { name ->
             when (MarkupTags.kind(name)) {
                 MarkupTags.Kind.STYLE, MarkupTags.Kind.THEME -> false
-                MarkupTags.Kind.INTERACTIVE -> !interactive && name !in english
+                MarkupTags.Kind.INTERACTIVE -> !interactive && name !in (english ?: MarkupTags.names(message.english).toSet().also { english = it })
                 MarkupTags.Kind.OTHER -> name !in message.placeholders
             }
         }

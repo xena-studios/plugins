@@ -26,6 +26,7 @@ co.xenastudios.zchat.bungee.ZChatBungee
 co.xenastudios.zchat.core.common.scheduler.Where
 co.xenastudios.zchat.core.common.scheduler.Where$Global
 co.xenastudios.zchat.core.common.config.ConfigGroup
+co.xenastudios.zchat.core.common.config.ConfigGroup$Bounds
 co.xenastudios.zchat.core.common.config.ConfigSchema
 co.xenastudios.zchat.core.common.family.FamilyConfig
 co.xenastudios.zchat.core.common.command.CommandFeedback
@@ -203,6 +204,7 @@ co.xenastudios.zchat.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.zchat.core.common.config.ConfigType$Builtin
 co.xenastudios.zchat.core.common.time.DurationError$Kind
 co.xenastudios.zchat.core.common.i18n.LanguageTag$Companion
+co.xenastudios.zchat.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -261,7 +263,7 @@ co.xenastudios.zchat.core.common.text.Placeholder
 co.xenastudios.zchat.core.common.admin.AdminText
 co.xenastudios.zchat.core.common.command.CommandSource
 co.xenastudios.zchat.core.common.i18n.MessageKey
-co.xenastudios.zchat.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.zchat.core.common.command.Feedback
 co.xenastudios.zchat.network.Relay
 co.xenastudios.zchat.core.api.event.EventListener
 co.xenastudios.zchat.core.common.proxy.Peer$AllServers
@@ -325,7 +327,7 @@ co.xenastudios.zchat.core.common.family.Shareable$Companion
 co.xenastudios.zchat.core.common.config.ConfigKey
 co.xenastudios.zchat.core.common.family.ThemeSection
 co.xenastudios.zchat.core.common.family.ThemeSection$Companion
-co.xenastudios.zchat.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.zchat.core.common.family.StyleType
 co.xenastudios.zchat.core.common.text.Theme
 co.xenastudios.zchat.core.common.text.Style
 co.xenastudios.zchat.core.common.text.TextColor

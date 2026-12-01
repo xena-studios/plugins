@@ -104,11 +104,12 @@ co.xenastudios.xstats.core.bukkit.BukkitPlatform
 co.xenastudios.xstats.core.common.scheduler.Scheduler
 co.xenastudios.xstats.core.common.text.TextRenderer
 co.xenastudios.xstats.core.bukkit.ClientLocales
-co.xenastudios.xstats.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xstats.core.bukkit.ClientLocales$Modern
 co.xenastudios.xstats.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xstats.core.bukkit.BukkitServer$Companion
+co.xenastudios.xstats.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xstats.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -158,7 +159,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xstats.core.common.i18n.Delivery
 co.xenastudios.xstats.core.bukkit.modern.ModernLocales
-co.xenastudios.xstats.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xstats.core.bukkit.BukkitPlayers
 co.xenastudios.xstats.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xstats.core.common.command.CommandRegistrar
@@ -175,6 +175,7 @@ co.xenastudios.xstats.core.bukkit.BukkitEvents
 co.xenastudios.xstats.core.common.family.Family
 co.xenastudios.xstats.core.common.config.YamlReader
 co.xenastudios.xstats.core.common.config.ConfigGroup
+co.xenastudios.xstats.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xstats.core.common.config.ConfigSchema
 co.xenastudios.xstats.core.common.family.FamilyConfig
 co.xenastudios.xstats.core.common.platform.StoragePath
@@ -203,7 +204,7 @@ co.xenastudios.xstats.core.common.db.Table
 co.xenastudios.xstats.core.common.family.PlayerStore
 co.xenastudios.xstats.core.common.family.PlayerStore$InFile
 co.xenastudios.xstats.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xstats.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xstats.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xstats.bukkit.BukkitStatsServer
 co.xenastudios.xstats.stat.Vanilla$Category
@@ -215,6 +216,7 @@ co.xenastudios.xstats.core.common.config.ConfigType
 co.xenastudios.xstats.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xstats.core.common.config.ConfigType$Builtin
 co.xenastudios.xstats.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xstats.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.sequences.SequencesKt___SequencesKt$asIterable$$inlined$Iterable$1
@@ -255,7 +257,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xstats.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xstats.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xstats.core.common.text.Theme
 co.xenastudios.xstats.core.common.text.Style
@@ -296,6 +298,7 @@ co.xenastudios.xstats.config.XStatsConfig$Integrations
 co.xenastudios.xstats.config.XStatsConfig$Proxy
 co.xenastudios.xstats.config.XStatsConfig$ProxyCommand
 co.xenastudios.xstats.core.common.family.StorageSection
+co.xenastudios.xstats.core.common.family.SettingCheck
 co.xenastudios.xstats.core.common.db.Sql
 co.xenastudios.xstats.core.common.db.Sql$Companion
 co.xenastudios.xstats.core.common.family.StorageType
@@ -511,7 +514,7 @@ co.xenastudios.xstats.core.common.command.AdminCommands$Handler
 co.xenastudios.xstats.core.common.command.ArgumentTypes$choice$4
 co.xenastudios.xstats.core.common.command.Confirmation
 co.xenastudios.xstats.core.common.command.CommandTree
-co.xenastudios.xstats.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xstats.core.common.command.Feedback
 co.xenastudios.xstats.stat.Definitions
 co.xenastudios.xstats.stat.StatDef$Source
 co.xenastudios.xstats.stat.StatDef$Tracked
@@ -535,7 +538,7 @@ co.xenastudios.xstats.core.common.scheduler.SchedulerKt
 co.xenastudios.xstats.core.common.family.FamilyDatabase
 co.xenastudios.xstats.core.bukkit.BukkitUpdates
 co.xenastudios.xstats.core.common.db.DatabaseSettings$MySql
-co.xenastudios.xstats.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xstats.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xstats.core.common.family.StoragePlan
 co.xenastudios.xstats.core.common.db.DatabaseSettings
 co.xenastudios.xstats.core.common.update.ModrinthReleases
@@ -543,7 +546,6 @@ co.xenastudios.xstats.core.jvm.update.JvmHttp
 co.xenastudios.xstats.core.common.platform.StorageKt
 co.xenastudios.xstats.core.common.db.Database
 co.xenastudios.xstats.core.common.update.UpdateChecker
-co.xenastudios.xstats.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xstats.core.jvm.db.JdbcDatabase
 co.xenastudios.xstats.core.bukkit.BukkitUpdates$Metrics
 co.xenastudios.xstats.core.common.update.ModrinthReleases$Companion
@@ -628,6 +630,7 @@ co.xenastudios.xstats.core.common.db.Migration
 co.xenastudios.xstats.core.jvm.db.JdbcDatabase$Stop
 kotlin.collections.ArrayAsCollection
 co.xenastudios.xstats.core.common.db.Migrations
+co.xenastudios.xstats.core.common.db.MigrationStep
 co.xenastudios.xstats.core.common.db.Where
 co.xenastudios.xstats.core.common.db.Row
 kotlin.collections.IntIterator

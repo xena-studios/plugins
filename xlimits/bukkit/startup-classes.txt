@@ -100,11 +100,12 @@ co.xenastudios.xlimits.core.bukkit.BukkitPlatform
 co.xenastudios.xlimits.core.common.scheduler.Scheduler
 co.xenastudios.xlimits.core.common.text.TextRenderer
 co.xenastudios.xlimits.core.bukkit.ClientLocales
-co.xenastudios.xlimits.core.bukkit.ClientLocales$Companion$modern$1
+co.xenastudios.xlimits.core.bukkit.ClientLocales$Modern
 co.xenastudios.xlimits.core.bukkit.BukkitServer
 kotlin.jvm.internal.Intrinsics
 kotlin.collections.ArraysUtilJVM
 co.xenastudios.xlimits.core.bukkit.BukkitServer$Companion
+co.xenastudios.xlimits.core.bukkit.BukkitServer$Companion$ServerClasses
 co.xenastudios.xlimits.core.bukkit.BukkitServer$Flavor
 kotlin.enums.EnumEntriesKt
 kotlin.enums.EnumEntries
@@ -153,7 +154,6 @@ kotlin.Pair
 kotlin.TuplesKt
 co.xenastudios.xlimits.core.common.i18n.Delivery
 co.xenastudios.xlimits.core.bukkit.modern.ModernLocales
-co.xenastudios.xlimits.core.bukkit.modern.ModernLocales$handler$1
 co.xenastudios.xlimits.core.bukkit.BukkitPlayers
 co.xenastudios.xlimits.core.bukkit.BukkitCommands$Companion
 co.xenastudios.xlimits.core.bukkit.BukkitCommands
@@ -168,6 +168,7 @@ co.xenastudios.xlimits.core.bukkit.BukkitEvents
 co.xenastudios.xlimits.core.common.family.Family
 co.xenastudios.xlimits.core.common.config.YamlReader
 co.xenastudios.xlimits.core.common.config.ConfigGroup
+co.xenastudios.xlimits.core.common.config.ConfigGroup$Bounds
 co.xenastudios.xlimits.core.common.config.ConfigSchema
 co.xenastudios.xlimits.core.common.family.FamilyConfig
 co.xenastudios.xlimits.core.common.platform.StoragePath
@@ -194,7 +195,7 @@ co.xenastudios.xlimits.core.common.family.PlayerCache
 co.xenastudios.xlimits.core.common.family.PlayerStore
 co.xenastudios.xlimits.core.common.family.PlayerStore$InFile
 co.xenastudios.xlimits.core.jvm.family.JvmFamilyBoard$JdkMap
-co.xenastudios.xlimits.core.bukkit.BukkitFamily$record$handler$1
+co.xenastudios.xlimits.core.bukkit.BukkitFamily$Recorder
 kotlin.Unit
 co.xenastudios.xlimits.bukkit.BukkitLimitsServer
 co.xenastudios.xlimits.core.common.scheduler.Where$Global
@@ -243,6 +244,7 @@ co.xenastudios.xlimits.core.common.config.ConfigType
 co.xenastudios.xlimits.core.common.config.ConfigType$Companion$text$1
 co.xenastudios.xlimits.core.common.config.ConfigType$Builtin
 co.xenastudios.xlimits.core.common.i18n.LanguageTag$Companion
+co.xenastudios.xlimits.core.common.i18n.LanguageType
 kotlin.sequences.Sequence
 kotlin.text.DelimitedRangesSequence
 kotlin.jvm.functions.Function2
@@ -279,7 +281,7 @@ kotlin.jvm.internal.KotlinGenericDeclaration
 kotlin.jvm.internal.CallableReference
 kotlin.jvm.internal.FunctionReference
 kotlin.jvm.internal.FunctionReferenceImpl
-co.xenastudios.xlimits.core.common.family.ThemeSection$Companion$STYLE$1
+co.xenastudios.xlimits.core.common.family.StyleType
 kotlin.jvm.internal.CallableReference$NoReceiver
 co.xenastudios.xlimits.core.common.text.Theme
 co.xenastudios.xlimits.core.common.text.Style
@@ -329,7 +331,7 @@ co.xenastudios.xlimits.core.common.admin.RecentErrors
 co.xenastudios.xlimits.Texts
 co.xenastudios.xlimits.core.common.admin.AdminText
 co.xenastudios.xlimits.core.common.i18n.MessageKey
-co.xenastudios.xlimits.core.common.command.CommandFeedback$Companion$of$1
+co.xenastudios.xlimits.core.common.command.Feedback
 co.xenastudios.xlimits.core.common.module.ModuleSet
 co.xenastudios.xlimits.Rules
 co.xenastudios.xlimits.Category
@@ -576,11 +578,10 @@ co.xenastudios.xlimits.core.common.update.UpdateSettings
 co.xenastudios.xlimits.core.common.family.PlayerStore$None
 co.xenastudios.xlimits.core.bukkit.BukkitUpdates
 co.xenastudios.xlimits.core.api.Pending_jvmKt
-co.xenastudios.xlimits.core.bukkit.BukkitUpdates$start$notices$1
+co.xenastudios.xlimits.core.bukkit.BukkitUpdates$Notices
 co.xenastudios.xlimits.core.common.update.ModrinthReleases
 co.xenastudios.xlimits.core.jvm.update.JvmHttp
 co.xenastudios.xlimits.core.common.update.UpdateChecker
-co.xenastudios.xlimits.core.bukkit.BukkitUpdates$joins$listener$1
 co.xenastudios.xlimits.core.common.scheduler.SchedulerKt
 co.xenastudios.xlimits.core.common.platform.StorageKt
 co.xenastudios.xlimits.core.common.update.ModrinthReleases$Companion

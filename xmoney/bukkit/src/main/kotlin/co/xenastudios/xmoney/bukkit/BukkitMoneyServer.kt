@@ -20,7 +20,10 @@ import org.bukkit.Bukkit
  * family's player cache, then Paper's user cache where it has one (1.16 on), and last the
  * server's list of players who have played, read off its threads: never the web.
  */
-internal class BukkitMoneyServer(private val platform: BukkitPlatform, private val cache: PlayerCache) : MoneyServer {
+internal class BukkitMoneyServer(private val platform: BukkitPlatform, private val cache: PlayerCache) : MoneyServer, () -> Map<String, String> {
+    /** What `/xmoney debug`'s report says about the server: the adapter itself, not a function reference, so one class fewer at startup. */
+    override fun invoke(): Map<String, String> = platform.about()
+
     private val bukkit = platform.plugin.server
 
     // Paper's cached offline players, found once: Spigot has only the lookup that asks Mojang.

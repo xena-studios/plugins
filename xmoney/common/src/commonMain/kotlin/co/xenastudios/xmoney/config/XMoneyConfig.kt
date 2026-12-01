@@ -70,7 +70,8 @@ public object XMoneyConfig : ConfigSchema(
 
     init {
         // 2.0: messages go to lang/ (Legacy carries the edited ones there), the theme into messages.
-        migrate(1) { Legacy.toTwo(this) }
+        @Suppress("UNCHECKED_CAST")
+        migrate(1, co.xenastudios.xmoney.Startup(co.xenastudios.xmoney.STARTUP_CONFIG_ONE) as co.xenastudios.core.common.config.MigrationScope.() -> Unit)
     }
 
     /** `currency:` how money looks. */

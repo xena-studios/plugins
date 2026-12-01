@@ -47,7 +47,7 @@ import java.util.concurrent.TimeUnit
  * - PlaceholderAPI's `%xmoney_...%` while it's installed, and zChat's `<balance>` tags.
  * - The API's events fired as Bukkit events too, and the API in the services manager.
  */
-public class XMoneyBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener {
+public class XMoneyBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener, () -> co.xenastudios.core.common.i18n.Translations {
 
     private var platform: BukkitPlatform? = null
     private var xmoney: XMoneyPlugin? = null
@@ -68,7 +68,8 @@ public class XMoneyBukkit(private val plugin: JavaPlugin) : PluginEntry, Listene
             registrar = platform.commands,
             permissionRegistrar = platform.permissions,
             players = cache,
-            about = platform::about,
+            // The server adapter, not a function reference: one class fewer at startup.
+            about = server,
             // -Dxena.debug.paste=false writes debug reports to the plugin's folder instead (boot tests do).
             paste = if (System.getProperty("xena.debug.paste") == "false") null else Mclogs,
             version = plugin.description.version,
@@ -95,13 +96,15 @@ public class XMoneyBukkit(private val plugin: JavaPlugin) : PluginEntry, Listene
         val steps = Steps(platform, xmoney, cache, files, config, where, drivers, vault)
         platform.scheduler.run(Where.Async, action = steps)
         xmoney.ready.onSettled(steps)
-        xmoney.updates = platform.checkUpdates(XMoneyPlugin.PLUGIN_ID, xmoney.admin.updates, XMoneyConfig.updates.settings(config.config)) {
-            xmoney.texts.translations
-        }
+        xmoney.updates = platform.checkUpdates(XMoneyPlugin.PLUGIN_ID, xmoney.admin.updates, XMoneyConfig.updates.settings(config.config), translations = this)
         platform.metrics(BSTATS)
         val millis = (System.nanoTime() - started) / 1_000_000
         platform.log.info("xMoney ${xmoney.version} on ${platform.name}: ${platform.threading} threading, text as ${platform.text}, enabled in $millis ms")
     }
+
+    /** The update checker's messages: the lang files in use. This class, not a lambda: one class fewer at startup. */
+    override fun invoke(): co.xenastudios.core.common.i18n.Translations =
+        xmoney?.texts?.translations ?: co.xenastudios.core.common.i18n.Translations.of(co.xenastudios.xmoney.XMoneyMessages.catalog, emptyMap())
 
     override fun disable() {
         val platform = platform ?: return

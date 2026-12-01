@@ -305,7 +305,12 @@ async function zchat () {
     friend.on('message', listen)
     bot.chat('look [item]')
     check('[item] shows the held item to another player', await friendHears(`${username}: look [Diamond Sword]`, from), `Friend heard ${JSON.stringify(friendHeard.slice(from))}`)
-    check("[item]'s line carries the item's hover", raw.some((j) => j.includes('show_item') && j.includes('diamond_sword')), `lines ${raw.join(' | ').slice(0, 600)}`)
+    // Before 1.13 Spigot can't write an item's data, so the hover is the item's name as text (docs: Items in chat).
+    const [itemMajor, itemMinor] = (bot.version || '1.8').split('.').map(Number)
+    const itemHover = itemMajor > 1 || itemMinor >= 13
+      ? (j) => j.includes('show_item') && j.includes('diamond_sword')
+      : (j) => j.includes('show_text') && j.includes('Diamond Sword')
+    check("[item]'s line carries the item's hover", raw.some(itemHover), `lines ${raw.join(' | ').slice(0, 600)}`)
     raw.length = 0
     from = friendHeard.length
     bot.chat('my stuff [inv]')

@@ -2,6 +2,7 @@ package co.xenastudios.core.jvm.text
 
 import co.xenastudios.core.common.text.ClickEvent
 import co.xenastudios.core.common.text.Component
+import co.xenastudios.core.common.text.ItemHover
 import co.xenastudios.core.common.text.LegacyRenderer
 import co.xenastudios.core.common.text.Style
 import co.xenastudios.core.common.text.TextColor
@@ -10,6 +11,7 @@ import net.md_5.bungee.api.ChatColor
 import net.md_5.bungee.api.chat.BaseComponent
 import net.md_5.bungee.api.chat.HoverEvent
 import net.md_5.bungee.api.chat.TextComponent
+import net.md_5.bungee.api.chat.hover.content.Item
 import net.md_5.bungee.api.chat.ClickEvent as BungeeClick
 
 /**
@@ -20,16 +22,22 @@ import net.md_5.bungee.api.chat.ClickEvent as BungeeClick
  * legacy string ([LegacyRenderer]) sends faster; the platform picks.
  *
  * It uses only what Spigot 1.8.8's chat API has (a test reads its class files to make sure),
- * except behind the two switches the platform sets once at startup:
+ * except behind the switches the platform sets once at startup:
  * - [hex] (1.16+): a colour that isn't one of the sixteen is sent as RGB; without it, as the
  *   nearest of the sixteen;
- * - [copyToClipboard] (1.15+): a copy click copies; without it, it suggests the text.
+ * - [copyToClipboard] (1.15+): a copy click copies; without it, it suggests the text;
+ * - [itemContent] (1.16+): an item hover is sent as 1.16's item content (in a class of its own,
+ *   which older servers never load); without it, as the item's SNBT, which 1.8.8 to 1.15 read.
+ *
+ * An item hover is the item's id and count: Spigot has no API for an item's full data, so the
+ * hover shows the item as its type, without its own name or enchantments.
  *
  * The drawn arrays are shared by every send: don't change one.
  */
 public class BungeeRenderer(
     private val hex: Boolean = false,
     private val copyToClipboard: Boolean = false,
+    private val itemContent: Boolean = false,
 ) : TextRenderer<Array<BaseComponent>> {
 
     override fun draw(component: Component): Array<BaseComponent> = arrayOf(component(component))
@@ -49,7 +57,9 @@ public class BungeeRenderer(
         style.strikethrough?.let { out.setStrikethrough(it) }
         style.obfuscated?.let { out.setObfuscated(it) }
         style.click?.let { out.setClickEvent(click(it)) }
-        style.hover?.let { out.setHoverEvent(hover(it)) }
+        val item = style.item
+        if (item != null && item.id.isNotEmpty()) out.setHoverEvent(if (itemContent) BungeeItemHover.of(item) else legacyItem(item))
+        else (style.hover ?: item?.fallback)?.let { out.setHoverEvent(hover(it)) }
     }
 
     /** Our colour as a [ChatColor]: one of the sixteen, or RGB with [hex]. */
@@ -74,6 +84,13 @@ public class BungeeRenderer(
     @Suppress("DEPRECATION")
     private fun hover(hover: Component): HoverEvent = HoverEvent(HoverEvent.Action.SHOW_TEXT, draw(hover))
 
+    // 1.8.8 to 1.15 read SHOW_ITEM's value as the item's SNBT.
+    @Suppress("DEPRECATION")
+    private fun legacyItem(item: ItemHover): HoverEvent {
+        val id = item.id.replace("\\", "").replace("\"", "")
+        return HoverEvent(HoverEvent.Action.SHOW_ITEM, arrayOf<BaseComponent>(TextComponent("{id:\"$id\",Count:${item.count.coerceIn(1, 127)}b}")))
+    }
+
     private companion object {
         // Minecraft's sixteen, by RGB: the static fields every version has.
         val NAMED: Map<Int, ChatColor> = mapOf(
@@ -85,4 +102,9 @@ public class BungeeRenderer(
             0xFFFFFF to ChatColor.WHITE,
         )
     }
+}
+
+/** 1.16's item content for a hover: its own class, so a server before 1.16 never loads it. */
+internal object BungeeItemHover {
+    fun of(item: ItemHover): HoverEvent = HoverEvent(HoverEvent.Action.SHOW_ITEM, Item(item.id, item.count, null))
 }

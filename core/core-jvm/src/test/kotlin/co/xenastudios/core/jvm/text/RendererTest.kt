@@ -6,12 +6,14 @@ import co.xenastudios.core.common.i18n.LanguageSource
 import co.xenastudios.core.common.i18n.MessageCatalog
 import co.xenastudios.core.common.i18n.MessageDrawer
 import co.xenastudios.core.common.i18n.Translations
+import co.xenastudios.core.common.text.ItemHover
 import co.xenastudios.core.common.text.Markup
 import co.xenastudios.core.common.text.Placeholder
 import co.xenastudios.core.jvm.i18n.ShopMessages
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.event.HoverEvent
+import net.kyori.adventure.text.event.HoverEventSource
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.Style
 import net.kyori.adventure.text.format.TextColor
@@ -66,6 +68,28 @@ class AdventureRendererTest {
         assertEquals(ClickEvent.copyToClipboard("c"), draw("<click:copy_to_clipboard:c>x").clickEvent())
     }
 
+    @Test
+    fun anItemHoverIsTheItemsOwnOrItsIdAndCount() {
+        val byId = AdventureRenderer.draw(
+            co.xenastudios.core.common.text.Component("x", co.xenastudios.core.common.text.Style(item = ItemHover("minecraft:diamond_sword", 2))),
+        )
+        val shown = byId.hoverEvent()!!
+        assertEquals(HoverEvent.Action.SHOW_ITEM, shown.action())
+        val item = shown.value() as HoverEvent.ShowItem
+        assertEquals("minecraft:diamond_sword", item.item().asString())
+        assertEquals(2, item.count())
+        // A platform's item is a hover source of its own: its hover is used as it is.
+        val own = HoverEvent.showItem(net.kyori.adventure.key.Key.key("minecraft:stick"), 5)
+        val native = HoverEventSource<HoverEvent.ShowItem> { own }
+        assertSame(own, AdventureRenderer.draw(co.xenastudios.core.common.text.Component("x", co.xenastudios.core.common.text.Style(item = ItemHover("minecraft:diamond", 1, native)))).hoverEvent())
+        // An id that isn't one: the fallback text.
+        val fallback = AdventureRenderer.draw(
+            co.xenastudios.core.common.text.Component("x", co.xenastudios.core.common.text.Style(item = ItemHover("not an id!", 1, fallback = co.xenastudios.core.common.text.Component.text("Sword")))),
+        ).hoverEvent()!!
+        assertEquals(HoverEvent.Action.SHOW_TEXT, fallback.action())
+        assertEquals("Sword", plain(fallback.value() as Component))
+    }
+
     private fun plain(component: Component): String = buildString {
         if (component is net.kyori.adventure.text.TextComponent) append(component.content())
         for (child in component.children()) append(plain(child))
@@ -98,6 +122,25 @@ class BungeeRendererTest {
         assertEquals(null, root.isBoldRaw)
         assertEquals(true, root.extra[1].isBoldRaw)
         assertEquals(null, root.extra[1].colorRaw, "inherited, not repeated")
+    }
+
+    @Test
+    fun anItemHoverIsItemContentFrom116AndSnbtBefore() {
+        val component = co.xenastudios.core.common.text.Component("x", co.xenastudios.core.common.text.Style(item = ItemHover("minecraft:diamond_sword", 3)))
+        val modern = BungeeRenderer(itemContent = true).draw(component)[0].hoverEvent
+        assertEquals(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_ITEM, modern.action)
+        val item = modern.contents.single() as net.md_5.bungee.api.chat.hover.content.Item
+        assertEquals("minecraft:diamond_sword", item.id)
+        assertEquals(3, item.count)
+        val old = BungeeRenderer().draw(component)[0].hoverEvent
+        assertEquals(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_ITEM, old.action)
+        @Suppress("DEPRECATION")
+        assertEquals("{id:\"minecraft:diamond_sword\",Count:3b}", BaseComponent.toPlainText(*old.value))
+        // No id (an item Bukkit can't name before 1.13): the fallback text.
+        val fallback = BungeeRenderer().draw(
+            co.xenastudios.core.common.text.Component("x", co.xenastudios.core.common.text.Style(item = ItemHover("", 1, fallback = co.xenastudios.core.common.text.Component.text("Sword")))),
+        )[0].hoverEvent
+        assertEquals(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT, fallback.action)
     }
 
     @Test
@@ -184,6 +227,7 @@ class BungeeRendererTest {
             add("new $CHAT/HoverEvent")
             add("$CHAT/HoverEvent.<init>(L$CHAT/HoverEvent\$Action;[L$CHAT/BaseComponent;)V")
             add("$CHAT/HoverEvent\$Action.SHOW_TEXT")
+            add("$CHAT/HoverEvent\$Action.SHOW_ITEM")
         }
 
         // Reached only when the platform says the server has them.

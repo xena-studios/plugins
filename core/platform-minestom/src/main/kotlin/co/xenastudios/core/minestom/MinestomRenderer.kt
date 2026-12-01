@@ -2,9 +2,12 @@ package co.xenastudios.core.minestom
 
 import co.xenastudios.core.common.text.ClickEvent
 import co.xenastudios.core.common.text.Component
+import co.xenastudios.core.common.text.ItemHover
 import co.xenastudios.core.common.text.Style
 import co.xenastudios.core.common.text.TextColor
 import co.xenastudios.core.common.text.TextRenderer
+import net.kyori.adventure.key.Key
+import net.kyori.adventure.text.event.HoverEventSource
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.Component as AdventureComponent
@@ -51,8 +54,23 @@ public object MinestomRenderer : TextRenderer<AdventureComponent> {
         decoration(builder, TextDecoration.STRIKETHROUGH, style.strikethrough)
         decoration(builder, TextDecoration.OBFUSCATED, style.obfuscated)
         style.click?.let { builder.clickEvent(click(it)) }
-        style.hover?.let { builder.hoverEvent(AdventureHover.showText(draw(it))) }
+        val item = style.item?.let(::item)
+        if (item != null) builder.hoverEvent(item)
+        else (style.hover ?: style.item?.fallback)?.let { builder.hoverEvent(AdventureHover.showText(draw(it))) }
         return builder.build()
+    }
+
+    /**
+     * An item hover: the platform's own item where it's one (Paper's, Sponge's and Minestom's
+     * items are hover sources), else the item by its id and count; `null` for an id that isn't one.
+     */
+    private fun item(item: ItemHover): AdventureHover<*>? {
+        (item.native as? HoverEventSource<*>)?.let { return it.asHoverEvent() }
+        return try {
+            AdventureHover.showItem(Key.key(item.id), item.count)
+        } catch (_: RuntimeException) {
+            null
+        }
     }
 
     private fun decoration(builder: AdventureStyle.Builder, decoration: TextDecoration, on: Boolean?) {

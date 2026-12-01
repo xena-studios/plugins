@@ -45,8 +45,8 @@ public class BungeeText internal constructor(private val server: ProxyServer) {
     override fun toString(): String = "BaseComponent"
 
     private companion object {
-        val players = BungeeRenderer(hex = true, copyToClipboard = true)
-        val console = BungeeRenderer(hex = false, copyToClipboard = true)
+        val players = BungeeRenderer(hex = true, copyToClipboard = true, itemContent = true)
+        val console = BungeeRenderer(hex = false, copyToClipboard = true, itemContent = true)
     }
 }
 

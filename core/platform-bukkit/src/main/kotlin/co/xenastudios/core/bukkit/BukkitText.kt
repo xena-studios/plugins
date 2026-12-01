@@ -74,7 +74,7 @@ public class BukkitText internal constructor(
         fun spigot(server: BukkitServer, bukkit: Server): BukkitText {
             val legacy = LegacyRenderer(hex = server.atLeast(1, 16))
             val renderer = SpigotRenderer(
-                components = BungeeRenderer(hex = server.atLeast(1, 16), copyToClipboard = server.atLeast(1, 15)),
+                components = BungeeRenderer(hex = server.atLeast(1, 16), copyToClipboard = server.atLeast(1, 15), itemContent = server.atLeast(1, 16)),
                 legacy = legacy,
                 plainAsString = server.atLeast(1, 21),
             )
@@ -108,7 +108,7 @@ internal class SpigotRenderer(
     }
 
     private fun interactive(component: Component): Boolean =
-        component.style.click != null || component.style.hover != null || component.children.any { interactive(it) }
+        component.style.click != null || component.style.hover != null || component.style.item != null || component.children.any { interactive(it) }
 
     companion object {
         fun send(target: CommandSender, message: SpigotMessage) {

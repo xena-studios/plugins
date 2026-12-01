@@ -79,10 +79,11 @@
 # refmap (its node, measured before the jar is remapped to SRG names, which adds 5-10 KiB). Lines
 # size + about 10%. About 35 KiB more with the gift menu, the core's menu flows and chest menus
 # (decisions/2026-11-30-menu-flows.md), which only a mod with menus carries.
-:core:platform-neoforge:sandbox:1.20.1-forge 490
-:core:platform-neoforge:sandbox:1.21.1 490
-:core:platform-neoforge:sandbox:1.21.11 490
-:core:platform-neoforge:sandbox:26.3 490
+# 490 KiB on Forge 1.20.1 with /xena reload in the core too (decisions/2026-11-30-one-reload-for-the-family.md).
+:core:platform-neoforge:sandbox:1.20.1-forge 497
+:core:platform-neoforge:sandbox:1.21.1 497
+:core:platform-neoforge:sandbox:1.21.11 497
+:core:platform-neoforge:sandbox:26.3 497
 # xTwin on NeoForge, the family test's second mod, packaged as every mod is (xena.neoforge-mod):
 # 280 KiB. Never released.
 :core:platform-neoforge:twin:1.20.1-forge 310

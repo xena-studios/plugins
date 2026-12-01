@@ -44,7 +44,8 @@ import java.util.concurrent.TimeUnit
  *   listened to: Minecraft's own counters are read at each save.
  * - PlaceholderAPI's placeholders while it's on; the family's stats from the Xena plugins installed.
  */
-public class XStatsBukkit(private val plugin: JavaPlugin) : PluginEntry, Listener, (Task) -> Unit, co.xenastudios.core.common.admin.PasteService {
+public class XStatsBukkit(private val plugin: JavaPlugin) :
+    PluginEntry, Listener, (Task) -> Unit, (Boolean?, Throwable?) -> Unit, () -> Unit, co.xenastudios.core.common.admin.PasteService {
     private var platform: BukkitPlatform? = null
     private var xstats: XStatsPlugin? = null
     private var server: BukkitStatsServer? = null
@@ -82,7 +83,7 @@ public class XStatsBukkit(private val plugin: JavaPlugin) : PluginEntry, Listene
         this.xstats = xstats
         this.server = server
         platform.commands.feedback = xstats.texts.feedback
-        xstats.beforeFirstEvent = EventBridge(plugin.server, xstats.bus)
+        xstats.beforeFirstEvent = this
         plugin.server.servicesManager.register(XStatsApi::class.java, xstats, plugin, ServicePriority.Normal)
         plugin.server.pluginManager.registerEvents(this, plugin)
         xstats.start(config)
@@ -224,7 +225,7 @@ public class XStatsBukkit(private val plugin: JavaPlugin) : PluginEntry, Listene
                 loaded = null
                 if (plugin.server.pluginManager.isPluginEnabled("PlaceholderAPI")) hookPlaceholders(xstats)
                 // The family's stats are registered once the database is open, so their saved values are read first.
-                xstats.ready.onSettled { open, _ -> if (open == true) platform.scheduler.run(Where.Global, action = this) }
+                xstats.ready.onSettled(this)
             }
             else -> {
                 familyReady = true
@@ -232,6 +233,20 @@ public class XStatsBukkit(private val plugin: JavaPlugin) : PluginEntry, Listene
                 if (XStatsPlugin.FAMILY.split(',').any(manager::isPluginEnabled)) hookFamily(xstats)
             }
         }
+    }
+
+    /** The database is open ([XStatsPlugin.ready]): the family's stats next, on the global thread. Not for other plugins. */
+    override fun invoke(open: Boolean?, error: Throwable?) {
+        if (open == true) platform?.scheduler?.run(Where.Global, action = this)
+    }
+
+    /**
+     * Just before the API's first event: bridges them to Bukkit events. The bridge is made here,
+     * not as the plugin enables, so its class loads with the first event. Not for other plugins.
+     */
+    override fun invoke() {
+        val xstats = xstats ?: return
+        EventBridge(plugin.server, xstats.bus).invoke()
     }
 
     /** A plugin's class loader by its name, while it's enabled: where its API is. */

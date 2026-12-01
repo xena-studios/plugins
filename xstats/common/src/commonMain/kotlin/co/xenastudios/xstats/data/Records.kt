@@ -141,8 +141,10 @@ public class PlayerRecord(public val id: PlayerRef, name: String?) {
 }
 
 /** Something that happened to a player, applied in order at the next save. */
-public sealed class Event {
-    public abstract val player: PlayerRef
+public sealed interface Event {
+    // An interface rather than a class: the verifier doesn't load the kinds to check one passed as
+    // an Event, so Joined, Increment and Set load with the first of them, not as the plugin starts.
+    public val player: PlayerRef
 
     /** A player joined. [firstPlayed] is when the server says they first played, in epoch milliseconds. */
     public class Joined(
@@ -152,7 +154,7 @@ public sealed class Event {
         public val firstPlayed: Long,
         public val yaw: Float,
         public val pitch: Float,
-    ) : Event()
+    ) : Event
 
     /**
      * A reading of a player's stats, made on their own thread. [raw] holds readings by stat index,
@@ -167,14 +169,14 @@ public sealed class Event {
         public val pitch: Float,
         public val excluded: Boolean,
         public val quit: Boolean,
-    ) : Event() {
+    ) : Event {
         public companion object {
             public const val NOT_READ: Long = Long.MIN_VALUE
         }
     }
 
     /** Another plugin added to a stat. */
-    public class Increment(override val player: PlayerRef, public val stat: String, public val amount: Long) : Event()
+    public class Increment(override val player: PlayerRef, public val stat: String, public val amount: Long) : Event
 
     /**
      * Another plugin set a stat: once, or several times in a row between two saves. [first] is the
@@ -187,5 +189,5 @@ public sealed class Event {
         public val first: Long,
         public val value: Long,
         public val rise: Long,
-    ) : Event()
+    ) : Event
 }

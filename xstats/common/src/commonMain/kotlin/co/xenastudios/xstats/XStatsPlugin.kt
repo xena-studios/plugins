@@ -291,7 +291,12 @@ public class XStatsPlugin(
     private class Opening(private val plugin: XStatsPlugin, private val config: Config) : (Task) -> Unit, (Any?, Throwable?) -> Unit {
         private var step = 0
         private var db: Database? = null
-        private var feed: ChangeFeed? = null
+
+        // Read by Load, which is given this rather than the feed: a ChangeFeed in Load's constructor
+        // would load ChangeFeed's code as the startup list links Load, on every server, not only on
+        // a network's.
+        var feed: ChangeFeed? = null
+            private set
 
         // Schema 3 (milestones' and streaks' tables) only while they're on, or once the database has it.
         private var withRewards = plugin.rewardsWanted(config)
@@ -330,7 +335,7 @@ public class XStatsPlugin(
                 1 -> {
                     if (value !is Outcome.Ok<*>) return fail("Couldn't start network mode: ${(value as? Outcome.Err<*>)?.error ?: error}", true)
                     feed = (value.value as? ChangeFeed)?.takeIf { it.isOn }
-                    db.session(Load(plugin, db, feed, configServer(config))).onSettled(this)
+                    db.session(Load(plugin, db, this, configServer(config))).onSettled(this)
                 }
                 else -> {
                     if (value !is Outcome.Ok<*>) return fail("Couldn't read the stats from ${db.description}: ${(value as? Outcome.Err<*>)?.error ?: error}", true)
@@ -390,12 +395,12 @@ public class XStatsPlugin(
     }
 
     /** The first read, on the database's writer: this server's id, every player, the boards, and whether the import ran. */
-    private class Load(private val plugin: XStatsPlugin, private val db: Database, private val feed: ChangeFeed?, private val serverName: String) :
+    private class Load(private val plugin: XStatsPlugin, private val db: Database, private val opening: Opening, private val serverName: String) :
         (co.xenastudios.core.common.db.SqlSession) -> Outcome<Boolean, DbError> {
         override fun invoke(session: co.xenastudios.core.common.db.SqlSession): Outcome<Boolean, DbError> = Q.run(session, db.sql) { q ->
             val id = if (plugin.server.proxy) 0 else q.dictionary("servers", serverName)
             val store = Store(id, serverName)
-            plugin.engine.open(q, store, feed)
+            plugin.engine.open(q, store, opening.feed)
             if (plugin.server.proxy) {
                 true
             } else {
@@ -505,6 +510,10 @@ public class XStatsPlugin(
             syncCollector()
             // A new time zone or first day of the week: this day's, week's and month's numbers are read again for it.
             val newCalendar = before.calendar != settings.calendar
+            // Nothing to work out again or show: no player, board or website yet (as when the lang
+            // files are applied just after the start, on a server nobody has joined). The database's
+            // work and its classes wait for something to need them.
+            if (!newCalendar && engine.playerCount == 0 && boards.isEmpty() && !hadBoards && madeExtras == null) return problems
             onDatabase { q ->
                 if (newCalendar) engine.reload(q) else engine.recomputeBoards()
                 afterSave()

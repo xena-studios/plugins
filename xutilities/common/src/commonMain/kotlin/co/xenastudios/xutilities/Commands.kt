@@ -122,7 +122,7 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
             // after it, and [claim] keeps its real one out.
             for (section in c.all) {
                 val what = absent[section.command] ?: continue
-                if (config[section.enabled]) absent(section, what, permission(section, if (section == c.ping) PermissionDefault.EVERYONE else PermissionDefault.OP), config[section.aliases])
+                if (config[section.enabled]) absent(section, what, permission(section, if (section == c.ping || section == c.afk) PermissionDefault.EVERYONE else PermissionDefault.OP), config[section.aliases])
             }
 
             for (mode in modes) {
@@ -209,6 +209,23 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
                             texts.reply(ctx.source, XUtilitiesMessages.pingOthers, "player" to (server.name(player) ?: "?"), "ping" to ping)
                         } else {
                             texts.reply(ctx.source, XUtilitiesMessages.pingSelf, "ping" to ping)
+                        }
+                    }
+                }
+            }
+
+            if (config[c.afk.enabled]) {
+                perms.of(Away.KICK_EXEMPT, "Never kicked for being AFK (commands.afk.kick-after).")
+                add("afk", "Mark yourself AFK, or back.", permission(c.afk, PermissionDefault.EVERYONE), config[c.afk.aliases]) {
+                    val target = optional("player", PlayerArgument(players, others(c.afk)), "The player to mark, if not you.")
+                    executes { ctx ->
+                        val player = target(ctx, target, others(c.afk))
+                        val source = ctx.source
+                        onPlayer(player) {
+                            val away = plugin.away.toggle(player, source.player) ?: return@onPlayer
+                            if (player != source.player) {
+                                texts.reply(source, if (away) XUtilitiesMessages.afkNow else XUtilitiesMessages.afkBack, "player" to (server.name(player) ?: "?"))
+                            }
                         }
                     }
                 }

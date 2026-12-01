@@ -58,6 +58,7 @@ public class XStatsHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
             makeExtras = { JvmExtras(folder, NoWorld, platform.modsFolder.parent, NoNames, XStatsHytale::class.java.classLoader) },
             zones = JvmZones,
             version = platform.version,
+            family = family.family,
         )
         platform.commands.feedback = xstats.texts.feedback
         xstats.start(config)

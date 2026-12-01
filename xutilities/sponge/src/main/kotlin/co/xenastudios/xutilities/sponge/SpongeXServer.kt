@@ -4,6 +4,7 @@ import co.xenastudios.core.api.Location
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.WorldRef
 import co.xenastudios.core.common.config.Sound
+import co.xenastudios.core.common.family.Afk
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.jvm.text.AdventureRenderer
 import co.xenastudios.core.sponge.PlayerQuitEvent
@@ -85,6 +86,28 @@ internal class SpongeXServer(private val platform: SpongePlatform) : Server {
     override fun location(player: PlayerRef): Location? = player(player)?.location
 
     override fun isLoaded(world: WorldRef): Boolean = Sponge.isServerAvailable() && Sponge.server().world(world) != null
+
+    override fun online(): List<PlayerRef> = if (Sponge.isServerAvailable()) Sponge.server().onlinePlayers().map { it.ref } else emptyList()
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.let { platform.permissions.has(it, node) } ?: false
+
+    override fun look(player: PlayerRef): Long {
+        val rotation = player(player)?.rotation() ?: return Afk.NO_LOOK
+        return Afk.look(rotation.y().toFloat(), rotation.x().toFloat())
+    }
+
+    override fun kick(player: PlayerRef, reason: Component) {
+        player(player)?.kick(AdventureRenderer.draw(reason))
+    }
+
+    // In every online player's tab list: Sponge keeps one per viewer.
+    override fun tabMarker(player: PlayerRef, marker: Component?) {
+        val p = player(player) ?: return
+        val drawn = marker?.let { AdventureRenderer.draw(it).append(p.displayName().get()) }
+        for (viewer in Sponge.server().onlinePlayers()) {
+            viewer.tabList().entry(p.uniqueId()).ifPresent { it.setDisplayName(drawn) }
+        }
+    }
 
     override fun setGameMode(player: PlayerRef, mode: GameMode) {
         val type = when (mode) {

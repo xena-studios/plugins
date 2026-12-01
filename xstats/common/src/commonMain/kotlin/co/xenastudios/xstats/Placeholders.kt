@@ -17,6 +17,7 @@ import co.xenastudios.xstats.stat.Format
  *   for a place nobody has, `leaderboards.empty-name` and `empty-value`, and blank for `_raw`.
  * - `kd`: kills per death, from the `kills` and `deaths` stats.
  * - `streak`, `streak_best`: their login streak and their longest, while `streaks.enabled` is on.
+ * - `afk`: `true` or `false`, the family's AFK state that xUtilities' `/afk` shares.
  */
 public object Placeholders {
     /** The placeholder's text for [player] (`null` for none), or `null` if [params] isn't one of xStats'. */
@@ -39,7 +40,11 @@ public object Placeholders {
         }
         val raw = params.endsWith("_raw")
         val which = stats.byParam[if (raw) params.removeSuffix("_raw") else params]
-            ?: return if (params == "streak" || params == "streak_best") streak(plugin, player, params.length > 6) else null
+            ?: return when (params) {
+                "streak", "streak_best" -> streak(plugin, player, params.length > 6)
+                "afk" -> (player != null && plugin.isAfk(player)).toString()
+                else -> null
+            }
         val value = if (record == null) 0 else engine.value(record, which.stat, which.period)
         return if (raw) value.toString() else Format.value(which.stat, value)
     }

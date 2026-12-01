@@ -312,7 +312,8 @@ private fun Engine.playtime(player: PlayerRecord, stat: StatDef, sample: Event.S
     if (player.online && player.lastSample > 0) {
         // Never more than one and a half saves, so a stall or a clock change can't add hours.
         val elapsed = minOf(sample.at - player.lastSample, current.saveEveryMillis * 3 / 2)
-        val active = !current.afkAware || player.yaw != sample.yaw || player.pitch != sample.pitch
+        // And not AFK by the family's state (/afk, or players.afk-after-minutes without turning) now.
+        val active = !current.afkAware || (player.yaw != sample.yaw || player.pitch != sample.pitch) && afk?.isAfk(player.id) != true
         if (elapsed > 0 && active) {
             player.playMillis += elapsed
             val seconds = player.playMillis / 1000

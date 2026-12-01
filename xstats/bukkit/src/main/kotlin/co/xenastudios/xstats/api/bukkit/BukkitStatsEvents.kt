@@ -1,5 +1,6 @@
 package co.xenastudios.xstats.api.bukkit
 
+import co.xenastudios.xstats.api.event.AfkChangeEvent
 import co.xenastudios.xstats.api.event.LeaderboardChangeEvent
 import co.xenastudios.xstats.api.event.MilestoneReachedEvent
 import co.xenastudios.xstats.api.event.PrivacyChangeEvent
@@ -119,6 +120,22 @@ public class BukkitStreakRewardEvent(private val event: StreakRewardEvent, async
     override fun setCancelled(cancel: Boolean) {
         event.isCancelled = cancel
     }
+
+    override fun getHandlers(): HandlerList = HANDLERS
+
+    public companion object {
+        private val HANDLERS = HandlerList()
+
+        @JvmStatic
+        public fun getHandlerList(): HandlerList = HANDLERS
+    }
+}
+
+/** [AfkChangeEvent] as a Bukkit event: a player went AFK or came back. Fired on the player's thread. @since 2.0.0 */
+public class BukkitAfkChangeEvent(private val event: AfkChangeEvent, async: Boolean) : Event(async) {
+    public fun getEvent(): AfkChangeEvent = event
+    public fun isAfk(): Boolean = event.afk
+    public fun isManual(): Boolean = event.manual
 
     override fun getHandlers(): HandlerList = HANDLERS
 

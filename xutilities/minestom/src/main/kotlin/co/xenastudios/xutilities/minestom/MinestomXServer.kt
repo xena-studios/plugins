@@ -4,6 +4,8 @@ import co.xenastudios.core.api.Location
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.WorldRef
 import co.xenastudios.core.common.config.Sound
+import co.xenastudios.core.common.family.Afk
+import co.xenastudios.core.common.scheduler.Where
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.minestom.MinestomPlatform
 import co.xenastudios.core.minestom.MinestomRenderer
@@ -11,6 +13,7 @@ import co.xenastudios.core.minestom.MinestomWorlds
 import co.xenastudios.core.minestom.PlayerQuitEvent
 import co.xenastudios.core.minestom.location
 import co.xenastudios.core.minestom.onlinePlayer
+import co.xenastudios.core.minestom.onlinePlayers
 import co.xenastudios.core.minestom.ref
 import co.xenastudios.xutilities.Column
 import co.xenastudios.xutilities.Features
@@ -42,7 +45,7 @@ import net.minestom.server.entity.GameMode as MinestomGameMode
  * `/back` hears deaths, xUtilities' own teleports and those other plugins report through the API
  * ([Features.teleportEvents] is off): Minestom has no event for a teleport.
  */
-internal class MinestomXServer(platform: MinestomPlatform) : Server {
+internal class MinestomXServer(private val platform: MinestomPlatform) : Server {
 
     override val features: Features = Features(
         stations = Station.entries.associateWith { "vanilla's ${it.command} logic, which Minestom doesn't have" },
@@ -75,6 +78,35 @@ internal class MinestomXServer(platform: MinestomPlatform) : Server {
     override fun location(player: PlayerRef): Location? = onlinePlayer(player)?.location
 
     override fun isLoaded(world: WorldRef): Boolean = MinestomWorlds.find(world) != null
+
+    override fun online(): List<PlayerRef> = onlinePlayers().map { it.ref }
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = onlinePlayer(player)?.let { platform.permissions.has(it, node) } ?: false
+
+    override fun look(player: PlayerRef): Long {
+        val position = onlinePlayer(player)?.position ?: return Afk.NO_LOOK
+        return Afk.look(position.yaw(), position.pitch())
+    }
+
+    // On the server's thread, as xBans kicks.
+    override fun kick(player: PlayerRef, reason: Component) {
+        val text = MinestomRenderer.draw(reason)
+        platform.scheduler.run(Where.Global) { onlinePlayer(player)?.kick(text) }
+    }
+
+    // Minestom sends a player's display name to every tab list; the one before the marker is put back.
+    private val displayNames = java.util.concurrent.ConcurrentHashMap<PlayerRef, java.util.Optional<net.kyori.adventure.text.Component>>()
+
+    override fun tabMarker(player: PlayerRef, marker: Component?) {
+        val p = onlinePlayer(player) ?: return
+        if (marker == null) {
+            val before = displayNames.remove(player) ?: return
+            p.displayName = before.orElse(null)
+            return
+        }
+        val before = displayNames.getOrPut(player) { java.util.Optional.ofNullable(p.displayName) }
+        p.displayName = MinestomRenderer.draw(marker).append(before.orElse(net.kyori.adventure.text.Component.text(p.username)))
+    }
 
     override fun setGameMode(player: PlayerRef, mode: GameMode) {
         onlinePlayer(player)?.gameMode = when (mode) {

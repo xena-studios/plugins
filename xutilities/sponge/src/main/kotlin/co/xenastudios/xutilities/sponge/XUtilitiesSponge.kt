@@ -33,6 +33,7 @@ public class XUtilitiesSponge @Inject constructor(container: PluginContainer) : 
             about = platform::about,
             paste = if (System.getProperty("xena.debug.paste") == "false") null else MclogsPaste(),
             version = platform.version,
+            family = family.family,
         )
         platform.commands.feedback = xutilities.texts.feedback
 

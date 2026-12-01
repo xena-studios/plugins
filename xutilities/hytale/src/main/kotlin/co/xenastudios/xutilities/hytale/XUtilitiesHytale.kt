@@ -32,6 +32,7 @@ public class XUtilitiesHytale(init: JavaPluginInit) : HytaleBootstrap(init) {
             about = platform::about,
             paste = if (System.getProperty("xena.debug.paste") == "false") null else MclogsPaste(),
             version = platform.version,
+            family = family.family,
         )
         platform.commands.feedback = xutilities.texts.feedback
         // Deaths, for /back: a system on every world's entities, registered while Hytale sets up.

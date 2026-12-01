@@ -78,6 +78,7 @@ public class XStatsBukkit(private val plugin: JavaPlugin) :
             makeExtras = MakeExtras(plugin),
             zones = JvmZones,
             version = plugin.description.version,
+            family = family,
         )
         this.platform = platform
         this.xstats = xstats

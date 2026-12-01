@@ -64,6 +64,19 @@ public interface XStatsApi {
     public fun isPrivate(player: PlayerRef): Boolean
 
     /**
+     * Whether [player] is AFK: they haven't turned their camera for `players.afk-after-minutes` in
+     * `plugins/Xena/config.yml`, or used xUtilities' `/afk`. The same answer every Xena plugin on
+     * the server gives, xUtilities included; [co.xenastudios.xstats.api.event.AfkChangeEvent] says
+     * when it changes. `false` on the proxy. Any thread.
+     *
+     * @since 2.0.0
+     */
+    public fun isAfk(player: PlayerRef): Boolean
+
+    /** When [player] went AFK, in epoch milliseconds, or 0 if they aren't ([isAfk]). @since 2.0.0 */
+    public fun afkSince(player: PlayerRef): Long
+
+    /**
      * Adds a stat of your own, kept, saved, ranked and shown like xStats' own: on `/stats`,
      * `/leaderboard`, placeholders and the website, per day, week and month too. Its full id is
      * your plugin's name in lowercase, `_`, and [id] (`xvote_votes`). Registering it again returns

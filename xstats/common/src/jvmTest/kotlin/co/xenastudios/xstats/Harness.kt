@@ -170,6 +170,8 @@ class FakeStatsServer(override val proxy: Boolean = false, private val platform:
 
     override fun prepare(terms: List<Vanilla.Term>): VanillaReader.Prepared = Prepared(terms, terms.filter { it.toString() in unknown })
 
+    override fun look(player: PlayerRef): Long = players[player]?.let { co.xenastudios.core.common.family.Afk.look(it.yaw, it.pitch) } ?: Long.MIN_VALUE
+
     override fun read(player: PlayerRef, stats: Catalog.Snapshot, quit: Boolean, placeholders: Boolean): Event.Sample? {
         val p = players[player] ?: return null
         val raw = LongArray(stats.width) { Event.Sample.NOT_READ }
@@ -207,6 +209,8 @@ class Harness(
     extras: (Harness) -> Extras? = { null },
     /** `/xstats migrate`'s target, by the type asked for; `null` for a server that can't open one. */
     private val target: ((DatabaseSettings.Type) -> Database)? = null,
+    /** The server's family: its board, which a test can share with another plugin's AFK state. */
+    val family: co.xenastudios.core.testing.FakeFamily = co.xenastudios.core.testing.FakeFamily(),
 ) {
     val platform: TestPlatform = TestPlatform(if (proxy) Threading.PROXY else Threading.MAIN_THREAD)
     val server: FakeStatsServer = FakeStatsServer(proxy) { platform }
@@ -243,7 +247,8 @@ class Harness(
 
     val extras: Extras? = extras(this)
 
-    val plugin: XStatsPlugin = XStatsPlugin(platform, server, files, server, server, null, opener, makeExtras = this.extras?.let { made -> { made } }, zones = Zones.UTC_ONLY)
+    val plugin: XStatsPlugin = XStatsPlugin(platform, server, files, server, server, null, opener, makeExtras = this.extras?.let { made -> { made } }, zones = Zones.UTC_ONLY,
+        family = if (proxy) null else family.family())
         .also { it.networkOnAnyDatabase = network }
 
     val console: FakeCommandSource = FakeCommandSource.console()

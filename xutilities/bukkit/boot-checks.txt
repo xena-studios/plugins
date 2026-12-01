@@ -28,6 +28,10 @@ run: setrotation 400 0
 expect: 400 is more than 360.
 run: ping Nobody
 expect: No player called Nobody is online.
+run: afk Nobody
+expect: No player called Nobody is online.
+run: afk
+expect: Only players can use this command.
 run: heal Nobody
 expect: No player called Nobody is online.
 run: feed Nobody
@@ -51,7 +55,7 @@ expect: Join our Discord: discord.gg/example
 
 # Reloading re-registers the commands while the server runs: /back's listener is the one module.
 run: xu reload
-expect: Reloaded xUtilities: 1 module on.
+expect: Reloaded xUtilities: 2 modules on.
 run: clear Nobody
 expect: No player called Nobody is online.
 run: xutilities:heal Nobody

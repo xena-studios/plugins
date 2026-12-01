@@ -57,6 +57,7 @@ public class XStatsSponge @Inject constructor(container: PluginContainer) : Spon
             makeExtras = { JvmExtras(folder, MainWorld, Paths.get(""), NoNames, XStatsSponge::class.java.classLoader) },
             zones = JvmZones,
             version = platform.version,
+            family = family.family,
         )
         platform.commands.feedback = xstats.texts.feedback
         xstats.start(config)

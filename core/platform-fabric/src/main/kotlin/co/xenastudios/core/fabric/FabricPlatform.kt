@@ -120,6 +120,40 @@ public class FabricPlatform(
     /** The plugin's permissions: its [co.xenastudios.core.common.permission.PermissionRegistrar], and every check. */
     public val permissions: FabricPermissions = FabricPermissions()
 
+    @kotlin.concurrent.Volatile
+    private var madeMeta: co.xenastudios.core.common.permission.PlayerMeta? = null
+
+    /**
+     * Players' meta values ([co.xenastudios.core.common.permission.PlayerMeta]): fabric-permissions-api's options, which LuckPerms and other permission mods answer, then LuckPerms' API. Looked
+     * for the first time a value is read, never at startup.
+     */
+    public val meta: co.xenastudios.core.common.permission.PlayerMeta
+        get() = madeMeta ?: synchronized(this) { madeMeta ?: findMeta().also { madeMeta = it } }
+
+    // Fabric's options asked about the player's command source, made here as every permission check
+    // makes it: fabric-permissions-api's entity overload makes its own through a method 1.20.1
+    // hasn't (its 0.3.3 jar is built against newer Minecraft). An options API that still can't be
+    // called (a LinkageError) leaves LuckPerms' API to answer, never the caller.
+    @kotlin.concurrent.Volatile
+    private var optionsBroken = false
+
+    private fun option(player: co.xenastudios.core.api.PlayerRef, key: String): String? {
+        if (optionsBroken) return null
+        val p = running?.player(player) ?: return null
+        return try {
+            me.lucko.fabric.api.permissions.v0.Options.get(p.createCommandSourceStack(), key).orElse(null)
+        } catch (e: LinkageError) {
+            optionsBroken = true
+            log.warn("fabric-permissions-api's options can't be read here ($e); meta values come from LuckPerms' API alone.")
+            null
+        }
+    }
+
+    private fun findMeta(): co.xenastudios.core.common.permission.PlayerMeta = co.xenastudios.core.jvm.permission.LuckPermsMeta.either(
+        { player, key -> option(player, key) },
+        co.xenastudios.core.jvm.permission.LuckPermsMeta.find(javaClass.classLoader),
+    )
+
     /** The plugin's commands: its [co.xenastudios.core.common.command.CommandRegistrar]. */
     public val commands: FabricCommands = FabricCommands({ running }, permissions)
 

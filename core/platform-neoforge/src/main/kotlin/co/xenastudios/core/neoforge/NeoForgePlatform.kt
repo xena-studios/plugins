@@ -122,6 +122,19 @@ public class NeoForgePlatform(
     /** The plugin's permissions: its [co.xenastudios.core.common.permission.PermissionRegistrar], and every check. */
     public val permissions: NeoForgePermissions = NeoForgePermissions()
 
+    @kotlin.concurrent.Volatile
+    private var madeMeta: co.xenastudios.core.common.permission.PlayerMeta? = null
+
+    /**
+     * Players' meta values ([co.xenastudios.core.common.permission.PlayerMeta]): LuckPerms' meta, through its API (NeoForge's permission API has no text values a permission mod fills); none without LuckPerms. Looked
+     * for the first time a value is read, never at startup.
+     */
+    public val meta: co.xenastudios.core.common.permission.PlayerMeta
+        get() = madeMeta ?: synchronized(this) { madeMeta ?: findMeta().also { madeMeta = it } }
+
+    private fun findMeta(): co.xenastudios.core.common.permission.PlayerMeta =
+        co.xenastudios.core.jvm.permission.LuckPermsMeta.find(javaClass.classLoader) ?: co.xenastudios.core.common.permission.PlayerMeta.NONE
+
     /** The plugin's commands: its [co.xenastudios.core.common.command.CommandRegistrar]. */
     public val commands: NeoForgeCommands = NeoForgeCommands({ running }, permissions)
 

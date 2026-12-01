@@ -97,6 +97,19 @@ public class HytalePlatform(
     /** The plugin's permissions: its [co.xenastudios.core.common.permission.PermissionRegistrar], and every check. */
     public val permissions: HytalePermissions = HytalePermissions()
 
+    @kotlin.concurrent.Volatile
+    private var madeMeta: co.xenastudios.core.common.permission.PlayerMeta? = null
+
+    /**
+     * Players' meta values ([co.xenastudios.core.common.permission.PlayerMeta]): LuckPerms' meta, through its API, where LuckPerms runs on the server and the plugin's class loader sees it; none otherwise (Hytale's own permissions have no values). Looked
+     * for the first time a value is read, never at startup.
+     */
+    public val meta: co.xenastudios.core.common.permission.PlayerMeta
+        get() = madeMeta ?: synchronized(this) { madeMeta ?: findMeta().also { madeMeta = it } }
+
+    private fun findMeta(): co.xenastudios.core.common.permission.PlayerMeta =
+        co.xenastudios.core.jvm.permission.LuckPermsMeta.find(javaClass.classLoader) ?: co.xenastudios.core.common.permission.PlayerMeta.NONE
+
     /** The plugin's commands: its [co.xenastudios.core.common.command.CommandRegistrar]. */
     public val commands: HytaleCommands = HytaleCommands(bootstrap, permissions, scheduler, log)
 

@@ -211,6 +211,13 @@ async function xutilities () {
     await sleep(1000)
     check('/back took the player back', Math.abs(bot.entity.position.y - before) < 1.5, `y ${bot.entity.position.y}, before the teleport ${before}`)
   }
+  // /afk, then turning the camera ends it: players' cameras are read every 5 seconds, from the
+  // first join on (after up to 5 seconds), so it's heard within about 10.
+  await command('/afk', de('Du bist jetzt AFK.', "You're now AFK."), '/afk marks the player AFK')
+  const turned = heard.length
+  await bot.look(bot.entity.yaw + 1.5, 0.3, true)
+  check('turning the camera ends AFK', await hear(de('Du bist nicht mehr AFK.', "You're no longer AFK."), turned, 15000) != null,
+    `heard ${JSON.stringify(heard.slice(turned)).slice(0, 400)}`)
   // Before 1.12 the server reads a client's language only as it joins (DECISIONS.md, "A real client").
   const [major, minor] = (bot.version || '1.8').split('.').map(Number)
   if ((major > 1 || minor >= 12) && !fixedLanguage) {

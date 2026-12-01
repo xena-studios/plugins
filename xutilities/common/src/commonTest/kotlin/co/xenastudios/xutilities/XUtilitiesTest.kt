@@ -43,6 +43,7 @@ class XUtilitiesTest {
         platform, server, server,
         files = { Loaded(config(), Translations.of(XUtilitiesMessages.catalog, emptyMap())) },
         languages = server,
+        family = co.xenastudios.core.testing.FakeFamily().family(),
     ).also { plugin ->
         for (player in server.players.values) platform.scheduler.spawn(player.ref.uuid, player.location)
         platform.scheduler.runAs(Where.Global) { plugin.start(Loaded(config(), Translations.of(XUtilitiesMessages.catalog, emptyMap()))) }
@@ -356,7 +357,7 @@ class XUtilitiesTest {
         assertFalse(plugin.isBackEnabled())
         run(console, "vote")
         assertEquals("Vote!", console.replies.last())
-        assertTrue(console.replies.any { it.startsWith("» Reloaded xUtilities: 0 modules on.") }, console.replies.toString())
+        assertTrue(console.replies.any { it.startsWith("» Reloaded xUtilities: 1 module on.") }, console.replies.toString())
         run(console, "heal admin")
         assertEquals("» You've been healed.", adminPlayer.messages.last(), "/heal is still xUtilities' heal")
         assertTrue(platform.log.lines.any { "info-commands.heal" in it.message })
@@ -400,5 +401,56 @@ class XUtilitiesTest {
         assertEquals(XUtilitiesConfig.defaults, (Configs.load(XUtilitiesConfig, text, TestYaml) as Outcome.Ok).value.config)
         @Suppress("UNUSED_VARIABLE")
         val world = WorldRef.of("world")
+    }
+
+    @Test
+    fun afkTogglesTellsEveryoneElseAndMarksTheTabList() {
+        assertEquals(PermissionDefault.EVERYONE, plugin.permissions.permissions.first { it.node == "xutilities.command.afk" }.default)
+        steve.permissions += "xutilities.command.afk"
+        run(steve, "afk")
+        assertEquals("» You're now AFK.", stevePlayer.messages.last())
+        assertEquals("» Steve is now AFK.", adminPlayer.messages.last())
+        assertEquals("[AFK] ", stevePlayer.tabMarker)
+        assertTrue(plugin.away.isAfk(steve.player!!))
+        run(steve, "afk")
+        assertEquals("» You're no longer AFK.", stevePlayer.messages.last())
+        assertEquals("» Steve is no longer AFK.", adminPlayer.messages.last())
+        assertNull(stevePlayer.tabMarker)
+        // Someone else, told once (not by the announcement too).
+        val before = adminPlayer.messages.size
+        run(admin, "afk steve")
+        assertEquals("» Steve is now AFK.", admin.replies.last())
+        assertEquals(before, adminPlayer.messages.size)
+    }
+
+    @Test
+    fun notTurningMakesAPlayerAfkAndTurningBringsThemBack() {
+        platform.scheduler.advance(kotlin.time.Duration.parse("6m"))
+        assertTrue(plugin.away.isAfk(steve.player!!))
+        assertEquals("» You're now AFK.", stevePlayer.messages.last())
+        stevePlayer.yaw = 90f
+        platform.scheduler.advance(kotlin.time.Duration.parse("5s"))
+        assertFalse(plugin.away.isAfk(steve.player!!))
+        assertEquals("» You're no longer AFK.", stevePlayer.messages.last())
+    }
+
+    @Test
+    fun theKickIsOffByDefaultAndSparesTheExempt() {
+        platform.scheduler.advance(kotlin.time.Duration.parse("1h"))
+        assertNull(stevePlayer.kicked)
+        reload("commands:\n  afk:\n    kick-after: 10m\n")
+        platform.scheduler.advance(kotlin.time.Duration.parse("10s"))
+        assertEquals("You were AFK for too long.", stevePlayer.kicked)
+        // Admin has every permission, the exemption too.
+        assertNull(adminPlayer.kicked)
+    }
+
+    @Test
+    fun turningAfkOffStopsTheWatchAndTakesTheMarkersOff() {
+        run(admin, "afk steve")
+        assertEquals("[AFK] ", stevePlayer.tabMarker)
+        reload("commands:\n  afk:\n    enabled: false\n")
+        assertNull(stevePlayer.tabMarker)
+        assertFalse(plugin.dispatcher.tree.roots.any { it.name == "afk" })
     }
 }

@@ -55,6 +55,8 @@ internal class MinestomStatsServer(private val platform: MinestomPlatform) : Sta
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = onlinePlayer(player)?.let { platform.permissions.has(it, node) } ?: false
 
+    override fun look(player: PlayerRef): Long = onlinePlayer(player)?.position?.let { co.xenastudios.core.common.family.Afk.look(it.yaw(), it.pitch()) } ?: Long.MIN_VALUE
+
     override fun read(player: PlayerRef, stats: Catalog.Snapshot, quit: Boolean, placeholders: Boolean): Event.Sample? {
         val online = onlinePlayer(player) ?: return null
         // Nothing of Minecraft's to read: every stat's slot is left as it was.

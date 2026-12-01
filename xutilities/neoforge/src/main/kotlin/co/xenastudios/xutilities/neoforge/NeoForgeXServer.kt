@@ -10,6 +10,7 @@ import co.xenastudios.core.neoforge.level
 import co.xenastudios.core.neoforge.location
 import co.xenastudios.core.neoforge.player
 import co.xenastudios.core.neoforge.ref
+import co.xenastudios.core.common.family.Afk
 import co.xenastudios.core.common.text.Component
 import co.xenastudios.xutilities.Column
 import co.xenastudios.xutilities.Features
@@ -21,6 +22,7 @@ import co.xenastudios.core.common.config.Sound
 import net.neoforged.bus.api.EventPriority
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent
+import net.neoforged.neoforge.event.entity.player.PlayerEvent
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Holder
 import net.minecraft.core.registries.BuiltInRegistries
@@ -100,6 +102,40 @@ internal class NeoForgeXServer(private val platform: NeoForgePlatform) : Server 
     override fun location(player: PlayerRef): Location? = player(player)?.location
 
     override fun isLoaded(world: WorldRef): Boolean = platform.server?.level(world) != null
+
+    override fun online(): List<PlayerRef> = platform.server?.playerList?.players?.map { it.ref }.orEmpty()
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.let { platform.permissions.has(it, node) } ?: false
+
+    override fun look(player: PlayerRef): Long = player(player)?.let { Afk.look(it.yRot, it.xRot) } ?: Afk.NO_LOOK
+
+    override fun kick(player: PlayerRef, reason: Component) {
+        player(player)?.connection?.disconnect(MinecraftRenderer.draw(reason))
+    }
+
+    // /afk's marker per player, put before the name by the tab-list name event, which listens
+    // from the first marker on.
+    private val markers = java.util.concurrent.ConcurrentHashMap<java.util.UUID, McComponent>()
+
+    @Volatile
+    private var formatting = false
+
+    override fun tabMarker(player: PlayerRef, marker: Component?) {
+        val p = player(player) ?: return
+        if (marker == null) {
+            if (markers.remove(p.uuid) == null) return
+        } else {
+            markers[p.uuid] = MinecraftRenderer.draw(marker)
+            if (!formatting) {
+                formatting = true
+                NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, PlayerEvent.TabListNameFormat::class.java) { event ->
+                    val mark = markers[event.entity.uuid] ?: return@addListener
+                    event.displayName = McComponent.empty().append(mark).append(event.displayName ?: event.entity.name)
+                }
+            }
+        }
+        p.refreshTabListName()
+    }
 
     override fun setGameMode(player: PlayerRef, mode: GameMode) {
         player(player)?.setGameMode(

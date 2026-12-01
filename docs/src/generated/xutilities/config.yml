@@ -116,6 +116,23 @@ commands:
     permission: "xutilities.command.ping"
     permission-others: "xutilities.command.ping.others"
 
+  # /afk [player]: marks you AFK, or back. Everyone has it by default. A player is also AFK
+  # once they haven't turned their camera for players.afk-after-minutes in plugins/Xena/config.yml
+  # (5 minutes), the same for every Xena plugin; turning it, or /afk again, brings them back.
+  afk:
+    enabled: true
+    aliases: ["away"]
+    permission: "xutilities.command.afk"
+    permission-others: "xutilities.command.afk.others"
+    # Tell everyone else when a player goes AFK and comes back.
+    announce: true
+    # Put afk.marker from lang/ before an AFK player's name in the tab list, where the server
+    # can (not on Fabric or Hytale). Off if another plugin sets tab-list names.
+    tab-marker: true
+    # Kick a player who has been AFK this long, such as 30m; 0s never kicks. Players with
+    # xutilities.command.afk.kick-exempt are never kicked.
+    kick-after: "0s"
+
   # /back: returns you to where you were before your last teleport, or where you died.
   back:
     enabled: true

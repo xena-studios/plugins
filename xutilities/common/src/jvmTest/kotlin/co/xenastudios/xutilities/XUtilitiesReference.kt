@@ -20,7 +20,7 @@ object XUtilitiesReference : ManifestSource {
             val server = FakeServer()
             val platform = FakePlatform()
             val loaded = Loaded(XUtilitiesConfig.defaults, Translations.of(XUtilitiesMessages.catalog, emptyMap()))
-            val plugin = XUtilitiesPlugin(platform, server, server, { loaded }, server)
+            val plugin = XUtilitiesPlugin(platform, server, server, { loaded }, server, family = co.xenastudios.core.testing.FakeFamily().family())
             platform.scheduler.runAs(Where.Global) { plugin.start(loaded) }
             return PluginReference(
                 XUtilitiesPlugin.PLUGIN_ID, XUtilitiesPlugin.NAME, "Every command you need. None you don't.",

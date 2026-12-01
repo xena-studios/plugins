@@ -3247,6 +3247,13 @@
       "description": "A login streak reached a length with a reward, about to be given. Cancel it to skip the reward.",
       "cancellable": true,
       "since": "2.0.0"
+    },
+    {
+      "key": "xstats:afk_change",
+      "className": "co.xenastudios.xstats.api.event.AfkChangeEvent",
+      "description": "A player went AFK or came back: the family's AFK state, which xUtilities' /afk shares.",
+      "cancellable": false,
+      "since": "2.0.0"
     }
   ]
 }

@@ -2,12 +2,14 @@ package co.xenastudios.xstats.bukkit
 
 import co.xenastudios.core.api.event.Event
 import co.xenastudios.core.common.event.SimpleEventBus
+import co.xenastudios.xstats.api.bukkit.BukkitAfkChangeEvent
 import co.xenastudios.xstats.api.bukkit.BukkitLeaderboardChangeEvent
 import co.xenastudios.xstats.api.bukkit.BukkitMilestoneReachedEvent
 import co.xenastudios.xstats.api.bukkit.BukkitPrivacyChangeEvent
 import co.xenastudios.xstats.api.bukkit.BukkitStatChangeEvent
 import co.xenastudios.xstats.api.bukkit.BukkitStatsSavedEvent
 import co.xenastudios.xstats.api.bukkit.BukkitStreakRewardEvent
+import co.xenastudios.xstats.api.event.AfkChangeEvent
 import co.xenastudios.xstats.api.event.LeaderboardChangeEvent
 import co.xenastudios.xstats.api.event.MilestoneReachedEvent
 import co.xenastudios.xstats.api.event.PrivacyChangeEvent
@@ -23,7 +25,7 @@ import org.bukkit.Server
  */
 internal class EventBridge(private val server: Server, private val bus: SimpleEventBus) : () -> Unit {
     override fun invoke() {
-        for (kind in 0..5) {
+        for (kind in 0..6) {
             val forward = Forward(server, kind)
             when (kind) {
                 0 -> bus.bridge(StatChangeEvent.TYPE, forward = forward)
@@ -31,7 +33,8 @@ internal class EventBridge(private val server: Server, private val bus: SimpleEv
                 2 -> bus.bridge(StatsSavedEvent.TYPE, forward = forward)
                 3 -> bus.bridge(LeaderboardChangeEvent.TYPE, forward = forward)
                 4 -> bus.bridge(MilestoneReachedEvent.TYPE, forward = forward)
-                else -> bus.bridge(StreakRewardEvent.TYPE, forward = forward)
+                5 -> bus.bridge(StreakRewardEvent.TYPE, forward = forward)
+                else -> bus.bridge(AfkChangeEvent.TYPE, forward = forward)
             }
         }
     }
@@ -53,7 +56,8 @@ internal class EventBridge(private val server: Server, private val bus: SimpleEv
                 2 -> if (BukkitStatsSavedEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitStatsSavedEvent(event as StatsSavedEvent, async)
                 3 -> if (BukkitLeaderboardChangeEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitLeaderboardChangeEvent(event as LeaderboardChangeEvent, async)
                 4 -> if (BukkitMilestoneReachedEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitMilestoneReachedEvent(event as MilestoneReachedEvent, async)
-                else -> if (BukkitStreakRewardEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitStreakRewardEvent(event as StreakRewardEvent, async)
+                5 -> if (BukkitStreakRewardEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitStreakRewardEvent(event as StreakRewardEvent, async)
+                else -> if (BukkitAfkChangeEvent.getHandlerList().registeredListeners.isEmpty()) return else BukkitAfkChangeEvent(event as AfkChangeEvent, async)
             }
             server.pluginManager.callEvent(bukkit)
         }

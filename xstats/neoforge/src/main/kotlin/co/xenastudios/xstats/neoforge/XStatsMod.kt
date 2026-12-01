@@ -86,6 +86,7 @@ public class XStatsMod {
             makeExtras = { JvmExtras(folder, World(platform), gameDir, NoNames, XStatsMod::class.java.classLoader) },
             zones = JvmZones,
             version = version,
+            family = family.family,
         )
         platform.commands.feedback = xstats.texts.feedback
         xstats.start(config)
@@ -197,6 +198,8 @@ internal class NeoForgeStatsServer(private val platform: NeoForgePlatform, priva
     }
 
     override fun hasPermission(player: PlayerRef, node: String): Boolean = player(player)?.let { platform.permissions.has(it, node) } ?: false
+
+    override fun look(player: PlayerRef): Long = player(player)?.let { co.xenastudios.core.common.family.Afk.look(it.yRot, it.xRot) } ?: Long.MIN_VALUE
 
     // A milestone's or streak's command, as the server's console, on the server thread.
     override fun dispatch(line: String) {

@@ -53,6 +53,7 @@ public class XUtilitiesBukkit(private val plugin: JavaPlugin) : PluginEntry {
             // -Dxena.debug.paste=false writes debug reports to the plugin's folder instead (boot tests do).
             paste = if (System.getProperty("xena.debug.paste") == "false") null else MclogsPaste(),
             version = plugin.description.version,
+            family = family,
         )
         this.platform = platform
         this.xutilities = xutilities

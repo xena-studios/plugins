@@ -23,6 +23,8 @@ A player can be named by name or uuid, online or not. A player who has never joi
 
 Flags can go anywhere after the player's name. Everything after `--` is the reason, even words that look like flags.
 
+A reason is saved as plain text: colour codes (`&c`, `§c`, `&#B48CFF`) and [tags](/start/formatting/) (`<red>`) typed in it are taken out, so `/ban Steve &chacking` saves `hacking`, and the ban screen, `/history` and the broadcast show just that. Staff with `xbans.reason.color` (nobody's by default, operators' neither) keep them, the codes read as their tags. The console and command blocks always keep them. The same goes for the reason given to `/unban` and the other lifting commands.
+
 | Flag | Means | Permission |
 | --- | --- | --- |
 | `-s` | Silent: only staff with `xbans.notify.silent` are told. | |

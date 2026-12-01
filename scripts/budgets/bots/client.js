@@ -473,13 +473,16 @@ async function xbans () {
   friend = friendBot({ version: false })
   check('once it ends, Friend joins again', await friend.until(() => friend.spawned), `kicked: ${friend.kicked}`)
   await sleep(1500)
-  // A mute stops their chat (and zChat's /msg) until it's lifted.
-  await command('/mute Friend 1h spam test', 'Friend', 'Joiner mutes Friend (the broadcast, in German)')
+  // A mute stops their chat (and zChat's /msg) until it's lifted. Its reason is typed with a
+  // colour code, which Joiner (an operator, but without xbans.reason.color) can't keep (#397).
+  await command('/mute Friend 1h &cspam test', 'Friend', 'Joiner mutes Friend (the broadcast, in German)')
   await sleep(500)
   let mine = heard.length
   let from = friend.heard.length
   friend.bot.chat('can anyone hear me')
   check('a muted player is told so', await friend.hears("You're muted", from), `Friend heard ${JSON.stringify(friend.heard.slice(from))}`)
+  const told = friend.heard.slice(from).find((l) => l.includes("You're muted")) || ''
+  check("the mute's reason is saved without its colour code", told.endsWith(': spam test'), `Friend heard ${JSON.stringify(told)}`)
   check('nobody hears a muted player', (await hear('can anyone hear me', mine, 2000)) == null, `heard ${JSON.stringify(heard.slice(mine))}`)
   if (withZChat) {
     from = friend.heard.length

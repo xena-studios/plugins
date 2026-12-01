@@ -43,6 +43,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **`/zchat debug`** (health checks and a report to share) and **`/zchat forget <player>`**.
 - **For other plugins:** a vanish plugin can hide players from mentions, `/msg` and its completion, and a plugin can give chat formats tags of its own (`<balance>`).
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity, BungeeCord and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Changed
 

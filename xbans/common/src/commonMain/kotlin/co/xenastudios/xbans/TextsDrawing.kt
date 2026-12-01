@@ -40,7 +40,7 @@ public fun Texts.prefixed(language: Language, message: MessageKey, before: Messa
     if (text.isBlank()) return null
     val extra = t.text(before, language)
     val combined = if (text.startsWith(PREFIX)) PREFIX + extra + text.substring(PREFIX.length) else extra + text
-    val markup = co.xenastudios.core.common.text.Markup.parse(combined, t.theme.tags)
+    val markup = co.xenastudios.core.common.text.Markup.parse(combined, t.theme.tags, legacy = true)
     return t.theme.chat(markup.render(fill(placeholders, language)))
 }
 
@@ -75,7 +75,7 @@ public fun Texts.of(entry: Entry, now: Long): List<Pair<String, Any>> {
         "id" to p.id.toString(),
         "player" to p.targetName,
         "staff" to p.staffName,
-        "reason" to p.reason,
+        "reason" to Reasons.shown(p.reason),
         "scope" to if (p.isGlobal) "global" else p.scope,
         "date" to date(created),
         "expires" to if (expires == null) "never" else date(expires),

@@ -314,7 +314,7 @@ internal class Commands(private val plugin: XUtilitiesPlugin, private val platfo
                 }
                 taken += labels
                 val node = link.permission ?: "xutilities.command.$name"
-                val message = theme.chat(Markup.parse(link.message, theme.tags).render())
+                val message = theme.chat(Markup.parse(link.message, theme.tags, legacy = true).render())
                 root(name, "Show the $name link.", perms.of(node, "Use /$name.", PermissionDefault.EVERYONE), link.aliases.filter { it != name }.distinct()) {
                     executes { ctx -> if (link.message.isNotBlank()) ctx.reply(message) }
                 }

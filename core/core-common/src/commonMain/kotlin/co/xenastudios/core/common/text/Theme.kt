@@ -29,7 +29,7 @@ public class Theme(
             "success" to MarkupTag.Styling(success),
             "error" to MarkupTag.Styling(error),
         )
-        val prefixed = if (prefix.isBlank()) Component.EMPTY else Markup.parse(prefix, styles).render()
+        val prefixed = if (prefix.isBlank()) Component.EMPTY else Markup.parse(prefix, styles, legacy = true).render()
         styles + ("prefix" to MarkupTag.Inserting(prefixed))
     }
 
@@ -54,16 +54,16 @@ public class Theme(
         private const val MARK = ''
 
         /**
-         * A style written as tags, as the theme's settings are: `<gray>`, `<#B48CFF><bold>`, or
-         * bare names, `gold bold`. Blank is no style. Only colours and decorations: a
+         * A style written as tags, as the theme's settings are: `<gray>`, `<#B48CFF><bold>`, `&7`,
+         * or bare names, `gold bold`. Blank is no style. Only colours and decorations: a
          * gradient, a click or a hover, or a tag it doesn't know, is refused, with the reason.
          */
         public fun style(tags: String): Outcome<Style, String> {
             val trimmed = tags.trim()
             if (trimmed.isEmpty()) return Outcome.Ok(Style.EMPTY)
-            val markup = if (trimmed.startsWith("<")) trimmed else trimmed.split(Regex("\\s+")).joinToString("") { "<$it>" }
+            val markup = if (trimmed.startsWith("<") || trimmed.startsWith("&") || trimmed.startsWith("\u00A7")) trimmed else trimmed.split(Regex("\\s+")).joinToString("") { "<$it>" }
             // Two marks: a gradient would colour them differently.
-            val rendered = Markup.parse("$markup$MARK$MARK").render()
+            val rendered = Markup.parse("$markup$MARK$MARK", emptyMap(), legacy = true).render()
             if (rendered.plain() != "$MARK$MARK") return Outcome.Err("isn't a colour or style, such as <gray> or <#B48CFF><bold>")
             val styles = ArrayList<Style>(2)
             collect(rendered, Style.EMPTY, styles)

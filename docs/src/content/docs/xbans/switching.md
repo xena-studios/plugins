@@ -40,6 +40,7 @@ xBans reads LiteBans' database with the settings in `plugins/LiteBans/config.yml
 
 - **Commands and flags** are the same: `-s`, `-S`, `-p`, `-g`, `-I`, `server:`, durations with `mo` and `y`, `#id` for one punishment.
 - **Templates** are in xBans' `config.yml`, under `templates`, with the same idea: a ladder that climbs each time. LiteBans' `templates.yml` isn't imported, so set up the ones you use; imported punishments don't count toward a template's ladder.
+- **Reasons** lose the colour codes LiteBans kept in them (`&chacking` is imported as `hacking`), as reasons typed in xBans do: see [Commands](/xbans/commands/#flags). The same goes for AdvancedBan's, EssentialsX's and the server's own lists.
 - **Permissions** start with `xbans.` instead of `litebans.`: `xbans.ban`, `xbans.mute`, `xbans.history`. See [Commands](/xbans/commands/).
 - **Weights** are permissions (`xbans.weight.<n>`), not group weights read through Vault.
 - **Unbanning** follows weights: staff lift their own punishments and those given by staff with a weight no higher than theirs, and `xbans.unban.override` lifts any. See [Commands](/xbans/commands/#staff-limits). Imported punishments count as the console's, since their staff's weights aren't known: whoever gave one can still lift it, and so can `xbans.unban.override`.

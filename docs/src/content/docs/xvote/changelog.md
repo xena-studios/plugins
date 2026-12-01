@@ -23,6 +23,7 @@ The rewrite: the same commands, permissions, settings, votes, keys and tokens as
 - **Messages in your players' languages**: English, German, Spanish, French, Brazilian Portuguese, Russian, Polish or Simplified Chinese, in `lang/`.
 - **`/xvote forget <player>`** deletes a player's votes, totals and held items, for an erasure request, and **`/xvote debug`** writes a report to share when asking for help.
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity and BungeeCord too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Upgrading from 1.x
 

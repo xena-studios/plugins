@@ -50,19 +50,33 @@ internal object Calls {
         plugin.texts.about(player, if (mute.punishment.isPermanent) XBansMessages.muted else XBansMessages.tempMuted, mute, plugin.now())
 
     fun blocksCommand(plugin: XBansPlugin, line: String): Boolean {
-        val text = line.removePrefix("/")
-        val label = text.substringBefore(' ').lowercase()
-        if (label.isEmpty()) return false
-        val names = blocked(plugin)
-        if (strip(label) in names) return true
+        val words = line.removePrefix("/").trim().split(' ').filter { it.isNotEmpty() }
+        val label = words.firstOrNull()?.lowercase() ?: return false
+        val blocked = blocked(plugin)
+        if (blocked.isEmpty()) return false
+        val args = words.subList(1, words.size)
+        if (matches(blocked[strip(label)], args)) return true
         val known = plugin.server.commandNames(label) ?: return false
-        return known.any { strip(it.lowercase()) in names }
+        return known.any { matches(blocked[strip(it.lowercase())], args) }
     }
 
-    private fun blocked(plugin: XBansPlugin): Set<String> {
+    // Whether the typed [args] start with any of a blocked command's argument lists (an empty one: any args).
+    private fun matches(prefixes: List<List<String>>?, args: List<String>): Boolean =
+        prefixes != null && prefixes.any { prefix ->
+            prefix.size <= args.size && prefix.indices.all { prefix[it].equals(args[it], ignoreCase = true) }
+        }
+
+    // Each blocked command's names (no namespace), and the first arguments it's blocked with: `team chat` is "team" to ["chat"].
+    private fun blocked(plugin: XBansPlugin): Map<String, List<List<String>>> {
         val current = plugin.config[XBansConfig.mutes.blockedCommands]
         if (current !== plugin.blockedFrom) {
-            plugin.blockedNames = current.map { strip(it.trim().lowercase().removePrefix("/")) }.toSet()
+            val out = HashMap<String, MutableList<List<String>>>()
+            for (entry in current) {
+                val words = entry.trim().lowercase().removePrefix("/").split(' ').filter { it.isNotEmpty() }
+                if (words.isEmpty()) continue
+                out.getOrPut(strip(words[0])) { ArrayList() } += words.subList(1, words.size).toList()
+            }
+            plugin.blockedNames = out
             plugin.blockedFrom = current
         }
         return plugin.blockedNames

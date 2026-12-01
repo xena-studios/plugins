@@ -150,7 +150,9 @@ punishing:
 # What a mute blocks besides chat.
 mutes:
   # Commands a muted player can't use. Aliases and namespaced forms (/essentials:msg) are
-  # blocked too. On Fabric, Minecraft's /me and /say, and zChat's /msg and /reply.
+  # blocked too. More than one word blocks the command only with those first arguments:
+  # "team chat" blocks /team chat, not /team list. On Fabric, Minecraft's /me and /say, and
+  # zChat's /msg and /reply.
   blocked-commands:
     - "msg"
     - "tell"

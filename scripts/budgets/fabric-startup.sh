@@ -91,10 +91,10 @@ fetch_checked() {
   local url=$1 file=$2 sha1
   if [[ ! -f $file ]]; then
     echo "Downloading ${file##*/}"
-    curl -fsSL -o "$file.part" "$url" || broken "couldn't download $url"
+    curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$file.part" "$url" || broken "couldn't download $url"
     mv "$file.part" "$file"
   fi
-  sha1=$(curl -fsSL "$url.sha1") || broken "couldn't download $url.sha1"
+  sha1=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "$url.sha1") || broken "couldn't download $url.sha1"
   echo "$sha1  $file" | shasum -a 1 -c - >/dev/null || { rm -f "$file"; broken "${file##*/} doesn't match its checksum"; }
 }
 
@@ -106,7 +106,7 @@ fetch_checked "$maven/fabric-language-kotlin/${flk//+/%2B}/fabric-language-kotli
 server_dir="$cache/fabric/fabric-$version"
 mkdir -p "$server_dir"
 launcher="$server_dir/fabric-server-$fabric_loader-1.1.2.jar"
-[[ -f $launcher ]] || curl -fsSL -o "$launcher" "https://meta.fabricmc.net/v2/versions/loader/$version/$fabric_loader/1.1.2/server/jar" ||
+[[ -f $launcher ]] || curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$launcher" "https://meta.fabricmc.net/v2/versions/loader/$version/$fabric_loader/1.1.2/server/jar" ||
   broken "couldn't download Fabric's server launcher"
 
 for jar in "${jars[@]}"; do

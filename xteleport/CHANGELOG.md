@@ -34,6 +34,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **`/xteleport debug`** (health checks, the database's among them, and a report to share) and **`/xteleport forget <player>`**, which deletes a player's homes and TPA setting.
 - **For other plugins:** named destinations other plugins can send players to (`registerDestination`), homes from another plugin in `/homes` and `/home` (`registerHomes`, for plot homes), and visibility hooks that keep hidden players out of `/tpa` (`registerVisibility`).
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Changed
 

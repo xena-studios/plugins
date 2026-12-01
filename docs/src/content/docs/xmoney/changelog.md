@@ -44,6 +44,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **Balances in zChat's chat formats:** with zChat 4.0 installed, its formats can show `<balance>`, `<balance_raw>` and `<balance_short>`.
 - **For other plugins:** transaction hooks, so an add-on can refuse a payment and say why (a frozen plot, a locked market), beside the pre-transaction event.
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
+- **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
 
 ### Changed
 

@@ -97,6 +97,14 @@ class TranslationsTest {
     }
 
     @Test
+    fun aLanguageFileMayUseLegacyCodesButPlaceholdersStayAsTyped() {
+        val en = mapOf(HomesMessages.set.key to "&a<prefix>Home &l<name>&r set.")
+        val t = Translations.of(CATALOG, mapOf(LanguageTag.ENGLISH to en), LanguageSettings.DEFAULT, plain)
+        val drawn = assertNotNull(t.render(HomesMessages.set, t.languageFor("en_us"), mapOf("name" to Placeholder.text("&cBase"))))
+        assertEquals("» Home &cBase set.", drawn.plain())
+    }
+
+    @Test
     fun aMissingMessageComesFromTheDefaultLanguageThenEnglish() {
         val partial = mapOf(LanguageTag.ENGLISH to files.getValue(LanguageTag.ENGLISH), DE to files.getValue(DE), PT_BR to mapOf("homes.set" to "x"))
         val t = Translations.of(CATALOG, partial, LanguageSettings(default = DE), plain)

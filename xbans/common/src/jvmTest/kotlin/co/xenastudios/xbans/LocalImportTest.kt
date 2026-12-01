@@ -95,7 +95,7 @@ class LocalImportTest {
                 import(h, "xbans import litebans", ::wildcards),
             )
             assertEquals("Imported 5 punishments from LiteBans (0 already there).", import(h, "xbans import litebans confirm", ::wildcards).first { it.startsWith("Imported") })
-            assertNotNull(h.plugin.banOnJoin(steve, null), "a ban in force is enforced")
+            assertEquals("Hacking", assertNotNull(h.plugin.banOnJoin(steve, null), "a ban in force is enforced").punishment.reason, "saved without its colour code")
             assertEquals("Imported 0 punishments from LiteBans (5 already there).", import(h, "xbans import litebans confirm", ::wildcards).first { it.startsWith("Imported") })
 
             assertEquals(
@@ -244,7 +244,7 @@ class LocalImportTest {
         val ban = haul.rows.first { it.key == "litebans:bans:1" }.entry
         assertNull(ban.punishment.expires)
         assertEquals("Steve", ban.punishment.targetName)
-        assertEquals("Hacking", ban.punishment.reason)
+        assertEquals("&cHacking", ban.punishment.reason, "read as LiteBans kept it")
         assertEquals(Punishment.GLOBAL, ban.punishment.scope)
         assertEquals(now - 1000, ban.punishment.created.toEpochMilliseconds())
         assertTrue(haul.rows.first { it.key == "litebans:bans:2" }.entry.punishment.silent)
@@ -296,7 +296,7 @@ class LocalImportTest {
             val row = "(id, uuid, ip, reason, banned_by_uuid, banned_by_name, removed_by_uuid, removed_by_name, removed_by_reason, removed_by_date," +
                 " time, until, template, server_scope, server_origin, silent, ipban, ipban_wildcard, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             val mod = "61699b2e-d327-4a01-9f1e-0ea8c3f06bc6"
-            c.insert("INSERT INTO litebans_bans $row", 1, steve.toString(), "203.0.113.9", "Hacking", mod, "Mod", null, null, null, null, now - 1000, -1, 0, "*", "lobby", false, false, false, true)
+            c.insert("INSERT INTO litebans_bans $row", 1, steve.toString(), "203.0.113.9", "&cHacking", mod, "Mod", null, null, null, null, now - 1000, -1, 0, "*", "lobby", false, false, false, true)
             c.insert("INSERT INTO litebans_bans $row", 2, alex.toString(), "198.51.100.7", "Alts", "CONSOLE", "Console", mod, "Mod", "Appealed", Timestamp(now - 4000), now - 5000, now + 86_400_000L, 0, "survival", "survival", true, true, false, false)
             c.insert("INSERT INTO litebans_bans $row", 3, null, "192.168.1.*", "Range", "CONSOLE", "Console", null, null, null, null, now - 5000, -1, 0, "*", "lobby", false, true, true, true)
             c.insert("INSERT INTO litebans_mutes $row", 1, steve.toString(), null, "Spam", "CONSOLE", "Console", null, "#expired", null, null, now - 100_000, now - 50_000, 0, "global", "lobby", false, false, false, false)

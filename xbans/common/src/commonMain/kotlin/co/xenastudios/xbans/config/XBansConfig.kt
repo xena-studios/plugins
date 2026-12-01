@@ -119,7 +119,9 @@ public object XBansConfig : ConfigSchema(
             "blocked-commands",
             listOf("msg", "tell", "w", "whisper", "r", "reply", "me", "say", "mail", "m", "t", "pm", "dm", "message", "teammsg", "tm"),
             "Commands a muted player can't use. Aliases and namespaced forms (/essentials:msg) are",
-            "blocked too. On Fabric, Minecraft's /me and /say, and zChat's /msg and /reply.",
+            "blocked too. More than one word blocks the command only with those first arguments:",
+            "\"team chat\" blocks /team chat, not /team list. On Fabric, Minecraft's /me and /say, and",
+            "zChat's /msg and /reply.",
         )
         public val blockSigns: ConfigKey<Boolean> = boolean("block-signs", true, "Muted players can't write on signs (Bukkit).")
         public val blockBooks: ConfigKey<Boolean> = boolean("block-books", true, "Muted players can't write or sign books (Bukkit).")

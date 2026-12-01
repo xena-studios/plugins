@@ -52,6 +52,9 @@ class ThemeTest {
         assertEquals(Style(color = TextColor.NAMED.getValue("gold"), bold = true), assertIs<Outcome.Ok<Style>>(Theme.style("gold bold")).value)
         assertEquals(Style(color = TextColor(0xB48CFF)), assertIs<Outcome.Ok<Style>>(Theme.style("<#B48CFF>")).value)
         assertEquals(Style.EMPTY, assertIs<Outcome.Ok<Style>>(Theme.style("  ")).value)
+        assertEquals(Style(color = TextColor.NAMED.getValue("gold"), bold = true), assertIs<Outcome.Ok<Style>>(Theme.style("&6&l")).value)
+        assertEquals(Style(color = TextColor(0xB48CFF)), assertIs<Outcome.Ok<Style>>(Theme.style("&#B48CFF")).value)
+        assertEquals("» ", Theme(prefix = "&#B48CFF» ").tags.getValue("prefix").let { (it as MarkupTag.Inserting).component.plain() })
     }
 
     @Test

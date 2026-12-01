@@ -43,6 +43,11 @@ import kotlin.time.Duration.Companion.milliseconds
 public class XMoneyPermissions internal constructor(private val admin: PermissionSet) : PermissionSet(XMoneyPlugin.PLUGIN_ID) {
     public val status: Permission = permission("status", "Use /xmoney status: where balances are kept, and whether saving keeps up.")
     public val import: Permission = permission("import", "Use /xmoney import: balances from another economy plugin.")
+    public val baltopExempt: Permission = permission(
+        "baltop.exempt",
+        "Left off /baltop, the top placeholders and the API's top list, as staff and test accounts often are. Checked as the player joins and remembered while they're offline. Not given to operators.",
+        PermissionDefault.NOBODY,
+    )
     public val ecoParts: Map<String, Permission> = listOf("give", "take", "set", "reset", "history").associateWith {
         permission("eco.$it", "Use /eco $it.")
     }
@@ -337,8 +342,7 @@ internal class Actions(private val plugin: XMoneyPlugin) {
 
     fun baltop(ctx: CommandContext, page: Int) {
         val source = ctx.source
-        val ledger = ledger(ctx)
-        val accounts = ledger.accounts
+        val accounts = plugin.ranked() ?: ledger(ctx).accounts
         val perPage = plugin.config[XMoneyConfig.commands.baltop.perPage]
         val ranked = accounts.ranked
         if (ranked == 0) {
@@ -347,7 +351,8 @@ internal class Actions(private val plugin: XMoneyPlugin) {
         }
         val pages = pages(ranked.toLong(), perPage)
         val number = page.coerceIn(1, pages)
-        reply(source, XMoneyMessages.baltopHeader, "total" to money(accounts.total()), "count" to ranked)
+        val total = accounts.total(plugin.config[XMoneyConfig.commands.baltop.exemptInTotal])
+        reply(source, XMoneyMessages.baltopHeader, "total" to money(total), "count" to ranked)
         for (row in accounts.top((number - 1) * perPage + 1, perPage)) {
             reply(source, XMoneyMessages.baltopLine, "rank" to row.rank, "player" to row.account.name, "balance" to money(row.balance))
         }

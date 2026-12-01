@@ -27,6 +27,9 @@ public interface MoneyServer {
 
     /** The name the server has cached for [player], or `null`: never the disk or the web. */
     public fun cachedName(player: PlayerRef): String?
+
+    /** Whether [player], online, has [node]; `false` if they're not online. On their thread. */
+    public fun hasPermission(player: PlayerRef, node: String): Boolean
 }
 
 /** A player the server knows: their uuid and name. */

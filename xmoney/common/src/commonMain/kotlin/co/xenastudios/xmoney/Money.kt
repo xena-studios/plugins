@@ -69,8 +69,8 @@ internal class Money(private val plugin: XMoneyPlugin) {
     }
 
     fun top(from: Int, count: Int): List<TopEntry> {
-        val ledger = plugin.ledger ?: return emptyList()
-        return ledger.accounts.top(maxOf(1, from), count.coerceIn(0, 100)).map { TopEntry(it.rank, it.account.id, it.account.name, Amount.ofUnits(it.balance)) }
+        val accounts = plugin.ranked() ?: return emptyList()
+        return accounts.top(maxOf(1, from), count.coerceIn(0, 100)).map { TopEntry(it.rank, it.account.id, it.account.name, Amount.ofUnits(it.balance)) }
     }
 
     fun history(player: PlayerRef, page: Int): Pending<HistoryPage> {

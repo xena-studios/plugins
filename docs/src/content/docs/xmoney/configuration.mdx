@@ -32,6 +32,16 @@ SQLite out of the box: one file, `money.db`, in the plugin's folder, with nothin
 
 For several servers sharing balances through one MySQL or MariaDB database: the same `storage` settings and `table-prefix` on each, and `network.enabled: true`. A change on one server reaches the others within `check-every` seconds. **Experimental:** a withdrawal is decided by the shared database, so a shop's Vault call waits for it on the server thread, at most `network-wait-ms` (50 ms by default, never above 250) to be taken up, and while the database is away, withdrawals are refused at once. Money is never lost, made or taken twice either way: a payment the database didn't take up in time is refused and never taken later, one it took is waited for, and a commit whose answer was lost is looked up, never run again.
 
+## Leaving players off /baltop
+
+Staff and test accounts needn't sit at the top of `/baltop`. A player with `xmoney.baltop.exempt` is left off `/baltop`, the `top_<rank>` placeholders and the developer API's top list; their balance, payments and the ledger don't change. Permissions plugins can't say what an offline player has, so the exemption is checked as they join and remembered while they're offline in `baltop-exempt.txt`, in xMoney's folder (a player a line, `<uuid> <name>`). Taking the permission away puts them back on the list at their next join, and `/xmoney forget` forgets it too.
+
+For accounts that won't join again, list them under `commands.baltop.exempt` by name or uuid. A name finds its account once xMoney knows it. Each change applies on `/xmoney reload`.
+
+The total above `/baltop` still counts the money of players left off it, since it's every player's money. Set `commands.baltop.exempt-in-total: false` to leave theirs out of it too. The count beside it is always just the players listed.
+
+`xmoney.baltop.exempt` isn't given to operators by default, so give it on purpose, for example to a staff group. A wildcard like LuckPerms' `xmoney.*` gives it too, so leave it out or set it false there. On a network, each server remembers the players who joined it with the permission. List the others in the config, which every server reads.
+
 ## Make it look like your server
 
 `messages.theme` sets the look of every message xMoney sends: a prefix, the text colour, and three styles. Each is `shared` until you set it, which takes the value every Xena plugin shares, in `plugins/Xena/config.yml`.

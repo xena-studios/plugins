@@ -26,6 +26,10 @@ public class Account internal constructor(
     /** On a network: what this server has added in memory and not yet saved. Under the account's lock. */
     internal var pending: Long = 0
 
+    /** Left off the top list ([Accounts.exempt]): a player's money still counts in the total unless the config says not. */
+    @Volatile
+    internal var exempt: Boolean = false
+
     /** Whether it was forgotten (`/xmoney forget`): a change that finds it is refused. */
     @Volatile
     internal var gone: Boolean = false

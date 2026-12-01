@@ -78,7 +78,8 @@ public interface XMoneyApi {
 
     /**
      * [count] (at most 100) of the richest players from rank [from] (1 is the richest). Accounts
-     * that aren't players' (a town's bank, made by name through Vault) aren't listed. From memory.
+     * that aren't players' (a town's bank, made by name through Vault) aren't listed, nor are
+     * players left off `/baltop` (`xmoney.baltop.exempt`, `commands.baltop.exempt`). From memory.
      */
     public fun top(from: Int, count: Int): List<TopEntry>
 

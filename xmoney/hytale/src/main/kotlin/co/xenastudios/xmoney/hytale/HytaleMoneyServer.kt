@@ -2,6 +2,7 @@ package co.xenastudios.xmoney.hytale
 
 import co.xenastudios.core.api.Pending
 import co.xenastudios.core.api.PlayerRef
+import co.xenastudios.core.api.javaUuid
 import co.xenastudios.core.api.pendingOf
 import co.xenastudios.core.common.family.PlayerCache
 import co.xenastudios.core.common.text.Component
@@ -41,4 +42,7 @@ internal class HytaleMoneyServer(
     }
 
     override fun cachedName(player: PlayerRef): String? = online(player)?.username ?: cache[player]?.name
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean =
+        online(player) != null && platform?.permissions?.has(player.javaUuid, node) == true
 }

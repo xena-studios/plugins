@@ -506,6 +506,14 @@
       "builtIn": false
     },
     {
+      "node": "xmoney.baltop.exempt",
+      "description": "Left off /baltop, the top placeholders and the API's top list, as staff and test accounts often are. Checked as the player joins and remembered while they're offline. Not given to operators.",
+      "default": "nobody",
+      "children": {},
+      "commands": [],
+      "builtIn": false
+    },
+    {
       "node": "xmoney.eco.give",
       "description": "Use /eco give.",
       "default": "op",
@@ -1029,6 +1037,31 @@
                 "choices": [],
                 "min": 1,
                 "max": 50,
+                "entries": []
+              },
+              {
+                "path": "commands.baltop.exempt",
+                "type": "list<string>",
+                "comment": [
+                  "Players left off /baltop, the top placeholders and the API's top list, by name or",
+                  "uuid, whatever their permissions: for accounts that never join, such as old staff",
+                  "or test accounts. Players with xmoney.baltop.exempt are left off too, remembered in",
+                  "baltop-exempt.txt in this folder once they've joined with it."
+                ],
+                "default": [],
+                "defaultText": "[]",
+                "choices": [],
+                "entries": []
+              },
+              {
+                "path": "commands.baltop.exempt-in-total",
+                "type": "boolean",
+                "comment": [
+                  "Whether the total above /baltop still counts the money of the players left off it."
+                ],
+                "default": true,
+                "defaultText": "true",
+                "choices": [],
                 "entries": []
               }
             ]

@@ -33,4 +33,6 @@ internal class MinestomMoneyServer(private val platform: MinestomPlatform, priva
     }
 
     override fun cachedName(player: PlayerRef): String? = onlinePlayer(player)?.username ?: cache[player]?.name
+
+    override fun hasPermission(player: PlayerRef, node: String): Boolean = onlinePlayer(player)?.let { platform.permissions.has(it, node) } == true
 }

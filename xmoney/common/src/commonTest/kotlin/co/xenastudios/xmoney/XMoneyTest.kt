@@ -172,6 +172,90 @@ class XMoneyTest {
         assertEquals(listOf(stranger, steve.player), api.top(1, 2).map { it.player })
     }
 
+    private fun reconfigure(yaml: String) {
+        val config = co.xenastudios.core.common.config.Configs.load(XMoneyConfig, yaml, co.xenastudios.core.testing.TestYaml)
+            .let { (it as Outcome.Ok).value.config }
+        platform.scheduler.runAs(Where.Global) { plugin.apply(Loaded(config, loaded.translations)) }
+    }
+
+    private fun rejoin(source: FakeCommandSource) {
+        server.online.remove(source.player!!)
+        server.join(source.player!!, source.name)
+        plugin.joined(source.player!!, source.name)
+        platform.scheduler.runPending()
+    }
+
+    @Test
+    fun aPlayerWithTheExemptPermissionIsLeftOffTheTopAndRemembered() {
+        run(console, "eco give Steve 500")
+        run(console, "eco give Alex 20")
+        server.permissions[steve.player!!] = mutableSetOf("xmoney.baltop.exempt")
+        rejoin(steve)
+        run(alex, "baltop")
+        // The total still counts Steve's money; the list and its count don't.
+        assertEquals(listOf("» Richest players. All 1: $520.00", "#1 Alex $20.00"), alex.replies)
+        assertEquals("Alex", plugin.placeholders.resolve("top_1_name", null))
+        assertEquals("", plugin.placeholders.resolve("top_2_name", null))
+        assertEquals(listOf(alex.player), XMoney.api().top(1, 10).map { it.player })
+        // Their balance and payments are untouched.
+        assertEquals(units("500"), plugin.balanceOf(steve.player!!))
+        run(console, "eco give Steve 1")
+        run(alex, "baltop")
+        assertEquals(listOf("» Richest players. All 1: $521.00", "#1 Alex $20.00"), alex.replies)
+        // Remembered while offline, for the next start.
+        val file = platform.storage.read(co.xenastudios.core.common.platform.StoragePath.of("baltop-exempt.txt"))
+        assertTrue((file as Outcome.Ok).value!!.decodeToString().contains("${steve.player} Steve"))
+        // Out of the total too, if the config says so.
+        reconfigure("commands:\n  baltop:\n    exempt-in-total: false\n")
+        run(alex, "baltop")
+        assertEquals(listOf("» Richest players. All 1: $20.00", "#1 Alex $20.00"), alex.replies)
+        // Without the permission at the next join, back on the list.
+        server.permissions.remove(steve.player!!)
+        rejoin(steve)
+        run(alex, "baltop")
+        assertEquals(listOf("» Richest players. All 2: $521.00", "#1 Steve $501.00", "#2 Alex $20.00"), alex.replies)
+        assertEquals(emptyMap(), plugin.exemptionsOrNull()!!.remembered())
+    }
+
+    @Test
+    fun aRememberedExemptionHoldsAfterARestartBeforeTheyJoin() {
+        run(console, "eco give Steve 500")
+        platform.storage.write(
+            co.xenastudios.core.common.platform.StoragePath.of("baltop-exempt.txt"),
+            "# a comment\n${steve.player} Steve\n".encodeToByteArray(),
+        )
+        // A fresh plugin, as after a restart: nobody has joined, and Steve isn't online.
+        platform.scheduler.runAs(Where.Global) { plugin.stop() }
+        val db = FakeDatabase(prefix = "xmoney_")
+        val later = XMoneyPlugin(platform, server, { loaded }, server)
+        platform.scheduler.runAs(Where.Global) { later.start(loaded) }
+        later.open(Outcome.Ok<Database>(db), network = false)
+        platform.scheduler.runPending()
+        platform.scheduler.runAs(Where.Global) { later.dispatcher.dispatch(console, "eco give Steve 500") }
+        platform.scheduler.runPending()
+        assertEquals(units("500"), later.balanceOf(steve.player!!))
+        // Alex's join is the first use: the file is read, and Steve, offline, is left off.
+        later.joined(alex.player!!, "Alex")
+        assertEquals(listOf(alex.player!!), later.ranked()!!.top(1, 10).map { it.account.id })
+        assertEquals(units("500"), later.ranked()!!.total())
+        platform.scheduler.runAs(Where.Global) { later.stop() }
+    }
+
+    @Test
+    fun theConfigsListLeavesPlayersOffByNameOrUuid() {
+        run(console, "eco give Steve 500")
+        run(console, "eco give Alex 20")
+        reconfigure("commands:\n  baltop:\n    exempt: [steve]\n")
+        run(alex, "baltop")
+        assertEquals(listOf("» Richest players. All 1: $520.00", "#1 Alex $20.00"), alex.replies)
+        reconfigure("commands:\n  baltop:\n    exempt: [\"${alex.player}\"]\n")
+        run(alex, "baltop")
+        assertEquals(listOf("» Richest players. All 1: $520.00", "#1 Steve $500.00"), alex.replies)
+        reconfigure("commands:\n  baltop:\n    exempt: []\n")
+        run(alex, "baltop")
+        assertEquals(listOf("» Richest players. All 2: $520.00", "#1 Steve $500.00", "#2 Alex $20.00"), alex.replies)
+    }
+
     @Test
     fun placeholdersReadMemory() {
         run(console, "eco give Steve 1234.5")

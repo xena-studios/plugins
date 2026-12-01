@@ -36,5 +36,8 @@ internal class SpongeMoneyServer(private val platform: SpongePlatform, private v
     override fun cachedName(player: PlayerRef): String? =
         (if (Sponge.isServerAvailable()) Sponge.server().player(player)?.name() else null) ?: cache[player]?.name
 
+    override fun hasPermission(player: PlayerRef, node: String): Boolean =
+        Sponge.isServerAvailable() && Sponge.server().player(player)?.let { platform.permissions.has(it, node) } == true
+
     fun isServerThread(): Boolean = Sponge.isServerAvailable() && Sponge.server().onMainThread()
 }

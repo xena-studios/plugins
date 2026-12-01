@@ -26,6 +26,9 @@ internal object AdminParts {
         PlayerDataRegistry(players?.asLookup() ?: PlayerLookup { pendingOf(null) }).apply {
             register("balances", PlayerData { player ->
                 val ledger = plugin.ledger ?: return@PlayerData pendingOf(DbOutcome.Err("the database isn't open"))
+                // Out of baltop-exempt.txt too.
+                plugin.ranked()
+                plugin.exemptionsOrNull()?.forget(player)
                 ledger.forget(player).map { r -> if (r is DbOutcome.Ok) DbOutcome.Ok(r.value) else DbOutcome.Err((r as DbOutcome.Err).error.toString()) }
             })
         }

@@ -1,6 +1,7 @@
 package co.xenastudios.core.jvm.family
 
 import co.xenastudios.core.common.family.FamilyBoard
+import co.xenastudios.core.common.family.UNSUPPORTED_CALL
 import co.xenastudios.core.common.family.SharedMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
@@ -24,9 +25,35 @@ import java.util.concurrent.ConcurrentMap
 public class JvmFamilyBoard(
     /** The server's board: what [newRoot] made, as the registry gave it. */
     public val root: ConcurrentMap<String, Any>,
-) : FamilyBoard {
+) : FamilyBoard, java.util.function.Function<Any?, Any?> {
     init {
         require(isRoot(root)) { "not a family board: it has no $MARKER" }
+    }
+
+    // What other plugins can run through this plugin's board, by name ([handle]). The board is
+    // the handle: a JDK Function, the same interface in every plugin's copy of the core, and a
+    // class each plugin has loaded anyway, so offering a call loads nothing new.
+    private val calls = ConcurrentHashMap<String, (Any?) -> Any?>()
+
+    override fun handle(name: String, call: (Any?) -> Any?): Any {
+        calls[name] = call
+        return this
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    override fun call(handle: Any, name: String, argument: Any?): Any? =
+        if (handle is java.util.function.Function<*, *>) (handle as java.util.function.Function<Any?, Any?>).apply(arrayOf(name, argument))
+        else UNSUPPORTED_CALL
+
+    /**
+     * Another plugin's [call]: `[name, argument]`, a JDK `Object[]`, run with the call made under
+     * that name; [UNSUPPORTED_CALL] for anything else.
+     */
+    override fun apply(request: Any?): Any? {
+        val parts = request as? Array<*> ?: return UNSUPPORTED_CALL
+        if (parts.size != 2) return UNSUPPORTED_CALL
+        val call = (parts[0] as? String)?.let { calls[it] } ?: return UNSUPPORTED_CALL
+        return call(parts[1])
     }
 
     override fun map(name: String): SharedMap {

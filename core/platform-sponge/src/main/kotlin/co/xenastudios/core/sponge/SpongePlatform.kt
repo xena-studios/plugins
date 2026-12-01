@@ -9,6 +9,7 @@ import co.xenastudios.core.api.event.EventType
 import co.xenastudios.core.api.event.Subscription
 import co.xenastudios.core.common.command.CommandSource
 import co.xenastudios.core.common.event.SimpleEventBus
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.i18n.LanguageTag
 import co.xenastudios.core.common.i18n.MessageKey
 import co.xenastudios.core.common.i18n.Translations
@@ -172,6 +173,9 @@ public class SpongePlatform(
      * records joins, quits and languages. Made on first use, which is as the plugin starts.
      */
     public val family: SpongeFamily by lazy { SpongeFamily(this) }
+
+    /** The family's board, for what the core does for every Xena plugin here (`/xena reload`). */
+    override val familyBoard: FamilyBoard get() = family.family.board
 
     /**
      * Starts hearing chat for the plugin at [priority] among other plugins ([SpongeChat]); nothing

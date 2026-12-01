@@ -18,3 +18,8 @@ expect: Records deleted: 1.
 run: xsample forget FamilyProbe
 run: xsample forget FamilyProbe
 expect: No player called FamilyProbe has played here.
+# /xena reload, which the first of them to start gives: every plugin reloads, each as its own
+# reload does, and says so.
+run: xena reload
+expect: Reloaded xSample:
+expect: Reloaded xTwin:

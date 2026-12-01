@@ -81,72 +81,7 @@ public class Markup private constructor(
             if (input.isEmpty()) EMPTY else Markup(input, Parser(tags, legacy).parse(input, 0))
 
         /** Whether [text] has any `&` (or `§`) code that [parse] with `legacy` reads. */
-        public fun hasLegacyCodes(text: String): Boolean {
-            var i = text.indexOfAny(LEGACY_MARKS)
-            while (i >= 0) {
-                if (legacyCode(text, i) != null) return true
-                i = text.indexOfAny(LEGACY_MARKS, i + 1)
-            }
-            return false
-        }
-
-        private val LEGACY_MARKS = charArrayOf('&', '\u00A7')
-
-        // Minecraft's colour codes, 0 to f, by the names markup gives them.
-        private val LEGACY_COLORS = listOf(
-            "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray",
-            "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow", "white",
-        )
-
-        private fun hexDigit(c: Char): Int = when (c) {
-            in '0'..'9' -> c - '0'
-            in 'a'..'f' -> c - 'a' + 10
-            in 'A'..'F' -> c - 'A' + 10
-            else -> -1
-        }
-
-        /** The `&` code starting at [at] (an `&` or `§`), or `null` if none starts there. */
-        internal fun legacyCode(s: String, at: Int): LegacyCode? {
-            val mark = s[at]
-            if (mark != '&' && mark != '\u00A7' || at + 1 >= s.length) return null
-            val code = s[at + 1]
-            // &#RRGGBB
-            if (code == '#' && at + 8 <= s.length) {
-                var rgb = 0
-                for (k in at + 2 until at + 8) {
-                    val d = hexDigit(s[k])
-                    if (d < 0) return null
-                    rgb = rgb * 16 + d
-                }
-                return LegacyCode(8, LegacyCode.Kind.COLOR, TextColor(rgb), TextColor(rgb).hex())
-            }
-            // &x&R&R&G&G&B&B, Bukkit's own hex form
-            if ((code == 'x' || code == 'X') && at + 14 <= s.length) {
-                var rgb = 0
-                for (k in 0 until 6) {
-                    if (s[at + 2 + 2 * k] != mark) return null
-                    val d = hexDigit(s[at + 3 + 2 * k])
-                    if (d < 0) return null
-                    rgb = rgb * 16 + d
-                }
-                return LegacyCode(14, LegacyCode.Kind.COLOR, TextColor(rgb), TextColor(rgb).hex())
-            }
-            val digit = hexDigit(code)
-            if (digit >= 0) {
-                val name = LEGACY_COLORS[digit]
-                return LegacyCode(2, LegacyCode.Kind.COLOR, TextColor.NAMED.getValue(name), name)
-            }
-            val decoration = when (code) {
-                'k', 'K' -> "obfuscated"
-                'l', 'L' -> "bold"
-                'm', 'M' -> "strikethrough"
-                'n', 'N' -> "underlined"
-                'o', 'O' -> "italic"
-                'r', 'R' -> return LegacyCode(2, LegacyCode.Kind.RESET, null, "reset")
-                else -> return null
-            }
-            return LegacyCode(2, LegacyCode.Kind.DECORATION, null, decoration)
-        }
+        public fun hasLegacyCodes(text: String): Boolean = LegacyCodes.has(text)
 
         /** [text] escaped so [parse] shows it as it is: a player's name or chat, say. */
         public fun escape(text: String): String {
@@ -350,7 +285,7 @@ public class Markup private constructor(
                         i += 2
                         continue
                     }
-                    val code = if (c == '&' || c == '\u00A7') legacyCode(input, i) else null
+                    val code = if (c == '&' || c == '\u00A7') LegacyCodes.read(input, i) else null
                     if (code != null) {
                         val raw = input.substring(i, i + code.length)
                         i += code.length
@@ -655,5 +590,78 @@ private object Gradients {
             return (a + (b - a) * t + 0.5).toInt().coerceIn(0, 255) shl shift
         }
         return TextColor(channel(16) or channel(8) or channel(0))
+    }
+}
+
+/**
+ * Reading `&` codes ([Markup.parse] with `legacy`), apart from [Markup]: it loads only when a
+ * message or setting has an `&` or `§` in it, not as every plugin starts.
+ */
+internal object LegacyCodes {
+    fun has(text: String): Boolean {
+        var i = text.indexOfAny(LEGACY_MARKS)
+        while (i >= 0) {
+            if (read(text, i) != null) return true
+            i = text.indexOfAny(LEGACY_MARKS, i + 1)
+        }
+        return false
+    }
+
+    private val LEGACY_MARKS = charArrayOf('&', '\u00A7')
+
+    // Minecraft's colour codes, 0 to f, by the names markup gives them.
+    private val LEGACY_COLORS = listOf(
+        "black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray",
+        "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow", "white",
+    )
+
+    private fun hexDigit(c: Char): Int = when (c) {
+        in '0'..'9' -> c - '0'
+        in 'a'..'f' -> c - 'a' + 10
+        in 'A'..'F' -> c - 'A' + 10
+        else -> -1
+    }
+
+    /** The `&` code starting at [at] (an `&` or `§`), or `null` if none starts there. */
+    fun read(s: String, at: Int): Markup.LegacyCode? {
+        val mark = s[at]
+        if (mark != '&' && mark != '\u00A7' || at + 1 >= s.length) return null
+        val code = s[at + 1]
+        // &#RRGGBB
+        if (code == '#' && at + 8 <= s.length) {
+            var rgb = 0
+            for (k in at + 2 until at + 8) {
+                val d = hexDigit(s[k])
+                if (d < 0) return null
+                rgb = rgb * 16 + d
+            }
+            return Markup.LegacyCode(8, Markup.LegacyCode.Kind.COLOR, TextColor(rgb), TextColor(rgb).hex())
+        }
+        // &x&R&R&G&G&B&B, Bukkit's own hex form
+        if ((code == 'x' || code == 'X') && at + 14 <= s.length) {
+            var rgb = 0
+            for (k in 0 until 6) {
+                if (s[at + 2 + 2 * k] != mark) return null
+                val d = hexDigit(s[at + 3 + 2 * k])
+                if (d < 0) return null
+                rgb = rgb * 16 + d
+            }
+            return Markup.LegacyCode(14, Markup.LegacyCode.Kind.COLOR, TextColor(rgb), TextColor(rgb).hex())
+        }
+        val digit = hexDigit(code)
+        if (digit >= 0) {
+            val name = LEGACY_COLORS[digit]
+            return Markup.LegacyCode(2, Markup.LegacyCode.Kind.COLOR, TextColor.NAMED.getValue(name), name)
+        }
+        val decoration = when (code) {
+            'k', 'K' -> "obfuscated"
+            'l', 'L' -> "bold"
+            'm', 'M' -> "strikethrough"
+            'n', 'N' -> "underlined"
+            'o', 'O' -> "italic"
+            'r', 'R' -> return Markup.LegacyCode(2, Markup.LegacyCode.Kind.RESET, null, "reset")
+            else -> return null
+        }
+        return Markup.LegacyCode(2, Markup.LegacyCode.Kind.DECORATION, null, decoration)
     }
 }

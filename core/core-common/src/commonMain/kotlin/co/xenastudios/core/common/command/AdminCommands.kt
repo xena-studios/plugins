@@ -7,6 +7,8 @@ import co.xenastudios.core.common.admin.HealthChecks
 import co.xenastudios.core.common.admin.Imports
 import co.xenastudios.core.common.admin.PlayerDataRegistry
 import co.xenastudios.core.common.admin.StorageMigration
+import co.xenastudios.core.common.family.FamilyBoard
+import co.xenastudios.core.common.family.UNSUPPORTED_CALL
 import co.xenastudios.core.common.i18n.CoreMessages
 import co.xenastudios.core.common.locked
 import co.xenastudios.core.common.module.Module
@@ -16,6 +18,7 @@ import co.xenastudios.core.common.permission.Permission
 import co.xenastudios.core.common.permission.PermissionDefault
 import co.xenastudios.core.common.permission.PermissionSet
 import co.xenastudios.core.common.platform.Platform
+import co.xenastudios.core.common.platform.Threading
 import co.xenastudios.core.common.scheduler.global
 import co.xenastudios.core.common.text.Component
 
@@ -62,6 +65,14 @@ public enum class AdminSubcommand(
  * Replies are [co.xenastudios.core.common.i18n.CoreMessages], drawn by [text] in the reader's
  * language.
  *
+ * **`/xena reload`, for the whole family.** As its tree is built, each plugin offers its reload
+ * on the family's board ([Platform.familyBoard]), and the first to do so on the server owns
+ * `/xena` (`/xenaproxy` on a proxy, so a player's `/xena` still reaches the server behind it):
+ * the [CommandTreeBuilder] adds it to that plugin's tree. `/xena reload` (`xena.reload`,
+ * operators by default) reloads every Xena plugin there, one after the other on the global
+ * thread, each as its own `reload` does, and tells whoever asked how each went, as each
+ * plugin's own `reload` would. Plugins built on a core without it aren't reloaded by it.
+ *
  * [debug], [makeMigration] and [playerData] are made the first time `debug`, `migrate` or `forget` runs, not as the plugin
  * starts: few servers ever run them, and their classes (the report, its paste service, the
  * health checks) would otherwise load at every start (decisions/2026-11-25-a-lighter-core.md).
@@ -104,6 +115,10 @@ public class AdminCommands(
     }
 
     private val declared = object : PermissionSet(pluginId) {}
+
+    // What `/xena reload` runs in this plugin, through the board: the reload handler, which the
+    // tree has anyway, so offering it loads nothing new as the plugin starts.
+    private val familyCall = Handler(AdminSubcommand.RELOAD)
 
     private var report: Debug? = null
     private var registry: PlayerDataRegistry? = null
@@ -175,14 +190,43 @@ public class AdminCommands(
     }
 
     /**
+     * Offers this plugin's reload on the family's board and, if it's the first plugin there to do
+     * so, gives `/xena reload` (see the class's docs); `null` for the rest, and where there's no
+     * board. Called as the plugin's tree is built, at startup and on every reload: offering it
+     * again replaces the last offer.
+     */
+    internal fun familyRoot(): CommandNode? {
+        val board = platform.familyBoard ?: return null
+        val map = board.map(FAMILY_MAP)
+        map.put(pluginName, arrayOf(pluginName, board.handle(FAMILY_CALL, familyCall)))
+        // Owned by the first plugin, under a key no plugin's name can be.
+        val owner = board.map(FAMILY_OWNER).putIfAbsent(FAMILY_OWNER, pluginName)
+        if (owner != null && owner != pluginName) return null
+        val name = if (platform.threading == Threading.PROXY) PROXY_ROOT else ROOT
+        // `xena.reload`: no plugin declares it, so it's in no plugin's list; operators have it.
+        val reload = CommandBuilder(listOf(name, "reload"), "Reloads every Xena plugin.", Permission(FAMILY_PERMISSION, "", PermissionDefault.OP, emptyMap(), true), emptyList(), true)
+        reload.executes(Handler(null))
+        return CommandBuilder(listOf(name), "Every Xena plugin.", null, emptyList(), true).apply { child(reload.build()) }.build()
+    }
+
+    /**
      * Each subcommand's handler, one class told apart by [sub] rather than a lambda each: the JVM
      * makes a class of every lambda where it's first made, as each plugin starts
      * (decisions/2026-11-25-a-lighter-core.md). [args] are the subcommand's own arguments, in order.
+     * A [sub] of `null` is `/xena reload`.
+     *
+     * It's also this plugin's reload as the family's board calls it ([familyRoot]): asked
+     * [FAMILY_CALL], it reloads now, on this thread, and answers how it went in the board's
+     * values ([AdminRuns.reloadForFamily]).
      */
-    private inner class Handler(private val sub: AdminSubcommand, private vararg val args: Argument<String>) : CommandHandler {
+    private inner class Handler(private val sub: AdminSubcommand?, private vararg val args: Argument<String>) : CommandHandler, (Any?) -> Any? {
+        override fun invoke(request: Any?): Any? =
+            if (sub == AdminSubcommand.RELOAD && request == FAMILY_CALL) runs().reloadForFamily() else UNSUPPORTED_CALL
+
         override fun run(context: CommandContext) {
             val runs = runs()
             when (sub) {
+                null -> runs.reloadFamily(context.source)
                 AdminSubcommand.RELOAD -> runs.reload(context.source)
                 AdminSubcommand.DEBUG -> runs.debug(context.source, report())
                 AdminSubcommand.IMPORT -> runs.import(context, imports!!, context[args[0]], context.getOrNull(args[1]) != null)
@@ -208,9 +252,24 @@ public class AdminCommands(
                 ?: Outcome.Err(ArgumentError.NotAChoice(imports.ids))
     }
 
-    private companion object {
+    internal companion object {
         const val DRY_RUN = "--dry-run"
         const val FORCE = "--force"
+
+        /** The board's map of the plugins' reloads, by plugin name, each `[name, handle]`. A new layout is a new name. */
+        const val FAMILY_MAP = "xena.reload.v1"
+
+        /** The board's map, and its one key, naming the plugin that owns `/xena`. */
+        const val FAMILY_OWNER = "xena.reload-owner.v1"
+
+        /** The call each handle answers, and what it's asked. */
+        const val FAMILY_CALL = "reload"
+
+        const val ROOT = "xena"
+        const val PROXY_ROOT = "xenaproxy"
+
+        /** What `/xena reload` needs, operators by default. */
+        const val FAMILY_PERMISSION = "xena.reload"
     }
 }
 

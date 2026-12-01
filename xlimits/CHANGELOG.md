@@ -21,3 +21,4 @@ The first release: farm, entity and redstone limits on **Paper, Folia, Spigot an
 - `/xlimits reload`, `debug` and `import`.
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Bukkit; turn them off in `plugins/bStats/config.yml`. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 - **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
+- **`/xena reload`** reloads every Xena plugin on the server at once, each as its own reload does, and says how each went (`xena.reload`, operators by default; `/xenaproxy reload` on a proxy). See [Installing](https://plugins.xenastudios.co/start/installing/#reload-every-plugin-at-once).

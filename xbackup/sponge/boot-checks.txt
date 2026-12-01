@@ -6,8 +6,10 @@ logged: xBackup 2.0.0 on
 run: xbackup info
 expect: xBackup 2.0.0 on
 
+# The reply ("new ("), not the log line a scheduled backup also writes ("new."): one may
+# run as this starts, a minute after the plugin's start or reload.
 run: backup now boot test
-expect: Backed up
+expect: new (
 run: backup list
 expect: backups,
 run: backup status

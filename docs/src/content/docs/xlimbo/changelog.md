@@ -26,6 +26,7 @@ A rewrite on the new core. Replace the jar and restart: your 2.x config is carri
 - **A lighter start.** xLimbo is enabled before the worlds load, as before, so a world in `bukkit.yml` can use its generator, but starts as the first of them loads: by then its classes have loaded on a thread of their own, so the server's thread spends about a third of the time on it (about 45 ms instead of 130 on two cores).
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on the Velocity companion too, under its own service; turn them off in the proxy's `plugins/bStats/config.txt`.
 - **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
+- **`/xena reload`** reloads every Xena plugin on the server at once, each as its own reload does, and says how each went (`xena.reload`, operators by default; `/xenaproxy reload` on a proxy). See [Installing](https://plugins.xenastudios.co/start/installing/#reload-every-plugin-at-once).
 
 ### Changed
 

@@ -8,6 +8,7 @@ import co.xenastudios.core.common.chat.ChatBridge
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.event.Subscription
 import co.xenastudios.core.common.command.CommandSource
+import co.xenastudios.core.common.family.FamilyBoard
 import co.xenastudios.core.common.i18n.MessageKey
 import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.common.permission.Permission
@@ -168,6 +169,9 @@ public class FabricPlatform(
      * records joins, quits and languages. Made on first use, which is as the mod starts.
      */
     public val family: FabricFamily by lazy { FabricFamily(this) }
+
+    /** The family's board, for what the core does for every Xena plugin here (`/xena reload`). */
+    override val familyBoard: FamilyBoard get() = family.family.board
 
     @Volatile
     private var madeMenus: FabricMenus? = null

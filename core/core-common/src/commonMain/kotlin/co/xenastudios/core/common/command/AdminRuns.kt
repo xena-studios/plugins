@@ -38,26 +38,67 @@ internal class AdminRuns(
     }
 
     fun reload(source: CommandSource) {
-        platform.scheduler.global {
-            val report = try {
-                reloader.reload()
-            } catch (e: Throwable) {
-                if (isFatal(e)) throw e
-                platform.log.error("Reloading $pluginName failed", e)
-                null
-            }
-            if (report == null) {
-                reply(source, CoreMessages.reloadFailed, "plugin" to pluginName)
-                return@global
-            }
-            val count = report.on.size
-            reply(
-                source, CoreMessages.reloadDone, "plugin" to pluginName, "count" to count,
-                "has_one" to Placeholder.section(count == 1), "has_many" to Placeholder.section(count != 1),
-            )
-            report.problems.forEach { reply(source, CoreMessages.reloadProblem, "problem" to it) }
-            report.failed.forEach { (key, failure) -> reply(source, CoreMessages.reloadModuleOff, "module" to key, "reason" to failure.reason) }
+        platform.scheduler.global { draw(source, pluginName, reloadForFamily()) }
+    }
+
+    /**
+     * Reloads now, on the global thread, and says how it went in the board's values (so
+     * `/xena reload` can ask it of another plugin's copy of the core): `[on, problems, modules,
+     * reasons]`, a boxed count and three `Array<String>`s, or `[null]` if the reload threw.
+     */
+    fun reloadForFamily(): Array<Any?> {
+        val report = try {
+            reloader.reload()
+        } catch (e: Throwable) {
+            if (isFatal(e)) throw e
+            platform.log.error("Reloading $pluginName failed", e)
+            return arrayOf(null)
         }
+        return arrayOf(
+            report.on.size,
+            report.problems.toTypedArray(),
+            report.failed.keys.toTypedArray(),
+            report.failed.values.map { it.reason }.toTypedArray(),
+        )
+    }
+
+    /**
+     * `/xena reload`: on the next tick of the global thread, reloads every plugin that offered
+     * its reload on the family's board, in name order, and tells [source] how each went as its own `reload`
+     * would.
+     */
+    fun reloadFamily(source: CommandSource) {
+        platform.scheduler.global {
+            // Asked here, not captured: a lambda's captured types are kept as they are, and
+            // FamilyBoard would then stay a class of its own instead of R8 folding it into the
+            // platform's one board class (a class more at every start).
+            val board = platform.familyBoard ?: return@global
+            val map = board.map(AdminCommands.FAMILY_MAP)
+            for (key in map.keys().sortedBy { it.lowercase() }) {
+                val entry = map[key] as? Array<*> ?: continue
+                val answer = try {
+                    board.call(entry[1]!!, AdminCommands.FAMILY_CALL, AdminCommands.FAMILY_CALL)
+                } catch (e: Throwable) {
+                    if (isFatal(e)) throw e
+                    platform.log.error("Reloading $key failed", e)
+                    null
+                }
+                draw(source, key, answer)
+            }
+        }
+    }
+
+    /** What a reload answered ([reloadForFamily]), as `reload`'s replies. */
+    private fun draw(source: CommandSource, plugin: String, answer: Any?) {
+        val parts = answer as? Array<*>
+        val count = parts?.get(0) as? Int ?: return reply(source, CoreMessages.reloadFailed, "plugin" to plugin)
+        reply(
+            source, CoreMessages.reloadDone, "plugin" to plugin, "count" to count,
+            "has_one" to Placeholder.section(count == 1), "has_many" to Placeholder.section(count != 1),
+        )
+        for (problem in parts[1] as Array<*>) reply(source, CoreMessages.reloadProblem, "problem" to problem.toString())
+        val reasons = parts[3] as Array<*>
+        (parts[2] as Array<*>).forEachIndexed { i, module -> reply(source, CoreMessages.reloadModuleOff, "module" to module.toString(), "reason" to reasons[i].toString()) }
     }
 
     fun debug(source: CommandSource, debug: Debug) {

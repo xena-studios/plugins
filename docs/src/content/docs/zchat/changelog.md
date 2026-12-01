@@ -47,6 +47,7 @@ Replace the jar and restart. Your `config.yml` is carried forward and the old on
 - **For other plugins:** `AdvertisingEvent` lets an address through, and `ChatItemEvent` stops an item tag (with `BukkitAdvertisingEvent` and `BukkitChatItemEvent` on Bukkit).
 - [bStats](https://plugins.xenastudios.co/start/privacy/#bstats) anonymous usage statistics on Sponge, Velocity, BungeeCord and Hytale too, each under its own service; turn them off as that page says for each platform. None on Fabric, NeoForge, Forge or Minestom, which bStats has no platform for.
 - **`&` colour codes** in `config.yml` and `lang/` files, as other plugins take them: `&c`, `&l`, `&#B48CFF` and `&x&B&4&8&C&F&F`, mixed freely with the tags. What players type is never read that way. See [Formatting text](https://plugins.xenastudios.co/start/formatting/#colour-codes).
+- **`/xena reload`** reloads every Xena plugin on the server at once, each as its own reload does, and says how each went (`xena.reload`, operators by default; `/xenaproxy reload` on a proxy). See [Installing](https://plugins.xenastudios.co/start/installing/#reload-every-plugin-at-once).
 
 ### Changed
 

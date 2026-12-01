@@ -29,3 +29,5 @@ changing the family's settings or theme.
   owning plugin is removed while the server runs (PlugMan-style tools, which the family doesn't
   support), `/xena` is gone until the next restart. A plugin disabled for good while the server
   runs keeps its entry, and its reload is reported as failed if it throws.
+- **Its size:** about 2.5 KiB in each shrunk jar (the owner's command, the board's call, the
+  replies). That tipped xLimbo's Bukkit jar over its line, so it was raised from 620 to 628 KiB.

@@ -429,7 +429,8 @@
 # the return queue and its status ping, the thirteen protections, the commands, the family's
 # bridges and the Bukkit events, plus the seven translations and bStats. With the channel to its
 # Velocity companion (the proxy layer's frames, signing and secret), 605 KiB.
-:xlimbo:bukkit 620
+# 628 since /xena reload went into the core (about 2.5 KiB a jar, decisions/2026-11-30-one-reload-for-the-family.md).
+:xlimbo:bukkit 628
 # Its companion on Velocity (decisions/2026-11-29-xlimbo-velocity-companion.md), shrunk: 452 KiB,
 # under the target: the core's proxy side (platform-velocity, commands, config, messages and
 # translations, the proxy layer) and the companion's catching, pings and state; size + 10%.

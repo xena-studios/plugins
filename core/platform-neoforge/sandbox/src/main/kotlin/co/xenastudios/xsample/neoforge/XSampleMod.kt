@@ -1,5 +1,12 @@
 package co.xenastudios.xsample.neoforge
 
+import co.xenastudios.core.api.toPlayerRef
+import co.xenastudios.core.common.menu.FlowKit
+import co.xenastudios.core.common.menu.PickedPlayer
+import co.xenastudios.core.common.menu.PlayerDirectory
+import co.xenastudios.core.sample.SampleMenus
+import co.xenastudios.core.neoforge.MinecraftRenderer
+import co.xenastudios.core.neoforge.player
 import co.xenastudios.core.common.admin.AdminText
 import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.neoforge.NeoForgePlatform
@@ -45,6 +52,13 @@ public class XSampleMod {
             adminText = AdminText.of(translations, platform::locale),
             // The chat format, through NeoForge's ServerChatEvent.
             chat = { platform.chat() },
+            // The gift menu's pieces, made the first time /xsample gift opens: none at startup.
+            menus = {
+                val text = SampleMenus.text(translations, { family.players.clientLocale(it) }) { ref, line -> platform.server?.player(ref)?.sendSystemMessage(MinecraftRenderer.draw(line)) }
+                val online = { platform.server?.playerList?.players.orEmpty().map { PickedPlayer(it.uuid.toPlayerRef(), it.scoreboardName) } }
+                SampleMenus(FlowKit(platform.menus, platform.scheduler, text, log = platform.log), PlayerDirectory.of(online, family.players))
+            },
+            allowed = { ref, node -> platform.server?.player(ref)?.let { platform.permissions.has(it, node) } == true },
         )
         platform.permissions.sync(SamplePermissions.permissions + sample.admin.permissions.permissions)
         sample.enable()

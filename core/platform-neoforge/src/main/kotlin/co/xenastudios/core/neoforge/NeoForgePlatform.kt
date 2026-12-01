@@ -159,7 +159,7 @@ public class NeoForgePlatform(
      * closed as the server stops, a deposit's items handed to its handler first.
      */
     public val menus: NeoForgeMenus
-        get() = madeMenus ?: synchronized(this) { madeMenus ?: NeoForgeMenus({ running }, log).also { madeMenus = it } }
+        get() = madeMenus ?: synchronized(this) { madeMenus ?: NeoForgeMenus({ running }, log, scheduler).also { madeMenus = it } }
 
     /**
      * Starts hearing chat for the plugin at [priority] among other mods, through NeoForge's

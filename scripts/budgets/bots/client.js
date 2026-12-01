@@ -791,10 +791,10 @@ async function run () {
     const args = argumentNames('pay')
     check("the client's command tree names /pay's argument", args?.includes('player'), `/pay's arguments in the tree: ${JSON.stringify(args)}`)
   }
-  // The core's menu flows: /xsample gift's player picker, amount and confirm (Bukkit's chest
-  // menus). Through a proxy (the pair tests, which pass --forge), /xsample is the proxy's own,
-  // which has no menus, as on Minestom.
-  if (!onFabric && !onSponge && !onMinestom && !forge) await xsampleGift()
+  // The core's menu flows: /xsample gift's player picker, amount and confirm (chest menus on
+  // Bukkit, Fabric, NeoForge and Sponge). Through a proxy (the pair tests, which pass --forge),
+  // /xsample is the proxy's own, which has no menus, as on Minestom.
+  if (!onMinestom && !forge) await xsampleGift()
   else await command('/xsample gift', 'There are no menus here', '/xsample gift says to use the command where there are no menus')
   // A core message, drawn in the client's language: German. xSample's Fabric sandbox ships no
   // lang/ files (core/platform-fabric/sandbox's XSampleMod), nor do its Sponge plugin
@@ -812,8 +812,11 @@ async function run () {
 // xSample's gift menu, the core's menu flows (core/core-testing/sample's GiftMenu): Joiner, an
 // operator in German, picks themself from the player picker's heads, 10 coins, and confirms; then
 // again with an amount typed in chat, which goes to the menu and to no one's chat. The controls
-// are the core's words (lang/de.yml), the steps' titles xSample's English. 100 coins to start.
+// are the core's words (lang/de.yml; English on Fabric, NeoForge and Sponge, whose xSample ships
+// none), the steps' titles xSample's English. 100 coins to start.
 async function xsampleGift () {
+  // xSample's Fabric, NeoForge and Sponge builds ship no lang/ files: English there.
+  const de = (german, english) => (onFabric || onSponge || fixedLanguage ? english : german)
   const title = (w) => JSON.stringify(w && w.title)
   const opened = (ms = 8000) => new Promise((resolve) => {
     const timer = setTimeout(() => { bot.removeListener('windowOpen', on); resolve(null) }, ms)

@@ -2,12 +2,15 @@ package co.xenastudios.core.sample
 
 import co.xenastudios.core.api.PlayerRef
 import co.xenastudios.core.api.pendingOf
+import co.xenastudios.core.common.i18n.MessageKey
+import co.xenastudios.core.common.i18n.Translations
 import co.xenastudios.core.common.menu.Choice
 import co.xenastudios.core.common.menu.Flow
 import co.xenastudios.core.common.menu.FlowKey
 import co.xenastudios.core.common.menu.FlowKit
 import co.xenastudios.core.common.menu.Flows
 import co.xenastudios.core.common.menu.Icon
+import co.xenastudios.core.common.menu.MenuText
 import co.xenastudios.core.common.menu.Parsed
 import co.xenastudios.core.common.menu.PickedPlayer
 import co.xenastudios.core.common.menu.PlayerDirectory
@@ -17,7 +20,19 @@ import co.xenastudios.core.common.text.Component
 import co.xenastudios.core.common.text.Placeholder
 
 /** What xSample's gift menu needs from the platform: the menus' [kit], and who's online and who has played ([directory]). */
-public class SampleMenus(public val kit: FlowKit, public val directory: PlayerDirectory)
+public class SampleMenus(public val kit: FlowKit, public val directory: PlayerDirectory) {
+    public companion object {
+        /** The menus' words from [translations], in the language [locale] says a player's client is in, sent with [send]. */
+        public fun text(translations: Translations, locale: (PlayerRef) -> String?, send: (PlayerRef, Component) -> Unit): MenuText = object : MenuText {
+            override fun line(viewer: PlayerRef, message: MessageKey, placeholders: Map<String, Placeholder>): Component =
+                translations.render(message, translations.languageFor(locale(viewer)), placeholders) ?: Component.EMPTY
+
+            override fun send(viewer: PlayerRef, message: MessageKey, placeholders: Map<String, Placeholder>) {
+                translations.render(message, translations.languageFor(locale(viewer)), placeholders)?.let { send(viewer, it) }
+            }
+        }
+    }
+}
 
 /**
  * `/xsample gift`: the core's menu flows as xBans' /punish and xPerms' /grant use them, small.

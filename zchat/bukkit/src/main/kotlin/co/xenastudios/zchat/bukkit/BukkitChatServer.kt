@@ -10,12 +10,9 @@ import co.xenastudios.core.common.text.Component
 import co.xenastudios.zchat.ChatServer
 import co.xenastudios.zchat.ChatText
 import co.xenastudios.zchat.bukkit.modern.select
-import co.xenastudios.zchat.bukkit.modern.itemId
 import co.xenastudios.zchat.HeldItem
 import co.xenastudios.core.common.menu.MenuStack
 import co.xenastudios.core.common.menu.Menus
-import org.bukkit.Material
-import org.bukkit.inventory.ItemStack
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -89,40 +86,23 @@ internal class BukkitChatServer(private val plugin: Plugin, private val platform
         return select(sender, selector).map { it.ref }
     }
 
-    override val menus: Menus get() = platform.menus
+    // [item], [inv] and [ender]: their own class, made on the first tag, so the server's menus and
+    // what reads items never load with zChat.
+    @Volatile
+    private var madeItems: BukkitChatItems? = null
+
+    private fun items(): BukkitChatItems = madeItems ?: BukkitChatItems(platform, itemIds).also { madeItems = it }
+
+    override val menus: Menus get() = items().menus
 
     @Volatile
     private var interactiveChat = bukkit.pluginManager.isPluginEnabled(INTERACTIVE_CHAT)
 
     override val otherChatItems: String? get() = if (interactiveChat) INTERACTIVE_CHAT else null
 
-    // Read on the chat thread, as 3.x's [item]-plugins do: a copy of the stack, which nothing changes after.
-    override fun heldItem(player: PlayerRef): HeldItem? {
-        val p = player(player) ?: return null
-        @Suppress("DEPRECATION")
-        val stack = p.itemInHand ?: return null
-        if (stack.type == Material.AIR || stack.amount <= 0) return null
-        val copy = stack.clone()
-        val meta = if (copy.hasItemMeta()) copy.itemMeta else null
-        val custom = if (meta != null && meta.hasDisplayName()) ChatText.legacy(meta.displayName) else null
-        return HeldItem(if (itemIds) itemId(copy.type) else "", HeldItem.nameOf(copy.type.name), copy.amount, custom, copy)
-    }
+    override fun heldItem(player: PlayerRef): HeldItem? = player(player)?.let { items().held(it) }
 
-    // 1.9 on, a player's contents are the game's 41 slots in its own order; 1.8's are the 36 and its armour apart.
-    override fun inventory(player: PlayerRef, ender: Boolean): List<MenuStack?>? {
-        val p = player(player) ?: return null
-        val contents: Array<ItemStack?> = if (ender) {
-            p.enderChest.contents
-        } else {
-            val inventory = p.inventory
-            val all = inventory.contents
-            if (all.size >= 41) all else Array(41) { slot -> if (slot < all.size) all[slot] else if (slot in 36..39) inventory.armorContents.getOrNull(slot - 36) else null }
-        }
-        return contents.map { stack ->
-            if (stack == null || stack.type == Material.AIR || stack.amount <= 0) null
-            else MenuStack(if (itemIds) itemId(stack.type) else stack.type.name, stack.amount, stack.clone())
-        }
-    }
+    override fun inventory(player: PlayerRef, ender: Boolean): List<MenuStack?>? = player(player)?.let { items().inventory(it, ender) }
 
     @EventHandler
     fun onEnable(event: PluginEnableEvent) {

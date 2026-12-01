@@ -152,11 +152,10 @@ chat-items:
   seconds: 300
 
   # [item]: the item in the player's main hand. <item> is its name (its own, if it was
-  # renamed), <amount> how many.
+  # renamed), <amount> how many. The item's own colours win over the format's.
   item:
     # What players write, in any case.
     tags: ["[item]", "[i]"]
-    # How it shows. The item's own colours win over these.
     format: "<white>[<item>]</white>"
     # How more than one shows.
     format-many: "<white>[<item> x<amount>]</white>"

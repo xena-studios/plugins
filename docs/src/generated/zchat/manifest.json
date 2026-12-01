@@ -1312,7 +1312,7 @@
             "type": "section",
             "comment": [
               "[item]: the item in the player's main hand. <item> is its name (its own, if it was",
-              "renamed), <amount> how many."
+              "renamed), <amount> how many. The item's own colours win over the format's."
             ],
             "choices": [],
             "entries": [
@@ -1333,9 +1333,7 @@
               {
                 "path": "chat-items.item.format",
                 "type": "string",
-                "comment": [
-                  "How it shows. The item's own colours win over these."
-                ],
+                "comment": [],
                 "default": "<white>[<item>]</white>",
                 "defaultText": "\"<white>[<item>]</white>\"",
                 "choices": [],

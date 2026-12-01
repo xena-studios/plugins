@@ -67,7 +67,7 @@ internal class ChatItems(private val plugin: ZChatPlugin) {
         val cooldownMillis: Long = config[ZChatConfig.chatItems.cooldown] * 1000L
         val viewMillis: Long = config[ZChatConfig.chatItems.seconds] * 1000L
         val item: Tag = tag(ChatItemKind.ITEM, config[ZChatConfig.chatItems.item.tags], config[ZChatConfig.chatItems.item.format], config[ZChatConfig.chatItems.item.permission], theme)
-        val itemMany: Markup = Markup.parse(config[ZChatConfig.chatItems.item.formatMany], theme.tags)
+        val itemMany: Markup = Markup.parse(config[ZChatConfig.chatItems.item.formatMany!!], theme.tags)
         val inventory: Tag = with(ZChatConfig.chatItems.inventory) { tag(ChatItemKind.INVENTORY, config[tags], config[format], config[permission], theme) }
         val enderchest: Tag = with(ZChatConfig.chatItems.enderchest) { tag(ChatItemKind.ENDER_CHEST, config[tags], config[format], config[permission], theme) }
 

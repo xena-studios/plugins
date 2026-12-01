@@ -234,40 +234,35 @@ public object ZChatConfig : ConfigSchema(
             "seconds", 300, "How long an [inv] or [ender] link opens its view after the message.",
             min = 10, max = 86400,
         )
-        public val item: ItemTag = ItemTag(this)
-        public val inventory: ViewTag = ViewTag(
-            this, "inventory", listOf("[inv]", "[inventory]"), "<aqua>[<player>'s inventory]</aqua>", "zchat.chat-items.inventory",
+        public val item: ItemTag = ItemTag(
+            this, "item", listOf("[item]", "[i]"), "<white>[<item>]</white>", "zchat.chat-items.item", "<white>[<item> x<amount>]</white>",
+            "[item]: the item in the player's main hand. <item> is its name (its own, if it was",
+            "renamed), <amount> how many. The item's own colours win over the format's.",
+        )
+        public val inventory: ItemTag = ItemTag(
+            this, "inventory", listOf("[inv]", "[inventory]"), "<aqua>[<player>'s inventory]</aqua>", "zchat.chat-items.inventory", null,
             "[inv]: a link to a view of the player's inventory. <player> is their name.",
         )
-        public val enderchest: ViewTag = ViewTag(
-            this, "enderchest", listOf("[ender]", "[echest]"), "<dark_purple>[<player>'s ender chest]</dark_purple>", "zchat.chat-items.enderchest",
+        public val enderchest: ItemTag = ItemTag(
+            this, "enderchest", listOf("[ender]", "[echest]"), "<dark_purple>[<player>'s ender chest]</dark_purple>", "zchat.chat-items.enderchest", null,
             "[ender]: a link to a view of the player's ender chest. <player> is their name.",
         )
     }
 
-    /** `chat-items.item:` */
-    public class ItemTag(parent: ConfigGroup) : ConfigSection(
-        parent, "item",
-        "[item]: the item in the player's main hand. <item> is its name (its own, if it was",
-        "renamed), <amount> how many.",
-    ) {
-        public val tags: ConfigKey<List<String>> = stringList("tags", listOf("[item]", "[i]"), "What players write, in any case.")
-        public val format: ConfigKey<String> = string("format", "<white>[<item>]</white>", "How it shows. The item's own colours win over these.")
-        public val formatMany: ConfigKey<String> = string("format-many", "<white>[<item> x<amount>]</white>", "How more than one shows.")
-        public val permission: ConfigKey<String> = key("permission", ConfigTypes.PERMISSION, "zchat.chat-items.item")
-    }
-
-    /** `chat-items.inventory:` and `chat-items.enderchest:` */
-    public class ViewTag(
+    /** `chat-items.item:`, `chat-items.inventory:` and `chat-items.enderchest:`: one class, as they're alike. */
+    public class ItemTag(
         parent: ConfigGroup,
         section: String,
         defaultTags: List<String>,
         defaultFormat: String,
         defaultPermission: String,
+        /** `[item]`'s `format-many`, for more than one; `null` for the others. */
+        defaultFormatMany: String?,
         vararg comment: String,
     ) : ConfigSection(parent, section, *comment) {
         public val tags: ConfigKey<List<String>> = stringList("tags", defaultTags, "What players write, in any case.")
         public val format: ConfigKey<String> = string("format", defaultFormat)
+        public val formatMany: ConfigKey<String>? = defaultFormatMany?.let { string("format-many", it, "How more than one shows.") }
         public val permission: ConfigKey<String> = key("permission", ConfigTypes.PERMISSION, defaultPermission)
     }
 
